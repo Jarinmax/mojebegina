@@ -21,6 +21,7 @@ import {
   HOME_BESTSELLERS,
   HOME_BESTSELLER_PHOTOS,
   HOME_STEPS,
+  HOME_REEL,
   HOME_VENUES,
   HOME_VENUES_ALL_LINK,
   HOME_VENUES_HOME_MAX,
@@ -119,6 +120,25 @@ export default async function EshopPage() {
                 );
               })}
             </ul>
+          </section>
+        )}
+
+        {/* Reels (Lucie 28. 11. 2026) – zobrazí se, až bude nahrané video (HOME_REEL.src) */}
+        {HOME_REEL.src && (
+          <section className="flex flex-col items-center" aria-labelledby="home-reel">
+            <h2 id="home-reel" className="font-serif text-2xl sm:text-3xl text-center text-[#2A2622] mb-4">{HOME_REEL.title}</h2>
+            <video
+              src={HOME_REEL.src}
+              poster={HOME_REEL.poster ?? undefined}
+              className="w-full max-w-[22rem] aspect-[9/16] rounded-2xl bg-[#F0EADF] object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              controls
+              preload="metadata"
+            />
+            {HOME_REEL.caption && <p className="mt-3 max-w-[22rem] text-center text-base text-neutral-700">{HOME_REEL.caption}</p>}
           </section>
         )}
 

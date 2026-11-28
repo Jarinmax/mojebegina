@@ -184,3 +184,14 @@ export function homeShopPrices(products: readonly PricedProduct[], setSlug: stri
     setKc: set?.priceKc ?? null,
   };
 }
+
+/**
+ * 28. 11. 2026 22:00 (Lucie): místo pro jedno Reels na úvodní stránce (nad „Jak funguje begina“).
+ * Dokud je src null, sekce se nezobrazuje. Video: public/eshop/video/<soubor>.mp4 (9 : 16), poster = první snímek .jpg.
+ */
+export const HOME_REEL: { src: string | null; poster: string | null; title: string; caption: string } = {
+  src: null,
+  poster: null,
+  title: "Begina v akci",
+  caption: "",
+};
