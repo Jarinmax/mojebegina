@@ -31,17 +31,17 @@ export default function HomePriceCards({ cards, setSlug, setPriceKc = 349, showS
           <li key={card.href}>
             <ShopLink
               href={card.href}
-              className="group block h-full rounded-2xl bg-[#4A5527] hover:bg-[#3F4921] transition-colors px-5 py-3.5 sm:px-6 sm:py-4"
+              className="group block h-full rounded-2xl bg-[#E3EBD3] hover:bg-[#D8E3C4] transition-colors px-5 py-3.5 sm:px-6 sm:py-4"
             >
               <span className="flex items-start justify-between gap-3">
-                <span className="text-base font-medium text-white/90">{card.label}</span>
-                <ArrowRight className="w-5 h-5 shrink-0 text-white transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <span className="text-base font-medium text-[#2A2622]">{card.label}</span>
+                <ArrowRight className="w-5 h-5 shrink-0 text-[#4A5527] transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </span>
               <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                <span className="font-serif text-[2.1rem] sm:text-[2.5rem] leading-none text-white whitespace-nowrap">{card.price}</span>
-                {card.priceSuffix && <span className="text-lg sm:text-xl text-white">{card.priceSuffix}</span>}
+                <span className="font-serif text-[2.1rem] sm:text-[2.5rem] leading-none text-[#2A2622] whitespace-nowrap">{card.price}</span>
+                {card.priceSuffix && <span className="text-lg sm:text-xl text-[#2A2622]">{card.priceSuffix}</span>}
               </span>
-              <span className="mt-1.5 block text-base text-white/85">{card.note}</span>
+              <span className="mt-1.5 block text-base text-neutral-700">{card.note}</span>
             </ShopLink>
           </li>
         ))}

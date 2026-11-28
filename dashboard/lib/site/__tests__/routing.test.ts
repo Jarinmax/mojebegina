@@ -116,6 +116,7 @@ describe("begina.cz — stránky e-shopu bez /eshop", () => {
       "/eshop/kulajda.jpg",
       "/eshop/hero/polevka-a-napoje-v9.webp",
       "/eshop/hero/ikona-polevky-2026-11c.webp",
+      "/eshop/video/reel-z-lednice.mp4",
     ]) {
       expect(get("begina.cz", pathname), pathname).toEqual({ kind: "pass", site: "public" });
     }

@@ -63,11 +63,11 @@ export default async function Page() {
   const { soupPack: soupPackOffer, syrupSet } = startCardOffers(catalog?.products ?? []);
   const categories = CAFE_CATEGORY_SLUGS.flatMap((slug) => HOME_CATEGORIES.filter((c) => c.slug === slug && present.has(slug)));
   return (
-    <article className="max-w-5xl mx-auto px-4 py-8 sm:py-12 flex flex-col gap-10 sm:gap-14 text-[#2A2622]">
-      <header className="text-center max-w-2xl mx-auto">
-        <h1 className="font-serif text-3xl sm:text-4xl leading-tight">{CAFE_TITLE}</h1>
-        <p className="mt-3 text-lg leading-normal font-medium text-[#4A5527]">{CAFE_DELIVERY_LINE}</p>
-        <p className="mt-2 text-lg leading-normal text-neutral-700">
+    <article className="max-w-5xl mx-auto px-4 pt-5 pb-8 sm:pt-6 sm:pb-12 flex flex-col gap-10 sm:gap-14 text-[#2A2622]">
+      <header className="text-center max-w-3xl mx-auto -mb-4 sm:-mb-8">
+        <h1 className="font-serif text-2xl sm:text-[1.75rem] leading-tight">{CAFE_TITLE}</h1>
+        <p className="mt-1.5 text-sm sm:text-base leading-snug font-medium text-[#4A5527]">{CAFE_DELIVERY_LINE}</p>
+        <p className="mt-1 text-sm sm:text-base leading-snug text-neutral-700">
           {subtitleHead}
           {subtitleLast && (
             <>
@@ -78,11 +78,10 @@ export default async function Page() {
         </p>
       </header>
 
-      {/* 28. 11. 2026 (Lucie): Jak se Begina podává v kavárně – videa hned pod úvodem */}
-      <CafeVideos />
-
-      {/* 24. 11. 2026 (Lucie/ChatGPT): tři karty hned pod úvodem */}
-      <CafeStartCards soupPack={soupPackOffer} syrupSet={syrupSet} />
+      {/* 28. 11. 2026 22:33 (Lucie): video + karty (první begina, ochutnávky) vedle sebe, vše na první obrazovce */}
+      <CafeVideos>
+        <CafeStartCards soupPack={soupPackOffer} syrupSet={syrupSet} compact className="" />
+      </CafeVideos>
 
       {/* Ceny porcí s dopravou (22. 11. 2026); nabídka první beginy a ochutnávek je od 24. 11. v kartách nad tím */}
       <section className="max-w-3xl mx-auto w-full rounded-2xl border-2 border-[#5E6B34] bg-[#FAF6EF] p-5 sm:p-6 flex flex-col gap-4">
