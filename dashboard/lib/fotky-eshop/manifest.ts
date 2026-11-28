@@ -150,7 +150,8 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
     "dynova-z-krabice-kavarna-16x9.jpg",
     "dynova-z-krabice-kavarna-cernobila-16x9.jpg",
     "lipovy-sirup-limonada-leto-4x5.jpg",
-    "svarak-deluxe-zima-4x5.jpg"
+    "svarak-deluxe-zima-4x5.jpg",
+    "video-dynova-z-lednice-na-stul-nahled-9x16.jpg"
   ],
   "uvodni-fotka/od-kavaren": [
     "kavarna-adelka-dynova-spenatova.jpg"

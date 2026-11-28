@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { brandShareMeta } from "@/lib/eshop/shareMeta";
 import { HOME_DESCRIPTION, HOME_TITLE, jsonLd, organizationJsonLd } from "@/lib/eshop/seo";
 import ShopLink from "@/components/eshop/ShopLink";
+import HomeVenues from "@/components/eshop/HomeVenues";
 import Image from "next/image";
 import { CAFE_CALLBACK_TEXT, CAFE_TASTING_FORM_HEADING } from "@/lib/eshop/cafeTasting";
 import CafeForm from "@/app/eshop/pro-kavarny/CafeForm";
@@ -22,10 +23,6 @@ import {
   HOME_BESTSELLER_PHOTOS,
   HOME_STEPS,
   HOME_REEL,
-  HOME_VENUES,
-  HOME_VENUES_ALL_LINK,
-  HOME_VENUES_HOME_MAX,
-  HOME_VENUES_HOME_TITLE,
   homeDoorHomeText,
 } from "@/lib/eshop/homeContent";
 
@@ -70,29 +67,12 @@ export default async function EshopPage() {
       <div className="pt-8 sm:pt-10"><CategoryIconStrip id={STRIP_ID} categories={availableHomeCategories(categories.map((c) => c.slug))} upcoming={categories.map((c) => c.slug).filter((slug) => !products.some((product) => product.category === slug))} /></div>
       <HomePriceCards cards={homePriceCards(soupPortionRows([3])[0], syrupDrinkRows([3])[0])} setSlug={SET_SLUG} setPriceKc={tastingSet?.variants[0]?.priceKc ?? 349} showShop={false} />
       {/* 28. 11. 2026 21:49 (Lucie): pod cenami porcí krátký přehled podniků (nejvýše 4); úplný seznam na Pro kavárny ze stejného HOME_VENUES */}
-      {HOME_VENUES.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 pt-8 sm:pt-10" aria-labelledby="kde-podavaji">
-          <h2 id="kde-podavaji" className="font-serif text-2xl sm:text-3xl text-center text-[#2A2622] mb-4">{HOME_VENUES_HOME_TITLE}</h2>
-          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {HOME_VENUES.slice(0, HOME_VENUES_HOME_MAX).map((v) => (
-              <li key={v.name} className="rounded-xl bg-[#F0EADF] px-3 py-3 text-center">
-                <span className="block font-serif text-lg leading-tight text-[#2A2622]">{v.name}</span>
-                {v.city && <span className="mt-0.5 block text-sm text-neutral-600">{v.city}</span>}
-              </li>
-            ))}
-          </ul>
-          {HOME_VENUES.length > HOME_VENUES_HOME_MAX && (
-            <p className="mt-3 text-center">
-              <ShopLink href={HOME_VENUES_ALL_LINK.href} className="text-base font-medium text-[#4A5527] underline underline-offset-4">{HOME_VENUES_ALL_LINK.text}</ShopLink>
-            </p>
-          )}
-        </section>
-      )}
+      <HomeVenues />
       <div className="max-w-6xl mx-auto px-4 pt-10 pb-12 sm:pt-14 sm:pb-14 flex flex-col gap-10 sm:gap-14">
         {/* Novinka: ochutnávkový set sirupů (17. 11. 2026) — jen za úvodní cenu */}
         {tastingSet?.tastingCampaign && (
-          <ShopLink href={`/produkt/${SET_SLUG}`} className="flex items-center gap-3 rounded-2xl border border-[#D9D4C7] bg-[#FAF6EF] px-4 py-3.5 text-[15px] leading-snug text-[#2A2622] hover:bg-[#F4EEE2]">
-            <span className="shrink-0 rounded-full border border-[#B5762A] bg-[#FBF3E6] px-2.5 py-0.5 text-xs font-semibold text-[#8A5A1E]">Novinka</span>
+          <ShopLink href={`/produkt/${SET_SLUG}`} className="flex items-center gap-3 rounded-2xl border border-[#E2B672] bg-[#FBF0DC] px-4 py-3.5 text-[15px] leading-snug text-[#2A2622] hover:bg-[#F7E6C6]">
+            <span className="shrink-0 rounded-full bg-[#B5762A] text-white px-2.5 py-0.5 text-xs font-semibold">Novinka</span>
             <span>{SET_HOME_BANNER}</span>
             <span className="ml-auto text-xl" aria-hidden="true">›</span>
           </ShopLink>
