@@ -49,13 +49,18 @@ export const HOME_HERO_POINTS = ["Po otevření vydrží polévky a čaje 14 dn�
 // Přestavba úvodu pro kavárny a bistra (Lucie 20. 11. 2026): kavárny a bistra dělají 80–90 %
 // objednávek, ale zákazník nakupující domů musí vidět, že je vítaný. Texty jen z webu
 // (hlavně ze stránky Pro kavárny a bistra), nic nového.
-export const HOME_HERO_TITLE = "Vy jen ohřejete, hosté to pochválí."; // 28. 11. 2026 20:03 (Jarin přes Lucii); před tím "Hosté ji pochválí. Vy ji jen ohřejete." // 28. 11. 2026 večer (Lucie): podle toho, co kavárny chválí – hotové, jen ohřát, hosté říkají „máte to dobré“; dřív "Polévka a limonáda na menu. Bez vaření." // 28. 11. 2026 (Lucie + Jarin): nová úvodní stránka, nadpis s přínosem; dřív "Polévky a nápoje pro kavárny, bistra i domů" // 25. 11. 2026 (Lucie): ať zákazník domů hned vidí, že nakoupit může i on
+export const HOME_HERO_TITLE = "Hotové polévky a nápoje do kavárny i domů"; // 28. 11. 2026 20:03 (Jarin přes Lucii); před tím "Hosté ji pochválí. Vy ji jen ohřejete." // 28. 11. 2026 večer (Lucie): podle toho, co kavárny chválí – hotové, jen ohřát, hosté říkají „máte to dobré“; dřív "Polévka a limonáda na menu. Bez vaření." // 28. 11. 2026 (Lucie + Jarin): nová úvodní stránka, nadpis s přínosem; dřív "Polévky a nápoje pro kavárny, bistra i domů" // 25. 11. 2026 (Lucie): ať zákazník domů hned vidí, že nakoupit může i on
 // 22. 11. 2026 (Lucie): „Posíláme chlazeně“ — zásilky veze dopravce, dopravce se nejmenuje (Jarin)
-export const HOME_HERO_SUBTITLE = ["Hotové polévky, bylinkové sirupy a další nápoje z kohoutku.", "Posíláme chlazeně po celé ČR."] as const; // Lucie 28. 11.: sirupy se neohřívají, máme i jiné nápoje // 28. 11. 2026; dřív "Polévku stačí ohřát, sirup naředit."
+export const HOME_HERO_SUBTITLE = ["Polévku stačí ohřát.", "Z našich bylinných sirupů si připravíte limonádu i horký nápoj."] as const; // Lucie 28. 11.: sirupy se neohřívají, máme i jiné nápoje // 28. 11. 2026; dřív "Polévku stačí ohřát, sirup naředit."
 export const HOME_HERO_BUTTON = "Vybrat první beginu 3 l"; // 24. 11. 2026 (Lucie/ChatGPT): vedle je druhé tlačítko „Ochutnat 3 polévky“; dřív „Vybrat polévky a nápoje“ // dřív „Vybrat první balení“ — Jarin nepoznal, že vede k polévkám (Lucie 24. 11. 2026)
 export const HOME_HERO_PHONE = "Domluvit dodávky po telefonu";
 
 /** Věta pod červeným tlačítkem v úvodu (22. 11. 2026). */
+/** 28. 11. 2026 21:49 (Lucie): dvě tlačítka vedle sebe (na mobilu pod sebou) – kavárny i domů. */
+export const HOME_HERO_BUTTONS = [
+  { label: "Pro kavárny a bistra", href: "/pro-kavarny" },
+  { label: "Nakoupit domů", href: "/nakupuji-domu" },
+] as const;
 export const HOME_HERO_OFFER = "K první begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma.";
 /** 28. 11. 2026: drobný odkaz pod nabídkou místo druhého tlačítka */
 export const HOME_HERO_TASTE_LINK = "Nebo nejdřív ochutnat 3 polévky za 299 Kč";
@@ -123,9 +128,14 @@ export const HOME_WHY_TITLE = "Proč Beginu berou kavárny a bistra";
 /** Jen kavárny, které písemně souhlasily s uvedením (e-maily na info@ 28. 11. 2026). */
 export const HOME_VENUES: { name: string; city?: string }[] = [
   { name: "Café Kandík", city: "Hradištko" }, // souhlas 28. 11. 2026 (Ing. Markéta Bejkovská)
-  { name: "Cukrárna Kavárna Adélka", city: "Jílové u Prahy" }, // souhlas 28. 11. 2026 (T. S. Zeithaml), název podle jejich odpovědi
+  { name: "Cukrárna Kavárna Adélka", city: "Praha 11 – Háje" }, // souhlas 28. 11. 2026 (T. S. Zeithaml); Matúškova 831/1, Praha 11 – Háje (Google, dodací adresa z faktur; Jílové je jen fakturační)
   { name: "Kavárna Academia", city: "Praha 1" }, // souhlas 28. 11. 2026 (Milan Kašpárek), název podle jeho podpisu
+  { name: "Starý chřestýš", city: "Praha 6" }, // souhlas 28. 11. 2026 21:06 (Šimona Rybárová); Praha 6 – Baba potvrdila Lucie
 ];
+/** Úvodní stránka: nejvýše 4 podniky, úplný seznam je na Pro kavárny (#vsechny-podniky) – jeden zdroj HOME_VENUES. */
+export const HOME_VENUES_HOME_TITLE = "Kde už podávají Beginu";
+export const HOME_VENUES_HOME_MAX = 4;
+export const HOME_VENUES_ALL_LINK = { text: "Zobrazit všechny podniky", href: "/pro-kavarny#vsechny-podniky" } as const;
 export const HOME_VENUES_TITLE = "Kde Beginu nalévají";
 /** 28. 11. 2026 večer (Lucie): na úvodu žádné názvy kaváren, jen odkaz; kavárny a proč si Beginu chválí jsou na stránce Pro kavárny. */
 export const HOME_REFERENCES_LINK = { eyebrow: "Co nám říkají kavárny", quote: "„Hosté to chválí a vracejí se.“", text: "Proč si nás kavárny chválí", href: "/pro-kavarny#kavarny-chvali" } as const;
@@ -174,3 +184,14 @@ export function homeShopPrices(products: readonly PricedProduct[], setSlug: stri
     setKc: set?.priceKc ?? null,
   };
 }
+
+/**
+ * 28. 11. 2026 22:00 (Lucie): místo pro jedno Reels na úvodní stránce (nad „Jak funguje begina“).
+ * Dokud je src null, sekce se nezobrazuje. Video: public/eshop/video/<soubor>.mp4 (9 : 16), poster = první snímek .jpg.
+ */
+export const HOME_REEL: { src: string | null; poster: string | null; title: string; caption: string } = {
+  src: null,
+  poster: null,
+  title: "Begina v akci",
+  caption: "",
+};
