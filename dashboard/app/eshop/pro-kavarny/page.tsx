@@ -25,6 +25,7 @@ import {
   CAFE_OFFER, CAFE_FAQ, CAFE_FAQ_ALL, CAFE_FAQ_TITLE } from "@/lib/eshop/cafePage";
 import { splitLastSentence } from "@/lib/eshop/typography";
 import CafeForm from "./CafeForm";
+import CafeVideos from "@/components/eshop/CafeVideos";
 import { CAFE_PRAISE_POINTS, CAFE_PRAISE_TITLE, CAFE_PRAISE_VENUES_TITLE, HOME_VENUES } from "@/lib/eshop/homeContent";
 import CafeTastingForm from "@/components/eshop/CafeTastingForm";
 import CafeStartCards from "@/components/eshop/CafeStartCards";
@@ -76,6 +77,9 @@ export default async function Page() {
           )}
         </p>
       </header>
+
+      {/* 28. 11. 2026 (Lucie): Jak se Begina podává v kavárně – videa hned pod úvodem */}
+      <CafeVideos />
 
       {/* 24. 11. 2026 (Lucie/ChatGPT): tři karty hned pod úvodem */}
       <CafeStartCards soupPack={soupPackOffer} syrupSet={syrupSet} />
