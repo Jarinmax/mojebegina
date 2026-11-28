@@ -128,9 +128,9 @@ export const HOME_WHY_TITLE = "Proč Beginu berou kavárny a bistra";
 /** Jen kavárny, které písemně souhlasily s uvedením (e-maily na info@ 28. 11. 2026). */
 export const HOME_VENUES: { name: string; city?: string }[] = [
   { name: "Café Kandík", city: "Hradištko" }, // souhlas 28. 11. 2026 (Ing. Markéta Bejkovská)
-  { name: "Cukrárna Kavárna Adélka", city: "Jílové u Prahy" }, // souhlas 28. 11. 2026 (T. S. Zeithaml), název podle jejich odpovědi
+  { name: "Cukrárna Kavárna Adélka", city: "Praha 4" }, // souhlas 28. 11. 2026 (T. S. Zeithaml); místo = dodací adresa z faktur Matúškova 831/1, Praha 4 – Háje (Jílové je jen fakturační)
   { name: "Kavárna Academia", city: "Praha 1" }, // souhlas 28. 11. 2026 (Milan Kašpárek), název podle jeho podpisu
-  { name: "Starý chřestýš", city: "Praha 6" }, // souhlas 28. 11. 2026 21:06 (Šimona Rybárová), název podle našeho dotazu; místo podle CRM (Sídliště Baba, Dejvice)
+  { name: "Starý chřestýš", city: "Praha 6" }, // souhlas 28. 11. 2026 21:06 (Šimona Rybárová); Praha 6 – Baba potvrdila Lucie
 ];
 /** Úvodní stránka: nejvýše 4 podniky, úplný seznam je na Pro kavárny (#vsechny-podniky) – jeden zdroj HOME_VENUES. */
 export const HOME_VENUES_HOME_TITLE = "Kde už podávají Beginu";
