@@ -63,6 +63,9 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
   "logo/profilovka": [
     "profilovka-facebook-instagram.png"
   ],
+  "logo/reels": [
+    "svarak-deluxe-adventni-reel-hudba-life-is-beautiful.mp4"
+  ],
   "logo/vzor-beginy": [
     "begina-drzena-za-roh-kohoutek-uprostred.jpg",
     "begina-lezici-s-etiketou.jpg",

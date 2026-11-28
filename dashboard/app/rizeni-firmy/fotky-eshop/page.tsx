@@ -18,10 +18,14 @@ function PhotoGrid({ folder }: { folder: string }) {
         const name = fotkyDisplayName(file);
         return (
           <div key={file} className="bg-white border border-neutral-200 rounded-xl p-2 flex flex-col gap-2">
-            <a href={href} target="_blank" rel="noopener" className="block">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={href} alt={name} loading="lazy" className="w-full aspect-square object-contain rounded bg-white" />
-            </a>
+            {/\.mp4$/i.test(file) ? (
+              <video src={href} controls playsInline preload="metadata" className="w-full aspect-[9/16] object-contain rounded bg-black" />
+            ) : (
+              <a href={href} target="_blank" rel="noopener" className="block">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={href} alt={name} loading="lazy" className="w-full aspect-square object-contain rounded bg-white" />
+              </a>
+            )}
             <div className="flex items-center justify-between gap-2 px-1">
               <p className="text-sm font-medium text-begina-primary-900 truncate">{name}</p>
               <a href={href} download={file} className="text-sm font-medium text-begina-primary-900 hover:underline whitespace-nowrap">
