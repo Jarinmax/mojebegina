@@ -18,10 +18,16 @@ const FILTERS = [
   ["sezonni", "Sezónní"],
   ["obnovit", "Obnovit"],
   ["ukonceno", "Ukončeno / pozastaveno"],
+  ["archiv", "Starší než rok"],
 ] as const;
 type Filter = (typeof FILTERS)[number][0];
 
+// Kdo nenakoupil přes rok a nemá ruční stav, je v „Starší než rok“ (staré zakázky, weby…).
+const isArchive = (r: CafeRow) => r.status === "auto" && r.daysSinceLast > 365;
+
 function matches(r: CafeRow, f: Filter): boolean {
+  if (f === "archiv") return isArchive(r);
+  if (isArchive(r)) return false;
   switch (f) {
     case "aktivni": return r.state === "active";
     case "objednat": return r.shouldOrder;
