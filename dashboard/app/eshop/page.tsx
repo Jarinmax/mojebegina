@@ -110,13 +110,10 @@ export default async function EshopPage() {
             <video
               src={HOME_REEL.src}
               poster={HOME_REEL.poster ?? undefined}
-              className="w-full max-w-[22rem] aspect-[9/16] rounded-2xl bg-[#F0EADF] object-cover"
-              autoPlay
-              muted
-              loop
+              className="w-full max-w-[20rem] aspect-[9/16] rounded-2xl bg-black object-contain"
               playsInline
               controls
-              preload="metadata"
+              preload="none"
             />
             {HOME_REEL.caption && <p className="mt-3 max-w-[22rem] text-center text-base text-neutral-700">{HOME_REEL.caption}</p>}
           </section>
