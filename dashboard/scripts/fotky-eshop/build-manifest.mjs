@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const base = join(root, "public", "fotky-eshop");
-const ALLOWED = /\.(png|jpe?g|webp)$/i;
+const ALLOWED = /\.(png|jpe?g|webp|mp4)$/i;
 
 export function scan() {
   const out = {};
