@@ -190,8 +190,8 @@ export function homeShopPrices(products: readonly PricedProduct[], setSlug: stri
  * Dokud je src null, sekce se nezobrazuje. Video: public/eshop/video/<soubor>.mp4 (9 : 16), poster = první snímek .jpg.
  */
 export const HOME_REEL: { src: string | null; poster: string | null; title: string; caption: string } = {
-  src: null,
-  poster: null,
-  title: "Begina v akci",
-  caption: "",
+  src: "/eshop/video/reel-z-lednice.mp4", // stejné video jako na Pro kavárny (Lucie 28. 11. 22:30)
+  poster: "/eshop/video/reel-z-lednice-nahled.jpg",
+  title: "Dýňová polévka z lednice na stůl",
+  caption: "Natočíte jednu porci, ohřejete ji párou z kávovaru a nalijete do misky.",
 };
