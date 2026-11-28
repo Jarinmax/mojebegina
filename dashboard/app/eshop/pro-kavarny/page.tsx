@@ -66,21 +66,24 @@ export default async function Page() {
   const categories = CAFE_CATEGORY_SLUGS.flatMap((slug) => HOME_CATEGORIES.filter((c) => c.slug === slug && present.has(slug)));
   return (
     <article className="max-w-5xl mx-auto px-4 pt-5 pb-8 sm:pt-6 sm:pb-12 flex flex-col gap-10 sm:gap-14 text-[#2A2622]">
-      {/* 28. 11. 2026 22:41 (Lucie: „text neuspořádaný“): nadpis + tři krátké body v jedné řadě místo tří různě dlouhých vět */}
-      <header className="text-center max-w-4xl mx-auto -mb-4 sm:-mb-8">
-        <h1 className="font-serif text-2xl sm:text-[1.75rem] leading-tight">{CAFE_TITLE}</h1>
-        <ul className="mt-2 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm sm:text-base text-neutral-700">
-          {CAFE_HEADER_POINTS.map((point) => (
-            <li key={point} className="inline-flex items-center gap-1.5">
-              <span className="text-[#5E6B34] font-semibold" aria-hidden="true">✓</span>
-              {point}
-            </li>
-          ))}
-        </ul>
-      </header>
+
 
       {/* 28. 11. 2026 22:33 (Lucie): video + karty (první begina, ochutnávky) vedle sebe, vše na první obrazovce */}
-      <CafeVideos>
+      <CafeVideos
+        intro={
+          <header className="text-center md:text-left">
+            <h1 className="font-serif text-2xl sm:text-[1.75rem] leading-tight">{CAFE_TITLE}</h1>
+            <ul className="mt-2 flex flex-col gap-1 text-sm sm:text-base text-neutral-700 items-center md:items-start">
+              {CAFE_HEADER_POINTS.map((point) => (
+                <li key={point} className="inline-flex items-center gap-1.5">
+                  <span className="text-[#5E6B34] font-semibold" aria-hidden="true">✓</span>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </header>
+        }
+      >
         <CafeStartCards soupPack={soupPackOffer} syrupSet={syrupSet} compact className="" />
       </CafeVideos>
 
