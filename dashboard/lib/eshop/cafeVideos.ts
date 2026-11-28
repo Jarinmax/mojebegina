@@ -2,7 +2,7 @@
 // Další krátká videa se přidají jen dalším záznamem do CAFE_VIDEOS (soubor do public/eshop/video/).
 // Zatím pracovní verze bez hudby – finální video s hudbou dodá Lucie před zveřejněním.
 
-export const CAFE_VIDEOS_TITLE = "Jak se Begina podává v kavárně";
+export const CAFE_VIDEOS_TITLE = "Jak se polévka z beginy podává v kavárně"; // Lucie 28. 11. 22:33 (dřív „Jak se Begina podává v kavárně“)
 
 export type CafeVideo = {
   title: string;
