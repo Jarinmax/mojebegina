@@ -13,19 +13,22 @@ import {
   CAFE_ALCOHOL_NOTE,
   CAFE_ALCOHOL_SLUG,
   CAFE_COMING_SOON,
-  CAFE_DELIVERY_LINE,
   CAFE_CATEGORY_SLUGS,
   CAFE_DESCRIPTION,
   CAFE_PATH,
   CAFE_PRICE_NOTE,
   CAFE_STEPS,
-  CAFE_SUBTITLE,
   CAFE_TITLE,
   VAT_NOTE,
   CAFE_OFFER, CAFE_FAQ, CAFE_FAQ_ALL, CAFE_FAQ_TITLE } from "@/lib/eshop/cafePage";
-import { splitLastSentence } from "@/lib/eshop/typography";
 import CafeForm from "./CafeForm";
 import CafeVideos from "@/components/eshop/CafeVideos";
+
+const CAFE_HEADER_POINTS = [
+  "Chlazeně po celé ČR",
+  "Natočíte jen objednanou porci",
+  "Po otevření: polévky a čaje 14 dní, sirupy 3 měsíce",
+] as const;
 import { CAFE_PRAISE_POINTS, CAFE_PRAISE_TITLE, CAFE_PRAISE_VENUES_TITLE, HOME_VENUES } from "@/lib/eshop/homeContent";
 import CafeTastingForm from "@/components/eshop/CafeTastingForm";
 import CafeStartCards from "@/components/eshop/CafeStartCards";
@@ -49,7 +52,6 @@ export default async function Page() {
   // kategorie bez jediného výrobku (zatím zmrzliny) se ukáže jako „Připravujeme“ a nikam neodkazuje
   const stocked = new Set((catalog?.products ?? []).map((p) => p.category));
   // druhá věta podnadpisu na počítači celá na nový řádek (Lucie 18. 11. 2026)
-  const [subtitleHead, subtitleLast] = splitLastSentence(CAFE_SUBTITLE);
   // balení ochutnávky, která jsou v katalogu (produkt je v katalogu jen po spuštění / v náhledu)
   const tastingSkus = (catalog?.products.find(isCafeTasting)?.variants ?? []).map((variant) => variant.sku).filter(isCafeTastingSku);
   // beginy, ke kterým jdou vzorky zdarma (polévky, sirupy, koktejly 3 l)
@@ -64,18 +66,17 @@ export default async function Page() {
   const categories = CAFE_CATEGORY_SLUGS.flatMap((slug) => HOME_CATEGORIES.filter((c) => c.slug === slug && present.has(slug)));
   return (
     <article className="max-w-5xl mx-auto px-4 pt-5 pb-8 sm:pt-6 sm:pb-12 flex flex-col gap-10 sm:gap-14 text-[#2A2622]">
-      <header className="text-center max-w-3xl mx-auto -mb-4 sm:-mb-8">
+      {/* 28. 11. 2026 22:41 (Lucie: „text neuspořádaný“): nadpis + tři krátké body v jedné řadě místo tří různě dlouhých vět */}
+      <header className="text-center max-w-4xl mx-auto -mb-4 sm:-mb-8">
         <h1 className="font-serif text-2xl sm:text-[1.75rem] leading-tight">{CAFE_TITLE}</h1>
-        <p className="mt-1.5 text-sm sm:text-base leading-snug font-medium text-[#4A5527]">{CAFE_DELIVERY_LINE}</p>
-        <p className="mt-1 text-sm sm:text-base leading-snug text-neutral-700">
-          {subtitleHead}
-          {subtitleLast && (
-            <>
-              {" "}
-              <span className="sm:block">{subtitleLast}</span>
-            </>
-          )}
-        </p>
+        <ul className="mt-2 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm sm:text-base text-neutral-700">
+          {CAFE_HEADER_POINTS.map((point) => (
+            <li key={point} className="inline-flex items-center gap-1.5">
+              <span className="text-[#5E6B34] font-semibold" aria-hidden="true">✓</span>
+              {point}
+            </li>
+          ))}
+        </ul>
       </header>
 
       {/* 28. 11. 2026 22:33 (Lucie): video + karty (první begina, ochutnávky) vedle sebe, vše na první obrazovce */}
