@@ -23,7 +23,7 @@ export function homePriceCards(soup: { portions: number; perPortionKc: number },
 export default function HomePriceCards({ cards, setSlug, setPriceKc = 349, showShop = true }: { cards: readonly PriceCard[]; setSlug: string; setPriceKc?: number; /** 28. 11. 2026: na úvodu vypnuto – cestu „Domů“ nabízí dlaždice pod úvodem */ showShop?: boolean }) {
   return (
     <section className="max-w-6xl mx-auto px-4 pt-8 sm:pt-10" aria-labelledby="ceny-porci">
-      <h2 id="ceny-porci" className="font-serif text-[1.75rem] sm:text-[2.25rem] leading-tight text-[#2A2622]">
+      <h2 id="ceny-porci" className="font-serif text-[1.75rem] sm:text-[2.25rem] leading-tight text-[#2A2622] text-center">
         {HOME_PRICES_TITLE}
       </h2>
       <ul className="mt-4 sm:mt-5 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
@@ -31,11 +31,11 @@ export default function HomePriceCards({ cards, setSlug, setPriceKc = 349, showS
           <li key={card.href}>
             <ShopLink
               href={card.href}
-              className="group block h-full rounded-2xl bg-[#E3EBD3] hover:bg-[#D8E3C4] transition-colors px-5 py-3.5 sm:px-6 sm:py-4"
+              className="group block h-full rounded-2xl bg-[#DCF1EE] hover:bg-[#CDEAE6] transition-colors px-5 py-3.5 sm:px-6 sm:py-4"
             >
               <span className="flex items-start justify-between gap-3">
                 <span className="text-base font-medium text-[#2A2622]">{card.label}</span>
-                <ArrowRight className="w-5 h-5 shrink-0 text-[#4A5527] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <ArrowRight className="w-5 h-5 shrink-0 text-[#2E7F82] transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </span>
               <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
                 <span className="font-serif text-[2.1rem] sm:text-[2.5rem] leading-none text-[#2A2622] whitespace-nowrap">{card.price}</span>

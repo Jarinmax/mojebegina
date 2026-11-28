@@ -71,10 +71,10 @@ export default async function EshopPage() {
       <div className="max-w-6xl mx-auto px-4 pt-10 pb-12 sm:pt-14 sm:pb-14 flex flex-col gap-10 sm:gap-14">
         {/* Novinka: ochutnávkový set sirupů (17. 11. 2026) — jen za úvodní cenu */}
         {tastingSet?.tastingCampaign && (
-          <ShopLink href={`/produkt/${SET_SLUG}`} className="flex items-center gap-3 rounded-2xl border border-[#E2B672] bg-[#FBF0DC] px-4 py-3.5 text-[15px] leading-snug text-[#2A2622] hover:bg-[#F7E6C6]">
-            <span className="shrink-0 rounded-full bg-[#B5762A] text-white px-2.5 py-0.5 text-xs font-semibold">Novinka</span>
+          <ShopLink href={`/produkt/${SET_SLUG}`} className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-2xl bg-[#B5762A] hover:bg-[#9E6522] transition-colors px-5 py-4 text-center text-base sm:text-lg font-semibold leading-snug text-white">
+            <span className="shrink-0 rounded-full bg-white text-[#9E6522] px-3 py-0.5 text-xs sm:text-sm font-bold uppercase tracking-wide">Novinka</span>
             <span>{SET_HOME_BANNER}</span>
-            <span className="ml-auto text-xl" aria-hidden="true">›</span>
+            <span className="text-xl" aria-hidden="true">→</span>
           </ShopLink>
         )}
 

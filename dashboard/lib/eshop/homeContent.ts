@@ -128,7 +128,7 @@ export const HOME_WHY_TITLE = "Proč Beginu berou kavárny a bistra";
 /** Jen kavárny, které písemně souhlasily s uvedením (e-maily na info@ 28. 11. 2026). */
 export const HOME_VENUES: { name: string; city?: string }[] = [
   { name: "Café Kandík", city: "Hradištko" }, // souhlas 28. 11. 2026 (Ing. Markéta Bejkovská)
-  { name: "Cukrárna Kavárna Adélka", city: "Praha 11 – Háje" }, // souhlas 28. 11. 2026 (T. S. Zeithaml); Matúškova 831/1, Praha 11 – Háje (Google, dodací adresa z faktur; Jílové je jen fakturační)
+  { name: "Cukrárna Kavárna Adélka", city: "Praha 11" }, // souhlas 28. 11. 2026 (T. S. Zeithaml); Matúškova 831/1, Praha 11 – Háje (Google, dodací adresa z faktur; Jílové je jen fakturační)
   { name: "Kavárna Academia", city: "Praha 1" }, // souhlas 28. 11. 2026 (Milan Kašpárek), název podle jeho podpisu
   { name: "Starý chřestýš", city: "Praha 6" }, // souhlas 28. 11. 2026 21:06 (Šimona Rybárová); Praha 6 – Baba potvrdila Lucie
 ];
