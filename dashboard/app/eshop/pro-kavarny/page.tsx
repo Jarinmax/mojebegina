@@ -109,7 +109,7 @@ export default async function Page() {
         </ul>
         {HOME_VENUES.length > 0 && (
           <>
-            <h3 className="mt-6 text-sm uppercase tracking-[0.12em] text-neutral-600">{CAFE_PRAISE_VENUES_TITLE}</h3>
+            <h3 id="vsechny-podniky" className="mt-6 scroll-mt-24 text-sm uppercase tracking-[0.12em] text-neutral-600">{CAFE_PRAISE_VENUES_TITLE}</h3>
             <ul className="mt-2 flex flex-col gap-1 text-base text-[#2A2622]">
               {HOME_VENUES.map((v) => (
                 <li key={v.name}>{v.name}{v.city ? ` – ${v.city}` : ""}</li>

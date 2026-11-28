@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import ShopLink from "./ShopLink";
-import { HOME_HERO_BOX_NOTE, HOME_HERO_BUTTON, HOME_HERO_OFFER, HOME_HERO_TASTE_LINK, HOME_HERO_SUBTITLE, HOME_HERO_TITLE } from "@/lib/eshop/homeContent";
+import { HOME_HERO_BOX_NOTE, HOME_HERO_BUTTONS, HOME_HERO_SUBTITLE, HOME_HERO_TITLE } from "@/lib/eshop/homeContent";
 
 // Úvod e-shopu podle návrhu z 8. 11. 2026: krémový podklad, olivové
 // detaily, výrazné červené hlavní tlačítko. Fotografie od 11. 11. 2026
@@ -47,8 +47,8 @@ export const HERO_PHOTO = {
 
 /** Odkazy z úvodu. */
 export const HERO_LINKS = {
-  firstPack: "/pro-kavarny#vyber-beginy",
-  tasteSoups: "/produkt/ochutnavka-polevek-3x450",
+  cafes: HOME_HERO_BUTTONS[0].href,
+  home: HOME_HERO_BUTTONS[1].href,
 };
 
 export type HeroPortion = { count: number; portions: number; totalKc: number; perPortionKc: number };
@@ -74,7 +74,7 @@ export default function HomeHero() {
           />
           {/* 28. 11. 2026 (Lucie): i na mobilu nadpis přímo na fotce – vlevo dole přes jemný tmavý přechod (miska je vpravo) */}
           <div aria-hidden="true" className="lg:hidden absolute inset-x-0 top-0 aspect-[1672/941] flex items-end bg-gradient-to-t from-[rgba(40,28,16,0.72)] via-[rgba(40,28,16,0.25)] via-55% to-transparent">
-            <p className="w-[58%] px-4 pb-4 font-serif text-[1.45rem] min-[380px]:text-[1.6rem] sm:text-[2.4rem] leading-[1.08] tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
+            <p className="w-[64%] px-4 pb-3.5 font-serif text-[1.3rem] min-[380px]:text-[1.4rem] sm:text-[2.3rem] leading-[1.08] tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
               {HOME_HERO_TITLE}
             </p>
           </div>
@@ -85,18 +85,19 @@ export default function HomeHero() {
               {HOME_HERO_TITLE}
             </h1>
             <p className="lg:mt-3 text-lg sm:text-xl leading-snug text-[#2A2622] lg:text-white lg:max-w-[34rem]">{HOME_HERO_SUBTITLE.join(" ")}</p>
-            <ShopLink
-              href={HERO_LINKS.firstPack}
-              className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-[#A51C1C] hover:bg-[#8A1616] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A51C1C] transition-colors px-7 py-3.5 text-lg font-semibold text-white w-full sm:w-auto"
-            >
-              {HOME_HERO_BUTTON}
-              <ArrowRight className="w-5 h-5" aria-hidden="true" />
-            </ShopLink>
-            <p className="mt-3 text-base leading-snug text-neutral-700 lg:text-white/95">{HOME_HERO_OFFER}</p>
-            <ShopLink href={HERO_LINKS.tasteSoups} className="mt-1.5 inline-flex items-center gap-1.5 text-base font-medium text-[#4A5527] lg:text-white underline underline-offset-4">
-              {HOME_HERO_TASTE_LINK}
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </ShopLink>
+            {/* 28. 11. 2026 21:49 (Lucie): dvě rovnocenná tlačítka – kavárny i domů; na mobilu pod sebou */}
+            <div className="mt-5 flex flex-col sm:flex-row gap-3">
+              {HOME_HERO_BUTTONS.map((b, i) => (
+                <ShopLink
+                  key={b.href}
+                  href={b.href}
+                  className={`inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-lg font-semibold transition-colors w-full sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${i === 0 ? "bg-[#A51C1C] hover:bg-[#8A1616] text-white focus-visible:outline-[#A51C1C]" : "bg-white text-[#4A5527] border-2 border-[#4A5527] hover:bg-[#F4EEE2] lg:border-white focus-visible:outline-[#4A5527]"}`}
+                >
+                  {b.label}
+                  <ArrowRight className="w-5 h-5" aria-hidden="true" />
+                </ShopLink>
+              ))}
+            </div>
           </div>
         </div>
         {/* 28. 11. 2026 (Jarin + Lucie): na fotce je krabice, kterou k begině nedodáváme → popisek hned pod fotkou */}

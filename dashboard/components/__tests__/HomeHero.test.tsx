@@ -21,14 +21,14 @@ describe("úvod e-shopu", () => {
     render(<HomeHero />);
     const text = (s: string | null) => (s ?? "").replace(/\u00a0/g, " ");
     const h1 = screen.getByRole("heading", { level: 1 });
-    expect(text(h1.textContent)).toBe("Vy jen ohřejete, hosté to pochválí.");
+    expect(text(h1.textContent)).toBe("Hotové polévky a nápoje do kavárny i domů");
     const body = text(document.body.textContent);
-    expect(body).toContain("Hotové polévky, bylinkové sirupy a další nápoje z kohoutku. Posíláme chlazeně po celé ČR.");
-    expect(body).toContain("K první begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma.");
-    expect(screen.getByRole("link", { name: /Vybrat první beginu 3 l/ }).getAttribute("href")).toBe("/eshop/pro-kavarny#vyber-beginy");
-    expect(screen.getByRole("link", { name: /Nebo nejdřív ochutnat 3 polévky za 299 Kč/ }).getAttribute("href")).toBe("/eshop/produkt/ochutnavka-polevek-3x450");
-    // jen jedno tlačítko a jeden drobný odkaz
+    expect(body).toContain("Polévku stačí ohřát. Z našich bylinných sirupů si připravíte limonádu i horký nápoj.");
+    expect(screen.getByRole("link", { name: /Pro kavárny a bistra/ }).getAttribute("href")).toBe("/eshop/pro-kavarny");
+    expect(screen.getByRole("link", { name: /Nakoupit domů/ }).getAttribute("href")).toBe("/eshop/nakupuji-domu");
+    // dvě tlačítka, nic dalšího
     expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(body).not.toMatch(/Bez vaření|hosté to pochválí/);
     // 28. 11. 2026: krabice na fotce → popisek pod fotkou
     expect(body).toContain("Krabici k begině si můžete přikoupit v košíku za 19 Kč. Sirupy posíláme v krabici vždy.");
     expect(body).not.toMatch(/poctiv|bag-in-box|dovážíme/i);

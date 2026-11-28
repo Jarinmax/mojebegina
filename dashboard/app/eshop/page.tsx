@@ -21,7 +21,10 @@ import {
   HOME_BESTSELLERS,
   HOME_BESTSELLER_PHOTOS,
   HOME_STEPS,
-  HOME_REFERENCES_LINK,
+  HOME_VENUES,
+  HOME_VENUES_ALL_LINK,
+  HOME_VENUES_HOME_MAX,
+  HOME_VENUES_HOME_TITLE,
   homeDoorHomeText,
 } from "@/lib/eshop/homeContent";
 
@@ -63,21 +66,27 @@ export default async function EshopPage() {
       <HomeHero />
       <HomeDoors homeText={tastingSet?.variants[0] ? homeDoorHomeText(tastingSet.variants[0].priceKc, tastingSet.tastingCampaign !== undefined) : undefined} />
       {/* 28. 11. 2026 večer (Lucie): místo názvů kaváren jen odkaz na Pro kavárny – proč si Beginu chválí */}
-      {/* 28. 11. 2026 20:04 (Lucie): odkaz byl nevýrazný → výrazný pruh s tím, co kavárny říkají */}
-      <section className="max-w-6xl mx-auto px-4 pt-6 sm:pt-8">
-        <ShopLink href={HOME_REFERENCES_LINK.href} className="group flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 rounded-2xl bg-[#4A5527] hover:bg-[#3F4921] transition-colors px-5 py-5 sm:px-8 sm:py-6 text-white">
-          <span className="flex-1">
-            <span className="block text-xs sm:text-sm uppercase tracking-[0.15em] text-white/80">{HOME_REFERENCES_LINK.eyebrow}</span>
-            <span className="mt-1 block font-serif text-2xl sm:text-3xl leading-tight">{HOME_REFERENCES_LINK.quote}</span>
-          </span>
-          <span className="self-start sm:self-center inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-base font-semibold text-[#4A5527] group-hover:bg-[#FAF6EF]">
-            {HOME_REFERENCES_LINK.text}
-            <span aria-hidden="true">→</span>
-          </span>
-        </ShopLink>
-      </section>
       <div className="pt-8 sm:pt-10"><CategoryIconStrip id={STRIP_ID} categories={availableHomeCategories(categories.map((c) => c.slug))} upcoming={categories.map((c) => c.slug).filter((slug) => !products.some((product) => product.category === slug))} /></div>
       <HomePriceCards cards={homePriceCards(soupPortionRows([3])[0], syrupDrinkRows([3])[0])} setSlug={SET_SLUG} setPriceKc={tastingSet?.variants[0]?.priceKc ?? 349} showShop={false} />
+      {/* 28. 11. 2026 21:49 (Lucie): pod cenami porcí krátký přehled podniků (nejvýše 4); úplný seznam na Pro kavárny ze stejného HOME_VENUES */}
+      {HOME_VENUES.length > 0 && (
+        <section className="max-w-6xl mx-auto px-4 pt-8 sm:pt-10" aria-labelledby="kde-podavaji">
+          <h2 id="kde-podavaji" className="font-serif text-2xl sm:text-3xl text-center text-[#2A2622] mb-4">{HOME_VENUES_HOME_TITLE}</h2>
+          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {HOME_VENUES.slice(0, HOME_VENUES_HOME_MAX).map((v) => (
+              <li key={v.name} className="rounded-xl bg-[#F0EADF] px-3 py-3 text-center">
+                <span className="block font-serif text-lg leading-tight text-[#2A2622]">{v.name}</span>
+                {v.city && <span className="mt-0.5 block text-sm text-neutral-600">{v.city}</span>}
+              </li>
+            ))}
+          </ul>
+          {HOME_VENUES.length > HOME_VENUES_HOME_MAX && (
+            <p className="mt-3 text-center">
+              <ShopLink href={HOME_VENUES_ALL_LINK.href} className="text-base font-medium text-[#4A5527] underline underline-offset-4">{HOME_VENUES_ALL_LINK.text}</ShopLink>
+            </p>
+          )}
+        </section>
+      )}
       <div className="max-w-6xl mx-auto px-4 pt-10 pb-12 sm:pt-14 sm:pb-14 flex flex-col gap-10 sm:gap-14">
         {/* Novinka: ochutnávkový set sirupů (17. 11. 2026) — jen za úvodní cenu */}
         {tastingSet?.tastingCampaign && (
