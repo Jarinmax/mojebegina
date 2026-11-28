@@ -3,6 +3,7 @@ import { DateTime } from "luxon";
 import { getCockpitCounts, listLeads, listCustomers, listFreshLeads, getHeardFromSummary } from "@/lib/data/leads";
 import { HEARD_FROM_SHORT, isHeardFrom } from "@/lib/data/heardFrom";
 import { getAuthContext } from "@/lib/data/authContext";
+import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { canViewJardaRewards } from "@/lib/data/jardaRewards";
 import { isDailyCallCurator, isDailyCallWorker } from "@/lib/data/dailyCallsAuth";
 import MetaImportButton from "./MetaImportButton";
@@ -149,6 +150,15 @@ export default async function ObchodPage(props: PageProps<"/rizeni-firmy/obchod"
           </Link>
         ))}
       </div>
+
+      {ctx && isInvoiceIssuer(ctx) && (
+        <Link
+          href="/rizeni-firmy/obchod/kavarny"
+          className="block bg-white border border-begina-primary-200 rounded-xl p-4 mt-3 text-sm font-medium text-begina-primary-900"
+        >
+          Přehled kaváren – nákupy, zisk, kdo by měl objednat →
+        </Link>
+      )}
 
       {showDailyCallsLink && (
         <Link

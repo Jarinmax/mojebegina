@@ -8,6 +8,7 @@
 import { sql } from "drizzle-orm";
 import {
   pgTable,
+  smallint,
   uuid,
   text,
   integer,
@@ -2732,3 +2733,14 @@ export const posDayCloses = pgTable("pos_day_closes", {
   closedByName: text("closed_by_name"),
   closedAt: timestamp("closed_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [unique("pos_day_closes_date").on(table.businessDate)]);
+
+/** Přehled kaváren — ruční stav firemního zákazníka podle IČO (Jarin + Lucie 28. 11. 2026). */
+export const b2bCustomerStatus = pgTable("b2b_customer_status", {
+  ico: text("ico").primaryKey(),
+  status: text("status").notNull().default("auto"),
+  seasonFrom: smallint("season_from"),
+  seasonTo: smallint("season_to"),
+  note: text("note"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedByName: text("updated_by_name"),
+});
