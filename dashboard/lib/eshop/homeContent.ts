@@ -51,7 +51,7 @@ export const HOME_HERO_POINTS = ["Po otevření vydrží polévky a čaje 14 dn�
 // (hlavně ze stránky Pro kavárny a bistra), nic nového.
 export const HOME_HERO_TITLE = "Hotové polévky a nápoje do kavárny i domů"; // 28. 11. 2026 20:03 (Jarin přes Lucii); před tím "Hosté ji pochválí. Vy ji jen ohřejete." // 28. 11. 2026 večer (Lucie): podle toho, co kavárny chválí – hotové, jen ohřát, hosté říkají „máte to dobré“; dřív "Polévka a limonáda na menu. Bez vaření." // 28. 11. 2026 (Lucie + Jarin): nová úvodní stránka, nadpis s přínosem; dřív "Polévky a nápoje pro kavárny, bistra i domů" // 25. 11. 2026 (Lucie): ať zákazník domů hned vidí, že nakoupit může i on
 // 22. 11. 2026 (Lucie): „Posíláme chlazeně“ — zásilky veze dopravce, dopravce se nejmenuje (Jarin)
-export const HOME_HERO_SUBTITLE = ["Polévku stačí ohřát.", "Z našich bylinných sirupů si připravíte limonádu i horký nápoj."] as const; // Lucie 28. 11.: sirupy se neohřívají, máme i jiné nápoje // 28. 11. 2026; dřív "Polévku stačí ohřát, sirup naředit."
+export const HOME_HERO_SUBTITLE = ["Polévku stačí ohřát.", "Z našich bylinkových sirupů si připravíte limonádu i horký nápoj."] as const; // Lucie 28. 11.: sirupy se neohřívají, máme i jiné nápoje // 28. 11. 2026; dřív "Polévku stačí ohřát, sirup naředit."
 export const HOME_HERO_BUTTON = "Vybrat první beginu 3 l"; // 24. 11. 2026 (Lucie/ChatGPT): vedle je druhé tlačítko „Ochutnat 3 polévky“; dřív „Vybrat polévky a nápoje“ // dřív „Vybrat první balení“ — Jarin nepoznal, že vede k polévkám (Lucie 24. 11. 2026)
 export const HOME_HERO_PHONE = "Domluvit dodávky po telefonu";
 
