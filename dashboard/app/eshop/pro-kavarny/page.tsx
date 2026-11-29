@@ -75,8 +75,9 @@ export default async function Page() {
             <h1 className="font-serif text-2xl sm:text-[1.75rem] leading-tight">{CAFE_TITLE}</h1>
             <ul className="mt-2 flex flex-col gap-1 text-sm sm:text-base text-neutral-700 items-center md:items-end">
               {CAFE_HEADER_POINTS.map((point) => (
-                <li key={point} className="inline-flex items-center gap-1.5">
-                  <span className="text-[#5E6B34] font-semibold" aria-hidden="true">✓</span>
+                <li key={point} className="block">
+                  {/* fajfka jako součást textu – při zalomení zůstane u prvního slova (Lucie 29. 11.) */}
+                  <span className="text-[#5E6B34] font-semibold mr-1.5" aria-hidden="true">✓</span>
                   {point}
                 </li>
               ))}
