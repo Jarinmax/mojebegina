@@ -1,17 +1,18 @@
 import ShopLink from "./ShopLink";
-import { HOME_VENUES, HOME_VENUES_ALL_LINK, HOME_VENUES_HOME_MAX, HOME_VENUES_HOME_TITLE } from "@/lib/eshop/homeContent";
+import { HOME_VENUES, HOME_VENUES_ALL_LINK, HOME_VENUES_HOME_MAX, HOME_VENUES_HOME_TITLE, HOME_VENUES_NOTE, HOME_VENUES_SERVES_PREFIX } from "@/lib/eshop/homeContent";
 
 // 28. 11. 2026 (Lucie): „Kde už podávají Beginu“. Do 4 podniků pevné dlaždice (počítač v řadě, mobil po dvou).
 // Od 5 podniků se dlaždice plynule a pořád posouvají (karusel), aby se vystřídaly všechny názvy;
 // při najetí myší se zastaví, kdo má v systému vypnuté animace, vidí je v řádku k posunutí prstem.
 // Pod tím odkaz na úplný seznam na Pro kavárny.
-type Venue = { name: string; city?: string };
+type Venue = { name: string; city?: string; serves?: string };
 
 function Tile({ v, className = "" }: { v: Venue; className?: string }) {
   return (
     <li className={`rounded-xl bg-white border border-[#E3D9C9] px-3 py-3 text-center ${className}`}>
       <span className="block font-serif text-lg leading-tight text-[#2A2622]">{v.name}</span>
       {v.city && <span className="mt-0.5 block text-sm text-neutral-600">{v.city}</span>}
+      {v.serves && <span className="mt-1.5 block text-sm font-semibold leading-snug text-[#2E7F82]">{HOME_VENUES_SERVES_PREFIX} {v.serves}</span>}
     </li>
   );
 }
@@ -43,6 +44,7 @@ export default function HomeVenues({ venues = HOME_VENUES }: { venues?: Venue[] 
               <li key={`kopie-${v.name}`} aria-hidden="true" className="w-[11rem] sm:w-[14rem] shrink-0 rounded-xl bg-white border border-[#E3D9C9] px-3 py-3 text-center">
                 <span className="block font-serif text-lg leading-tight text-[#2A2622]">{v.name}</span>
                 {v.city && <span className="mt-0.5 block text-sm text-neutral-600">{v.city}</span>}
+                {v.serves && <span className="mt-1.5 block text-sm font-semibold leading-snug text-[#2E7F82]">{HOME_VENUES_SERVES_PREFIX} {v.serves}</span>}
               </li>
             ))}
           </ul>
@@ -52,6 +54,7 @@ export default function HomeVenues({ venues = HOME_VENUES }: { venues?: Venue[] 
           {venues.map((v) => <Tile key={v.name} v={v} />)}
         </ul>
       )}
+      <p className="mt-2 text-center text-sm text-neutral-500">{HOME_VENUES_NOTE}</p>
       {carousel && (
         <p className="mt-3 text-center">
           <ShopLink href={HOME_VENUES_ALL_LINK.href} className="text-base font-medium text-[#4A5527] underline underline-offset-4">{HOME_VENUES_ALL_LINK.text}</ShopLink>

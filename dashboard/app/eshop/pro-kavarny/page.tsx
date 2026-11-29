@@ -71,9 +71,9 @@ export default async function Page() {
       {/* 28. 11. 2026 22:33 (Lucie): video + karty (první begina, ochutnávky) vedle sebe, vše na první obrazovce */}
       <CafeVideos
         intro={
-          <header className="text-center md:text-left">
+          <header className="text-center md:text-right">
             <h1 className="font-serif text-2xl sm:text-[1.75rem] leading-tight">{CAFE_TITLE}</h1>
-            <ul className="mt-2 flex flex-col gap-1 text-sm sm:text-base text-neutral-700 items-center md:items-start">
+            <ul className="mt-2 flex flex-col gap-1 text-sm sm:text-base text-neutral-700 items-center md:items-end">
               {CAFE_HEADER_POINTS.map((point) => (
                 <li key={point} className="inline-flex items-center gap-1.5">
                   <span className="text-[#5E6B34] font-semibold" aria-hidden="true">✓</span>
@@ -119,7 +119,7 @@ export default async function Page() {
             <h3 id="vsechny-podniky" className="mt-6 scroll-mt-24 text-sm uppercase tracking-[0.12em] text-neutral-600">{CAFE_PRAISE_VENUES_TITLE}</h3>
             <ul className="mt-2 flex flex-col gap-1 text-base text-[#2A2622]">
               {HOME_VENUES.map((v) => (
-                <li key={v.name}>{v.name}{v.city ? ` – ${v.city}` : ""}</li>
+                <li key={v.name}>{v.name}{v.city ? ` – ${v.city}` : ""}{v.serves ? <span className="text-neutral-600"> · ochutnáte {v.serves}</span> : null}</li>
               ))}
             </ul>
           </>
