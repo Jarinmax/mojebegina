@@ -1,10 +1,10 @@
 import Link from "next/link";
 
-// Rozcestník Řízení firmy. 29. 11. 2026 (Lucie, audit TOP 5, bod 5): místo
-// 25 malých odkazů 6 velkých dlaždic (Obchod, Objednávky, Výroba, Sklad,
-// Finance, Bistro) s pododkazy uvnitř a malý řádek „Další“. Žádný odkaz
-// nezmizel, jen je seskupený. Oprávnění se tu NEROZHODUJÍ — stránka předává
-// hotové příznaky, skutečné vynucení je na cílových stránkách a v datové vrstvě.
+// Rozcestník Řízení firmy (17. 11. 2026, přání Lucie): všechny oddíly nahoře
+// ve skupinách, aby se nemuselo scrollovat a hledat dole. Jen odkazy —
+// oprávnění se tu NEROZHODUJÍ, stránka předává hotové příznaky (stejné jako
+// dřív u jednotlivých karet) a skutečné vynucení zůstává na cílových
+// stránkách a v datové vrstvě.
 export type SectionMenuFlags = {
   /** Jen Jaroslav a Lucie (isInvoiceIssuer) — Ekonomika, Receptury, Projekt, Legislativa. */
   ekonomika: boolean;
@@ -18,135 +18,107 @@ export type SectionMenuFlags = {
 };
 
 type Item = { href: string; label: string; icon: string; show?: (f: SectionMenuFlags) => boolean };
-type Tile = { title: string; icon: string; main: Item; more: Item[] };
+type Group = { title: string; items: Item[] };
 
-const eko = (f: SectionMenuFlags) => f.ekonomika;
-
-export const MAIN_TILES: Tile[] = [
+export const SECTION_GROUPS: Group[] = [
   {
     title: "Obchod",
-    icon: "📞",
-    main: { href: "/rizeni-firmy/obchod", label: "Leady a zákazníci", icon: "📞" },
-    more: [{ href: "/rizeni-firmy/obchod/manual", label: "Manuál pro obchodníky", icon: "📘", show: (f) => f.manual === true }],
+    items: [
+      { href: "/rizeni-firmy/obchod", label: "Obchod / CRM", icon: "📞" },
+      { href: "/rizeni-firmy/obchod/manual", label: "Manuál pro obchodníky", icon: "📘", show: (f) => f.manual === true },
+    ],
   },
   {
-    title: "Objednávky",
-    icon: "📦",
-    main: { href: "/rizeni-firmy/objednavky", label: "Všechny objednávky", icon: "📦" },
-    more: [
-      { href: "/rizeni-firmy/objednavky-po-terminu", label: "Po termínu", icon: "⏰" },
+    title: "Prodej",
+    items: [
+      { href: "/rizeni-firmy/objednavky", label: "Objednávky", icon: "📦" },
+      { href: "/rizeni-firmy/objednavky-po-terminu", label: "Objednávky po termínu", icon: "⏰" },
       { href: "/rizeni-firmy/partnersky-program", label: "Partnerský program", icon: "🤝" },
-      { href: "/rizeni-firmy/kampan-set", label: "Kampaň set", icon: "🎁", show: eko },
+      { href: "/rizeni-firmy/kampan-set", label: "Kampaň set", icon: "🎁", show: (f) => f.ekonomika },
+      // 26. 11. 2026 (Lucie): vlastní pokladna Zahradního Bistra Begina (náhrada Storyous)
+      { href: "/rizeni-firmy/pokladna", label: "Pokladna bistra", icon: "🧾", show: (f) => f.sklad },
     ],
   },
   {
     title: "Výroba",
-    icon: "🏭",
-    main: { href: "/rizeni-firmy/vyroba", label: "Co vyrobit a odeslat", icon: "🏭" },
-    more: [
-      { href: "/rizeni-firmy/recepty", label: "Recepty a postupy", icon: "🥣", show: eko },
+    items: [
+      { href: "/rizeni-firmy/vyroba", label: "Výroba a expedice", icon: "🏭" },
+      // 26. 11. 2026 (Lucie): hotové výrobky — šarže + hlídané kusy kapsiček 650 ml s odpisem
+      { href: "/rizeni-firmy/vyroba/sklad-hotovych", label: "Sklad hotových výrobků", icon: "🧃" },
+      // 27. 11. 2026 (Lucie): recepty pro výrobu zvlášť od nákladů — kuchař vidí jen co a kolik
+      { href: "/rizeni-firmy/recepty", label: "Recepty", icon: "🥣", show: (f) => f.ekonomika },
+      { href: "/rizeni-firmy/receptury", label: "Náklady a marže", icon: "💰", show: (f) => f.ekonomika },
+      { href: "/rizeni-firmy/receptury/cenik", label: "Ceník surovin a obalů", icon: "🧾", show: (f) => f.ekonomika },
       { href: "/rizeni-firmy/etikety", label: "Etikety", icon: "🏷️" },
+      // 25. 11. 2026 (Lucie): Sklad zpět v rozcestníku — příjem surovin a obalů
+      // (vlákno „Příjem surovin a obalů“, nástroj record_stock_receipt) a stav skladu.
+      { href: "/rizeni-firmy/sklad", label: "Sklad surovin a obalů", icon: "🗄️", show: (f) => f.ekonomika },
+      // 24. 11. 2026 (Lucie): „Slovenské listy“ z rozcestníku pryč — nahradily je
+      // slovenské etikety (Etikety → Slovenské etikety). Stránka /rizeni-firmy/slovenske-listy zůstává.
       { href: "/rizeni-firmy/haccp", label: "HACCP", icon: "🧼" },
     ],
   },
   {
-    title: "Sklad",
-    icon: "🗄️",
-    main: { href: "/rizeni-firmy/vyroba/sklad-hotovych", label: "Hotové výrobky a šarže", icon: "🧃" },
-    more: [{ href: "/rizeni-firmy/sklad", label: "Suroviny a obaly", icon: "🗄️", show: eko }],
-  },
-  {
-    title: "Finance",
-    icon: "💰",
-    main: { href: "/rizeni-firmy/ekonomika", label: "Přehled, příjmy a náklady", icon: "💰", show: eko },
-    more: [
-      { href: "/rizeni-firmy/faktury", label: "Faktury", icon: "🧾", show: eko },
-      { href: "/rizeni-firmy/receptury", label: "Náklady a marže", icon: "💰", show: eko },
-      { href: "/rizeni-firmy/receptury/cenik", label: "Ceník surovin a obalů", icon: "🧾", show: eko },
+    title: "E-shop",
+    items: [
+      { href: "/rizeni-firmy/fotky-eshop", label: "Fotky na e-shop", icon: "📷" },
+      { href: "/rizeni-firmy/mereni-eshopu", label: "Měření e-shopu", icon: "📈" },
+      { href: "/rizeni-firmy/doprava-kalkulacka", label: "Doprava CoolBalík", icon: "🚚" },
     ],
   },
   {
-    title: "Bistro",
-    icon: "🧾",
-    main: { href: "/rizeni-firmy/pokladna", label: "Pokladna bistra", icon: "🧾", show: (f) => f.sklad },
-    more: [],
+    title: "Finance a vedení",
+    items: [
+      // 23. 11. 2026 (Lucie): Ekonomika, Faktury a Doklady pod jednou dlaždicí
+      // „Finance“ se záložkami Přehled / Faktury / Účtenky (stránky zůstávají).
+      // 26. 11. 2026 (Lucie): Projekt Begina nahoru — jedna oblast = jedno vlákno v Claudovi.
+      { href: "/rizeni-firmy/projekt", label: "Projekt Begina (všechna vlákna)", icon: "🗂️", show: (f) => f.ekonomika },
+      { href: "/rizeni-firmy/ekonomika", label: "Finance", icon: "💰", show: (f) => f.ekonomika },
+      // 27. 11. 2026 (Lucie): faktury jako samostatná položka — všechny faktury s PDF k tisku
+      { href: "/rizeni-firmy/faktury", label: "Faktury", icon: "🧾", show: (f) => f.ekonomika },
+      { href: "/rizeni-firmy/ceo", label: "CEO přehled", icon: "🎯", show: (f) => f.ceoFocus },
+      { href: "/rizeni-firmy/legislativni-audit", label: "Legislativní audit", icon: "⚖️", show: (f) => f.ekonomika },
+    ],
+  },
+  {
+    title: "Tým a nástroje",
+    items: [
+      { href: "/spoluprace/lucie", label: "Lucie — spolupráce", icon: "🐝", show: (f) => f.admin },
+      { href: "/vyroba/petr", label: "Petr — výroba", icon: "👨‍🍳", show: (f) => f.admin },
+      { href: "/rizeni-firmy/asistent", label: "Asistent ChatGPT", icon: "🤖", show: (f) => f.agent },
+      { href: "#mapa-firmy", label: "Mapa firmy a zápisy", icon: "🧭" },
+    ],
   },
 ];
 
-export const MORE_ITEMS: Item[] = [
-  { href: "/rizeni-firmy/fotky-eshop", label: "Fotky na e-shop", icon: "📷" },
-  { href: "/rizeni-firmy/mereni-eshopu", label: "Měření e-shopu", icon: "📈" },
-  { href: "/rizeni-firmy/doprava-kalkulacka", label: "Doprava CoolBalík", icon: "🚚" },
-  { href: "/rizeni-firmy/projekt", label: "Projekt Begina", icon: "🗂️", show: eko },
-  { href: "/rizeni-firmy/legislativni-audit", label: "Legislativa", icon: "⚖️", show: eko },
-  { href: "/rizeni-firmy/asistent", label: "Asistent ChatGPT", icon: "🤖", show: (f) => f.agent },
-  { href: "/rizeni-firmy/ceo", label: "CEO přehled", icon: "🎯", show: (f) => f.ceoFocus },
-  { href: "/rizeni-firmy/mapa", label: "Mapa firmy a zápisy", icon: "🧭" },
-  // Lucie 29. 11. 2026: stránky týmu zůstávají (smlouva o spolupráci, Petr chodí do výroby)
-  { href: "/spoluprace/lucie", label: "Tým: Lucie – spolupráce", icon: "🐝", show: (f) => f.admin },
-  { href: "/vyroba/petr", label: "Tým: Petr – výroba", icon: "👨‍🍳", show: (f) => f.admin },
-];
-
-const visible = (item: Item, flags: SectionMenuFlags) => !item.show || item.show(flags);
-
-export function visibleTiles(flags: SectionMenuFlags): Array<{ title: string; icon: string; main: Item; more: Item[] }> {
-  return MAIN_TILES.filter((t) => visible(t.main, flags)).map((t) => ({ ...t, more: t.more.filter((i) => visible(i, flags)) }));
-}
-
-export function visibleMore(flags: SectionMenuFlags): Item[] {
-  return MORE_ITEMS.filter((i) => visible(i, flags));
+export function visibleGroups(flags: SectionMenuFlags): Group[] {
+  return SECTION_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => !i.show || i.show(flags)) })).filter(
+    (g) => g.items.length > 0,
+  );
 }
 
 export default function SectionMenu({ flags }: { flags: SectionMenuFlags }) {
-  const tiles = visibleTiles(flags);
-  const more = visibleMore(flags);
+  const groups = visibleGroups(flags);
   return (
-    <nav aria-label="Oddíly Řízení firmy" className="mb-6">
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-        {tiles.map((tile) => (
-          <section key={tile.title} className="bg-white border border-neutral-200 rounded-2xl p-3 sm:p-4 min-w-0 hover:border-begina-primary-300 transition-colors">
-            <Link href={tile.main.href} className="block">
-              <h2 className="text-base sm:text-lg font-medium text-begina-primary-900">
-                <span aria-hidden className="mr-1.5">{tile.icon}</span>
-                {tile.title}
-              </h2>
-              <p className="mt-0.5 text-sm text-neutral-600 hover:underline">{tile.main.label} →</p>
-            </Link>
-            {tile.more.length > 0 && (
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {tile.more.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="inline-block rounded-full bg-begina-primary-50 px-2.5 py-1 text-xs font-medium text-begina-primary-900 hover:bg-begina-primary-100"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ))}
-      </div>
-      {more.length > 0 && (
-        <div className="mt-4">
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Další</p>
-          <ul className="flex flex-wrap gap-1.5">
-            {more.map((item) => (
+    <nav aria-label="Oddíly Řízení firmy" className="mb-6 grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3">
+      {groups.map((group) => (
+        <section key={group.title} className="bg-white border border-neutral-200 rounded-xl p-2 sm:p-3 min-w-0">
+          <h2 className="px-1 mb-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">{group.title}</h2>
+          <ul className="flex flex-col">
+            {group.items.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-sm text-begina-primary-900 hover:border-begina-primary-300"
+                  className="flex items-center gap-2 rounded-lg px-1 py-1.5 text-sm font-medium text-begina-primary-900 hover:bg-begina-primary-50"
                 >
-                  <span aria-hidden>{item.icon}</span>
-                  {item.label}
+                  <span aria-hidden className="shrink-0 w-5 text-center">{item.icon}</span>
+                  <span className="min-w-0 leading-tight">{item.label}</span>
                 </Link>
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        </section>
+      ))}
     </nav>
   );
 }
