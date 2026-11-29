@@ -126,12 +126,17 @@ export const HOME_WHY_TITLE = "Proč Beginu berou kavárny a bistra";
  * dokud je seznam prázdný; doplňuje se jen se souhlasem kaváren (Lucie 20. 11. 2026).
  */
 /** Jen kavárny, které písemně souhlasily s uvedením (e-maily na info@ 28. 11. 2026). */
-export const HOME_VENUES: { name: string; city?: string }[] = [
-  { name: "Café Kandík", city: "Hradištko" }, // souhlas 28. 11. 2026 (Ing. Markéta Bejkovská)
-  { name: "Cukrárna Kavárna Adélka", city: "Praha 11" }, // souhlas 28. 11. 2026 (T. S. Zeithaml); Matúškova 831/1, Praha 11 – Háje (Google, dodací adresa z faktur; Jílové je jen fakturační)
-  { name: "Kavárna Academia", city: "Praha 1" }, // souhlas 28. 11. 2026 (Milan Kašpárek), název podle jeho podpisu
-  { name: "Starý chřestýš", city: "Praha 6" }, // souhlas 28. 11. 2026 21:06 (Šimona Rybárová); Praha 6 – Baba potvrdila Lucie
+// 29. 11. 2026 (nápad Lucie): u podniku i co od Beginy ochutnáte – podle skutečných faktur a objednávek,
+// ať si host nemyslí, že je od nás i to, co podnik nebere (Academia bere jen Dýňovou polévku).
+// Pořadí = pořadí na webu (Academia první kvůli Václavskému náměstí).
+export const HOME_VENUES: { name: string; city?: string; serves?: string }[] = [
+  { name: "Kavárna Academia", city: "Václavské náměstí, Praha 1", serves: "Dýňovou polévku" }, // souhlas 28. 11. 2026 (Milan Kašpárek); faktury: Dýňová pořád, poslední 26. 11. 2026
+  { name: "Cukrárna Kavárna Adélka", city: "Praha 11", serves: "polévky, Svařák Deluxe a bylinkové sirupy" }, // souhlas 28. 11. 2026 (T. S. Zeithaml); Matúškova 831/1, Praha 11 – Háje; faktury: 6 druhů polévek, Svařák Deluxe, Lipový a Zázvorový sirup
+  { name: "Starý chřestýš", city: "Praha 6", serves: "ovocné nápoje, koktejly a bylinkové sirupy" }, // souhlas 28. 11. 2026 (Šimona Rybárová); Praha 6 – Baba; 2026: Dům u jezera, Lady Carneval, Zázvorový + Heřmánkový sirup (poslední 21. 9.)
+  { name: "Café Kandík", city: "Hradištko", serves: "polévky" }, // souhlas 28. 11. 2026 (Ing. Markéta Bejkovská); obj. 25. 11. 2026: Kulajda, Dýňová, Gulášová, Rajčatová s řepou
 ];
+export const HOME_VENUES_SERVES_PREFIX = "Ochutnáte:";
+export const HOME_VENUES_NOTE = "Nabídka v podnicích se může měnit podle sezóny.";
 /** Úvodní stránka: nejvýše 4 podniky, úplný seznam je na Pro kavárny (#vsechny-podniky) – jeden zdroj HOME_VENUES. */
 export const HOME_VENUES_HOME_TITLE = "Kde už podávají Beginu";
 export const HOME_VENUES_HOME_MAX = 4;
