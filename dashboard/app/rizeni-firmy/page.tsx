@@ -11,6 +11,7 @@ import CompanyOverviewIntro from "./CompanyOverviewIntro";
 import SectionMenu from "./SectionMenu";
 import HotToday from "./HotToday";
 import { batchesTableExists, expiringLines, listBatches, todayPrague } from "@/lib/vyroba/batchesServer";
+import { shippedWithoutBatch } from "@/lib/vyroba/batchAllocation";
 import { canReadSalesManual } from "@/lib/data/salesManualAuth";
 import OverdueLeadsBanner from "./obchod/OverdueLeadsBanner";
 import { loadTeamOverdueLeads } from "@/lib/obchod/overdueLeadsServer";
@@ -33,6 +34,10 @@ import { isJardaCardManager } from "@/lib/data/jardaRewards";
 // změny, schváleno explicitně ("zachovej stávající /rizeni-firmy,
 // company_notes a existující obsah").
 export const dynamic = "force-dynamic";
+
+function isoDaysAgo(days: number): string {
+  return new Date(Date.now() - days * 86_400_000).toISOString();
+}
 
 export default async function CompanyOverviewPage() {
   const content = companyOverview;
@@ -71,6 +76,10 @@ export default async function CompanyOverviewPage() {
     }
   })();
 
+  const shippedNoBatch = await shippedWithoutBatch(isoDaysAgo(7))
+    .then((rows) => rows.reduce((sum, r) => sum + r.quantity, 0))
+    .catch(() => null);
+
   return (
     <div>
       <CompanyOverviewIntro lastUpdated={content.lastUpdated} />
@@ -81,6 +90,7 @@ export default async function CompanyOverviewPage() {
         overdueOrders={overdueCount}
         expiringBatches={expiringBatches}
         myOverdueLeads={teamOverdue.length > 0 ? 0 : crmCounts.overdue}
+        shippedNoBatch={shippedNoBatch}
       />
 
       <OverdueLeadsBanner leads={teamOverdue} />
