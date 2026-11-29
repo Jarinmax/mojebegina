@@ -18,12 +18,14 @@ import {
   CAFE_PATH,
   CAFE_PRICE_NOTE,
   CAFE_STEPS,
+  CAFE_HOW_TO_ORDER,
   CAFE_TITLE,
   VAT_NOTE,
   CAFE_OFFER, CAFE_FAQ, CAFE_FAQ_ALL, CAFE_FAQ_TITLE } from "@/lib/eshop/cafePage";
 import CafeForm from "./CafeForm";
 import CafeVideos from "@/components/eshop/CafeVideos";
 import CafeStickyContact from "@/components/eshop/CafeStickyContact";
+import { OPERATOR } from "@/lib/eshop/operator";
 import RegularOrderLinks from "@/components/eshop/RegularOrderLinks";
 
 const CAFE_HEADER_POINTS = [
@@ -176,6 +178,26 @@ export default async function Page() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* 29. 11. 2026 (Lucie, audit TOP 5): faktura, platba, doprava a opakované objednávky na jednom místě */}
+      <section id="jak-objednat" className="max-w-2xl mx-auto w-full rounded-2xl border border-[#DDD3BF] bg-[#FAF6EF] p-5 sm:p-6 scroll-mt-24">
+        <h2 className="font-serif text-2xl sm:text-3xl text-center mb-4">{CAFE_HOW_TO_ORDER.title}</h2>
+        <ul className="flex flex-col gap-3">
+          {CAFE_HOW_TO_ORDER.points.map((point) => (
+            <li key={point.title} className="flex gap-3">
+              <span className="text-[#5E6B34] font-semibold mt-0.5" aria-hidden="true">✓</span>
+              <div>
+                <h3 className="font-semibold text-base">{point.title}</h3>
+                <p className="text-base leading-normal text-neutral-700">{point.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-center text-base text-neutral-800">
+          {CAFE_HOW_TO_ORDER.contact}{" "}
+          <a href={OPERATOR.phoneHref} className="font-semibold text-[#4A5527] underline underline-offset-4">{OPERATOR.phone}</a>
+        </p>
       </section>
 
       <section className="max-w-2xl mx-auto w-full flex flex-col gap-8">
