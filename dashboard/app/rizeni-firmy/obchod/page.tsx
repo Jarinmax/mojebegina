@@ -4,10 +4,12 @@ import { getCockpitCounts, listLeads, listCustomers, listFreshLeads, getHeardFro
 import { HEARD_FROM_SHORT, isHeardFrom } from "@/lib/data/heardFrom";
 import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
-import { canViewJardaRewards } from "@/lib/data/jardaRewards";
+import { canViewJardaRewards, isJardaCardManager } from "@/lib/data/jardaRewards";
 import { isDailyCallCurator, isDailyCallWorker } from "@/lib/data/dailyCallsAuth";
 import MetaImportButton from "./MetaImportButton";
 import CockpitTiles from "./CockpitTiles";
+import OverdueLeadsBanner from "./OverdueLeadsBanner";
+import { loadTeamOverdueLeads } from "@/lib/obchod/overdueLeadsServer";
 import LeadCard from "./LeadCard";
 import CustomerCard from "./CustomerCard";
 
@@ -47,6 +49,7 @@ export default async function ObchodPage(props: PageProps<"/rizeni-firmy/obchod"
   const showDailyCallsLink = isDailyCallCurator(ctx) || isDailyCallWorker(ctx);
 
   const counts = await getCockpitCounts();
+  const teamOverdue = isJardaCardManager(ctx) ? await loadTeamOverdueLeads().catch(() => []) : [];
 
   const isLeadsView = activeView === "moje-leady" || activeView === "vsechny-leady";
   const leadFilter = activeView === "moje-leady" ? "mine" : "all";
@@ -185,6 +188,7 @@ export default async function ObchodPage(props: PageProps<"/rizeni-firmy/obchod"
       )}
 
       <div className="mb-4 mt-4">
+        <OverdueLeadsBanner leads={teamOverdue} />
         <CockpitTiles counts={counts} />
       </div>
 

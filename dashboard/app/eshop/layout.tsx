@@ -66,7 +66,11 @@ export default async function EshopLayout({ children }: LayoutProps<"/eshop">) {
   // Menu podle zadání Lucie (6. 11. 2026): kategorie z katalogu, nápoje
   // v rozbalovací nabídce, za nimi rozbalovací „O nás“ (Náš příběh, O vodě,
   // O balení) a MojeBegina (9. 11. 2026).
-  const menu = mainMenu(availableHomeCategories((catalog ?? EMPTY_CATALOG).categories.map((c) => c.slug)), [
+  // 29. 11. 2026 (Lucie, audit TOP 5): kategorie bez jediného výrobku (zatím
+  // Zmrzliny) do horního menu nedáváme — byl to mrtvý konec. Pruh ikon na úvodu
+  // ji dál ukazuje se štítkem „Připravujeme“ (zadání 22. 11.).
+  const stockedSlugs = new Set((catalog?.products ?? []).map((p) => p.category));
+  const menu = mainMenu(availableHomeCategories((catalog ?? EMPTY_CATALOG).categories.map((c) => c.slug).filter((slug) => stockedSlugs.has(slug))), [
     {
       kind: "group",
       label: "O nás",

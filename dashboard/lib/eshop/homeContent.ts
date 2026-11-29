@@ -51,7 +51,7 @@ export const HOME_HERO_POINTS = ["Po otevření vydrží polévky a čaje 14 dn�
 // (hlavně ze stránky Pro kavárny a bistra), nic nového.
 export const HOME_HERO_TITLE = "Hotové polévky a nápoje do kavárny i domů"; // 28. 11. 2026 20:03 (Jarin přes Lucii); před tím "Hosté ji pochválí. Vy ji jen ohřejete." // 28. 11. 2026 večer (Lucie): podle toho, co kavárny chválí – hotové, jen ohřát, hosté říkají „máte to dobré“; dřív "Polévka a limonáda na menu. Bez vaření." // 28. 11. 2026 (Lucie + Jarin): nová úvodní stránka, nadpis s přínosem; dřív "Polévky a nápoje pro kavárny, bistra i domů" // 25. 11. 2026 (Lucie): ať zákazník domů hned vidí, že nakoupit může i on
 // 22. 11. 2026 (Lucie): „Posíláme chlazeně“ — zásilky veze dopravce, dopravce se nejmenuje (Jarin)
-export const HOME_HERO_SUBTITLE = ["Polévku stačí ohřát.", "Z našich bylinných sirupů si připravíte limonádu i horký nápoj."] as const; // Lucie 28. 11.: sirupy se neohřívají, máme i jiné nápoje // 28. 11. 2026; dřív "Polévku stačí ohřát, sirup naředit."
+export const HOME_HERO_SUBTITLE = ["Polévku stačí ohřát.", "Z našich bylinkových sirupů si připravíte limonádu i horký nápoj."] as const; // Lucie 28. 11.: sirupy se neohřívají, máme i jiné nápoje // 28. 11. 2026; dřív "Polévku stačí ohřát, sirup naředit."
 export const HOME_HERO_BUTTON = "Vybrat první beginu 3 l"; // 24. 11. 2026 (Lucie/ChatGPT): vedle je druhé tlačítko „Ochutnat 3 polévky“; dřív „Vybrat polévky a nápoje“ // dřív „Vybrat první balení“ — Jarin nepoznal, že vede k polévkám (Lucie 24. 11. 2026)
 export const HOME_HERO_PHONE = "Domluvit dodávky po telefonu";
 
@@ -154,7 +154,8 @@ export const CAFE_PRAISE_VENUES_TITLE = "Beginu nalévají například";
 
 /** Dlaždice Domů: cena setu sirupů podle katalogu (během akce 189 Kč vč. dopravy – Lucie 28. 11. 2026). */
 export function homeDoorHomeText(setPriceKc: number, includesShipping: boolean): string {
-  return `Ochutnejte 3 polévky za 299 Kč nebo sadu 5 sirupů za ${setPriceKc} Kč${includesShipping ? " včetně dopravy" : ""}.`;
+  // 29. 11. 2026 (Lucie, audit TOP 5): „včetně dopravy“ platí jen pro set sirupů — polévky jdou chlazeně za dopravu navíc.
+  return `Ochutnejte 3 polévky za 299 Kč (+ chlazená doprava) nebo sadu 5 sirupů za ${setPriceKc} Kč${includesShipping ? " včetně dopravy" : ""}.`;
 }
 export function homeShopSetPoint(setPriceKc: number, includesShipping: boolean): string {
   return includesShipping ? `Ochutnávkový set 5 sirupů za ${setPriceKc} Kč včetně dopravy` : `Ochutnávkový set 5 sirupů za ${setPriceKc} Kč, i Zásilkovnou`;
@@ -163,7 +164,7 @@ export function homeShopSetPoint(setPriceKc: number, includesShipping: boolean):
 /** 28. 11. 2026: dvě dlaždice pod úvodem – každý zákazník si zvolí svou cestu. */
 export const HOME_DOORS = [
   { title: "Pro kavárny a bistra", text: "Hotové polévky a sirupy na menu. K první begině 2 + 2 vzorky zdarma.", button: "Nabídka pro kavárny", href: "/pro-kavarny", photo: "/eshop/uvod/begina-krabice-lipovy-sirup-kavarna-4x5.webp", alt: "Obsluha v kavárně točí Lipový sirup z krabice s kohoutkem do hrnku" },
-  { title: "Domů", text: "Ochutnejte 3 polévky za 299 Kč nebo sadu 5 sirupů za 349 Kč.", button: "Nakoupit domů", href: "/nakupuji-domu", photo: "/eshop/uvod/svarak-deluxe-zima-4x5.webp", alt: "Ruce drží sklenici horkého Svařáku Deluxe, vedle pomeranč a koření" },
+  { title: "Domů", text: "Ochutnejte 3 polévky za 299 Kč (+ chlazená doprava) nebo sadu 5 sirupů za 349 Kč.", button: "Nakoupit domů", href: "/nakupuji-domu", photo: "/eshop/uvod/svarak-deluxe-zima-4x5.webp", alt: "Ruce drží sklenici horkého Svařáku Deluxe, vedle pomeranč a koření" },
 ] as const;
 
 /** 28. 11. 2026: atmosférické fotky u nejoblíbenějších na úvodu (bílé produktové fotky zůstávají v kategoriích a u produktů). */

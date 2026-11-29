@@ -90,9 +90,14 @@ export default async function CategoryPage({ params }: PageProps<"/eshop/kategor
       </section>
 
       {items.length === 0 ? (
-        <p className="border border-dashed border-neutral-300 rounded-2xl px-4 py-8 text-sm text-neutral-500 text-center">
-          Připravujeme — nabídku brzy doplníme.
-        </p>
+        <div className="border border-dashed border-neutral-300 rounded-2xl px-4 py-8 text-center flex flex-col items-center gap-3">
+          <p className="text-sm text-neutral-500">Připravujeme — na e-shopu je brzy doplníme.</p>
+          {/* 29. 11. 2026 (Lucie, audit TOP 5): místo mrtvého konce nabídka pro kavárny a bistra */}
+          <p className="text-base text-neutral-700">Kavárnám a bistrům je dodáváme už teď, na domluvu.</p>
+          <ShopLink href="/pro-kavarny#napiste-nam" className="rounded-full bg-[#5E6B34] px-5 py-2.5 text-base font-semibold text-white hover:bg-[#4A5527]">
+            Chci, abyste mi zavolali →
+          </ShopLink>
+        </div>
       ) : (
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {items.map((product) => (

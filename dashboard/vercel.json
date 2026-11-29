@@ -107,6 +107,14 @@
     {
       "path": "/api/cron/obchod-souhrn?beh=zima",
       "schedule": "1 18 * * *"
+    },
+    {
+      "path": "/api/cron/leady-po-terminu?beh=leto",
+      "schedule": "3 9 * * 1-5"
+    },
+    {
+      "path": "/api/cron/leady-po-terminu?beh=zima",
+      "schedule": "3 10 * * 1-5"
     }
   ]
 }

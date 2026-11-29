@@ -24,6 +24,9 @@ import SectionMenu from "./SectionMenu";
 import { canReadSalesManual } from "@/lib/data/salesManualAuth";
 import OrderSummaryTiles from "./objednavky/OrderSummaryTiles";
 import CrmCockpitTiles from "./obchod/CockpitTiles";
+import OverdueLeadsBanner from "./obchod/OverdueLeadsBanner";
+import { loadTeamOverdueLeads } from "@/lib/obchod/overdueLeadsServer";
+import { isJardaCardManager } from "@/lib/data/jardaRewards";
 
 // Security Phase 8 — obsahová stránka "Řízení firmy". Autorizace (ADMIN
 // nebo EXECUTIVE) řeší výhradně app/rizeni-firmy/layout.tsx nad touhle
@@ -70,10 +73,14 @@ export default async function CompanyOverviewPage() {
   const showSklad = hasAnySkladAccess(ctx);
   // Ekonomika (příjmy, náklady) — jen Jaroslav a Lucie.
   const showEkonomika = isInvoiceIssuer(ctx);
+  // Leady po termínu za celý tým — jen vedení (Lucie, Jarin), Lucie 29. 11. 2026.
+  const teamOverdue = isJardaCardManager(ctx) ? await loadTeamOverdueLeads().catch(() => []) : [];
 
   return (
     <div>
       <CompanyOverviewIntro lastUpdated={content.lastUpdated} />
+
+      <OverdueLeadsBanner leads={teamOverdue} />
 
       <SectionMenu
         flags={{
