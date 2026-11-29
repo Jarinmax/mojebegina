@@ -61,6 +61,15 @@ export const HOME_HERO_BUTTONS = [
   { label: "Pro kavárny a bistra", href: "/pro-kavarny" },
   { label: "Nakoupit domů", href: "/nakupuji-domu" },
 ] as const;
+/** 29. 11. 2026 (nápad Lucie): stálé kavárny nepotřebují vzorky – rovnou k nákupu. */
+export const REGULAR_ORDER_LINKS = {
+  lead: "Už od nás objednáváte?",
+  links: [
+    { label: "Polévky", href: "/kategorie/polevky" },
+    { label: "Sirupy", href: "/kategorie/sirupy" },
+    { label: "Nápoje", href: "/kategorie/caje" },
+  ],
+} as const;
 export const HOME_HERO_OFFER = "K první begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma.";
 /** 28. 11. 2026: drobný odkaz pod nabídkou místo druhého tlačítka */
 export const HOME_HERO_TASTE_LINK = "Nebo nejdřív ochutnat 3 polévky za 299 Kč";
@@ -147,7 +156,7 @@ export const HOME_REFERENCES_LINK = { eyebrow: "Co nám říkají kavárny", quo
 export const CAFE_PRAISE_TITLE = "Proč si Beginu kavárny chválí";
 export const CAFE_PRAISE_POINTS = [
   "Je to hotové – nic nevaříte, jen natočíte a ohřejete.",
-  "Hosté se vracejí a říkají, že je to dobré.",
+  "Hosté ji chválí a chodí si pro ni znovu.", // 29. 11. 2026 (Lucie): dřív „Hosté se vracejí a říkají, že je to dobré.“ zněla divně
   "Natočíte jen tolik porcí, kolik zrovna potřebujete.",
 ] as const;
 export const CAFE_PRAISE_VENUES_TITLE = "Beginu nalévají například";

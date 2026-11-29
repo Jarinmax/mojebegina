@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import ShopLink from "./ShopLink";
 import { HOME_HERO_BOX_NOTE, HOME_HERO_BUTTONS, HOME_HERO_SUBTITLE, HOME_HERO_TITLE } from "@/lib/eshop/homeContent";
+import RegularOrderLinks from "./RegularOrderLinks";
 
 // Úvod e-shopu podle návrhu z 8. 11. 2026: krémový podklad, olivové
 // detaily, výrazné červené hlavní tlačítko. Fotografie od 11. 11. 2026
@@ -98,6 +99,8 @@ export default function HomeHero() {
                 </ShopLink>
               ))}
             </div>
+            {/* 29. 11. 2026 (nápad Lucie): stálí zákazníci rovnou k nákupu, bez vzorků */}
+            <RegularOrderLinks className="mt-3 lg:text-white" linkClassName="lg:text-white" />
           </div>
         </div>
         {/* 28. 11. 2026 (Jarin + Lucie): na fotce je krabice, kterou k begině nedodáváme → popisek hned pod fotkou */}

@@ -24,6 +24,7 @@ import {
 import CafeForm from "./CafeForm";
 import CafeVideos from "@/components/eshop/CafeVideos";
 import CafeStickyContact from "@/components/eshop/CafeStickyContact";
+import RegularOrderLinks from "@/components/eshop/RegularOrderLinks";
 
 const CAFE_HEADER_POINTS = [
   "Chlazeně po celé ČR",
@@ -88,6 +89,9 @@ export default async function Page() {
       >
         <CafeStartCards soupPack={soupPackOffer} syrupSet={syrupSet} compact className="" />
       </CafeVideos>
+
+      {/* 29. 11. 2026 (nápad Lucie): stálé kavárny vzorky nepotřebují – rovnou k nákupu */}
+      <RegularOrderLinks className="-mt-4 sm:-mt-8 text-center rounded-xl bg-[#FAF6EF] px-4 py-3" />
 
       {/* Ceny porcí s dopravou (22. 11. 2026); nabídka první beginy a ochutnávek je od 24. 11. v kartách nad tím */}
       <section className="max-w-3xl mx-auto w-full rounded-2xl border-2 border-[#5E6B34] bg-[#FAF6EF] p-5 sm:p-6 flex flex-col gap-4">

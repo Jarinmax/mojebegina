@@ -2,6 +2,8 @@
 
 import { couponDisplayName } from "@/lib/eshop/coupons";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { REMEMBER_KEY, parseRemembered, pickRemembered } from "@/lib/eshop/rememberedDetails";
+import { checkoutAresAction } from "./aresAction";
 import ShopLink from "@/components/eshop/ShopLink";
 import { useEshopHref } from "@/components/eshop/EshopBase";
 import { CircleCheck } from "lucide-react";
@@ -175,6 +177,75 @@ export default function CheckoutForm({
   // ze serveru podle podepsaného pasu a předvyplní se. Zákazník je může
   // upravit — faktura se vystaví podle toho, co v pokladně potvrdí.
   const handoff = useCustomerHandoff();
+  // Zapamatované údaje (29. 11. 2026, Lucie): stálý zákazník nic znovu nevyplňuje.
+  const [rememberMe, setRememberMe] = useState(true);
+  const [loadedFromMemory, setLoadedFromMemory] = useState(false);
+  useEffect(() => {
+    if (handoff) return; // pas z MojeBegina má přednost
+    let saved = null;
+    try {
+      saved = parseRemembered(window.localStorage.getItem(REMEMBER_KEY));
+    } catch {
+      saved = null;
+    }
+    if (!saved) return;
+    const remembered = saved;
+    let cancelled = false;
+    // až po vykreslení (údaje jsou jen v prohlížeči, server je nezná)
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setValues((prev) => {
+        const next = { ...prev } as Record<string, unknown>;
+        for (const [k, v] of Object.entries(remembered)) {
+          const cur = next[k];
+          if (typeof v === "boolean" || cur === "" || cur === undefined) next[k] = v;
+        }
+        return next as typeof prev;
+      });
+      setLoadedFromMemory(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [handoff]);
+  function forgetMe() {
+    try {
+      window.localStorage.removeItem(REMEMBER_KEY);
+    } catch {
+      // úložiště nedostupné
+    }
+    setRememberMe(false);
+    setLoadedFromMemory(false);
+    setValues((prev) => ({ ...emptyValues, shippingMethodId: prev.shippingMethodId, paymentMethodId: prev.paymentMethodId, boxes: prev.boxes, note: prev.note }));
+  }
+  // Firma podle IČO z ARES (29. 11. 2026): po napsání 8 číslic se doplní název, DIČ a sídlo.
+  const [aresNote, setAresNote] = useState<string | null>(null);
+  const aresAsked = useRef<string>("");
+  function onIcoChange(raw: string) {
+    setValues((prev) => ({ ...prev, billingIco: raw }));
+    const ico = raw.replace(/\s+/g, "");
+    if (!/^\d{8}$/.test(ico) || aresAsked.current === ico) return;
+    aresAsked.current = ico;
+    setAresNote("Hledám firmu v ARES…");
+    checkoutAresAction(ico)
+      .then((r) => {
+        if (!r.ok) {
+          setAresNote(r.reason === "not_found" ? "IČO jsme v ARES nenašli – vyplňte údaje ručně." : null);
+          return;
+        }
+        setValues((prev) => ({
+          ...prev,
+          billingCompany: r.name,
+          billingDic: prev.billingDic || r.dic || "",
+          billingStreet: r.street,
+          billingCity: r.city,
+          billingZip: r.zip,
+          billingCountry: "Česká republika",
+        }));
+        setAresNote(`Doplněno z ARES: ${r.name}. Zkontrolujte prosím adresu.`);
+      })
+      .catch(() => setAresNote(null));
+  }
   const [prefill, setPrefill] = useState<HandoffPrefill | null>(null);
   const [locationId, setLocationId] = useState<string>("");
   useEffect(() => {
@@ -318,6 +389,12 @@ export default function CheckoutForm({
   // nákup (Purchase) pak pošle server až po úplném zaplacení.
   // Hodnoty se doplní těsně před odesláním (souhlas se mohl změnit).
   function fillMetaSignals(event: React.FormEvent<HTMLFormElement>) {
+    try {
+      if (rememberMe) window.localStorage.setItem(REMEMBER_KEY, JSON.stringify(pickRemembered(values)));
+      else window.localStorage.removeItem(REMEMBER_KEY);
+    } catch {
+      // úložiště nedostupné — údaje se jen nezapamatují
+    }
     const signals = checkoutMetaSignals({ window, document });
     const form = event.currentTarget;
     for (const [name, value] of Object.entries(signals)) {
@@ -589,6 +666,12 @@ export default function CheckoutForm({
 
         <fieldset className="flex flex-col gap-3">
           <legend className="font-medium mb-3">Kontaktní údaje</legend>
+          {loadedFromMemory && (
+            <p className="text-sm text-begina-primary-900 bg-begina-primary-50 rounded-lg px-3 py-2">
+              Vyplnili jsme Vaše údaje z minulé objednávky.{" "}
+              <button type="button" onClick={forgetMe} className="underline underline-offset-2">Smazat je</button>
+            </p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="email" className={labelClass}>E-mail</label>
@@ -636,19 +719,20 @@ export default function CheckoutForm({
           </label>
           {values.companyPurchase && (
             <div className="flex flex-col gap-3">
-              <div>
-                <label htmlFor="billingCompany" className={labelClass}>Název firmy</label>
-                <input id="billingCompany" name="billingCompany" autoComplete="billing organization" required value={values.billingCompany} onChange={(e) => set("billingCompany", e.target.value)} className={inputClass} />
-              </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="billingIco" className={labelClass}>IČO</label>
-                  <input id="billingIco" name="billingIco" inputMode="numeric" required value={values.billingIco} onChange={(e) => set("billingIco", e.target.value)} className={inputClass} />
+                  <label htmlFor="billingIco" className={labelClass}>IČO <span className="text-neutral-500 font-normal">(firmu doplníme sami)</span></label>
+                  <input id="billingIco" name="billingIco" inputMode="numeric" required value={values.billingIco} onChange={(e) => onIcoChange(e.target.value)} className={inputClass} />
                 </div>
                 <div>
                   <label htmlFor="billingDic" className={labelClass}>DIČ (nepovinné)</label>
                   <input id="billingDic" name="billingDic" placeholder="CZ12345678" value={values.billingDic} onChange={(e) => set("billingDic", e.target.value)} className={inputClass} />
                 </div>
+              </div>
+              {aresNote && <p className="text-xs text-neutral-600" role="status">{aresNote}</p>}
+              <div>
+                <label htmlFor="billingCompany" className={labelClass}>Název firmy</label>
+                <input id="billingCompany" name="billingCompany" autoComplete="billing organization" required value={values.billingCompany} onChange={(e) => set("billingCompany", e.target.value)} className={inputClass} />
               </div>
             </div>
           )}
@@ -1018,6 +1102,11 @@ export default function CheckoutForm({
             </a>
             .
           </span>
+        </label>
+
+        <label className="mt-2 flex items-start gap-2 text-xs text-neutral-600">
+          <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="mt-0.5 accent-begina-primary-900" />
+          <span>Zapamatovat moje údaje v tomto prohlížeči pro příští objednávku (platba se neukládá).</span>
         </label>
 
         {/* Možnost odmítnout obchodní sdělení už při objednávce (zákon č. 480/2004 Sb., § 7 odst. 3). */}

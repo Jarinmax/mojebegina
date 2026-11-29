@@ -1,3 +1,4 @@
+import CartQuickBar from "@/components/eshop/CartQuickBar";
 import type { Metadata } from "next";
 import ShopLink from "@/components/eshop/ShopLink";
 import { notFound } from "next/navigation";
@@ -105,6 +106,8 @@ export default async function CategoryPage({ params }: PageProps<"/eshop/kategor
           ))}
         </ul>
       )}
+      {/* 29. 11. 2026 (Lucie): po přidání do košíku rovnou k objednávce */}
+      <CartQuickBar />
     </div>
   );
 }
