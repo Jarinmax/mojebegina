@@ -23,6 +23,7 @@ import {
   CAFE_OFFER, CAFE_FAQ, CAFE_FAQ_ALL, CAFE_FAQ_TITLE } from "@/lib/eshop/cafePage";
 import CafeForm from "./CafeForm";
 import CafeVideos from "@/components/eshop/CafeVideos";
+import CafeStickyContact from "@/components/eshop/CafeStickyContact";
 
 const CAFE_HEADER_POINTS = [
   "Chlazeně po celé ČR",
@@ -209,6 +210,8 @@ export default async function Page() {
           {CAFE_PRICE_NOTE.after} {VAT_NOTE}
         </p>
       </section>
+      {/* 29. 11. 2026 (Lucie, audit TOP 5): kontakt pořád po ruce na mobilu */}
+      <CafeStickyContact formAnchor="ochutnavka" />
     </article>
   );
 }

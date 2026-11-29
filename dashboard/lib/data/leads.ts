@@ -23,6 +23,7 @@ import { countConsecutiveNoAnswers, planNextAttempt, requireNextContactError, ty
 import { createCustomerOrganization, type CreateCustomerResult } from "./admin";
 import type { CreateCustomerInput } from "./createCustomerValidation";
 import { getUserProfile, getUserProfiles } from "./userProfiles";
+import { startOfPragueDay } from "@/lib/obchod/overdueLeads";
 import { notifyLeadOwner } from "./leadAssignmentNotify";
 import { distinctOrganizationIds } from "./orderBuyer";
 import {
@@ -271,6 +272,9 @@ export async function listNewUnassignedLeads(): Promise<LeadCardData[]> {
 }
 
 export type CockpitCounts = {
+  /** Termín dalšího kontaktu byl před dnešním pražským dnem (Lucie 29. 11. 2026). */
+  overdue: number;
+  /** Termín dnes (už bez zpožděných — ty jsou v overdue). */
   toCallToday: number;
   followUp7d: number;
   negotiating: number;
@@ -298,11 +302,15 @@ export async function getCockpitCounts(): Promise<CockpitCounts> {
     .from(leads)
     .where(and(eq(leads.ownerUserId, ctx.userId), inArray(leads.stage, ACTIVE_LEAD_STAGES)));
 
+  const startOfToday = startOfPragueDay(new Date());
+  let overdue = 0;
   let toCallToday = 0;
   let followUp7d = 0;
   let negotiating = 0;
   for (const lead of myActiveLeads) {
-    if (lead.nextFollowUpAt && lead.nextFollowUpAt.getTime() <= endOfToday.getTime()) {
+    if (lead.nextFollowUpAt && lead.nextFollowUpAt.getTime() < startOfToday.getTime()) {
+      overdue += 1;
+    } else if (lead.nextFollowUpAt && lead.nextFollowUpAt.getTime() <= endOfToday.getTime()) {
       toCallToday += 1;
     } else if (lead.nextFollowUpAt && lead.nextFollowUpAt.getTime() <= in7Days.getTime()) {
       followUp7d += 1;
@@ -341,7 +349,7 @@ export async function getCockpitCounts(): Promise<CockpitCounts> {
     }
   }
 
-  return { toCallToday, followUp7d, negotiating, newCustomers30d };
+  return { overdue, toCallToday, followUp7d, negotiating, newCustomers30d };
 }
 
 export type ScheduledCallItem = {

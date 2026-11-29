@@ -154,7 +154,8 @@ export const CAFE_PRAISE_VENUES_TITLE = "Beginu nalévají například";
 
 /** Dlaždice Domů: cena setu sirupů podle katalogu (během akce 189 Kč vč. dopravy – Lucie 28. 11. 2026). */
 export function homeDoorHomeText(setPriceKc: number, includesShipping: boolean): string {
-  return `Ochutnejte 3 polévky za 299 Kč nebo sadu 5 sirupů za ${setPriceKc} Kč${includesShipping ? " včetně dopravy" : ""}.`;
+  // 29. 11. 2026 (Lucie, audit TOP 5): „včetně dopravy“ platí jen pro set sirupů — polévky jdou chlazeně za dopravu navíc.
+  return `Ochutnejte 3 polévky za 299 Kč (+ chlazená doprava) nebo sadu 5 sirupů za ${setPriceKc} Kč${includesShipping ? " včetně dopravy" : ""}.`;
 }
 export function homeShopSetPoint(setPriceKc: number, includesShipping: boolean): string {
   return includesShipping ? `Ochutnávkový set 5 sirupů za ${setPriceKc} Kč včetně dopravy` : `Ochutnávkový set 5 sirupů za ${setPriceKc} Kč, i Zásilkovnou`;
@@ -163,7 +164,7 @@ export function homeShopSetPoint(setPriceKc: number, includesShipping: boolean):
 /** 28. 11. 2026: dvě dlaždice pod úvodem – každý zákazník si zvolí svou cestu. */
 export const HOME_DOORS = [
   { title: "Pro kavárny a bistra", text: "Hotové polévky a sirupy na menu. K první begině 2 + 2 vzorky zdarma.", button: "Nabídka pro kavárny", href: "/pro-kavarny", photo: "/eshop/uvod/begina-krabice-lipovy-sirup-kavarna-4x5.webp", alt: "Obsluha v kavárně točí Lipový sirup z krabice s kohoutkem do hrnku" },
-  { title: "Domů", text: "Ochutnejte 3 polévky za 299 Kč nebo sadu 5 sirupů za 349 Kč.", button: "Nakoupit domů", href: "/nakupuji-domu", photo: "/eshop/uvod/svarak-deluxe-zima-4x5.webp", alt: "Ruce drží sklenici horkého Svařáku Deluxe, vedle pomeranč a koření" },
+  { title: "Domů", text: "Ochutnejte 3 polévky za 299 Kč (+ chlazená doprava) nebo sadu 5 sirupů za 349 Kč.", button: "Nakoupit domů", href: "/nakupuji-domu", photo: "/eshop/uvod/svarak-deluxe-zima-4x5.webp", alt: "Ruce drží sklenici horkého Svařáku Deluxe, vedle pomeranč a koření" },
 ] as const;
 
 /** 28. 11. 2026: atmosférické fotky u nejoblíbenějších na úvodu (bílé produktové fotky zůstávají v kategoriích a u produktů). */
