@@ -32,7 +32,7 @@ import { isAgentRequest } from "@/lib/site/hosts";
 import { CAFE_TASTING_GIFT_USED, cartHasCafeTasting, isCafeTastingSku } from "@/lib/eshop/cafeTasting";
 import { parseStoredCart } from "@/lib/eshop/cart";
 import { cafeTastingGiftAvailable, recordCafeTastingLead } from "@/lib/eshop/cafeTastingServer";
-import { findCardByMemberEmail, handoffSecret, loadHandoffPrefill, verifyHandoff } from "@/lib/eshop/customerHandoff";
+import { findCardByIco, findCardByMemberEmail, handoffSecret, loadHandoffPrefill, verifyHandoff } from "@/lib/eshop/customerHandoff";
 
 export type CheckoutState =
   | { error: string; /** vzorky zdarma už na tento e-mail čerpal — pokladna přepočítá na 49 Kč */ tastingGiftUsed?: boolean }
@@ -165,7 +165,10 @@ export async function submitCheckoutAction(
   if (!result.ok) {
     return { error: result.error };
   }
-  result.value.buyerOrganizationId = card ? card.organizationId : await findCardByMemberEmail(db, result.value.email);
+  // karta: pas MojeBegina → e-mail člena karty → IČO (jediná karta s tím IČO, Lucie 29. 11. 2026)
+  result.value.buyerOrganizationId = card
+    ? card.organizationId
+    : (await findCardByMemberEmail(db, result.value.email)) ?? (await findCardByIco(db, result.value.billing.company?.ico));
 
   // Zákazník v souhrnu viděl vzorky zdarma, ale dárek už na tento e-mail čerpal:
   // objednávku neuložíme, ať před odesláním vidí správnou cenu (pokladna přepočítá).

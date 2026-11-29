@@ -51,6 +51,23 @@ export const CAFE_STEPS = [
   { title: "Sleva za pravidelné objednávky", text: "Čím víc objednáte, tím větší slevu dostanete v partnerském programu (3 až 7 %)." },
 ] as const;
 
+/**
+ * „Jak objednává kavárna“ (Lucie 29. 11. 2026, audit TOP 5, bod 3): na jednom
+ * místě faktura na IČO, platba, doprava a opakované objednávky. Fakta podle
+ * pokladny, stránky Doprava a fakturace (faktura odchází při odeslání).
+ */
+export const CAFE_HOW_TO_ORDER = {
+  title: "Jak objednává kavárna",
+  points: [
+    { title: "Bez registrace a bez minimální objednávky", text: "Objednáte přímo na e-shopu, stačí jedna begina." },
+    { title: "Faktura na firmu", text: "V pokladně zaškrtněte „Nakupuji na firmu“ a napište IČO – název a sídlo doplníme z ARES. Fakturu Vám pošleme e-mailem, jakmile objednávku odešleme. Nejsme plátci DPH, ceny jsou konečné." },
+    { title: "Platba", text: "Převodem předem (QR kód, splatnost 5 dní) nebo kartou, Apple Pay či Google Pay. Stálým kavárnám po domluvě i platba na fakturu." },
+    { title: "Doprava", text: "Chlazeně po celé ČR od 267 Kč – do 15 kg (5 begin polévky) za stejnou cenu. Osobní odběr ve Viticích zdarma po domluvě. Odesíláme obvykle do 5 pracovních dnů od platby." },
+    { title: "Další objednávky na pár kliků", text: "E-shop si zapamatuje Vaše údaje a u každé objednávky najdete tlačítko „Objednat znovu stejné“. Za pravidelné nákupy sleva 3 až 7 % v partnerském programu." },
+  ],
+  contact: "Raději po telefonu? Zavolejte",
+} as const;
+
 export const CAFE_FORM_HEADING = "Domluvíme dodávky do Vaší kavárny";
 export const CAFE_FORM_DONE = "Děkujeme, ozveme se vám do 2 pracovních dnů.";
 // Zvláštní ceník pro provozy neexistuje (Lucie 18. 11. 2026): ceny jako na e-shopu + partnerský program.

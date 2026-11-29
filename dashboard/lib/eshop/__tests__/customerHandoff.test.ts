@@ -186,11 +186,14 @@ describe("pokladna s pasem nad DB", { timeout: 60_000 }, () => {
     expect((await order(ID)).buyer_organization_id).toBe(ORG);
   });
 
-  it("bez pasu: samotné IČO karty ani neznámý e-mail kartu nepřiřadí", async () => {
+  it("bez pasu: IČO jediné karty objednávku ke kartě připojí (Lucie 29. 11. 2026), neznámé IČO ani e-mail ne", async () => {
     const ID = "c1c1c1c1-1111-4111-8111-111111111111";
     const result = await submitCheckoutAction(null, form(ID, { email: "nekdo@example.cz", companyPurchase: "on", billingCompany: "Adélka", billingIco: "74797921" }));
     expect(result).toMatchObject({ savedOrderId: ID });
-    expect((await order(ID)).buyer_organization_id).toBeNull();
+    expect((await order(ID)).buyer_organization_id).toBe(ORG);
+    const ID2 = "c2c2c2c2-1111-4111-8111-111111111111";
+    await submitCheckoutAction(null, form(ID2, { email: "nekdo@example.cz", companyPurchase: "on", billingCompany: "Jiná", billingIco: "12345679" }));
+    expect((await order(ID2)).buyer_organization_id).toBeNull();
   });
 
   it("e-mail člena dvou karet → nehádáme, bez karty", async () => {

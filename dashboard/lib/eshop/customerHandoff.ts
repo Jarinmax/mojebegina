@@ -270,9 +270,27 @@ export async function loadReorderItems(db: Db, organizationId: string, orderId: 
 }
 
 /**
+ * Karta podle IČO objednávky (Lucie 29. 11. 2026, audit TOP 5): když v CRM
+ * existuje právě jedna karta s tímto IČO, objednávka se k ní připojí — ať má
+ * kavárna úplnou historii nákupů. Žádná nebo víc karet → null. Jen pro
+ * zápis objednávky; údaje karty v pokladně dál ukáže jen pas MojeBegina.
+ */
+export async function findCardByIco(db: Db, ico: string | null | undefined): Promise<string | null> {
+  const normalized = (ico ?? "").replace(/\s+/g, "");
+  if (!/^\d{8}$/.test(normalized)) return null;
+  const rows = await db
+    .select({ id: schema.organizations.id })
+    .from(schema.organizations)
+    .where(eq(schema.organizations.ico, normalized))
+    .limit(2);
+  return rows.length === 1 ? rows[0].id : null;
+}
+
+/**
  * Karta podle e-mailu objednávky: e-mail patří členovi (účet zakládá
  * Begina) právě jedné karty → id karty; žádná nebo víc karet → null
- * (nic se nedohaduje). Samotné IČO kartu nikdy nepřiřadí.
+ * (nic se nedohaduje). Samotné IČO údaje karty v pokladně nikdy neukáže
+ * (objednávku ke kartě ale připojí findCardByIco).
  */
 export async function findCardByMemberEmail(db: Db, email: string): Promise<string | null> {
   const normalized = email.trim().toLowerCase();
