@@ -196,7 +196,7 @@ export default async function Page() {
         </ul>
         <p className="mt-4 text-center text-base text-neutral-800">
           {CAFE_HOW_TO_ORDER.contact}{" "}
-          <a href={OPERATOR.phoneHref} className="font-semibold text-[#4A5527] underline underline-offset-4">{OPERATOR.phone}</a>
+          <a href={OPERATOR.phoneHref} className="whitespace-nowrap font-semibold text-[#4A5527] underline underline-offset-4">{OPERATOR.phone}</a>
         </p>
       </section>
 
