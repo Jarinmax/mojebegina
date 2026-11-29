@@ -25,7 +25,8 @@ import CancelledMoneyBadge from "../CancelledMoneyBadge";
 import HandoverPanel from "../../vyroba/HandoverPanel";
 import { shortPragueDate } from "../dispatchText";
 import { DispatchBadges } from "../OrderStatusBadges";
-import { orderBatchCodes } from "@/lib/vyroba/batchAllocation";
+import { orderBatchCodes, orderBatchShortage } from "@/lib/vyroba/batchAllocation";
+import Link from "next/link";
 import { hasBillingDetails, orderPartyBlocks, shippingMethodText } from "@/lib/eshop/orderParties";
 
 // Security Phase 15 (Objednávky 1.0) — detail objednávky. Autorizace (ADMIN
@@ -60,6 +61,9 @@ export default async function OrderDetailPage(
   const batchCodes = await orderBatchCodes(id).catch(() => new Map<string, string[]>());
   const invoiceAccess = order.invoiceable ? await getInvoiceIssueAccess() : null;
   const cancelled = order.fulfillmentStatus === "cancelled";
+  // 29. 11. 2026 (audit TOP 5): před odesláním upozornit, když na položku není zapsaná šarže skladem
+  const notDispatched = !cancelled && !order.shippedAt && !["handed_to_carrier", "out_for_delivery", "delivered"].includes(order.fulfillmentStatus);
+  const batchShortage = notDispatched ? await orderBatchShortage(id).catch(() => []) : [];
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
   // náhradní objednávka: jen stornovaná s drženými penězi (před rozhodnutím o vrácení)
   const replacementOptions = order.moneyAlert?.stage === "contact" ? await listReplacementOptions() : null;
@@ -96,6 +100,25 @@ export default async function OrderDetailPage(
         <CancelledMoneyBadge money={order.moneyAlert} />
         <DispatchBadges order={order} />
       </div>
+
+      {batchShortage.length > 0 && (
+        <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="font-medium">⚠ Na tyto položky není zapsaná šarže skladem:</p>
+          <ul className="mt-1 list-disc pl-5">
+            {batchShortage.map((m) => (
+              <li key={m.name}>
+                {m.name} – {m.quantity} ks
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2">
+            Před odesláním zapiš šarži, ať jde výrobek dohledat.{" "}
+            <Link href="/rizeni-firmy/vyroba/sarze" className="font-medium underline">
+              Zapsat šarži →
+            </Link>
+          </p>
+        </div>
+      )}
 
       {ownInvoices && (
         <div className={`rounded-xl border p-4 mb-4 ${ownInvoices.some((f) => f.state === "issued") ? "bg-emerald-50 border-emerald-300" : "bg-white border-neutral-200"}`}>

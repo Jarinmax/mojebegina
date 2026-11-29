@@ -51,8 +51,10 @@ async function tablesExist(): Promise<boolean> {
 
 export type AllocationOutcome = { allocated: number; missing: Array<{ name: string; quantity: number }> } | { skipped: string };
 
-export async function allocateOrderBatches(orderId: string): Promise<AllocationOutcome> {
-  if (!(await tablesExist())) return { skipped: "no-table" };
+type OrderPlan = { plan: ReturnType<typeof planAllocations>; names: Map<string, string> };
+
+/** Plán přiřazení šarží pro objednávku (bez zápisu). */
+async function planOrderBatches(orderId: string): Promise<OrderPlan> {
   const itemRows = (
     await db.execute(sql`
       SELECT oi.id, oi.name, oi.quantity, oi.sku_snapshot AS sku, p.slug AS product_slug, c.slug AS category_slug, v.volume_ml,
@@ -71,7 +73,7 @@ export async function allocateOrderBatches(orderId: string): Promise<AllocationO
     const need = Number(r.quantity) - Number(r.allocated);
     if (target && need > 0) needs.push({ itemId: r.id, ...target, need });
   }
-  if (needs.length === 0) return { allocated: 0, missing: [] };
+  if (needs.length === 0) return { plan: { allocations: [], missing: [] }, names };
   const slugs = [...new Set(needs.map((n) => n.productSlug))];
   const lineRows = (
     await db.execute(sql`
@@ -90,7 +92,23 @@ export async function allocateOrderBatches(orderId: string): Promise<AllocationO
     bestBefore: l.best_before ? String(l.best_before).slice(0, 10) : null,
     producedOn: String(l.produced_on).slice(0, 10),
   }));
-  const plan = planAllocations(needs, lines);
+  return { plan: planAllocations(needs, lines), names };
+}
+
+/**
+ * Které položky objednávky by při odeslání zůstaly bez šarže (29. 11. 2026,
+ * audit TOP 5: šarže musí jít dohledat — nařízení EU 178/2002). Jen čtení;
+ * ukazuje se v detailu objednávky před odesláním.
+ */
+export async function orderBatchShortage(orderId: string): Promise<Array<{ name: string; quantity: number }>> {
+  if (!(await tablesExist())) return [];
+  const { plan, names } = await planOrderBatches(orderId);
+  return plan.missing.map((m) => ({ name: names.get(m.itemId) ?? "položka", quantity: m.quantity }));
+}
+
+export async function allocateOrderBatches(orderId: string): Promise<AllocationOutcome> {
+  if (!(await tablesExist())) return { skipped: "no-table" };
+  const { plan, names } = await planOrderBatches(orderId);
   for (const a of plan.allocations) {
     await db.execute(sql`
       INSERT INTO production_batch_allocations (batch_line_id, order_id, order_item_id, quantity)

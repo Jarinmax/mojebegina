@@ -6,7 +6,11 @@
 // stavu: volající chyby jen zaloguje.
 //
 // Přiřazení obalů (Lucie 26. 11. 2026, názvy podle Ceníku surovin a obalů):
-//   3 l (polévky, sirupy, čaje, ovocné nápoje, koktejly) = Bag 3 l + Krabice 3 l
+//   3 l (polévky, čaje, ovocné nápoje, koktejly)      = Bag 3 l (bez krabice — Lucie 27. 11.:
+//                                                       beginy se prodávají bez krabice)
+//   3 l sirup                                          = Bag 3 l + Krabice 3 l (sirupy vždy v krabici)
+//   příplatek „Zabalit do kartonové krabice“ (KRABICE-3L) = Krabice 3 l za každý kus
+//   (oprava 29. 11. 2026, audit TOP 5: dřív se krabice odečítala u každé 3 l)
 //   ochutnávka 100 ml / 200 ml                         = Kapsička stříbrná 250 ml
 //   sirup 500 ml                                       = Kapsička stříbrná na sirup 500 ml
 //   sirup 650 ml                                       = Kapsička stříbrná na sirup 650 ml
@@ -16,6 +20,7 @@
 //     černobílou roli DK-22212 (Lucie 26. 11. 2026: červeno-černá se zvlášť nevede)
 // Ostatní balení (sety…) zatím nic neodečítají.
 import { sql, type SQL } from "drizzle-orm";
+import { BOX_SKU } from "@/lib/eshop/boxOption";
 
 // Stejně jako variantStock.ts: db se předává (žádný import klienta → jde testovat).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -43,7 +48,12 @@ export function packagingForItem(item: { categorySlug: string | null; volumeMl: 
     return volume === 100 || volume === 200 ? [{ name: PACKAGING.pouch250, quantity: 1 }, ...labels(1)] : [];
   }
   if (sku === "polevky-3x450") return [{ name: PACKAGING.clear500, quantity: 3 }, ...labels(3)];
-  if (volume === 3000) return [{ name: PACKAGING.bag3l, quantity: 1 }, { name: PACKAGING.box3l, quantity: 1 }, ...labels(1)];
+  if (sku === BOX_SKU) return [{ name: PACKAGING.box3l, quantity: 1 }];
+  if (volume === 3000) {
+    return item.categorySlug === "sirupy"
+      ? [{ name: PACKAGING.bag3l, quantity: 1 }, { name: PACKAGING.box3l, quantity: 1 }, ...labels(1)]
+      : [{ name: PACKAGING.bag3l, quantity: 1 }, ...labels(1)];
+  }
   if (item.categorySlug === "sirupy" && volume === 500) return [{ name: PACKAGING.syrup500, quantity: 1 }, ...labels(1)];
   if (item.categorySlug === "sirupy" && volume === 650) return [{ name: PACKAGING.syrup650, quantity: 1 }, ...labels(1)];
   return [];

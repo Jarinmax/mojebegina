@@ -10,15 +10,18 @@ type Props = {
   overdueOrders: number | null;
   expiringBatches: number | null;
   myOverdueLeads: number;
+  /** Odeslané položky za 7 dní bez šarže (29. 11. 2026) */
+  shippedNoBatch?: number | null;
 };
 
-export default function HotToday({ newOrders, awaitingPayment, overdueOrders, expiringBatches, myOverdueLeads }: Props) {
+export default function HotToday({ newOrders, awaitingPayment, overdueOrders, expiringBatches, myOverdueLeads, shippedNoBatch = null }: Props) {
   const items = [
     { n: myOverdueLeads, label: "mých leadů po termínu", href: "/rizeni-firmy/obchod?view=moje-leady" },
     { n: newOrders, label: newOrders === 1 ? "nová objednávka" : "nové objednávky", href: "/rizeni-firmy/objednavky?filter=new" },
     { n: awaitingPayment, label: "čeká na platbu", href: "/rizeni-firmy/objednavky?filter=awaiting_payment" },
     { n: overdueOrders ?? 0, label: "objednávky po termínu", href: "/rizeni-firmy/objednavky-po-terminu" },
     { n: expiringBatches ?? 0, label: "šarže končí do 3 dnů", href: "/rizeni-firmy/vyroba/sarze" },
+    { n: shippedNoBatch ?? 0, label: "odesláno bez šarže (7 dní)", href: "/rizeni-firmy/vyroba/sarze" },
   ].filter((i) => i.n > 0);
 
   if (items.length === 0) {
