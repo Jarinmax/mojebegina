@@ -2,7 +2,10 @@ import Link from "next/link";
 
 // Rozcestník Řízení firmy. 29. 11. 2026 (Lucie, audit TOP 5, bod 5): místo
 // 25 malých odkazů 6 velkých dlaždic (Obchod, Objednávky, Výroba, Sklad,
-// Finance, Bistro) s pododkazy uvnitř a malý řádek „Další“. Žádný odkaz
+// Finance, Bistro) s pododkazy uvnitř a malý řádek „Další“.
+// 29. 11. 2026 večer (Lucie, kompromis pro Jarina): dlaždice zůstávají, ale
+// odkazy nesou PŮVODNÍ názvy, které Jarin zná („Výroba a expedice“, „Sklad
+// hotových výrobků“…), hlavní odkaz je velké tlačítko a pododkazy jsou vidět hned. Žádný odkaz
 // nezmizel, jen je seskupený. Oprávnění se tu NEROZHODUJÍ — stránka předává
 // hotové příznaky, skutečné vynucení je na cílových stránkách a v datové vrstvě.
 export type SectionMenuFlags = {
@@ -26,15 +29,15 @@ export const MAIN_TILES: Tile[] = [
   {
     title: "Obchod",
     icon: "📞",
-    main: { href: "/rizeni-firmy/obchod", label: "Leady a zákazníci", icon: "📞" },
+    main: { href: "/rizeni-firmy/obchod", label: "Obchod / CRM", icon: "📞" },
     more: [{ href: "/rizeni-firmy/obchod/manual", label: "Manuál pro obchodníky", icon: "📘", show: (f) => f.manual === true }],
   },
   {
     title: "Objednávky",
     icon: "📦",
-    main: { href: "/rizeni-firmy/objednavky", label: "Všechny objednávky", icon: "📦" },
+    main: { href: "/rizeni-firmy/objednavky", label: "Objednávky", icon: "📦" },
     more: [
-      { href: "/rizeni-firmy/objednavky-po-terminu", label: "Po termínu", icon: "⏰" },
+      { href: "/rizeni-firmy/objednavky-po-terminu", label: "Objednávky po termínu", icon: "⏰" },
       { href: "/rizeni-firmy/partnersky-program", label: "Partnerský program", icon: "🤝" },
       { href: "/rizeni-firmy/kampan-set", label: "Kampaň set", icon: "🎁", show: eko },
     ],
@@ -42,9 +45,9 @@ export const MAIN_TILES: Tile[] = [
   {
     title: "Výroba",
     icon: "🏭",
-    main: { href: "/rizeni-firmy/vyroba", label: "Co vyrobit a odeslat", icon: "🏭" },
+    main: { href: "/rizeni-firmy/vyroba", label: "Výroba a expedice", icon: "🏭" },
     more: [
-      { href: "/rizeni-firmy/recepty", label: "Recepty a postupy", icon: "🥣", show: eko },
+      { href: "/rizeni-firmy/recepty", label: "Recepty", icon: "🥣", show: eko },
       { href: "/rizeni-firmy/etikety", label: "Etikety", icon: "🏷️" },
       { href: "/rizeni-firmy/haccp", label: "HACCP", icon: "🧼" },
     ],
@@ -52,13 +55,13 @@ export const MAIN_TILES: Tile[] = [
   {
     title: "Sklad",
     icon: "🗄️",
-    main: { href: "/rizeni-firmy/vyroba/sklad-hotovych", label: "Hotové výrobky a šarže", icon: "🧃" },
-    more: [{ href: "/rizeni-firmy/sklad", label: "Suroviny a obaly", icon: "🗄️", show: eko }],
+    main: { href: "/rizeni-firmy/vyroba/sklad-hotovych", label: "Sklad hotových výrobků", icon: "🧃" },
+    more: [{ href: "/rizeni-firmy/sklad", label: "Sklad surovin a obalů", icon: "🗄️", show: eko }],
   },
   {
     title: "Finance",
     icon: "💰",
-    main: { href: "/rizeni-firmy/ekonomika", label: "Přehled, příjmy a náklady", icon: "💰", show: eko },
+    main: { href: "/rizeni-firmy/ekonomika", label: "Finance", icon: "💰", show: eko },
     more: [
       { href: "/rizeni-firmy/faktury", label: "Faktury", icon: "🧾", show: eko },
       { href: "/rizeni-firmy/receptury", label: "Náklady a marže", icon: "💰", show: eko },
@@ -77,14 +80,14 @@ export const MORE_ITEMS: Item[] = [
   { href: "/rizeni-firmy/fotky-eshop", label: "Fotky na e-shop", icon: "📷" },
   { href: "/rizeni-firmy/mereni-eshopu", label: "Měření e-shopu", icon: "📈" },
   { href: "/rizeni-firmy/doprava-kalkulacka", label: "Doprava CoolBalík", icon: "🚚" },
-  { href: "/rizeni-firmy/projekt", label: "Projekt Begina", icon: "🗂️", show: eko },
-  { href: "/rizeni-firmy/legislativni-audit", label: "Legislativa", icon: "⚖️", show: eko },
+  { href: "/rizeni-firmy/projekt", label: "Projekt Begina (všechna vlákna)", icon: "🗂️", show: eko },
+  { href: "/rizeni-firmy/legislativni-audit", label: "Legislativní audit", icon: "⚖️", show: eko },
   { href: "/rizeni-firmy/asistent", label: "Asistent ChatGPT", icon: "🤖", show: (f) => f.agent },
   { href: "/rizeni-firmy/ceo", label: "CEO přehled", icon: "🎯", show: (f) => f.ceoFocus },
   { href: "/rizeni-firmy/mapa", label: "Mapa firmy a zápisy", icon: "🧭" },
   // Lucie 29. 11. 2026: stránky týmu zůstávají (smlouva o spolupráci, Petr chodí do výroby)
-  { href: "/spoluprace/lucie", label: "Tým: Lucie – spolupráce", icon: "🐝", show: (f) => f.admin },
-  { href: "/vyroba/petr", label: "Tým: Petr – výroba", icon: "👨‍🍳", show: (f) => f.admin },
+  { href: "/spoluprace/lucie", label: "Lucie — spolupráce", icon: "🐝", show: (f) => f.admin },
+  { href: "/vyroba/petr", label: "Petr — výroba", icon: "👨‍🍳", show: (f) => f.admin },
 ];
 
 const visible = (item: Item, flags: SectionMenuFlags) => !item.show || item.show(flags);
@@ -105,12 +108,16 @@ export default function SectionMenu({ flags }: { flags: SectionMenuFlags }) {
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
         {tiles.map((tile) => (
           <section key={tile.title} className="bg-white border border-neutral-200 rounded-2xl p-3 sm:p-4 min-w-0 hover:border-begina-primary-300 transition-colors">
-            <Link href={tile.main.href} className="block">
-              <h2 className="text-base sm:text-lg font-medium text-begina-primary-900">
-                <span aria-hidden className="mr-1.5">{tile.icon}</span>
-                {tile.title}
-              </h2>
-              <p className="mt-0.5 text-sm text-neutral-600 hover:underline">{tile.main.label} →</p>
+            <h2 className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+              <span aria-hidden className="mr-1">{tile.icon}</span>
+              {tile.title}
+            </h2>
+            <Link
+              href={tile.main.href}
+              className="mt-1.5 flex items-center gap-2 rounded-xl bg-begina-primary-900 px-3 py-2.5 text-sm sm:text-base font-medium text-white hover:bg-begina-primary-800"
+            >
+              <span aria-hidden>{tile.main.icon}</span>
+              <span className="min-w-0 leading-tight">{tile.main.label}</span>
             </Link>
             {tile.more.length > 0 && (
               <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -118,8 +125,9 @@ export default function SectionMenu({ flags }: { flags: SectionMenuFlags }) {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="inline-block rounded-full bg-begina-primary-50 px-2.5 py-1 text-xs font-medium text-begina-primary-900 hover:bg-begina-primary-100"
+                      className="inline-flex items-center gap-1 rounded-full bg-begina-primary-50 px-2.5 py-1.5 text-sm font-medium text-begina-primary-900 hover:bg-begina-primary-100"
                     >
+                      <span aria-hidden>{item.icon}</span>
                       {item.label}
                     </Link>
                   </li>
