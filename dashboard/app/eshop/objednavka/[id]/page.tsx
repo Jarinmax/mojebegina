@@ -15,6 +15,9 @@ import { PICKUP_METHOD_ID, PICKUP_NOTICE } from "@/lib/eshop/shipping";
 import { WITHDRAWAL_PAGE_PATH } from "@/lib/eshop/content/withdrawalForm";
 import { WITHDRAW_BUTTON_LABEL } from "@/lib/eshop/withdrawal";
 import PayAgainButton from "./PayAgainButton";
+import ReorderButton from "./ReorderButton";
+import { reorderLines } from "@/lib/eshop/customerHandoff";
+import { getCatalogIndex } from "@/lib/eshop/catalogServer";
 import TransferPayment from "./TransferPayment";
 import ForgetPendingOrder from "./ForgetPendingOrder";
 import GoogleReviewsOptIn from "@/components/eshop/GoogleReviewsOptIn";
@@ -97,6 +100,10 @@ export default async function OrderStatusPage(props: PageProps<"/eshop/objednavk
     banner = { icon: Clock, title: "Objednávka čeká na zaplacení", text: "Objednávka je uložená, ale zatím nezaplacená." };
   }
   const Icon = banner.icon;
+  // „Objednat znovu stejné“ (29. 11. 2026): položky podle dnešního katalogu.
+  const reorder = await getCatalogIndex()
+    .then((index) => reorderLines(order.items.map((i) => ({ ...i, sku: null })), index))
+    .catch(() => ({ lines: [], skipped: [] as string[] }));
 
   return (
     <div className="max-w-xl mx-auto px-4 py-8 sm:py-10">
@@ -137,6 +144,8 @@ export default async function OrderStatusPage(props: PageProps<"/eshop/objednavk
           </li>
         </ul>
       </div>
+
+      <ReorderButton lines={reorder.lines} skipped={reorder.skipped} />
 
       {order.shippingMethodCode === PICKUP_METHOD_ID && (
         <p className="border border-neutral-200 rounded-2xl p-4 text-sm mb-6" role="note">

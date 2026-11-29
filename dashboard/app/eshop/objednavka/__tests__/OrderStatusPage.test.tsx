@@ -22,6 +22,8 @@ vi.mock("@/lib/eshop/stripe/payment", async () => {
   return { ...actual, loadPaymentOrder: async () => state.order };
 });
 vi.mock("../[id]/PayAgainButton", () => ({ default: () => <button>Zaplatit kartou</button> }));
+vi.mock("../[id]/ReorderButton", () => ({ default: () => null }));
+vi.mock("@/lib/eshop/catalogServer", () => ({ getCatalogIndex: async () => { throw new Error("v testu bez katalogu"); } }));
 
 const saved = { ...process.env };
 beforeAll(() => {
