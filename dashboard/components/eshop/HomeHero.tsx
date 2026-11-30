@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import ShopLink from "./ShopLink";
-import { HOME_HERO_BOX_NOTE, HOME_HERO_BUTTONS, HOME_HERO_SUBTITLE, HOME_HERO_TITLE } from "@/lib/eshop/homeContent";
+import { HOME_HERO_BUTTONS, HOME_HERO_SUBTITLE, HOME_HERO_TITLE } from "@/lib/eshop/homeContent";
 import RegularOrderLinks from "./RegularOrderLinks";
 
 // Úvod e-shopu podle návrhu z 8. 11. 2026: krémový podklad, olivové
@@ -39,11 +39,15 @@ import RegularOrderLinks from "./RegularOrderLinks";
 // Počítač: fotka přes celou šířku obsahu, text vlevo přes jemný tmavý přechod. Mobil: fotka nahoře,
 // text pod ní (aby fotka zůstala světlá a text čitelný). Fotka se nikdy neořezává (16 : 9, h-auto).
 // Jedno tlačítko, pod ním věta o vzorcích a drobný odkaz na ochutnávku; žádné další texty.
+// v17 (30. 11. 2026, Lucie + Jarin): místo krabice skutečná begina (průhledný sáček s kohoutkem),
+// kterou opravdu posíláme – krabice se jen přikupuje, nesmí působit jako součást ceny. Světlá moderní
+// kavárna, studená polévka teče do konvičky (bez páry), na begině skutečná černobílá etiketa.
+// Věta o krabici pod fotkou proto odpadá (krabice zůstává v košíku a v častých otázkách).
 export const HERO_PHOTO = {
-  src: "/eshop/hero/dynova-z-krabice-kavarna-v16.webp",
+  src: "/eshop/hero/dynova-z-beginy-kavarna-v17.webp",
   width: 1672,
-  height: 941,
-  alt: "Ve světlé kavárně teče Dýňová polévka z kohoutku krabice Begina 3 l do keramické misky",
+  height: 933,
+  alt: "Ve světlé kavárně teče Dýňová polévka z kohoutku beginy 3 l do konvičky",
 };
 
 /** Odkazy z úvodu. */
@@ -74,13 +78,11 @@ export default function HomeHero() {
             className="block w-full h-auto lg:rounded-2xl"
           />
           {/* 28. 11. 2026 (Lucie): i na mobilu nadpis přímo na fotce – vlevo dole přes jemný tmavý přechod (miska je vpravo) */}
-          <div aria-hidden="true" className="lg:hidden absolute inset-x-0 top-0 aspect-[1672/941] flex items-end bg-gradient-to-t from-[rgba(40,28,16,0.72)] via-[rgba(40,28,16,0.25)] via-55% to-transparent">
+          <div aria-hidden="true" className="lg:hidden absolute inset-x-0 top-0 aspect-[1672/933] flex items-end bg-gradient-to-t from-[rgba(40,28,16,0.72)] via-[rgba(40,28,16,0.25)] via-55% to-transparent">
             <p className="w-[64%] px-4 pb-3.5 font-serif text-[1.3rem] min-[380px]:text-[1.4rem] sm:text-[2.3rem] leading-[1.08] tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
               {HOME_HERO_TITLE}
             </p>
           </div>
-          {/* mobil: popisek hned pod fotkou (na počítači pod celým úvodem) */}
-          <p className="lg:hidden px-4 mt-2 text-sm leading-snug text-neutral-600 text-center">{HOME_HERO_BOX_NOTE}</p>
           <div className="px-4 pt-5 pb-6 lg:absolute lg:inset-0 lg:flex lg:flex-col lg:justify-center lg:items-start lg:px-12 lg:py-8 lg:rounded-2xl lg:bg-gradient-to-r lg:from-[rgba(40,28,16,0.66)] lg:via-[rgba(40,28,16,0.28)] lg:to-transparent">
             <h1 className="sr-only lg:not-sr-only font-serif text-[2rem] leading-[1.1] min-[380px]:text-[2.25rem] sm:text-[2.75rem] lg:text-[3rem] tracking-tight text-[#2A2622] lg:text-white text-balance lg:max-w-[36rem]">
               {HOME_HERO_TITLE}
@@ -103,8 +105,6 @@ export default function HomeHero() {
             <RegularOrderLinks className="mt-3 lg:text-white" linkClassName="lg:text-white" />
           </div>
         </div>
-        {/* 28. 11. 2026 (Jarin + Lucie): na fotce je krabice, kterou k begině nedodáváme → popisek hned pod fotkou */}
-        <p className="hidden lg:block mt-2 text-sm leading-snug text-neutral-600 text-center">{HOME_HERO_BOX_NOTE}</p>
       </div>
     </section>
   );
