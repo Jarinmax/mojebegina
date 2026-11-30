@@ -134,6 +134,7 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
     "zazvorovy-sirup.jpg"
   ],
   "sirupy/set": [
+    "ochutnavkovy-set-sirupu-obrazkove-etikety.jpg",
     "ochutnavkovy-set-sirupu.jpg"
   ],
   "uvodni-fotka/aktualni": [
@@ -147,6 +148,7 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
     "dynova-polevka-bistro-4x5.jpg",
     "dynova-polevka-kavarna-16x9.jpg",
     "dynova-polevka-kavarna-svetla-16x9.jpg",
+    "dynova-z-beginy-kavarna-16x9.jpg",
     "dynova-z-krabice-kavarna-16x9.jpg",
     "dynova-z-krabice-kavarna-cernobila-16x9.jpg",
     "lipovy-sirup-limonada-leto-4x5.jpg",
