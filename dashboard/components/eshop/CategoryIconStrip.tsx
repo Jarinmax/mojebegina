@@ -25,21 +25,21 @@ const SHORT_LABELS: Record<string, string> = {
 // pod ní krátký název na jeden řádek, bez šipek — celá dlaždice je odkaz.
 // Mobil (pod 640 px): po třech ve dvou řadách, ikona 56 px, název 14 px na jeden řádek (zadání 22. 11. večer);
 // od 640 px všech šest v jedné řadě.
-export default function CategoryIconStrip({ id, categories, upcoming = [] }: { id: string; categories: HomeCategory[]; /** kategorie bez zboží — štítek „Připravujeme“ (zmrzliny, 22. 11. 2026) */ upcoming?: readonly string[] }) {
+// 30. 11. 2026 (Jarin): kategorie bez zboží (zmrzliny) se v ikonách NEUKAZUJE — stejně jako v menu.
+// Počet sloupců na počítači podle počtu ikon, ať nezůstává prázdné místo.
+const SM_COLS: Record<number, string> = { 1: "sm:grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4", 5: "sm:grid-cols-5", 6: "sm:grid-cols-6" };
+
+export default function CategoryIconStrip({ id, categories, upcoming = [] }: { id: string; categories: HomeCategory[]; /** kategorie bez zboží — v ikonách se vynechá */ upcoming?: readonly string[] }) {
+  const shown = stripCategories(categories).filter((category) => !upcoming.includes(category.slug));
   return (
     <nav id={id} aria-label="Kategorie" className="bg-white scroll-mt-20">
-      <ul className="max-w-6xl mx-auto px-1 sm:px-4 pt-3 pb-1 sm:pt-4 sm:pb-2 grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3 lg:gap-4">
-        {stripCategories(categories).map((category) => (
+      <ul className={`max-w-6xl mx-auto px-1 sm:px-4 pt-3 pb-1 sm:pt-4 sm:pb-2 grid grid-cols-3 ${SM_COLS[shown.length] ?? "sm:grid-cols-6"} gap-2 sm:gap-3 lg:gap-4`}>
+        {shown.map((category) => (
           <li key={category.slug} className="min-w-0">
             <ShopLink
               href={`/kategorie/${category.slug}`}
               className="group relative flex flex-col items-center justify-end gap-1 sm:gap-1.5 h-full px-1 sm:px-2 py-2.5 sm:py-3 text-center rounded-xl sm:rounded-2xl border-2 border-[#DDD3BF] bg-white shadow-[0_2px_6px_rgba(60,40,20,0.08)] transition duration-200 hover:-translate-y-0.5 hover:border-[#4F5B2B] hover:shadow-md active:bg-[#F3EDE1]"
             >
-              {upcoming.includes(category.slug) && (
-                <span className="absolute top-1 right-1 rounded-full bg-[#F3EDE1] px-1.5 py-0.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#6B5A3A]">
-                  Připravujeme
-                </span>
-              )}
               {/* Všechny ikony mají stejné plátno (stejná zem i výška) — stejná výška = stejná optická velikost. */}
               <span className="h-14 sm:h-12 lg:h-16 flex items-end flex-none">
                 <Image
