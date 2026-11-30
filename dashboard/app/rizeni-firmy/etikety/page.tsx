@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ETIKETY_NAMES } from "@/lib/etikety/structure";
 import {
+  isArchivedSize,
   isSoldSize,
   KIND_ROLL,
   categoriesFor,
@@ -183,7 +184,8 @@ export default async function EtiketyPage({ searchParams }: { searchParams: Prom
       />
     );
     const sold = sizes.filter((s) => isSoldSize(cat, s));
-    const other = sizes.filter((s) => !isSoldSize(cat, s));
+    const other = sizes.filter((s) => !isSoldSize(cat, s) && !isArchivedSize(cat, s));
+    const archived = sizes.filter((s) => isArchivedSize(cat, s));
     step = (
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{sold.map(sizeTile)}</div>
@@ -191,6 +193,12 @@ export default async function EtiketyPage({ searchParams }: { searchParams: Prom
           <details>
             <summary className="cursor-pointer text-sm text-neutral-500">Další objemy (zatím neprodáváme)</summary>
             <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3">{other.map(sizeTile)}</div>
+          </details>
+        )}
+        {archived.length > 0 && (
+          <details>
+            <summary className="cursor-pointer text-sm text-neutral-500">Archiv (už nepoužíváme)</summary>
+            <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3">{archived.map(sizeTile)}</div>
           </details>
         )}
       </div>
