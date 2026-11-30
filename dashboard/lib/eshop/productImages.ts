@@ -41,6 +41,7 @@ const BACKDROP: Record<string, string> = {
   "/eshop/polevky/spenatova-polevka-miska-v10.jpg": "#fdfdfd",
   "/eshop/polevky/kulajda-miska-v10.jpg": "#fdfdfd",
   "/eshop/polevky/gulasova-polevka-z-hlivy-ustricne-begina-v10.jpg": "#fefefe",
+  "/eshop/polevky/gulasova-polevka-z-hlivy-ustricne-begina-v11.jpg": "#fefefe",
   "/eshop/polevky/ochutnavka-polevek-3x450-v3.jpg": "#fdfdfd",
   "/eshop/polevky/gulasova-polevka-z-hlivy-ustricne-miska-v9.jpg": "#f7f9f6",
   "/eshop/polevky/dynova-polevka-miska-v9.jpg": "#ececeb",
