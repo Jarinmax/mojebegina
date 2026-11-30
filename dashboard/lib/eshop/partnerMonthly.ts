@@ -25,6 +25,8 @@ export type PartnerOrderRow = {
   name: string | null;
   /** jméno člověka (kontakt, jinak fakturační) — pro návrh oslovení */
   personName?: string | null;
+  /** karta zákazníka v MojeBegina (orders.buyer_organization_id) */
+  organizationId?: string | null;
 };
 
 export type PartnerClient = {
@@ -40,6 +42,8 @@ export type PartnerClient = {
   percent: number | null;
   /** jméno člověka z objednávky (i u firmy) — pro návrh oslovení */
   personName?: string;
+  /** název je z objednávky s firmou (interní, pro výběr názvu) */
+  hasCompany?: boolean;
 };
 
 const MONTH_NOMINATIVE = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
@@ -101,19 +105,48 @@ function clean(value: string | null | undefined): string {
 
 /** Seskupí uhrazené e-shopové objednávky měsíce podle klienta (IČO, jinak e-mail). */
 export function evaluatePartnerMonth(rows: PartnerOrderRow[]): PartnerClient[] {
-  const clients = new Map<string, PartnerClient>();
-  for (const row of rows) {
-    const email = clean(row.email).toLowerCase();
+  // Jeden klient = objednávky propojené stejnou kartou zákazníka, IČO nebo
+  // e-mailem (Lucie 30. 11. 2026: VIP Dogs s IČO a tatáž paní bez IČO jsou
+  // jeden klient). Klíč skupiny: IČO, když ho některá objednávka má, jinak e-mail.
+  const parent = rows.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  const firstBy = new Map<string, number>();
+  rows.forEach((row, i) => {
+    const handles = [clean(row.organizationId) && `org:${clean(row.organizationId)}`, clean(row.ico) && `ico:${clean(row.ico)}`, clean(row.email) && `email:${clean(row.email).toLowerCase()}`];
+    for (const handle of handles) {
+      if (!handle) continue;
+      const seen = firstBy.get(handle);
+      if (seen === undefined) firstBy.set(handle, i);
+      else parent[find(i)] = find(seen);
+    }
+  });
+  const groupKey = new Map<number, string>();
+  rows.forEach((row, i) => {
+    const root = find(i);
     const ico = clean(row.ico);
-    const key = ico ? `ico:${ico}` : email ? `email:${email}` : "";
+    const email = clean(row.email).toLowerCase();
+    const current = groupKey.get(root);
+    if (ico && !current?.startsWith("ico:")) groupKey.set(root, `ico:${ico}`);
+    else if (!current && email) groupKey.set(root, `email:${email}`);
+  });
+
+  const clients = new Map<string, PartnerClient>();
+  for (const [i, row] of rows.entries()) {
+    const email = clean(row.email).toLowerCase();
+    const key = groupKey.get(find(i)) ?? "";
     if (!key) continue;
     let client = clients.get(key);
     if (!client) {
       client = { key, name: "", emails: [], orders: 0, goodsKc: 0, totalKc: 0, tierLabel: "", percent: 0 };
       clients.set(key, client);
     }
-    const name = clean(row.company) || clean(row.name);
-    if (name && !client.name) client.name = name;
+    const company = clean(row.company);
+    const name = company || clean(row.name);
+    // firma má přednost před jménem z objednávky bez IČO
+    if (name && (!client.name || (company && !client.hasCompany))) {
+      client.name = name;
+      if (company) client.hasCompany = true;
+    }
     const person = clean(row.personName ?? row.name);
     if (person && !client.personName) client.personName = person;
     if (email && !client.emails.includes(email)) client.emails.push(email);
