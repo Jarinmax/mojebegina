@@ -211,4 +211,18 @@ describe("partnerský program: schválení, kódy a rozesílka (PGlite)", () => 
     expect(marketing).toContain("velky@example.cz");
     expect(discount).toContain("velky@example.cz");
   });
+
+  it("objednávka ze starého e-shopu (iDoklad, obj. 5228) se počítá, ruční faktura bez čísla objednávky ne (30. 11. 2026)", async () => {
+    const { loadPartnerMonthRows } = await import("../partnerMonthlyServer");
+    const items = [
+      { Name: "Dýňová polévka", Prices: { TotalWithVat: 11370 } },
+      { Name: "Partnerská sleva 8 %", Prices: { TotalWithVat: -909.6 } },
+      { Name: "Chlazená přeprava", Prices: { TotalWithVat: 1277 } },
+    ];
+    await db.execute(sql`INSERT INTO idoklad_archive (doc_kind, idoklad_id, number, issue_date, paid_date, payment, total_kc, partner_name, partner_ico, partner_email, raw)
+      VALUES ('invoice', 1, '20260105', '2026-10-03', '2026-10-03', 'paid', 11737.4, 'Food Fest Crew s.r.o.', '08911088', 'tom@example.cz', ${JSON.stringify({ OrderNumber: "5228", Items: items })}::jsonb),
+             ('invoice', 2, '20260106', '2026-10-05', '2026-10-05', 'paid', 3032, 'Art-n-coffee', '03583023', 'art@example.cz', ${JSON.stringify({ OrderNumber: null, Items: [] })}::jsonb)`);
+    const rows = await loadPartnerMonthRows(db, { year: 2026, month: 10 });
+    expect(rows.filter((r) => r.ico === "08911088" || r.ico === "03583023").map((r) => [r.orderNumber, r.ico, r.goodsKc, r.email])).toEqual([[5228, "08911088", 10460, "tom@example.cz"]]);
+  });
 });
