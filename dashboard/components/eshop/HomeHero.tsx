@@ -46,7 +46,7 @@ import RegularOrderLinks from "./RegularOrderLinks";
 // na počítači text a tlačítka dole vlevo na prázdném stole, ne přes misku a hrnky.
 // Věta o krabici pod fotkou proto odpadá (krabice zůstává v košíku a v častých otázkách).
 export const HERO_PHOTO = {
-  src: "/eshop/hero/dynova-z-beginy-kavarna-v18.webp",
+  src: "/eshop/hero/dynova-z-beginy-kavarna-v19.webp",
   width: 1672,
   height: 933,
   alt: "Ve světlé kavárně teče Dýňová polévka z kohoutku beginy 3 l do konvičky, vedle miska polévky a hrnek horkého nápoje ze sirupu",
