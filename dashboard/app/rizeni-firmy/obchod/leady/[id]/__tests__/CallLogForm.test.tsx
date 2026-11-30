@@ -101,7 +101,17 @@ describe("CallLogForm — nic se neztratí (22. 11. 2026)", () => {
   it("čas je předvyplněný 9:00", () => {
     const { container } = render(<CallLogForm leadId="lead-a" nextFollowUpAt={null} nextStepNote={null} calendarSync={null} />);
     fireEvent.click(screen.getByText("✅ Dovolal/a jsem se"));
-    expect((container.querySelector('input[name="nextFollowUpAtTime"]') as HTMLInputElement).value).toBe("09:00");
+    expect((container.querySelector("#nextFollowUpAtTime") as HTMLInputElement).value).toBe("09:00");
+    // bez data se předvyplněný čas neodesílá (jinak chyba „K času vyplňte i datum“)
+    expect(container.querySelector('input[name="nextFollowUpAtTime"]')).toBeNull();
+  });
+
+  it("tlačítko Nemá zájem je hned vidět a skryje termín", () => {
+    const { container } = render(<CallLogForm leadId="lead-nz" nextFollowUpAt={null} nextStepNote={null} calendarSync={null} />);
+    fireEvent.click(screen.getByText("🚫 Nemá zájem – už nekontaktovat"));
+    expect((container.querySelector('select[name="nextStage"]') as HTMLSelectElement).value).toBe("not_interested");
+    expect(container.querySelector("#nextFollowUpAtDate")).toBeNull();
+    expect(screen.getByText("Uložit zápis")).toBeTruthy();
   });
 
   it("datum bez času: neodešle se, pole zůstanou vyplněná a u Času svítí „Doplňte čas“", () => {

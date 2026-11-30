@@ -282,6 +282,17 @@ export default function CallLogForm({
               ✅ Dovolal/a jsem se
             </button>
           </div>
+          {/* Jarin 30. 11. 2026: „Nemá zájem“ musí být vidět hned, ne schované ve „Více možností“. */}
+          <button
+            type="button"
+            onClick={() => {
+              update({ nextStage: "not_interested" });
+              setNoteMode(true);
+            }}
+            className="rounded-xl border-2 border-red-300 bg-red-50 px-3 py-3 text-base font-semibold text-red-800"
+          >
+            🚫 Nemá zájem – už nekontaktovat
+          </button>
           {unowned && <p className="text-xs text-neutral-500">Kontakt zatím nikomu nepatří — kdo se dovolá, tomu se přiřadí.</p>}
           <button type="button" onClick={() => setNoteMode(true)} className="self-start text-xs text-neutral-500 underline underline-offset-2">
             Jen zapsat poznámku (bez hovoru)
@@ -344,7 +355,7 @@ export default function CallLogForm({
           {current.reached && (
             <HeardFromField
               idPrefix={`lead-${leadId}`}
-              required={!knownHeardFrom}
+              required={!knownHeardFrom && current.nextStage !== "not_interested"}
               known={knownHeardFrom}
               knownText={knownHeardFrom ? heardFromText(heardFrom, heardFromDetail) : null}
               submit
@@ -359,6 +370,24 @@ export default function CallLogForm({
             />
           )}
 
+          {current.nextStage === "not_interested" ? (
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+              <span className="font-medium">🚫 Nemá zájem – už nekontaktovat</span>
+              <button type="button" onClick={() => update({ nextStage: "" })} className="text-xs underline underline-offset-2">
+                zrušit
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => update({ nextStage: "not_interested", date: "" })}
+              className="self-start rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-medium text-red-800"
+            >
+              🚫 Nemá zájem – už nekontaktovat
+            </button>
+          )}
+
+          {current.nextStage !== "not_interested" && (
           <div>
             <label htmlFor="nextFollowUpAtDate" className="text-xs text-neutral-500 mb-1 block">
               Kdy zavolat znovu (povinné, pokud lead zůstává aktivní; nedovolali jste se → „Nezvedá“)
@@ -374,7 +403,8 @@ export default function CallLogForm({
               />
               <input
                 id="nextFollowUpAtTime"
-                name="nextFollowUpAtTime"
+                // Předvyplněný čas bez data se neposílá (chyba „K času vyplňte i datum“, Jarin 30. 11. 2026).
+                name={current.date ? "nextFollowUpAtTime" : undefined}
                 type="time"
                 value={current.time}
                 onChange={(e) => update({ time: e.target.value })}
@@ -410,6 +440,7 @@ export default function CallLogForm({
             </p>
           )}
           </div>
+          )}
 
           <details className="rounded-lg border border-neutral-200 px-3 py-2">
             <summary className="cursor-pointer text-xs text-neutral-600">Více možností (fáze, další krok)</summary>

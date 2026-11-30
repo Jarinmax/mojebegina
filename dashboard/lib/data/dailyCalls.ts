@@ -726,7 +726,8 @@ export async function logDailyCallOutcome(
   }
 
   // „Odkud nás zná“ — po dovolání povinné, dokud ho lead nemá (20. 11. 2026).
-  const reached = value.result === "reached_interested" || value.result === "reached_not_interested";
+  // „Odkud nás zná“ povinné jen u zájmu — kdo nemá zájem, často to říct odmítne (Jarin 30. 11. 2026).
+  const reached = value.result === "reached_interested" && value.stageChange !== "not_interested";
   const [leadRow] = await db
     .select({ heardFrom: leads.heardFrom, stage: leads.stage, nextFollowUpAt: leads.nextFollowUpAt })
     .from(leads)
