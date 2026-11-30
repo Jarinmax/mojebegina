@@ -3,7 +3,7 @@ import { profitByMonth } from "./beginaProfit";
 import { loadProfitInvoices } from "./beginaProfitServer";
 import type { EconomyRow } from "./economy";
 import { loadEconomyYear } from "./economyServer";
-import { applyPartnerTiers, customersFromLines, groupCosts, groupIncome, productsFromLines, splitShipping, type CustomerRow, type Group, type InvoiceLineRow, type ProductRow } from "./monthOverview";
+import { applyPartnerTiers, customersFromLines, otherWorkKc, groupCosts, groupIncome, productsFromLines, splitShipping, type CustomerRow, type Group, type InvoiceLineRow, type ProductRow } from "./monthOverview";
 import { loadMonthInvoiceLines } from "./monthOverviewServer";
 import { db } from "@/lib/db/client";
 import { evaluatePartnerMonth } from "@/lib/eshop/partnerMonthly";
@@ -22,6 +22,8 @@ export type MonthOverview = {
   customers: CustomerRow[];
   products: ProductRow[];
   invoiceLines: InvoiceLineRow[];
+  /** montáže a jiné práce na fakturách (Kč) – v zákaznících nejsou; 0 = žádné */
+  otherKc: number;
 };
 
 export async function loadMonthOverview(year: number, month: number): Promise<MonthOverview> {
@@ -48,5 +50,6 @@ export async function loadMonthOverview(year: number, month: number): Promise<Mo
     customers: applyPartnerTiers(customersFromLines(lines), evaluatePartnerMonth(partnerRows)),
     products: productsFromLines(lines),
     invoiceLines: lines,
+    otherKc: otherWorkKc(lines),
   };
 }

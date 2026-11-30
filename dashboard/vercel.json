@@ -13,6 +13,10 @@
       "schedule": "0 5 * * *"
     },
     {
+      "path": "/api/cron/mesic-v-kostce",
+      "schedule": "13 19 28-31 * *"
+    },
+    {
       "path": "/api/cron/partner-program?beh=vecer",
       "schedule": "0 17 * * *"
     },
