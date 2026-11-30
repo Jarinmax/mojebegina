@@ -42,12 +42,14 @@ import RegularOrderLinks from "./RegularOrderLinks";
 // v17 (30. 11. 2026, Lucie + Jarin): místo krabice skutečná begina (průhledný sáček s kohoutkem),
 // kterou opravdu posíláme – krabice se jen přikupuje, nesmí působit jako součást ceny. Světlá moderní
 // kavárna, studená polévka teče do konvičky (bez páry), na begině skutečná černobílá etiketa.
+// v18 (Lucie 30. 11.): přidán hrnek horkého nápoje ze sirupu (prodáváme i nápoje) a levá půlka stolu prázdná –
+// na počítači text a tlačítka dole vlevo na prázdném stole, ne přes misku a hrnky.
 // Věta o krabici pod fotkou proto odpadá (krabice zůstává v košíku a v častých otázkách).
 export const HERO_PHOTO = {
-  src: "/eshop/hero/dynova-z-beginy-kavarna-v17.webp",
+  src: "/eshop/hero/dynova-z-beginy-kavarna-v18.webp",
   width: 1672,
   height: 933,
-  alt: "Ve světlé kavárně teče Dýňová polévka z kohoutku beginy 3 l do konvičky",
+  alt: "Ve světlé kavárně teče Dýňová polévka z kohoutku beginy 3 l do konvičky, vedle miska polévky a hrnek horkého nápoje ze sirupu",
 };
 
 /** Odkazy z úvodu. */
@@ -83,7 +85,7 @@ export default function HomeHero() {
               {HOME_HERO_TITLE}
             </p>
           </div>
-          <div className="px-4 pt-5 pb-6 lg:absolute lg:inset-0 lg:flex lg:flex-col lg:justify-center lg:items-start lg:px-12 lg:py-8 lg:rounded-2xl lg:bg-gradient-to-r lg:from-[rgba(40,28,16,0.66)] lg:via-[rgba(40,28,16,0.28)] lg:to-transparent">
+          <div className="px-4 pt-5 pb-6 lg:absolute lg:inset-0 lg:flex lg:flex-col lg:justify-end lg:items-start lg:px-12 lg:pt-8 lg:pb-7 lg:rounded-2xl lg:bg-gradient-to-r lg:from-[rgba(40,28,16,0.66)] lg:via-[rgba(40,28,16,0.28)] lg:to-transparent">
             <h1 className="sr-only lg:not-sr-only font-serif text-[2rem] leading-[1.1] min-[380px]:text-[2.25rem] sm:text-[2.75rem] lg:text-[3rem] tracking-tight text-[#2A2622] lg:text-white text-balance lg:max-w-[36rem]">
               {HOME_HERO_TITLE}
             </h1>
