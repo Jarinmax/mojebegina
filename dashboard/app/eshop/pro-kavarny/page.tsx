@@ -132,7 +132,7 @@ export default async function Page() {
                 <li key={v.name} className="rounded-xl bg-white border border-[#E3D9C9] px-4 py-3">
                   <span className="block font-serif text-lg leading-tight text-[#2A2622]">{v.name}</span>
                   {v.city && <span className="mt-0.5 block text-sm text-neutral-600">{v.city}</span>}
-                  {v.serves && <span className="mt-1.5 block text-sm font-semibold leading-snug text-[#2E7F82]">{v.serves.charAt(0).toUpperCase() + v.serves.slice(1)}</span>}
+                  {v.serves && <span className="mt-1.5 block text-sm font-semibold leading-snug text-[#4A5527]">{v.serves.charAt(0).toUpperCase() + v.serves.slice(1)}</span>}
                 </li>
               ))}
             </ul>

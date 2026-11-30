@@ -13,7 +13,7 @@ function Tile({ v, className = "" }: { v: Venue; className?: string }) {
     <li className={`rounded-xl bg-white border border-[#E3D9C9] px-3 py-3 text-center ${className}`}>
       <span className="block font-serif text-lg leading-tight text-[#2A2622]">{v.name}</span>
       {v.city && <span className="mt-0.5 block text-sm text-neutral-600">{v.city}</span>}
-      {v.serves && <span className="mt-1.5 block text-sm font-semibold leading-snug text-[#2E7F82]">{capitalize(v.serves)}</span>}
+      {v.serves && <span className="mt-1.5 block text-sm font-semibold leading-snug text-[#4A5527]">{capitalize(v.serves)}</span>}
     </li>
   );
 }
@@ -45,7 +45,7 @@ export default function HomeVenues({ venues = HOME_VENUES }: { venues?: Venue[] 
               <li key={`kopie-${v.name}`} aria-hidden="true" className="w-[11rem] sm:w-[14rem] shrink-0 rounded-xl bg-white border border-[#E3D9C9] px-3 py-3 text-center">
                 <span className="block font-serif text-lg leading-tight text-[#2A2622]">{v.name}</span>
                 {v.city && <span className="mt-0.5 block text-sm text-neutral-600">{v.city}</span>}
-                {v.serves && <span className="mt-1.5 block text-sm font-semibold leading-snug text-[#2E7F82]">{capitalize(v.serves)}</span>}
+                {v.serves && <span className="mt-1.5 block text-sm font-semibold leading-snug text-[#4A5527]">{capitalize(v.serves)}</span>}
               </li>
             ))}
           </ul>
