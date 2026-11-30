@@ -83,6 +83,11 @@ export function useCart() {
   return { cart, add, setQuantity, clear };
 }
 
+/** Aktuální obsah košíku mimo render (obnovení košíku z e-mailu). */
+export function currentCart(): CartLine[] {
+  return readCart();
+}
+
 /** Celý košík najednou (Objednat znovu z MojeBegina). */
 export function replaceCart(lines: CartLine[]) {
   writeCart(lines);

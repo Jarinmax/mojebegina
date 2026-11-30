@@ -90,6 +90,8 @@ export const PRIVACY_BLOCKS: InfoBlock[] = [
       "Pokud zákazník udělí souhlas se zasíláním obchodních sdělení, můžeme jeho e-mailovou adresu používat k zasílání novinek, nabídek a informací o výrobcích Begina.",
       "Zákazník může souhlas kdykoliv odvolat prostřednictvím odkazu v obchodním sdělení nebo zasláním žádosti na e-mail info@begina.cz.",
       "Stávajícím zákazníkům mohou být v souladu s právními předpisy zasílány nabídky obdobných výrobků také na základě oprávněného zájmu. Zákazník může takové zasílání kdykoliv bezplatně odmítnout.",
+      // 30. 11. 2026: připomínka nedokončené objednávky (opuštěný košík)
+      "Pokud stávající zákazník v pokladně vyplní e-mail a objednávku nedokončí, uložíme jeho e-mail, jméno a obsah košíku a jednou, zhruba po 24 hodinách, mu můžeme poslat připomínku s odkazem na uložený košík. Právním důvodem je oprávněný zájem správce. Uložený košík mažeme nejpozději po 30 dnech a zákazník může připomínky kdykoliv odmítnout odkazem v e-mailu.",
     ],
   },
   {
