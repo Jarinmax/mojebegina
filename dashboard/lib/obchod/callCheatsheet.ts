@@ -77,7 +77,7 @@ export function callCheatsheetSections(): CheatsheetSection[] {
     {
       title: "Kadence a rytmus",
       paragraphs: [
-        "Max. 5 kontaktů: den 1 hovor + SMS/e-mail → den 3 → den 10 → den 20 poslední e-mail → pak jen newsletter. Volat 9:30–11:00 a 14:00–16:00. Cíl: Jarda 8 hovorů denně, Jarin 4.",
+        "Max. 5 kontaktů: den 1 hovor + SMS/e-mail → den 3 → den 10 → den 20 poslední e-mail → pak jen newsletter. Volat 9:30–11:00 a 14:00–16:00. Cíl: Jarda 4 hovory denně, Jarin 4.",
       ],
     },
   ];
