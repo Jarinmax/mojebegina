@@ -34,7 +34,7 @@ export const FOTKY_CATEGORIES: FotkyCategory[] = [
   },
   { slug: "o-nas", label: "O nás", groups: [{ slug: "fotka", label: "Fotka Jarina a Lucie (stránka O nás)" }] },
   { slug: "ikonky", label: "Ikonky", groups: [{ slug: "kategorie", label: "Ikonky kategorií na úvodní stránce" }] },
-  { slug: "polevky", label: "Polévky", groups: [HLAVNI, BEGINA, { slug: "ochutnavka", label: "Ochutnávka polévek 3 × 450 ml" }] },
+  { slug: "polevky", label: "Polévky", groups: [HLAVNI, BEGINA, { slug: "utulna", label: "Útulná fotka v kavárně (3. fotka)" }, { slug: "ochutnavka", label: "Ochutnávka polévek 3 × 450 ml" }] },
   {
     slug: "sirupy",
     label: "Sirupy",
