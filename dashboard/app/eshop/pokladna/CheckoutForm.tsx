@@ -963,7 +963,14 @@ export default function CheckoutForm({
                   className="mt-1 accent-begina-primary-900"
                 />
                 <span>
-                  <span className="block text-sm font-medium">{method.label}</span>
+                  <span className="block text-sm font-medium">
+                    {method.label}
+                    {method.badge ? (
+                      <span className="ml-2 inline-block rounded-full bg-begina-accent-100 px-2 py-0.5 text-[11px] font-semibold text-begina-accent-900 align-middle">
+                        {method.badge}
+                      </span>
+                    ) : null}
+                  </span>
                   <span className="block text-xs text-neutral-500 mt-0.5">{method.description}</span>
                 </span>
               </label>

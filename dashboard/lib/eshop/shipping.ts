@@ -245,6 +245,8 @@ export type PaymentMethod = {
   label: string;
   description: string;
   available: boolean;
+  /** Malý štítek u názvu (např. „Doporučujeme“). */
+  badge?: string;
 };
 
 // Platba kartou (Stripe) je dostupná, jen když to povolí server
@@ -267,8 +269,11 @@ export function paymentMethodsFor(cardAvailable: boolean, options: { slovakPayer
   const transfer: PaymentMethod = {
     id: "prevod",
     label: "Bankovní převod — platba předem",
-    description: "Po objednávce pošleme platební údaje a QR kód.",
+    // 30. 11. 2026 (Jarin): převod doporučit — poplatky za prémiové firemní karty
+    // (bez slibu „do pár minut“: Fio se kontroluje po 15 min jen 7–20 h).
+    description: "Hned po objednávce vám přijde e-mail s QR kódem. Stačí ho naskenovat v aplikaci banky, nic nevypisujete. Objednávku vyřídíme, jakmile platba dorazí.",
     available: true,
+    badge: "Doporučujeme",
   };
   const card: PaymentMethod = {
     id: "karta",
