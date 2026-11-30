@@ -6,6 +6,11 @@ const row = (title: string, counterparty: string, amountHal: number): EconomyRow
 const line = (customerKey: string, number: string, item: string, totalKc: number, quantity = 1): InvoiceLineRow => ({ source: "MojeBegina", number, issueDate: "2026-11-05", customerKey, customerName: customerKey, email: null, item, quantity, totalKc });
 
 describe("Měsíc v kostce", () => {
+  it("náklady: Apple předplatné není doprava (ppl), mletá vanilka není leták", () => {
+    const groups = groupCosts([row("idoklad (předplatné přes apple)", "Apple", 100), row("vanilka mletá 2 × 100 g", "Allegro", 200), row("letáky", "COPY GENERAL", 300)]);
+    const by = Object.fromEntries(groups.map((g) => [g.key, g.totalHal]));
+    expect(by).toEqual({ software: 100, suroviny: 200, reklama: 300 });
+  });
   it("náklady: zboží do bistra z Lidlu je bistro, nafta auto, sáčky obaly, cukr suroviny", () => {
     const groups = groupCosts([row("zboží do bistra", "Lidl", 100), row("diesel", "ORLEN", 200), row("sáčky doypack 250 ml", "Obalia.cz", 300), row("třtinový cukr", "Prodejna bylin", 400), row("utahovák", "Lidl", 50)]);
     const by = Object.fromEntries(groups.map((g) => [g.key, g.totalHal]));

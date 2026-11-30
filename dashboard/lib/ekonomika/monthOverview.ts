@@ -14,8 +14,8 @@ const INCOME_GROUPS: { key: string; label: string; re: RegExp | null }[] = [
 // Pořadí rozhoduje: „zboží do bistra“ z Lidlu patří do bistra, ne do surovin.
 const COST_GROUPS: { key: string; label: string; re: RegExp | null }[] = [
   { key: "bistro", label: "Bistro (zboží, nájem, pokladna)", re: /bistr|storyous|sumup|jandl|maso|chléb|chleb|pepco/i },
-  { key: "doprava", label: "Doprava (CoolBalík, Zásilkovna)", re: /cool\s?bal|zásilkovn|zasilkovn|přeprav|kurýr|ppl|dpd/i },
-  { key: "reklama", label: "Reklama a propagace", re: /reklam|meta platforms|facebook|letá|canva|tisk/i },
+  { key: "doprava", label: "Doprava (CoolBalík, Zásilkovna)", re: /cool\s?bal|zásilkovn|zasilkovn|přeprav|kurýr|\bppl\b|\bdpd\b/i },
+  { key: "reklama", label: "Reklama a propagace", re: /reklam|meta platforms|facebook|letá[kc]|canva|tisk/i },
   { key: "auto", label: "Auto (nafta, provoz)", re: /diesel|nafta|benzin|natural|motorový olej|nemrznouc|fridex|pneu|myčk/i },
   { key: "software", label: "Software a e-shop", re: /vercel|idoklad|seyfor|apple|hosting|neon|active24|předplatné|google|microsoft/i },
   { key: "obaly", label: "Obaly a etikety", re: /sáč|sac|doypack|obalia|krabic|etiket|termo pásk|kapsič|bag/i },
