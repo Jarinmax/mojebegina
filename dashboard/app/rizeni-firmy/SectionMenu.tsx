@@ -114,7 +114,7 @@ export default function SectionMenu({ flags }: { flags: SectionMenuFlags }) {
             </h2>
             <Link
               href={tile.main.href}
-              className="mt-1.5 flex items-center gap-2 rounded-xl bg-begina-primary-900 px-3 py-2.5 text-sm sm:text-base font-medium text-white hover:bg-begina-primary-800"
+              className="mt-1.5 flex items-center gap-2 rounded-xl border border-[#A8DCD6] bg-[#E3F4F2] px-3 py-2.5 text-sm sm:text-base font-medium text-[#0F5E5A] hover:bg-[#CDEBE7] active:bg-[#CDEBE7]"
             >
               <span aria-hidden>{tile.main.icon}</span>
               <span className="min-w-0 leading-tight">{tile.main.label}</span>
