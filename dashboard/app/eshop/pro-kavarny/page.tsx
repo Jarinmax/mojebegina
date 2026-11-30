@@ -67,7 +67,8 @@ export default async function Page() {
   // Ochutnávka polévek 3 × 450 ml (24. 11. 2026): cena a chlazená doprava pro její hmotnost
   // a set sirupů (cena tak, jak ji vidí zákazník) – stejný výpočet jako na Nakupuji domů
   const { soupPack: soupPackOffer, syrupSet } = startCardOffers(catalog?.products ?? []);
-  const categories = CAFE_CATEGORY_SLUGS.flatMap((slug) => HOME_CATEGORIES.filter((c) => c.slug === slug && present.has(slug)));
+  // 30. 11. 2026 (Jarin): kategorie bez zboží (zmrzliny) se nevypisuje vůbec — stejně jako v menu
+  const categories = CAFE_CATEGORY_SLUGS.flatMap((slug) => HOME_CATEGORIES.filter((c) => c.slug === slug && present.has(slug) && stocked.has(slug)));
   return (
     <article className="max-w-5xl mx-auto px-4 pt-5 pb-8 sm:pt-6 sm:pb-12 flex flex-col gap-10 sm:gap-14 text-[#2A2622]">
 
@@ -137,7 +138,7 @@ export default async function Page() {
       {categories.length > 0 && (
         <section>
           <h2 className="font-serif text-2xl sm:text-3xl text-center mb-5">Co dodáváme</h2>
-          <ul className="grid grid-cols-3 lg:grid-cols-6 gap-3 max-w-3xl mx-auto">
+          <ul className={`grid grid-cols-3 ${categories.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-6"} gap-3 max-w-3xl mx-auto`}>
             {categories.map((category) => {
               const box = "h-full rounded-xl border border-[#EDE5D8] bg-white p-2.5 flex flex-col items-center gap-1 text-center";
               const icon = category.icon && category.iconSize && (
