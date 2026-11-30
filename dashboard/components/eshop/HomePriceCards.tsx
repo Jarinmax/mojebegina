@@ -31,11 +31,11 @@ export default function HomePriceCards({ cards, setSlug, setPriceKc = 189, showS
           <li key={card.href}>
             <ShopLink
               href={card.href}
-              className="group block h-full rounded-2xl bg-[#DCF1EE] hover:bg-[#CDEAE6] transition-colors px-5 py-3.5 sm:px-6 sm:py-4"
+              className="group block h-full rounded-2xl bg-[#EDEFDF] hover:bg-[#E3E6D0] transition-colors px-5 py-3.5 sm:px-6 sm:py-4"
             >
               <span className="flex items-start justify-between gap-3">
                 <span className="text-base font-medium text-[#2A2622]">{card.label}</span>
-                <ArrowRight className="w-5 h-5 shrink-0 text-[#2E7F82] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <ArrowRight className="w-5 h-5 shrink-0 text-[#4A5527] transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </span>
               <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
                 <span className="font-serif text-[2.1rem] sm:text-[2.5rem] leading-none text-[#2A2622] whitespace-nowrap">{card.price}</span>

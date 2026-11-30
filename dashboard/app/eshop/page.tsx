@@ -66,17 +66,19 @@ export default async function EshopPage() {
       {/* 28. 11. 2026 večer (Lucie): místo názvů kaváren jen odkaz na Pro kavárny – proč si Beginu chválí */}
       <div className="pt-8 sm:pt-10"><CategoryIconStrip id={STRIP_ID} categories={availableHomeCategories(categories.map((c) => c.slug))} upcoming={categories.map((c) => c.slug).filter((slug) => !products.some((product) => product.category === slug))} /></div>
       <HomePriceCards cards={homePriceCards(soupPortionRows([3])[0], syrupDrinkRows([3])[0])} setSlug={SET_SLUG} setPriceKc={tastingSet?.variants[0]?.priceKc ?? 189} showShop={false} />
-      {/* 28. 11. 2026 21:49 (Lucie): pod cenami porcí krátký přehled podniků (nejvýše 4); úplný seznam na Pro kavárny ze stejného HOME_VENUES */}
-      <HomeVenues />
-      <div className="max-w-6xl mx-auto px-4 pt-10 pb-12 sm:pt-14 sm:pb-14 flex flex-col gap-10 sm:gap-14">
-        {/* Novinka: ochutnávkový set sirupů (17. 11. 2026); od 30. 11. stálá cena 189 Kč, pruh zůstává */}
+      <div className="max-w-6xl mx-auto px-4 pt-8 sm:pt-10">
+        {/* Novinka: ochutnávkový set sirupů (17. 11. 2026); od 30. 11. stálá cena 189 Kč, pruh zůstává; 30. 11. (Lucie) nad Kde nás ochutnáte, olivový místo jantarového */}
         {tastingSet && (
-          <ShopLink href={`/produkt/${SET_SLUG}`} className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-2xl bg-[#B5762A] hover:bg-[#9E6522] transition-colors px-5 py-4 text-center text-base sm:text-lg font-semibold leading-snug text-white">
-            <span className="shrink-0 rounded-full bg-white text-[#9E6522] px-3 py-0.5 text-xs sm:text-sm font-bold uppercase tracking-wide">Novinka</span>
+          <ShopLink href={`/produkt/${SET_SLUG}`} className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-2xl bg-[#4A5527] hover:bg-[#3F4A1F] transition-colors px-5 py-4 text-center text-base sm:text-lg font-semibold leading-snug text-white">
+            <span className="shrink-0 rounded-full bg-white text-[#4A5527] px-3 py-0.5 text-xs sm:text-sm font-bold uppercase tracking-wide">Novinka</span>
             <span>{SET_HOME_BANNER}</span>
             <span className="text-xl" aria-hidden="true">→</span>
           </ShopLink>
         )}
+      </div>
+      {/* 28. 11. 2026 21:49 (Lucie): pod cenami porcí krátký přehled podniků (nejvýše 4); úplný seznam na Pro kavárny ze stejného HOME_VENUES */}
+      <HomeVenues />
+      <div className="max-w-6xl mx-auto px-4 pt-10 pb-12 sm:pt-14 sm:pb-14 flex flex-col gap-10 sm:gap-14">
 
         {/* Nejoblíbenější – atmosférické fotky (28. 11. 2026); bílé produktové fotky jsou v kategoriích */}
         {bestsellers.length > 0 && (
