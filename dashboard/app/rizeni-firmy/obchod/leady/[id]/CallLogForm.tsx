@@ -262,7 +262,7 @@ export default function CallLogForm({
       {retryState && "error" in retryState && <p className="text-sm text-begina-accent-700">{retryState.error}</p>}
       {retryState && "success" in retryState && <p className="text-sm text-emerald-700">{retryState.success}</p>}
 
-      {mode === "none" && (
+      {mode === "none" && !(noAnswerState && "success" in noAnswerState) && (
         <div className="flex flex-col gap-2">
           <p className="text-sm text-neutral-600">Jak hovor dopadl?</p>
           <div className="grid grid-cols-2 gap-2">
@@ -302,12 +302,20 @@ export default function CallLogForm({
 
       {noAnswerState && "error" in noAnswerState && <p className="text-sm text-begina-accent-700">{noAnswerState.error}</p>}
       {noAnswerState && "success" in noAnswerState && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-begina-primary-900 flex flex-col gap-2">
-          <p className="font-medium">{noAnswerState.success}</p>
-          {!noAnswerState.stop && <p className="text-xs text-neutral-600">Termín je uložený{calendar?.connected ? " a zapsaný v Google kalendáři" : ""}.</p>}
+        // Jarin 30. 11. 2026: po „Nezvedá“ musí být jasné, že je HOTOVO a nic dalšího se neukládá.
+        <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-3 text-sm text-begina-primary-900 flex flex-col gap-3">
+          <div>
+            <p className="text-base font-semibold text-emerald-800">✅ Zapsáno — nic dalšího ukládat nemusíš</p>
+            <p className="mt-1 font-medium">{noAnswerState.success}</p>
+            {!noAnswerState.stop && (
+              <p className="text-xs text-neutral-600">
+                Systém ti lead v ten den sám připomene{calendar?.connected ? " (je i v Google kalendáři)" : ""}.
+              </p>
+            )}
+          </div>
           {contactPhone && !noAnswerState.stop && (
             <>
-              <p className="text-xs text-neutral-600">Pošli mu teď krátkou zprávu — často se ozve sám:</p>
+              <p className="text-sm font-medium">Teď mu pošli krátkou zprávu (stačí jedna cesta):</p>
               <p className="rounded bg-white border border-neutral-200 px-2 py-1.5 text-xs">{sms}</p>
               <div className="flex gap-2 flex-wrap">
                 <a href={`sms:${phoneDigits}?&body=${encodeURIComponent(sms)}`} className="rounded-lg bg-begina-primary-900 px-3 py-2 text-xs font-medium text-white">
@@ -325,6 +333,12 @@ export default function CallLogForm({
               <EmailButtons email={contactEmail} salesName={salesName} salesPhone={salesPhone} only="nedovolal" />
             </>
           )}
+          <a
+            href="/rizeni-firmy/obchod"
+            className="mt-1 block w-full rounded-xl bg-begina-primary-900 px-4 py-3 text-center text-base font-semibold text-begina-primary-50"
+          >
+            Hotovo → další lead
+          </a>
         </div>
       )}
 
