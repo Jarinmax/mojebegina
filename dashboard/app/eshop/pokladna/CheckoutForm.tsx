@@ -9,6 +9,7 @@ import { useEshopHref } from "@/components/eshop/EshopBase";
 import { CircleCheck } from "lucide-react";
 import { AGE_RESTRICTION_NOTICE, isOrderable, NOT_ORDERABLE_NOTICE } from "@/lib/eshop/productRules";
 import { resolveCartLines } from "@/lib/eshop/cart";
+import { saveCheckoutDraftAction } from "./draftAction";
 import { useCatalog } from "@/components/eshop/CatalogProvider";
 import { shippingDestination, slovakiaDeliveryZone,
   shippingMethodsFor,
@@ -169,6 +170,15 @@ export default function CheckoutForm({
     return () => clearTimeout(timer);
   }, [values.email]);
   const coupons = useCoupons(cart, couponEmail);
+  // Opuštěný košík (30. 11. 2026): e-mail + položky se uloží chvíli po dopsání,
+  // aby stávající zákazník mohl dostat připomínku, když objednávku nedokončí.
+  useEffect(() => {
+    if (!couponEmail || cart.length === 0) return;
+    const timer = setTimeout(() => {
+      saveCheckoutDraftAction(couponEmail, values.name, cart.map((line) => ({ sku: line.sku, quantity: line.quantity }))).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [couponEmail, values.name, cart]);
   // e-mail si prohlížeč zapamatuje, aby příště nabídl partnerskou slevu už v košíku
   useEffect(() => {
     if (couponEmail) rememberCheckoutEmail(couponEmail);

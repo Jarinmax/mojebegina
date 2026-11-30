@@ -115,6 +115,10 @@
     {
       "path": "/api/cron/leady-po-terminu?beh=zima",
       "schedule": "3 10 * * 1-5"
+    },
+    {
+      "path": "/api/cron/opustene-kosiky",
+      "schedule": "25 * * * *"
     }
   ]
 }

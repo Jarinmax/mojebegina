@@ -10,6 +10,7 @@
 // se nejdřív uloží jako nezaplacená, pak se zákazník přesměruje na Stripe.
 // E-maily (lib/eshop/email/orderEmails.ts): u převodu hned po uložení,
 // u karty až po potvrzení platby webhookem Stripe.
+import { clearCheckoutDraft } from "@/lib/eshop/abandonedCartServer";
 import { randomUUID } from "crypto";
 import { headers } from "next/headers";
 import { db } from "@/lib/db/client";
@@ -192,6 +193,8 @@ export async function submitCheckoutAction(
     if (!saved.ok) {
       return { error: saved.error };
     }
+    // Rozpracovaný košík pro připomínku už není potřeba.
+    await clearCheckoutDraft(result.value.email).catch(() => {});
     // Zákazník si v pokladně nepřeje obchodní sdělení (partnerský program) —
     // možnost odmítnout už při získání e-mailu vyžaduje § 7 zákona č. 480/2004 Sb.
     if (formData.get("noPartnerEmails") === "on") {
