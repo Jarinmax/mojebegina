@@ -17,21 +17,21 @@ export type HomeCategory = {
 };
 
 export const HOME_CATEGORIES: HomeCategory[] = [
-  { slug: "polevky", menuLabel: "Čerstvé polévky", stripLabel: "Čerstvé polévky", icon: "/eshop/hero/ikona-polevky-bez2.webp", iconSize: [320, 320] },
-  { slug: "sirupy", menuLabel: "Bylinkové sirupy", stripLabel: "Bylinkové sirupy", icon: "/eshop/hero/ikona-sirupy-bez2.webp", iconSize: [320, 320] },
-  { slug: "caje", menuLabel: "Čaje", stripLabel: "Čaje", icon: "/eshop/hero/ikona-caje-bez.webp", iconSize: [320, 320], group: "napoje" },
+  { slug: "polevky", menuLabel: "Čerstvé polévky", stripLabel: "Čerstvé polévky", icon: "/eshop/hero/ikona-polevky-kresba.webp", iconSize: [320, 320] },
+  { slug: "sirupy", menuLabel: "Bylinkové sirupy", stripLabel: "Bylinkové sirupy", icon: "/eshop/hero/ikona-sirupy-kresba.webp", iconSize: [320, 320] },
+  { slug: "caje", menuLabel: "Čaje", stripLabel: "Čaje", icon: "/eshop/hero/ikona-caje-kresba.webp", iconSize: [320, 320], group: "napoje" },
   {
     slug: "ovocne-napoje",
     menuLabel: "Ovocné nápoje",
     stripLabel: "Ovocné nápoje",
-    icon: "/eshop/hero/ikona-ovocne-napoje-bez.webp", iconSize: [320, 320],
+    icon: "/eshop/hero/ikona-ovocne-napoje-kresba.webp", iconSize: [320, 320],
     group: "napoje",
   },
   {
     slug: "koktejly",
     menuLabel: "Alkoholické koktejly",
     stripLabel: "Alkoholické koktejly",
-    icon: "/eshop/hero/ikona-koktejly-bez.webp", iconSize: [320, 320],
+    icon: "/eshop/hero/ikona-koktejly-kresba.webp", iconSize: [320, 320],
     group: "napoje",
   },
   { slug: "zmrzliny", menuLabel: "Zmrzliny", stripLabel: "Zmrzliny", icon: "/eshop/hero/ikona-zmrzliny-2026-11c.webp", iconSize: [244, 240] },
