@@ -146,7 +146,7 @@ export const HOME_VENUES: { name: string; city?: string; serves?: string }[] = [
   { name: "KC Vlna", city: "Praha 8", serves: "polévky" }, // souhlas 30. 11. 2026 (Jiří Patočka, Volnočasové a sportovní centrum PP, z.s. – chce uvést „KC Vlna, Praha 8“); dodání Osinalická 1069, Praha 8; faktury od 13. 5. 2026 pravidelně jen polévky (Dýňová, Rajčatová s řepou, Gulášová, Kulajda, Rajčatová, Špenátová), poslední 24. 11. 2026
 ];
 // 30. 11. 2026 (Lucie): bez popisku („Ochutnáte:“/„Podávají:“ pryč) – pod městem rovnou zeleně, co v podniku dostanete
-export const HOME_VENUES_NOTE = "Nabídka v podnicích se může měnit podle sezóny.";
+// 30. 11. 2026 (Lucie): u podniků se nezobrazuje, co odebírají (serves jen pro interní přehled), věta o sezóně zrušena.
 /** Úvodní stránka: nejvýše 4 podniky, úplný seznam je na Pro kavárny (#vsechny-podniky) – jeden zdroj HOME_VENUES. */
 export const HOME_VENUES_HOME_TITLE = "Kde nás ochutnáte"; // 30. 11. 2026 (Lucie): begina = sáček, ten se nepodává
 export const HOME_VENUES_HOME_MAX = 4;
