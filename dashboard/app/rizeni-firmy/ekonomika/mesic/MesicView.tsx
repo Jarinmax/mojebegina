@@ -103,7 +103,10 @@ export default function MesicView({ data, isCurrent }: { data: MonthOverview; ta
       <p className="-mt-4 text-xs text-neutral-500">Klikni na skupinu a rozbalí se jednotlivé faktury a účtenky. Náklady se řadí do skupin podle názvu a prodávajícího – co se nepozná, je v „Provoz a ostatní“.</p>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">Zákazníci</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">Zákazníci</h2>
+          <a href={`${BASE}/export?rok=${year}&mesic=${month}&format=pdf&cast=zakaznici`} className="rounded-lg border border-begina-primary-900 px-3 py-1.5 text-xs sm:text-sm font-medium text-begina-primary-900 whitespace-nowrap">⬇ Tabulka do PDF</a>
+        </div>
         <p className="text-sm font-medium">{data.customers.length} zákazníků · {invoiceCount} faktur · zboží {kc(goodsTotal)} · s dopravou {kc(withShip)}</p>
         <div className="bg-white border border-neutral-200 rounded-xl overflow-x-auto">
           <table className="w-full text-xs sm:text-sm">
@@ -147,11 +150,14 @@ export default function MesicView({ data, isCurrent }: { data: MonthOverview; ta
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-neutral-500">Podle všech faktur (iDoklad + MojeBegina), bez stornovaných a bez montáží. Úroveň je jen informativní – partnerský program počítá jen objednávky z e-shopu. Klikni na zákazníka a uvidíš jeho faktury.</p>
+        <p className="text-xs text-neutral-500">Podle všech faktur (iDoklad + MojeBegina), bez stornovaných a bez montáží. Úroveň na další měsíc počítá partnerský program jen z objednávek přes e-shop (zboží bez dopravy) – kdo objednává jinak, má „–“. Klikni na zákazníka a uvidíš jeho faktury.</p>
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">Prodané produkty</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">Prodané produkty</h2>
+          <a href={`${BASE}/export?rok=${year}&mesic=${month}&format=pdf&cast=produkty`} className="rounded-lg border border-begina-primary-900 px-3 py-1.5 text-xs sm:text-sm font-medium text-begina-primary-900 whitespace-nowrap">⬇ Tabulka do PDF</a>
+        </div>
         <div className="bg-white border border-neutral-200 rounded-xl overflow-x-auto">
           <table className="w-full text-xs sm:text-sm">
             <thead className="text-left text-xs text-neutral-500 border-b border-neutral-200 bg-neutral-50">

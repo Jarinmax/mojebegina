@@ -19,9 +19,11 @@ export async function GET(request: NextRequest) {
     return new NextResponse("Neplatný měsíc.", { status: 400 });
   }
   const data = await loadMonthOverview(year, month);
-  const name = `begina-mesic-${year}-${String(month).padStart(2, "0")}`;
+  const castParam = p.get("cast");
+  const cast = castParam === "zakaznici" || castParam === "produkty" ? castParam : undefined;
+  const name = `begina-${cast ?? "mesic"}-${year}-${String(month).padStart(2, "0")}`;
   if (format === "pdf") {
-    const pdf = await monthOverviewPdf(data);
+    const pdf = await monthOverviewPdf(data, cast);
     return new NextResponse(new Uint8Array(pdf), { headers: { "content-type": "application/pdf", "content-disposition": `attachment; filename="${name}.pdf"` } });
   }
   const xlsx = monthOverviewXlsx(data);
