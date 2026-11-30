@@ -76,7 +76,17 @@ export function pragueYearMonth(now: Date): YearMonth & { day: number; hour: num
   return { year: get("year"), month: get("month"), day: get("day"), hour: get("hour") };
 }
 
-/** Uhrazené objednávky z e-shopu zaplacené v daném měsíci (pražský čas). */
+/**
+ * Objednávky ze STARÉHO e-shopu (před begina.cz v MojeBegina), které v tabulce
+ * orders nejsou — fakturovaly se v iDokladu. Do partnerského programu se počítají
+ * stejně (Lucie 30. 11. 2026: Food Fest Crew objednával přes starý e-shop → 5 %).
+ */
+export const OLD_ESHOP_ORDERS: PartnerOrderRow[] = [
+  // faktura 20260205 (iDoklad): 30 × Dýňová polévka 11 370 − partnerská sleva 909,60 + doprava 1 277
+  { orderNumber: null, paidAt: new Date("2026-11-03T12:00:00+01:00"), goodsKc: 10460.4, totalKc: 11737.4, email: "tom.herout@seznam.cz", ico: "08911088", company: "Food Fest Crew s.r.o.", name: "Tomáš Herout", personName: "Tomáš Herout" },
+];
+
+/** Uhrazené objednávky z e-shopu zaplacené v daném měsíci (pražský čas), vč. starého e-shopu. */
 export async function loadPartnerMonthRows<T extends PgQueryResultHKT>(db: AnyDb<T>, month: YearMonth): Promise<PartnerOrderRow[]> {
   const { from, to } = monthRange(month);
   const rows = await db
@@ -95,7 +105,8 @@ export async function loadPartnerMonthRows<T extends PgQueryResultHKT>(db: AnyDb
     })
     .from(orders)
     .where(and(eq(orders.channel, "eshop"), eq(orders.paymentStatus, "paid"), ne(orders.fulfillmentStatus, "cancelled"), gte(orders.paidAt, from), lt(orders.paidAt, to)));
-  return rows.flatMap((row) =>
+  const old = OLD_ESHOP_ORDERS.filter((o) => o.paidAt >= from && o.paidAt < to);
+  return [...old, ...rows.flatMap((row) =>
     row.paidAt
       ? [
           {
@@ -112,7 +123,7 @@ export async function loadPartnerMonthRows<T extends PgQueryResultHKT>(db: AnyDb
           },
         ]
       : []
-  );
+  )];
 }
 
 async function readNote<T extends PgQueryResultHKT>(db: AnyDb<T>, code: string): Promise<string | null> {

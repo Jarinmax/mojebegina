@@ -89,7 +89,19 @@ describe("partnerský program: čistá logika", () => {
   });
 });
 
+describe("starý e-shop (Lucie 30. 11. 2026)", () => {
+  it("Food Fest Crew z listopadu se počítá → 5 % na prosinec", async () => {
+    const { OLD_ESHOP_ORDERS } = await import("../partnerMonthlyServer");
+    const [ffc] = evaluatePartnerMonth(OLD_ESHOP_ORDERS);
+    expect(ffc).toMatchObject({ key: "ico:08911088", emails: ["tom.herout@seznam.cz"], percent: 5 });
+  });
+});
+
 describe("partnerský program: schválení, kódy a rozesílka (PGlite)", () => {
+  // testy počítají s vlastními objednávkami za listopad 2026 – starý e-shop vypnout
+  beforeAll(async () => {
+    (await import("../partnerMonthlyServer")).OLD_ESHOP_ORDERS.length = 0;
+  });
   let db: Awaited<ReturnType<typeof createMigratedDb>>["db"];
   const sentMail: EmailMessage[] = [];
   const mailer = {
