@@ -196,4 +196,19 @@ describe("partnerský program: schválení, kódy a rozesílka (PGlite)", () => 
     const inactive = await db.execute(sql`SELECT code FROM eshop_coupons WHERE NOT is_active ORDER BY code`);
     expect(inactive.rows.map((r) => r.code)).toEqual(["partner-program-2026-12", "partner-program-odhlaseni"]);
   });
+
+  it("dvě políčka v pokladně: nabídky a e-mail o slevě se odhlašují zvlášť, starý seznam platí pro obojí (30. 11. 2026)", async () => {
+    const { addMarketingOptOut, addDiscountOptOut, loadPartnerOptOuts, loadDiscountOptOuts } = await import("../partnerMonthlyServer");
+    await addMarketingOptOut(db, "jen-nabidky@example.cz");
+    await addDiscountOptOut(db, "Jen-Sleva@example.cz");
+    const marketing = await loadPartnerOptOuts(db);
+    const discount = await loadDiscountOptOuts(db);
+    expect(marketing).toContain("jen-nabidky@example.cz");
+    expect(marketing).not.toContain("jen-sleva@example.cz");
+    expect(discount).toContain("jen-sleva@example.cz");
+    expect(discount).not.toContain("jen-nabidky@example.cz");
+    // starý společný seznam (velky@ z dřívějšího testu) platí pro obojí
+    expect(marketing).toContain("velky@example.cz");
+    expect(discount).toContain("velky@example.cz");
+  });
 });

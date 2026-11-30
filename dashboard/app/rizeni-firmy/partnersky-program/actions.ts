@@ -9,7 +9,7 @@ import { db } from "@/lib/db/client";
 import { getAuthContext } from "@/lib/data/authContext";
 import { isAdminOrExecutive } from "@/lib/data/adminAuth";
 import { addMonths, monthKey, parseMonthKey } from "@/lib/eshop/partnerMonthly";
-import { addPartnerOptOut, approvePartnerMonth, finalizePartnerMonth, pragueYearMonth } from "@/lib/eshop/partnerMonthlyServer";
+import { addDiscountOptOut, approvePartnerMonth, finalizePartnerMonth, pragueYearMonth } from "@/lib/eshop/partnerMonthlyServer";
 
 export type PartnerActionState = { error: string } | { success: string } | null;
 
@@ -55,7 +55,7 @@ export async function addPartnerOptOutAction(_prev: PartnerActionState, formData
   if (!ctx) return { error: "Tohle může jen vedení Beginy." };
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Neplatný e-mail." };
-  await addPartnerOptOut(db, email);
+  await addDiscountOptOut(db, email);
   revalidatePath("/rizeni-firmy/partnersky-program");
   return { success: `${email} už e-maily o partnerském programu nedostane.` };
 }

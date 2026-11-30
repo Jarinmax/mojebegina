@@ -141,8 +141,8 @@ async function savePartnerMonthState<T extends PgQueryResultHKT>(db: AnyDb<T>, v
   await writeNote(db, stateCode(validMonth), JSON.stringify(state));
 }
 
-export async function loadPartnerOptOuts<T extends PgQueryResultHKT>(db: AnyDb<T>): Promise<string[]> {
-  const note = await readNote(db, OPT_OUT_CODE);
+async function readEmailList<T extends PgQueryResultHKT>(db: AnyDb<T>, code: string): Promise<string[]> {
+  const note = await readNote(db, code);
   if (!note) return [];
   try {
     const parsed = JSON.parse(note) as { emails?: unknown };
@@ -152,13 +152,47 @@ export async function loadPartnerOptOuts<T extends PgQueryResultHKT>(db: AnyDb<T
   }
 }
 
-/** Zákazník si nepřeje obchodní sdělení (pokladna, nebo ručně po odpovědi „NE“). */
-export async function addPartnerOptOut<T extends PgQueryResultHKT>(db: AnyDb<T>, rawEmail: string): Promise<void> {
+async function addToEmailList<T extends PgQueryResultHKT>(db: AnyDb<T>, code: string, rawEmail: string): Promise<void> {
   const email = rawEmail.trim().toLowerCase();
   if (!email.includes("@")) return;
-  const emails = await loadPartnerOptOuts(db);
+  const emails = await readEmailList(db, code);
   if (emails.includes(email)) return;
-  await writeNote(db, OPT_OUT_CODE, JSON.stringify({ emails: [...emails, email].sort() }));
+  await writeNote(db, code, JSON.stringify({ emails: [...emails, email].sort() }));
+}
+
+// Dvě políčka v pokladně (Lucie 30. 11. 2026):
+//   • „nabidky-odhlaseni“ — nechce nabídky, novinky ani žádosti o hodnocení,
+//   • „partner-sleva-odhlaseni“ — nechce měsíční e-mail o své partnerské slevě.
+// Starší seznam OPT_OUT_CODE (jedno společné políčko do 30. 11. a odkaz
+// „odhlásit“ v e-mailech) platí pro obojí.
+const MARKETING_OPT_OUT_CODE = "nabidky-odhlaseni";
+const DISCOUNT_OPT_OUT_CODE = "partner-sleva-odhlaseni";
+
+/** Kdo nechce nabídky/hodnocení/představení programu (obchodní sdělení). */
+export async function loadPartnerOptOuts<T extends PgQueryResultHKT>(db: AnyDb<T>): Promise<string[]> {
+  const [all, marketing] = await Promise.all([readEmailList(db, OPT_OUT_CODE), readEmailList(db, MARKETING_OPT_OUT_CODE)]);
+  return [...new Set([...all, ...marketing])].sort();
+}
+
+/** Kdo nechce měsíční e-mail o své partnerské slevě. */
+export async function loadDiscountOptOuts<T extends PgQueryResultHKT>(db: AnyDb<T>): Promise<string[]> {
+  const [all, discount] = await Promise.all([readEmailList(db, OPT_OUT_CODE), readEmailList(db, DISCOUNT_OPT_OUT_CODE)]);
+  return [...new Set([...all, ...discount])].sort();
+}
+
+/** Odhlášení ze všeho (odkaz „odhlásit“ v e-mailu). */
+export async function addPartnerOptOut<T extends PgQueryResultHKT>(db: AnyDb<T>, rawEmail: string): Promise<void> {
+  await addToEmailList(db, OPT_OUT_CODE, rawEmail);
+}
+
+/** Pokladna: nechce nabídky, novinky ani žádosti o hodnocení. */
+export async function addMarketingOptOut<T extends PgQueryResultHKT>(db: AnyDb<T>, rawEmail: string): Promise<void> {
+  await addToEmailList(db, MARKETING_OPT_OUT_CODE, rawEmail);
+}
+
+/** Pokladna nebo ručně po odpovědi „NE“: nechce e-mail o partnerské slevě. */
+export async function addDiscountOptOut<T extends PgQueryResultHKT>(db: AnyDb<T>, rawEmail: string): Promise<void> {
+  await addToEmailList(db, DISCOUNT_OPT_OUT_CODE, rawEmail);
 }
 
 export type PartnerMonthOverview = {
@@ -188,7 +222,7 @@ export async function loadPartnerMonthOverview<T extends PgQueryResultHKT>(db: A
   const [rows, state, optOuts, rememberedSalutations] = await Promise.all([
     loadPartnerMonthRows(db, evaluatedMonth),
     loadPartnerMonthState(db, validMonth),
-    loadPartnerOptOuts(db),
+    loadDiscountOptOuts(db),
     loadRememberedSalutations(db, validMonth),
   ]);
   return { evaluatedMonth, validMonth, clients: evaluatePartnerMonth(rows), state, optOuts, rememberedSalutations };
