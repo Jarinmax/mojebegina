@@ -125,9 +125,14 @@ export default async function Page() {
         {HOME_VENUES.length > 0 && (
           <>
             <h3 id="vsechny-podniky" className="mt-6 scroll-mt-24 text-sm uppercase tracking-[0.12em] text-neutral-600">{CAFE_PRAISE_VENUES_TITLE}</h3>
-            <ul className="mt-2 flex flex-col gap-1 text-base text-[#2A2622]">
+            {/* 30. 11. 2026 (Lucie): kartičky jako na úvodní stránce místo řádků */}
+            <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
               {HOME_VENUES.map((v) => (
-                <li key={v.name}>{v.name}{v.city ? ` – ${v.city}` : ""}{v.serves ? <span className="text-neutral-600"> · <span className="font-semibold text-[#2E7F82]">{v.serves}</span></span> : null}</li>
+                <li key={v.name} className="rounded-xl bg-white border border-[#E3D9C9] px-4 py-3">
+                  <span className="block font-serif text-lg leading-tight text-[#2A2622]">{v.name}</span>
+                  {v.city && <span className="mt-0.5 block text-sm text-neutral-600">{v.city}</span>}
+                  {v.serves && <span className="mt-1.5 block text-sm font-semibold leading-snug text-[#2E7F82]">{v.serves.charAt(0).toUpperCase() + v.serves.slice(1)}</span>}
+                </li>
               ))}
             </ul>
           </>
