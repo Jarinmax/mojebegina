@@ -17,21 +17,21 @@ export type HomeCategory = {
 };
 
 export const HOME_CATEGORIES: HomeCategory[] = [
-  { slug: "polevky", menuLabel: "Čerstvé polévky", stripLabel: "Čerstvé polévky", icon: "/eshop/hero/ikona-polevky-2026-11c.webp", iconSize: [287, 240] },
-  { slug: "sirupy", menuLabel: "Bylinkové sirupy", stripLabel: "Bylinkové sirupy", icon: "/eshop/hero/ikona-sirupy-2026-11c.webp", iconSize: [206, 240] },
-  { slug: "caje", menuLabel: "Čaje", stripLabel: "Čaje", icon: "/eshop/hero/ikona-caje-2026-11c.webp", iconSize: [168, 240], group: "napoje" },
+  { slug: "polevky", menuLabel: "Čerstvé polévky", stripLabel: "Čerstvé polévky", icon: "/eshop/hero/ikona-polevky-foto.webp", iconSize: [320, 320] },
+  { slug: "sirupy", menuLabel: "Bylinkové sirupy", stripLabel: "Bylinkové sirupy", icon: "/eshop/hero/ikona-sirupy-foto.webp", iconSize: [320, 320] },
+  { slug: "caje", menuLabel: "Čaje", stripLabel: "Čaje", icon: "/eshop/hero/ikona-caje-foto.webp", iconSize: [320, 320], group: "napoje" },
   {
     slug: "ovocne-napoje",
     menuLabel: "Ovocné nápoje",
     stripLabel: "Ovocné nápoje",
-    icon: "/eshop/hero/ikona-ovocne-napoje-2026-11c.webp", iconSize: [194, 240],
+    icon: "/eshop/hero/ikona-ovocne-napoje-foto.webp", iconSize: [320, 320],
     group: "napoje",
   },
   {
     slug: "koktejly",
     menuLabel: "Alkoholické koktejly",
     stripLabel: "Alkoholické koktejly",
-    icon: "/eshop/hero/ikona-koktejly-2026-11c.webp", iconSize: [180, 240],
+    icon: "/eshop/hero/ikona-koktejly-foto.webp", iconSize: [320, 320],
     group: "napoje",
   },
   { slug: "zmrzliny", menuLabel: "Zmrzliny", stripLabel: "Zmrzliny", icon: "/eshop/hero/ikona-zmrzliny-2026-11c.webp", iconSize: [244, 240] },
