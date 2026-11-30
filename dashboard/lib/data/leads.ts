@@ -588,7 +588,8 @@ export async function logCallOutcome(leadId: string, rawInput: CallLogInput): Pr
   // „Odkud nás zná“ — po dovolání povinné, dokud lead nemá uloženo (20. 11. 2026).
   const heard = validateHeardFromInput(
     { heardFrom: rawInput.heardFrom ?? "", heardFromDetail: rawInput.heardFromDetail ?? "" },
-    { reached: rawInput.reached === true, alreadyKnown: current.heardFrom !== null }
+    // U „Nemá zájem“ se „Odkud nás zná“ nevyžaduje (Jarin 30. 11. 2026: zákazník to často odmítne říct).
+    { reached: rawInput.reached === true && finalStage !== "not_interested", alreadyKnown: current.heardFrom !== null }
   );
   if (!heard.ok) {
     return { ok: false, error: heard.error };

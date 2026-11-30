@@ -93,7 +93,7 @@ export default function CallOutcomeForm({
       {(result === "reached_interested" || result === "reached_not_interested") && (
         <HeardFromField
           idPrefix={`dc-${itemId}`}
-          required={!knownHeardFrom}
+          required={!knownHeardFrom && result === "reached_interested"}
           known={knownHeardFrom}
           value={heardValue}
           detail={heardDetail}
