@@ -80,6 +80,7 @@ export const MORE_ITEMS: Item[] = [
   { href: "/rizeni-firmy/fotky-eshop", label: "Fotky na e-shop", icon: "📷" },
   { href: "/rizeni-firmy/mereni-eshopu", label: "Měření e-shopu", icon: "📈" },
   { href: "/rizeni-firmy/doprava-kalkulacka", label: "Doprava CoolBalík", icon: "🚚" },
+  { href: "/rizeni-firmy/brigadnici", label: "Brigádníci", icon: "👷", show: eko },
   { href: "/rizeni-firmy/projekt", label: "Projekt Begina (všechna vlákna)", icon: "🗂️", show: eko },
   { href: "/rizeni-firmy/legislativni-audit", label: "Legislativní audit", icon: "⚖️", show: eko },
   { href: "/rizeni-firmy/asistent", label: "Asistent ChatGPT", icon: "🤖", show: (f) => f.agent },

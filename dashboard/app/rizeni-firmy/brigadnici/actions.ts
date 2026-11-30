@@ -1,0 +1,118 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getAuthContext } from "@/lib/data/authContext";
+import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
+import { isValidDay, isValidMonth } from "@/lib/brigadnici/money";
+import * as B from "@/lib/brigadnici/server";
+
+async function guard() {
+  const ctx = await getAuthContext();
+  if (!ctx || !isInvoiceIssuer(ctx)) throw new Error("Nemáš oprávnění.");
+}
+const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const kc = (f: FormData, k: string) => {
+  const n = Math.round(Number(str(f, k).replace(",", ".")));
+  return Number.isFinite(n) && n >= 0 && n <= 100000 ? n : null;
+};
+const day = (f: FormData) => {
+  const d = str(f, "day");
+  if (!isValidDay(d)) throw new Error("Neplatné datum.");
+  return d;
+};
+const back = (id: string) => revalidatePath(`/rizeni-firmy/brigadnici/${id}`);
+
+export async function createHelperAction(f: FormData) {
+  await guard();
+  const name = str(f, "name").slice(0, 80);
+  if (!name) throw new Error("Chybí jméno.");
+  const id = await B.createHelper(name, kc(f, "rate") ?? 500);
+  redirect(`/rizeni-firmy/brigadnici/${id}`);
+}
+
+export async function updateHelperAction(f: FormData) {
+  await guard();
+  const id = str(f, "id");
+  const name = str(f, "name").slice(0, 80);
+  await B.updateHelper(id, { ...(name ? { name } : {}), dailyRateKc: kc(f, "rate") ?? 500, active: f.get("active") === "on" });
+  back(id);
+}
+
+export async function regenerateTokenAction(f: FormData) {
+  await guard();
+  const id = str(f, "id");
+  await B.regenerateToken(id);
+  back(id);
+}
+
+export async function addTaskAction(f: FormData) {
+  await guard();
+  const id = str(f, "id");
+  const title = str(f, "title").slice(0, 200);
+  if (title) await B.addTasks(id, day(f), [{ title, photo: f.get("photo") === "on" }]);
+  back(id);
+}
+
+export async function deleteTaskAction(f: FormData) {
+  await guard();
+  await B.deleteOpenTask(str(f, "taskId"));
+  back(str(f, "id"));
+}
+
+export async function reopenTaskAction(f: FormData) {
+  await guard();
+  await B.reopenTask(str(f, "taskId"));
+  back(str(f, "id"));
+}
+
+export async function applyTemplateAction(f: FormData) {
+  await guard();
+  const id = str(f, "id");
+  const tpl = (await B.listTemplates()).find((t) => t.id === str(f, "templateId"));
+  if (tpl) await B.addTasks(id, day(f), tpl.tasks);
+  back(id);
+}
+
+export async function saveTemplateAction(f: FormData) {
+  await guard();
+  const id = str(f, "id");
+  const name = str(f, "name").slice(0, 80);
+  const tasks = (await B.tasksFor(id, day(f))).map((t) => ({ title: t.title, photo: t.photoRequired }));
+  if (name && tasks.length) await B.saveTemplate(name, tasks);
+  back(id);
+}
+
+export async function setDayAction(f: FormData) {
+  await guard();
+  const id = str(f, "id");
+  const amount = kc(f, "amount");
+  if (amount === null) throw new Error("Neplatná částka.");
+  await B.setDay(id, day(f), amount, str(f, "note").slice(0, 200) || null);
+  back(id);
+}
+
+export async function clearDayAction(f: FormData) {
+  await guard();
+  const id = str(f, "id");
+  await B.clearDay(id, day(f));
+  back(id);
+}
+
+export async function addPayoutAction(f: FormData) {
+  await guard();
+  const id = str(f, "id");
+  const amount = kc(f, "amount");
+  if (!amount) throw new Error("Neplatná částka.");
+  const kind = str(f, "kind") === "vyplata" ? "vyplata" : "zaloha";
+  const month = str(f, "month");
+  if (!isValidMonth(month)) throw new Error("Neplatný měsíc.");
+  await B.addPayout(id, day(f), amount, kind, month, str(f, "note").slice(0, 200) || null);
+  back(id);
+}
+
+export async function deletePayoutAction(f: FormData) {
+  await guard();
+  await B.deletePayout(str(f, "payoutId"));
+  back(str(f, "id"));
+}
