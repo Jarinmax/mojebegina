@@ -8,7 +8,7 @@ import { customerGreeting } from "./email/greeting";
 import { OPERATOR } from "./operator";
 
 /** Zákazníkům se nic neposílá, dokud Lucie neschválí text (náhled jde na info@). */
-export const ABANDONED_CART_EMAILS_ENABLED = false;
+export const ABANDONED_CART_EMAILS_ENABLED = true;
 export const ABANDONED_CART_REMIND_AFTER_HOURS = 24;
 /** Starší rozpracované košíky už nepřipomínáme. */
 export const ABANDONED_CART_MAX_AGE_HOURS = 72;
