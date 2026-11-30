@@ -39,7 +39,7 @@ export default function CategoryIconStrip({ id, categories, upcoming = [] }: { i
           <li key={category.slug} className="min-w-0 w-[calc((100%-1rem)/3)] sm:w-auto">
             <ShopLink
               href={`/kategorie/${category.slug}`}
-              className="group relative flex flex-col items-center justify-end gap-1 h-full px-1 sm:px-2 py-2 text-center rounded-xl sm:rounded-2xl border-2 border-[#DDD3BF] bg-white shadow-[0_2px_6px_rgba(60,40,20,0.08)] transition duration-200 hover:-translate-y-0.5 hover:border-[#4F5B2B] hover:shadow-md active:bg-[#F3EDE1]"
+              className="group relative flex flex-col items-center justify-end gap-1 h-full px-1 sm:px-2 py-1.5 text-center rounded-xl sm:rounded-2xl border-2 border-[#DDD3BF] bg-white shadow-[0_2px_6px_rgba(60,40,20,0.08)] transition duration-200 hover:-translate-y-0.5 hover:border-[#4F5B2B] hover:shadow-md active:bg-[#F3EDE1]"
             >
               {/* Všechny ikony mají stejné plátno (stejná zem i výška) — stejná výška = stejná optická velikost. */}
               <span className="h-14 lg:h-16 flex items-end flex-none">
