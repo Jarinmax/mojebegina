@@ -103,7 +103,18 @@ const SOLD_SIZES: Record<string, string[] | "all"> = {
   "alkoholicke-koktejly": ["3l", "200ml"],
 };
 
+// Archiv – etikety, které už nepoužíváme (Lucie 30. 11. 2026: na krabici
+// ochutnávkového setu se nic nelepí, jen obrázková + složení na kapsičku).
+const ARCHIVED_SIZES: Record<string, string[]> = {
+  sirupy: ["krabice"],
+};
+
+export function isArchivedSize(c: EtiketyCategory, size: string): boolean {
+  return (ARCHIVED_SIZES[c.slug.replace(/^sk-/, "")] ?? []).includes(size);
+}
+
 export function isSoldSize(c: EtiketyCategory, size: string): boolean {
+  if (isArchivedSize(c, size)) return false;
   const sold = SOLD_SIZES[c.slug.replace(/^sk-/, "")];
   return !sold || sold === "all" || sold.includes(size);
 }
