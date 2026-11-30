@@ -7,7 +7,7 @@ export type Group = { key: string; label: string; totalHal: number; rows: Econom
 
 const INCOME_GROUPS: { key: string; label: string; re: RegExp | null }[] = [
   { key: "bistro", label: "Bistro", re: /bistro|tržb|storyous|sumup|pokladn/i },
-  { key: "jine", label: "Jiné příjmy (montáže, Wolt…)", re: /montáž|montaz|zprostředk|klimatiz|elektro|servis|revize|wolt/i },
+  { key: "jine", label: "Jiné příjmy", re: /montáž|montaz|zprostředk|klimatiz|elektro|servis|revize|wolt/i },
   { key: "begina", label: "Begina", re: null },
 ];
 
@@ -95,6 +95,11 @@ export function customersFromLines(lines: InvoiceLineRow[]): CustomerRow[] {
     map.set(l.customerKey, c);
   }
   return [...map.values()].map((c) => ({ ...c, tier: "–" })).sort((a, b) => b.goodsKc - a.goodsKc || a.name.localeCompare(b.name, "cs"));
+}
+
+/** Součet položek faktur, které nejsou prodej Beginy (montáže, zprostředkování…) – v zákaznících nejsou. */
+export function otherWorkKc(lines: InvoiceLineRow[]): number {
+  return lines.filter((l) => lineType(l.item) === "jine").reduce((s, l) => s + l.totalKc, 0);
 }
 
 /** Klient partnerského programu (jen e-shopové objednávky měsíce) – viz evaluatePartnerMonth. */

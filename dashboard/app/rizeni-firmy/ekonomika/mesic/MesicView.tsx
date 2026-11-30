@@ -150,7 +150,7 @@ export default function MesicView({ data, isCurrent }: { data: MonthOverview; ta
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-neutral-500">Podle všech faktur (iDoklad + MojeBegina), bez stornovaných a bez montáží. Úroveň na další měsíc počítá partnerský program jen z objednávek přes e-shop (zboží bez dopravy) – kdo objednává jinak, má „–“. Klikni na zákazníka a uvidíš jeho faktury.</p>
+        <p className="text-xs text-neutral-500">Podle všech faktur (iDoklad + MojeBegina), bez stornovaných.{data.otherKc > 0 ? ` Montáže a jiné práce (${kc(data.otherKc)}) tu nejsou – jsou v příjmech jako Jiné příjmy.` : ""} Úroveň na další měsíc počítá partnerský program jen z objednávek přes e-shop (zboží bez dopravy) – kdo objednává jinak, má „–“. Klikni na zákazníka a uvidíš jeho faktury.</p>
       </section>
 
       <section className="flex flex-col gap-2">
