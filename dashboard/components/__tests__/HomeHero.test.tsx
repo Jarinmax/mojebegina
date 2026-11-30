@@ -23,14 +23,14 @@ describe("úvod e-shopu", () => {
     const h1 = screen.getByRole("heading", { level: 1 });
     expect(text(h1.textContent)).toBe("Hotové polévky a nápoje do kavárny i domů");
     const body = text(document.body.textContent);
-    expect(body).toContain("Polévku stačí ohřát. Z našich bylinných sirupů si připravíte limonádu i horký nápoj.");
+    expect(body).toContain("Polévku stačí ohřát. Z našich bylinkových sirupů si připravíte limonádu i horký nápoj.");
     expect(screen.getByRole("link", { name: /Pro kavárny a bistra/ }).getAttribute("href")).toBe("/eshop/pro-kavarny");
     expect(screen.getByRole("link", { name: /Nakoupit domů/ }).getAttribute("href")).toBe("/eshop/nakupuji-domu");
     // dvě tlačítka, nic dalšího
-    expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(screen.getAllByRole("link")).toHaveLength(5); // 2 tlačítka + 3 odkazy pro stálé zákazníky (29. 11. 2026)
     expect(body).not.toMatch(/Bez vaření|hosté to pochválí/);
-    // 28. 11. 2026: krabice na fotce → popisek pod fotkou
-    expect(body).toContain("Krabici k begině si můžete přikoupit v košíku za 19 Kč. Sirupy posíláme v krabici vždy.");
+    // 30. 11. 2026: na fotce je begina, ne krabice → věta o krabici pod fotkou už není
+    expect(body).not.toContain("Krabici k begině si můžete přikoupit");
     expect(body).not.toMatch(/poctiv|bag-in-box|dovážíme/i);
   });
 
@@ -46,8 +46,8 @@ describe("úvod e-shopu", () => {
   it("fotografie úvodu (v15, 28. 11. 2026) v plném poměru, existuje v public", () => {
     render(<HomeHero />);
     const img = screen.getByRole("img", { name: HERO_PHOTO.alt });
-    expect(img.getAttribute("src")).toBe("/eshop/hero/dynova-z-krabice-kavarna-v16.webp");
-    expect(HERO_PHOTO.width / HERO_PHOTO.height).toBeCloseTo(1672 / 941);
+    expect(img.getAttribute("src")).toBe("/eshop/hero/dynova-z-beginy-kavarna-v18.webp");
+    expect(HERO_PHOTO.width / HERO_PHOTO.height).toBeCloseTo(1672 / 933);
     expect(img.className).toContain("h-auto");
     // od v13 (19. 11. 2026) je fotka v rámečku se zaoblenými rohy, ale nikdy se neořezává
     // na mobilu celá fotka (h-auto); na počítači nižší pruh 26rem s ořezem jen nahoře a dole (Lucie 28. 11. 2026)
