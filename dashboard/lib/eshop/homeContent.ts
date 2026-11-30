@@ -180,7 +180,7 @@ export const HOME_DOORS = [
 
 /** 28. 11. 2026: atmosférické fotky u nejoblíbenějších na úvodu (bílé produktové fotky zůstávají v kategoriích a u produktů). */
 export const HOME_BESTSELLER_PHOTOS: Record<string, string> = {
-  "dynova-polevka": "/eshop/uvod/dynova-polevka-bistro-4x5.webp",
+  "dynova-polevka": "/eshop/uvod/dynova-polevka-bistro-4x5-v2.webp", // 30. 11. 2026 (Lucie): miska 250 ml + ošatka
   "bylinny-sirup-saman": "/eshop/uvod/bylinny-sirup-saman-zima-4x5.webp",
   "lipovy-sirup": "/eshop/uvod/lipovy-sirup-limonada-leto-4x5.webp",
   "svarak-deluxe": "/eshop/uvod/svarak-deluxe-zima-4x5.webp",
