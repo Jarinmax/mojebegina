@@ -164,7 +164,23 @@ async function loadOldEshopRows<T extends PgQueryResultHKT>(db: AnyDb<T>, month:
     console.error("Partnerský program: archiv iDokladu se nepodařilo načíst", error instanceof Error ? error.message.slice(0, 200) : error);
     return [];
   }
-  return rows.flatMap((row) => {
+  // jméno kontaktu pro oslovení: z jiné objednávky téhož klienta (IČO nebo e-mail)
+  const personFor = async (ico: string | null, email: string | null): Promise<string | null> => {
+    if (!ico && !email) return null;
+    try {
+      const [hit] = await db
+        .select({ name: orders.contactName })
+        .from(orders)
+        .where(sql`${orders.contactName} IS NOT NULL AND (${ico ? sql`${orders.billingIco} = ${ico}` : sql`false`} OR ${email ? sql`lower(${orders.contactEmail}) = ${email.toLowerCase()}` : sql`false`})`)
+        .orderBy(sql`${orders.createdAt} DESC`)
+        .limit(1);
+      return hit?.name ?? null;
+    } catch {
+      return null;
+    }
+  };
+  const persons = await Promise.all(rows.map((row) => personFor(row.ico, row.email)));
+  return rows.flatMap((row, index) => {
     const totalKc = row.totalKc === null ? NaN : Number(row.totalKc);
     if (!row.paidDate || !Number.isFinite(totalKc)) return [];
     return [
@@ -177,7 +193,7 @@ async function loadOldEshopRows<T extends PgQueryResultHKT>(db: AnyDb<T>, month:
         ico: row.ico,
         company: row.ico ? row.name : null,
         name: row.name,
-        personName: null,
+        personName: persons[index],
       },
     ];
   });
