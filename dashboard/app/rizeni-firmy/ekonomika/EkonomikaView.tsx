@@ -82,7 +82,10 @@ export default function EkonomikaView({ year, view, today, months, lastMonth }: 
             <tbody>
               {shown.map((m) => (
                 <tr key={m.month} className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50">
-                  <td className="px-2 sm:px-3 py-2 font-medium capitalize">{MONTH_NAMES[m.month - 1]}</td>
+                  <td className="px-2 sm:px-3 py-2 font-medium capitalize">
+                    {/* 30. 11. 2026 (Lucie): klik na měsíc → Měsíc v kostce (příjmy a náklady vedle sebe, zákazníci, produkty) */}
+                    <Link className="text-begina-primary-900 underline decoration-neutral-300 hover:decoration-begina-primary-900" href={`${BASE}/mesic?rok=${year}&mesic=${m.month}`}>{MONTH_NAMES[m.month - 1]}</Link>
+                  </td>
                   <td className="px-2 sm:px-3 py-2 text-right whitespace-nowrap">
                     <Link className="text-begina-primary-900 underline decoration-neutral-300 hover:decoration-begina-primary-900" href={incomeHref(m.month)}>{num(m.incomeHal)}</Link>
                   </td>
@@ -100,7 +103,7 @@ export default function EkonomikaView({ year, view, today, months, lastMonth }: 
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-neutral-500">Klikni na částku příjmů nebo nákladů a otevřou se faktury nebo účtenky za ten měsíc.</p>
+        <p className="text-xs text-neutral-500">Klikni na měsíc a uvidíš příjmy a náklady vedle sebe, zákazníky a prodané produkty (i ke stažení do Excelu a PDF). Klik na částku otevře faktury nebo účtenky.</p>
       </section>
 
     </div>
