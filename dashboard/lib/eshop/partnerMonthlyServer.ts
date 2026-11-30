@@ -91,6 +91,7 @@ export async function loadPartnerMonthRows<T extends PgQueryResultHKT>(db: AnyDb
       company: orders.billingCompany,
       billingName: orders.billingName,
       contactName: orders.contactName,
+      organizationId: orders.buyerOrganizationId,
     })
     .from(orders)
     .where(and(eq(orders.channel, "eshop"), eq(orders.paymentStatus, "paid"), ne(orders.fulfillmentStatus, "cancelled"), gte(orders.paidAt, from), lt(orders.paidAt, to)));
@@ -107,6 +108,7 @@ export async function loadPartnerMonthRows<T extends PgQueryResultHKT>(db: AnyDb
             company: row.company,
             name: row.billingName ?? row.contactName,
             personName: row.contactName ?? row.billingName,
+            organizationId: row.organizationId,
           },
         ]
       : []

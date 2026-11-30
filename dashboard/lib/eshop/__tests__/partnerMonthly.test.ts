@@ -19,6 +19,21 @@ const row = (over: Partial<PartnerOrderRow>): PartnerOrderRow => ({
 });
 
 describe("partnerský program: čistá logika", () => {
+  it("jeden klient: firma s IČO a tatáž zákaznice bez IČO (stejný e-mail nebo karta) se sečtou (30. 11. 2026)", async () => {
+    const { evaluatePartnerMonth } = await import("../partnerMonthly");
+    const base = { paidAt: new Date("2026-11-10T12:00:00Z"), totalKc: 0, orderNumber: null };
+    const clients = evaluatePartnerMonth([
+      { ...base, goodsKc: 1516, email: "lisickina.t@seznam.cz", ico: "08760381", company: "VIP Dogs s.r.o.", name: "Tatiana Lisichkina", organizationId: "org-1" },
+      { ...base, goodsKc: 1516, email: "Lisickina.T@seznam.cz", ico: null, company: null, name: "Lisichkina Tatiana", organizationId: "org-1" },
+      { ...base, goodsKc: 4000, email: "jiny@example.cz", ico: null, company: null, name: "Jiná", organizationId: "org-1" },
+      { ...base, goodsKc: 100, email: "cizi@example.cz", ico: null, company: null, name: "Cizí", organizationId: null },
+    ]);
+    expect(clients.map((c) => [c.key, c.name, c.goodsKc, c.percent, c.emails])).toEqual([
+      ["ico:08760381", "VIP Dogs s.r.o.", 7032, 3, ["lisickina.t@seznam.cz", "jiny@example.cz"]],
+      ["email:cizi@example.cz", "Cizí", 100, 0, ["cizi@example.cz"]],
+    ]);
+  });
+
   it("úrovně: hranice patří nižší úrovni (nad 5 000 = 5 001 a víc)", () => {
     expect(tierFor(5000).percent).toBe(0);
     expect(tierFor(5001).percent).toBe(3);
