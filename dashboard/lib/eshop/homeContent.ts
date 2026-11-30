@@ -156,9 +156,10 @@ export const HOME_VENUES_TITLE = "Kde nás ochutnáte";
 export const HOME_REFERENCES_LINK = { eyebrow: "Co nám říkají kavárny", quote: "„Hosté to chválí a vracejí se.“", text: "Proč si nás kavárny chválí", href: "/pro-kavarny#kavarny-chvali" } as const;
 export const CAFE_PRAISE_TITLE = "Proč si Beginu kavárny chválí";
 export const CAFE_PRAISE_POINTS = [
-  "Je to hotové – nic nevaříte, jen natočíte a ohřejete.",
-  "Hosté ji chválí a chodí si pro ni znovu.", // 29. 11. 2026 (Lucie): dřív „Hosté se vracejí a říkají, že je to dobré.“ zněla divně
-  "Natočíte jen tolik porcí, kolik zrovna potřebujete.",
+  // 30. 11. 2026 (Lucie): „ohřejete“ sedělo jen na polévky
+  "Nic nevaříte – polévku jen ohřejete, sirup zalijete horkou, studenou nebo perlivou vodou a nápoje natočíte rovnou z beginy.",
+  "Hostům chutná a rádi si dají znovu.",
+  "Natočíte jen tolik, kolik zrovna potřebujete.",
 ] as const;
 export const CAFE_PRAISE_VENUES_TITLE = "Kde nás ochutnáte";
 
