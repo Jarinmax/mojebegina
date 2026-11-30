@@ -10,11 +10,11 @@ import { BEGINA_PDF_SANS_BOLD } from "@/lib/eshop/legal/fonts/beginaPdfSans";
 import { formatCzDate } from "./batches";
 
 const FOLDERS: Record<string, (volumeMl: number) => string | null> = {
-  polevky: (v) => (v === 3000 ? "polevky/slozeni" : null),
-  caje: (v) => (v === 3000 ? "caje/slozeni" : null),
-  "ovocne-napoje": (v) => (v === 3000 ? "ovocne-napoje/slozeni" : null),
-  sirupy: (v) => (v === 3000 ? "sirupy/3l" : v === 650 ? "sirupy/650ml" : v === 100 ? "sirupy/100ml" : null),
-  koktejly: (v) => (v === 3000 ? "alkoholicke-koktejly/3l" : v === 500 ? "alkoholicke-koktejly/500ml" : null),
+  polevky: (v) => (v === 3000 ? "polevky/slozeni" : v === 450 ? "polevky/slozeni-450ml" : v === 200 ? "polevky/slozeni-200ml" : null),
+  caje: (v) => (v === 3000 ? "caje/slozeni" : v === 500 ? "caje/slozeni-500ml" : v === 250 ? "caje/slozeni-250ml" : null),
+  "ovocne-napoje": (v) => (v === 3000 ? "ovocne-napoje/slozeni" : v === 500 ? "ovocne-napoje/slozeni-500ml" : null),
+  sirupy: (v) => (v === 3000 ? "sirupy/3l" : v === 650 ? "sirupy/650ml" : v === 500 ? "sirupy/500ml" : v === 100 ? "sirupy/100ml" : null),
+  koktejly: (v) => (v === 3000 ? "alkoholicke-koktejly/3l" : v === 500 ? "alkoholicke-koktejly/500ml" : v === 200 ? "alkoholicke-koktejly/200ml" : null),
 };
 
 const normalize = (s: string) =>

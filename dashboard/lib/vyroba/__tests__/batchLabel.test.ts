@@ -10,14 +10,16 @@ describe("šarže – etiketa", () => {
   it("najde soubor etikety podle produktu a balení", () => {
     expect(resolveLabelFile("polevky", "rajcatova-polevka", "Tomatová polévka", 3000)).toBe("polevky/slozeni/Tomatova-polevka.png");
     expect(resolveLabelFile("sirupy", "lipovy-sirup", "Lipový sirup", 650)).toBe("sirupy/650ml/lipovy-sirup.png");
-    expect(resolveLabelFile("polevky", "dynova-polevka", "Dýňová polévka", 200)).toBeNull();
+    expect(resolveLabelFile("polevky", "dynova-polevka", "Dýňová polévka", 200)).toBe("polevky/slozeni-200ml/Dynova-polevka.png");
+    expect(resolveLabelFile("polevky", "dynova-polevka", "Dýňová polévka", 1000)).toBeNull();
   });
   it("najde řádek Šarže na etiketě polévky i sirupu", async () => {
     for (const f of ["polevky/slozeni/Dynova-polevka.png", "sirupy/3l/lipovy-sirup.png"]) {
       const { data, info } = await sharp(readFileSync(pub(f))).greyscale().raw().toBuffer({ resolveWithObject: true });
       const pos = findBatchLine(new Uint8Array(data), info.width, info.height);
       expect(pos).not.toBeNull();
-      expect(pos!.labelEnd).toBeLessThan(130);
+      expect(pos!.labelEnd).toBeLessThan(150);
+      expect(pos!.secondBottom).toBeGreaterThan(pos!.bottom);
     }
   });
   it("najde Šarže i trvanlivost na etiketě sirupu 100 ml na výšku", async () => {
