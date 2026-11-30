@@ -19,7 +19,7 @@ import { shippingModeFromEnv, zasilkovnaEnabledFromEnv, slovakiaEnabledFromEnv }
 import { validateCheckoutInput, type CheckoutValue } from "@/lib/eshop/checkout";
 import { MAX_COUPONS, parseCouponCodes, PARTNER_CODE } from "@/lib/eshop/coupons";
 import { loadCouponContext } from "@/lib/eshop/couponsServer";
-import { addPartnerOptOut } from "@/lib/eshop/partnerMonthlyServer";
+import { addDiscountOptOut, addMarketingOptOut } from "@/lib/eshop/partnerMonthlyServer";
 import { eshopHref, orderStatusPath } from "@/lib/eshop/paths";
 import { eshopBase } from "@/lib/eshop/siteServer";
 import { isOrderWriteEnabled, parseOrderToken, saveEshopOrder } from "@/lib/eshop/orderWrite";
@@ -197,8 +197,11 @@ export async function submitCheckoutAction(
     await clearCheckoutDraft(result.value.email).catch(() => {});
     // Zákazník si v pokladně nepřeje obchodní sdělení (partnerský program) —
     // možnost odmítnout už při získání e-mailu vyžaduje § 7 zákona č. 480/2004 Sb.
+    if (formData.get("noMarketingEmails") === "on") {
+      await addMarketingOptOut(db, result.value.email).catch((error) => console.error("Pokladna: odhlášení nabídek se nepodařilo uložit", error));
+    }
     if (formData.get("noPartnerEmails") === "on") {
-      await addPartnerOptOut(db, result.value.email).catch((error) => console.error("Pokladna: odhlášení obchodních sdělení se nepodařilo uložit", error));
+      await addDiscountOptOut(db, result.value.email).catch((error) => console.error("Pokladna: odhlášení e-mailu o partnerské slevě se nepodařilo uložit", error));
     }
     const baseUrl = await currentBaseUrl();
     // Ochutnávka do provozu: lead v MojeBegina + upozornění na info@begina.cz (jen u nové objednávky).
