@@ -18,6 +18,7 @@ import { getLeadPurchaseHistory } from "@/lib/data/purchaseHistorySync";
 import PurchaseHistoryCard from "./PurchaseHistoryCard";
 import { getAuthContext } from "@/lib/data/authContext";
 import { canReadSalesManual } from "@/lib/data/salesManualAuth";
+import { callCheatsheetSections } from "@/lib/obchod/callCheatsheet";
 import { suggestHeardFrom } from "@/lib/data/heardFrom";
 import { getGoogleCalendarConnectionStatus } from "@/lib/data/googleCalendar";
 
@@ -112,13 +113,28 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
           )}
           {locationLine && <p className="text-xs text-neutral-500">{locationLine}</p>}
           {showManual && (
-            <Link
-              href="/rizeni-firmy/obchod/manual#tahacek"
-              target="_blank"
-              className="inline-flex items-center gap-1 self-start text-sm font-medium text-begina-primary-900 hover:underline"
-            >
-              📘 Taháček k hovoru
-            </Link>
+            // Taháček přímo v kartě (nápad Jarina, 30. 11. 2026) – stejný text jako v Manuálu, oprava se projeví všude.
+            <details className="mt-1 rounded-lg border border-begina-primary-200 bg-begina-primary-50/40">
+              <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium text-begina-primary-900">📘 Taháček k hovoru</summary>
+              <div className="flex flex-col gap-3 px-3 pb-3 text-sm text-neutral-800">
+                {callCheatsheetSections().map((section) => (
+                  <div key={section.title} className={section.tone === "warning" ? "rounded-md bg-amber-50 p-2" : ""}>
+                    <p className="font-semibold">{section.title}</p>
+                    {(section.paragraphs ?? []).map((t) => (
+                      <p key={t} className="mt-1">{t}</p>
+                    ))}
+                    {section.items && (
+                      <ul className="mt-1 list-disc pl-5">
+                        {section.items.map((t) => (
+                          <li key={t}>{t}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+                <Link href="/rizeni-firmy/obchod/manual" target="_blank" className="self-start text-xs text-begina-primary-900 underline">Celý manuál pro obchodníky</Link>
+              </div>
+            </details>
           )}
         </div>
       </div>
