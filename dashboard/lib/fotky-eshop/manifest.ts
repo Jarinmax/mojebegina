@@ -134,6 +134,7 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
     "zazvorovy-sirup.jpg"
   ],
   "sirupy/set": [
+    "ochutnavkovy-set-sirupu-7-druhu.jpg",
     "ochutnavkovy-set-sirupu-obrazkove-etikety.jpg",
     "ochutnavkovy-set-sirupu.jpg"
   ],
