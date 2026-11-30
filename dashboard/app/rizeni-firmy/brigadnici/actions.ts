@@ -49,7 +49,7 @@ export async function regenerateTokenAction(f: FormData) {
 export async function addTaskAction(f: FormData) {
   await guard();
   const id = str(f, "id");
-  const title = str(f, "title").slice(0, 200);
+  const title = str(f, "title").replace(/\r\n/g, "\n").slice(0, 2000);
   if (title) await B.addTasks(id, day(f), [{ title, photo: f.get("photo") === "on" }]);
   back(id);
 }

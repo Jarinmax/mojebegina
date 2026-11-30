@@ -65,7 +65,7 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
               <div className="flex items-start gap-2">
                 <span className="mt-0.5">{t.doneAt ? "✅" : "⬜"}</span>
                 <div className="flex-1">
-                  <div className={t.doneAt ? "text-neutral-600" : "font-medium"}>{t.title}</div>
+                  <div className={`whitespace-pre-line ${t.doneAt ? "text-neutral-600" : "font-medium"}`}>{t.title}</div>
                   <div className="text-xs text-neutral-500">
                     {t.photoRequired && "📷 vyžaduje fotku · "}
                     {t.doneAt ? `hotovo v ${timeLabel(t.doneAt)}` : "zatím nehotovo"}
@@ -91,7 +91,7 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
         <form action={A.addTaskAction} className="flex flex-wrap items-center gap-2">
           {hid}
           {hday}
-          <input name="title" required maxLength={200} placeholder="Nový úkol, např. Nakrájet 20 kg dýně" className={`${input} w-full min-w-0 sm:w-auto sm:flex-1`} />
+          <textarea name="title" required maxLength={2000} rows={3} placeholder={"Nový úkol, např. Nakrájet 20 kg dýně\n(další řádky = podrobnosti: pro koho, kolik, adresa…)"} className={`${input} w-full min-w-0`} />
           <label className="flex items-center gap-1 text-sm">
             <input type="checkbox" name="photo" /> 📷 vyžaduje fotku
           </label>
