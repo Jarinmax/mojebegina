@@ -145,13 +145,13 @@ export const HOME_VENUES: { name: string; city?: string; serves?: string }[] = [
   { name: "Café Kandík", city: "Hradištko", serves: "polévky" }, // souhlas 28. 11. 2026 (Ing. Markéta Bejkovská); obj. 25. 11. 2026: Kulajda, Dýňová, Gulášová, Rajčatová s řepou
   { name: "KC Vlna", city: "Praha 8", serves: "polévky" }, // souhlas 30. 11. 2026 (Jiří Patočka, Volnočasové a sportovní centrum PP, z.s. – chce uvést „KC Vlna, Praha 8“); dodání Osinalická 1069, Praha 8; faktury od 13. 5. 2026 pravidelně jen polévky (Dýňová, Rajčatová s řepou, Gulášová, Kulajda, Rajčatová, Špenátová), poslední 24. 11. 2026
 ];
-export const HOME_VENUES_SERVES_PREFIX = "Ochutnáte:";
+export const HOME_VENUES_SERVES_PREFIX = "Podávají:"; // 30. 11. 2026 (Lucie): dřív „Ochutnáte:“
 export const HOME_VENUES_NOTE = "Nabídka v podnicích se může měnit podle sezóny.";
 /** Úvodní stránka: nejvýše 4 podniky, úplný seznam je na Pro kavárny (#vsechny-podniky) – jeden zdroj HOME_VENUES. */
-export const HOME_VENUES_HOME_TITLE = "Kde už podávají Beginu";
+export const HOME_VENUES_HOME_TITLE = "Kde nás ochutnáte"; // 30. 11. 2026 (Lucie): begina = sáček, ten se nepodává
 export const HOME_VENUES_HOME_MAX = 4;
 export const HOME_VENUES_ALL_LINK = { text: "Zobrazit všechny podniky", href: "/pro-kavarny#vsechny-podniky" } as const;
-export const HOME_VENUES_TITLE = "Kde Beginu nalévají";
+export const HOME_VENUES_TITLE = "Kde nás ochutnáte";
 /** 28. 11. 2026 večer (Lucie): na úvodu žádné názvy kaváren, jen odkaz; kavárny a proč si Beginu chválí jsou na stránce Pro kavárny. */
 export const HOME_REFERENCES_LINK = { eyebrow: "Co nám říkají kavárny", quote: "„Hosté to chválí a vracejí se.“", text: "Proč si nás kavárny chválí", href: "/pro-kavarny#kavarny-chvali" } as const;
 export const CAFE_PRAISE_TITLE = "Proč si Beginu kavárny chválí";
@@ -160,7 +160,7 @@ export const CAFE_PRAISE_POINTS = [
   "Hosté ji chválí a chodí si pro ni znovu.", // 29. 11. 2026 (Lucie): dřív „Hosté se vracejí a říkají, že je to dobré.“ zněla divně
   "Natočíte jen tolik porcí, kolik zrovna potřebujete.",
 ] as const;
-export const CAFE_PRAISE_VENUES_TITLE = "Beginu nalévají například";
+export const CAFE_PRAISE_VENUES_TITLE = "Kde nás ochutnáte";
 
 /** Dlaždice Domů: cena setu sirupů podle katalogu (během akce 189 Kč vč. dopravy – Lucie 28. 11. 2026). */
 export function homeDoorHomeText(setPriceKc: number, includesShipping: boolean): string {

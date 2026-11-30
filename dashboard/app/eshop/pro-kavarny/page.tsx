@@ -127,7 +127,7 @@ export default async function Page() {
             <h3 id="vsechny-podniky" className="mt-6 scroll-mt-24 text-sm uppercase tracking-[0.12em] text-neutral-600">{CAFE_PRAISE_VENUES_TITLE}</h3>
             <ul className="mt-2 flex flex-col gap-1 text-base text-[#2A2622]">
               {HOME_VENUES.map((v) => (
-                <li key={v.name}>{v.name}{v.city ? ` – ${v.city}` : ""}{v.serves ? <span className="text-neutral-600"> · ochutnáte {v.serves}</span> : null}</li>
+                <li key={v.name}>{v.name}{v.city ? ` – ${v.city}` : ""}{v.serves ? <span className="text-neutral-600"> · podávají <span className="font-semibold text-[#2E7F82]">{v.serves}</span></span> : null}</li>
               ))}
             </ul>
           </>

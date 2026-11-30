@@ -5,10 +5,10 @@ import HomeVenues from "@/components/eshop/HomeVenues";
 
 afterEach(() => cleanup());
 
-describe("Kde už podávají Beginu", () => {
+describe("Kde nás ochutnáte", () => {
   it("do 4 podniků dlaždice bez karuselu a bez odkazu", () => {
     render(<HomeVenues venues={[{ name: "A", city: "X" }, { name: "B" }, { name: "C" }, { name: "D" }]} />);
-    expect(screen.getByRole("heading", { name: "Kde už podávají Beginu" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Kde nás ochutnáte" })).toBeTruthy();
     expect(screen.queryByTestId("venues-carousel")).toBeNull();
     expect(screen.queryByText("Zobrazit všechny podniky")).toBeNull();
   });
