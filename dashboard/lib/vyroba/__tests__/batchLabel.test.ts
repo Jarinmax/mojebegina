@@ -20,6 +20,13 @@ describe("šarže – etiketa", () => {
       expect(pos!.labelEnd).toBeLessThan(130);
     }
   });
+  it("najde Šarže i trvanlivost na etiketě sirupu 100 ml na výšku", async () => {
+    const { data, info } = await sharp(readFileSync(pub("sirupy/100ml/lipovy-sirup.png"))).greyscale().raw().toBuffer({ resolveWithObject: true });
+    const pos = findBatchLine(new Uint8Array(data), info.width, info.height);
+    expect(pos).not.toBeNull();
+    expect(pos!.secondBottom).toBeGreaterThan(pos!.bottom);
+    expect(pos!.labelEnd).toBeLessThan(150);
+  });
   it("vyrobí PDF s požadovaným počtem stran", async () => {
     const pdf = await buildBatchLabelPdf(readFileSync(pub("polevky/slozeni/Dynova-polevka.png")), "PDYN-211126", "2026-12-12", 3);
     expect(pdf).not.toBeNull();

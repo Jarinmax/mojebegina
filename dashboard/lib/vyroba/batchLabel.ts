@@ -35,7 +35,17 @@ export function resolveLabelFile(categorySlug: string, productSlug: string, prod
   return file ? `${folder}/${file}` : null;
 }
 
-export type BatchLinePosition = { top: number; bottom: number; labelEnd: number; secondStart: number; secondEnd: number };
+export type BatchLinePosition = {
+  top: number;
+  bottom: number;
+  labelEnd: number;
+  secondStart: number;
+  secondEnd: number;
+  /** Etikety na výšku (100 ml, 30. 11. 2026): „Minimální trvanlivost do:“ je na vlastním řádku pod „Šarže:“. */
+  secondBottom?: number;
+  /** Velikost dopisovaného písma v px (jinak podle výšky řádku). */
+  fontPx?: number;
+};
 
 /** Najde řádek „Šarže: … Spotřebujte do:“ v šedotónovém obrázku. */
 export function findBatchLine(gray: Uint8Array, width: number, height: number): BatchLinePosition | null {
@@ -57,27 +67,50 @@ export function findBatchLine(gray: Uint8Array, width: number, height: number): 
   }
   if (start >= 0) bands.push([start, height]);
   if (bands.length < 2) return null;
+  const segsOf = (line: [number, number]): Array<[number, number]> => {
+    const segs: Array<[number, number]> = [];
+    let s = -1;
+    let last = -100;
+    for (let x = 0; x < width; x++) {
+      let dark = false;
+      for (let y = line[0]; y < line[1]; y++) if (gray[y * width + x] < DARK) { dark = true; break; }
+      if (!dark) continue;
+      if (s < 0) s = x;
+      else if (x - last > 25) {
+        segs.push([s, last]);
+        s = x;
+      }
+      last = x;
+    }
+    if (s >= 0) segs.push([s, last]);
+    return segs;
+  };
+  // Etiketa na šířku (1420 × 696): řádek „Šarže: … Spotřebujte do:“ je poslední nad logy.
   const tallest = bands.reduce((a, b) => (b[1] - b[0] > a[1] - a[0] ? b : a));
   const before = bands.filter((b) => b[1] <= tallest[0]);
   const line = before[before.length - 1];
-  if (!line || line[1] - line[0] > 40) return null;
-  const segs: Array<[number, number]> = [];
-  let s = -1;
-  let last = -100;
-  for (let x = 0; x < width; x++) {
-    let dark = false;
-    for (let y = line[0]; y < line[1]; y++) if (gray[y * width + x] < DARK) { dark = true; break; }
-    if (!dark) continue;
-    if (s < 0) s = x;
-    else if (x - last > 25) {
-      segs.push([s, last]);
-      s = x;
-    }
-    last = x;
+  if (line && line[1] - line[0] <= 40) {
+    const segs = segsOf(line);
+    if (segs.length === 2) return { top: line[0], bottom: line[1], labelEnd: segs[0][1], secondStart: segs[1][0], secondEnd: segs[1][1] };
   }
-  if (s >= 0) segs.push([s, last]);
-  if (segs.length !== 2) return null;
-  return { top: line[0], bottom: line[1], labelEnd: segs[0][1], secondStart: segs[1][0], secondEnd: segs[1][1] };
+  // Etiketa na výšku (62 mm široká): poslední dva řádky jsou „Šarže:“ a „Minimální trvanlivost do:“.
+  if (bands.length < 3) return null;
+  const a = bands[bands.length - 2];
+  const b = bands[bands.length - 1];
+  if (a[1] - a[0] > 40 || b[1] - b[0] > 40) return null;
+  const sa = segsOf(a);
+  const sb = segsOf(b);
+  if (sa.length !== 1 || sb.length !== 1) return null;
+  if (sa[0][1] > width * 0.4) return null; // „Šarže:“ je krátké slovo vlevo
+  return {
+    top: a[0],
+    bottom: a[1],
+    labelEnd: sa[0][1],
+    secondStart: sb[0][0],
+    secondEnd: sb[0][1],
+    secondBottom: b[1],
+    fontPx: Math.round((a[1] - a[0]) * 1.3),
+  };
 }
 
 /** Text jako křivky (SVG path) tučným písmem Beginy — sharp/librsvg nepotřebuje nainstalovaný font. */
@@ -106,10 +139,10 @@ export async function buildBatchLabelPng(png: Uint8Array, code: string, bestBefo
   const { data, info } = await sharp(png).greyscale().raw().toBuffer({ resolveWithObject: true });
   const pos = findBatchLine(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), info.width, info.height);
   if (!pos) return null;
-  const size = Math.max(pos.bottom - pos.top, 24) * 1.2;
+  const size = pos.fontPx ?? Math.max(pos.bottom - pos.top, 24) * 1.2;
   const baseline = pos.bottom - 1;
   let paths = textPath(code, pos.labelEnd + 14, baseline, size);
-  if (bestBefore) paths += textPath(formatCzDate(bestBefore), pos.secondEnd + 14, baseline, size);
+  if (bestBefore) paths += textPath(formatCzDate(bestBefore), pos.secondEnd + 14, (pos.secondBottom ?? pos.bottom) - 1, size);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${info.width}" height="${info.height}"><g fill="#000">${paths}</g></svg>`;
   return sharp(png)
     .composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
@@ -127,19 +160,20 @@ export async function buildBatchLabelPdf(png: Uint8Array, code: string, bestBefo
   doc.registerFontkit(fontkit);
   const bold = await doc.embedFont(Buffer.from(BEGINA_PDF_SANS_BOLD, "base64"), { subset: true });
   const image = await doc.embedPng(png);
-  // 120 mm na šířku (role 62 mm, etiketa 58 × 120 mm); výška podle poměru obrázku
+  // šířka podle obrázku při 300 dpi (1420 px = 120 mm na šířku, 696 px = 62 mm na výšku)
   const mm = 72 / 25.4;
-  const pageW = 120 * mm;
+  const pageW = (info.width / 300) * 25.4 * mm;
   const scale = pageW / info.width;
   const pageH = info.height * scale;
-  const size = Math.max(pos.bottom - pos.top, 24) * 1.2 * scale;
+  const size = (pos.fontPx ?? Math.max(pos.bottom - pos.top, 24) * 1.2) * scale;
   const baseline = pageH - pos.bottom * scale + 0.5;
+  const baseline2 = pageH - (pos.secondBottom ?? pos.bottom) * scale + 0.5;
   const pages = Math.max(1, Math.min(60, Math.floor(copies)));
   for (let i = 0; i < pages; i++) {
     const page = doc.addPage([pageW, pageH]);
     page.drawImage(image, { x: 0, y: 0, width: pageW, height: pageH });
     page.drawText(code, { x: (pos.labelEnd + 14) * scale, y: baseline, size, font: bold, color: rgb(0, 0, 0) });
-    if (bestBefore) page.drawText(formatCzDate(bestBefore), { x: (pos.secondEnd + 14) * scale, y: baseline, size, font: bold, color: rgb(0, 0, 0) });
+    if (bestBefore) page.drawText(formatCzDate(bestBefore), { x: (pos.secondEnd + 14) * scale, y: baseline2, size, font: bold, color: rgb(0, 0, 0) });
   }
   return doc.save();
 }
