@@ -2744,3 +2744,63 @@ export const b2bCustomerStatus = pgTable("b2b_customer_status", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   updatedByName: text("updated_by_name"),
 });
+
+// Brigádníci (0073, Jarin 30. 11. 2026) — karta v mobilu přes osobní odkaz
+// (token), úkoly na den s fotkami, odpracované dny a výplaty.
+export const helpers = pgTable("helpers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  token: text("token").notNull().unique(),
+  dailyRateKc: integer("daily_rate_kc").notNull().default(500),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const helperTasks = pgTable(
+  "helper_tasks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    helperId: uuid("helper_id").notNull().references(() => helpers.id),
+    day: date("day", { mode: "string" }).notNull(),
+    title: text("title").notNull(),
+    photoRequired: boolean("photo_required").notNull().default(false),
+    sort: integer("sort").notNull().default(0),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    photoKey: text("photo_key"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("helper_tasks_helper_day_idx").on(table.helperId, table.day)]
+);
+
+export const helperDays = pgTable(
+  "helper_days",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    helperId: uuid("helper_id").notNull().references(() => helpers.id),
+    day: date("day", { mode: "string" }).notNull(),
+    amountKc: integer("amount_kc").notNull(),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [unique("helper_days_helper_day_unique").on(table.helperId, table.day)]
+);
+
+export const helperPayouts = pgTable("helper_payouts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  helperId: uuid("helper_id").notNull().references(() => helpers.id),
+  paidOn: date("paid_on", { mode: "string" }).notNull(),
+  amountKc: integer("amount_kc").notNull(),
+  /** "zaloha" = během měsíce na život, "vyplata" = doplatek za měsíc (vyplácí se do 15. dalšího měsíce). */
+  kind: text("kind").notNull().default("zaloha"),
+  /** Za který měsíc (YYYY-MM) — záloha i výplata se odečítá od výdělku tohoto měsíce. */
+  forMonth: text("for_month").notNull(),
+  note: text("note"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const helperTemplates = pgTable("helper_templates", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  tasks: jsonb("tasks").$type<{ title: string; photo: boolean }[]>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

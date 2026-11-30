@@ -1,0 +1,257 @@
+import Link from "next/link";
+import { addDays, monthName, type Earnings, type MonthSummary } from "@/lib/brigadnici/money";
+import { dayLabel, dayShort, kc, timeLabel } from "@/lib/brigadnici/format";
+import type { Helper, HelperTask } from "@/lib/brigadnici/server";
+import * as A from "../actions";
+import CopyLink from "../CopyLink";
+
+const btn = "rounded-lg px-3 py-2 text-sm font-medium";
+const input = "rounded-lg border px-3 py-2 text-base";
+
+type Day = { id: string; day: string; amountKc: number; note: string | null };
+type Pay = { id: string; paidOn: string; amountKc: number; kind: string; forMonth: string; note: string | null };
+type Tpl = { id: string; name: string; tasks: { title: string; photo: boolean }[] };
+
+export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link }: {
+  helper: Helper; day: string; today: string; tasks: HelperTask[]; days: Day[]; payouts: Pay[]; templates: Tpl[]; months: MonthSummary[]; e: Earnings; link: string;
+}) {
+  const id = helper.id;
+  const worked = days.find((d) => d.day === day);
+  const hid = <input type="hidden" name="id" value={id} />;
+  const hday = <input type="hidden" name="day" value={day} />;
+  const nav = (d: string) => `/rizeni-firmy/brigadnici/${id}?den=${d}`;
+
+  return (
+    <div className="max-w-3xl space-y-5">
+      <div>
+        <Link href="/rizeni-firmy/brigadnici" className="text-sm text-neutral-600">
+          ← Brigádníci
+        </Link>
+        <h1 className="text-2xl font-bold">👷 {helper.name}</h1>
+      </div>
+
+      <section className="rounded-2xl bg-white p-4 ring-1 ring-neutral-200">
+        <h2 className="mb-2 font-semibold">📱 Odkaz do mobilu</h2>
+        <CopyLink url={link} />
+        <p className="mt-2 text-xs text-neutral-500">Pošli mu ho třeba přes WhatsApp a ať si ho uloží na plochu. Kdo má odkaz, vidí kartu — když se ztratí, vydej nový (starý přestane fungovat).</p>
+        <form action={A.regenerateTokenAction} className="mt-2">
+          {hid}
+          <button className={`${btn} ring-1 ring-neutral-300`}>Vydat nový odkaz</button>
+        </form>
+      </section>
+
+      <section className="rounded-2xl bg-white p-4 ring-1 ring-neutral-200">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <Link href={nav(addDays(day, -1))} className={`${btn} ring-1 ring-neutral-300`}>
+            ←
+          </Link>
+          <div className="text-center">
+            <div className="font-semibold">{dayLabel(day)}</div>
+            {day !== today && (
+              <Link href={nav(today)} className="text-xs text-blue-700">
+                zpět na dnešek
+              </Link>
+            )}
+          </div>
+          <Link href={nav(addDays(day, 1))} className={`${btn} ring-1 ring-neutral-300`}>
+            →
+          </Link>
+        </div>
+
+        <h2 className="mb-2 font-semibold">✅ Úkoly na den</h2>
+        <ul className="mb-3 space-y-2">
+          {tasks.map((t) => (
+            <li key={t.id} className={`rounded-xl p-3 ring-1 ${t.doneAt ? "bg-emerald-50 ring-emerald-200" : "ring-neutral-200"}`}>
+              <div className="flex items-start gap-2">
+                <span className="mt-0.5">{t.doneAt ? "✅" : "⬜"}</span>
+                <div className="flex-1">
+                  <div className={t.doneAt ? "text-neutral-600" : "font-medium"}>{t.title}</div>
+                  <div className="text-xs text-neutral-500">
+                    {t.photoRequired && "📷 vyžaduje fotku · "}
+                    {t.doneAt ? `hotovo v ${timeLabel(t.doneAt)}` : "zatím nehotovo"}
+                  </div>
+                  {t.photoKey && (
+                    <a href={`/api/karta/foto/${t.id}`} target="_blank" rel="noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/api/karta/foto/${t.id}`} alt="Fotka k úkolu" className="mt-2 max-h-40 rounded-lg" />
+                    </a>
+                  )}
+                </div>
+                <form action={t.doneAt ? A.reopenTaskAction : A.deleteTaskAction}>
+                  {hid}
+                  <input type="hidden" name="taskId" value={t.id} />
+                  <button className="text-xs text-neutral-500 underline">{t.doneAt ? "vrátit" : "smazat"}</button>
+                </form>
+              </div>
+            </li>
+          ))}
+          {tasks.length === 0 && <li className="text-sm text-neutral-500">Na tento den zatím žádné úkoly.</li>}
+        </ul>
+
+        <form action={A.addTaskAction} className="flex flex-wrap items-center gap-2">
+          {hid}
+          {hday}
+          <input name="title" required maxLength={200} placeholder="Nový úkol, např. Nakrájet 20 kg dýně" className={`${input} w-full min-w-0 sm:w-auto sm:flex-1`} />
+          <label className="flex items-center gap-1 text-sm">
+            <input type="checkbox" name="photo" /> 📷 vyžaduje fotku
+          </label>
+          <button className={`${btn} bg-neutral-900 text-white`}>+ Přidat</button>
+        </form>
+
+        <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">
+          {templates.length > 0 && (
+            <form action={A.applyTemplateAction} className="flex gap-2">
+              {hid}
+              {hday}
+              <select name="templateId" className={input}>
+                {templates.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name} ({t.tasks.length})
+                  </option>
+                ))}
+              </select>
+              <button className={`${btn} ring-1 ring-neutral-300`}>Vložit šablonu</button>
+            </form>
+          )}
+          {tasks.length > 0 && (
+            <form action={A.saveTemplateAction} className="flex gap-2">
+              {hid}
+              {hday}
+              <input name="name" required placeholder="Název šablony, např. Dýně" className={`${input} w-44`} />
+              <button className={`${btn} ring-1 ring-neutral-300`}>Uložit den jako šablonu</button>
+            </form>
+          )}
+        </div>
+      </section>
+
+      <section className="rounded-2xl bg-white p-4 ring-1 ring-neutral-200">
+        <h2 className="mb-2 font-semibold">🕒 Odpracováno — {dayLabel(day)}</h2>
+        <form action={A.setDayAction} className="flex flex-wrap items-end gap-2">
+          {hid}
+          {hday}
+          <label className="flex flex-col text-sm">
+            Kč
+            <input name="amount" type="number" min={0} defaultValue={worked?.amountKc ?? helper.dailyRateKc} className={`${input} w-28`} />
+          </label>
+          <label className="flex flex-1 flex-col text-sm">
+            Poznámka
+            <input name="note" defaultValue={worked?.note ?? "jídlo + pití"} className={input} />
+          </label>
+          <button className={`${btn} bg-emerald-700 text-white`}>{worked ? "Uložit změnu" : "✓ Den odpracován"}</button>
+        </form>
+        {worked && (
+          <form action={A.clearDayAction} className="mt-2">
+            {hid}
+            {hday}
+            <button className="text-xs text-neutral-500 underline">zrušit odpracovaný den</button>
+          </form>
+        )}
+      </section>
+
+      <section className="rounded-2xl bg-white p-4 ring-1 ring-neutral-200">
+        <h2 className="mb-1 font-semibold">💰 Výplaty a zálohy</h2>
+        <p className="mb-3 text-xs text-neutral-500">Výplata za měsíc do 15. dalšího měsíce, zálohy během měsíce se z ní odečtou.</p>
+        <ul className="mb-4 space-y-2">
+          {months.slice(0, 4).map((m) => (
+            <li key={m.month} className={`rounded-xl p-3 text-sm ring-1 ${m.toPayKc > 0 ? "bg-amber-50 ring-amber-200" : "bg-neutral-50 ring-neutral-200"}`}>
+              <div className="flex items-baseline justify-between">
+                <span className="font-semibold capitalize">
+                  {monthName(m.month)} {m.month.slice(0, 4)}
+                </span>
+                <span className="tabular-nums">
+                  {m.toPayKc > 0 ? (
+                    <>
+                      doplatit <b className="text-amber-900">{kc(m.toPayKc)}</b> do {dayShort(m.payDay)}
+                    </>
+                  ) : m.earnedKc > 0 ? (
+                    <span className="text-emerald-700">vyplaceno ✓</span>
+                  ) : (
+                    "—"
+                  )}
+                </span>
+              </div>
+              <div className="text-xs text-neutral-600">
+                odpracováno {kc(m.earnedKc)} · zálohy {kc(m.advancesKc)} · výplata {kc(m.settledKc)}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <form action={A.addPayoutAction} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-end">
+          {hid}
+          <label className="flex flex-col text-sm">
+            Co
+            <select name="kind" className={input} defaultValue="zaloha">
+              <option value="zaloha">Záloha</option>
+              <option value="vyplata">Výplata</option>
+            </select>
+          </label>
+          <label className="flex flex-col text-sm">
+            Za měsíc
+            <input name="month" type="month" defaultValue={today.slice(0, 7)} required className={input} />
+          </label>
+          <label className="flex flex-col text-sm">
+            Datum
+            <input name="day" type="date" defaultValue={today} className={input} />
+          </label>
+          <label className="flex flex-col text-sm">
+            Kč
+            <input name="amount" type="number" min={1} required className={`${input} sm:w-28`} />
+          </label>
+          <label className="col-span-2 flex flex-col text-sm sm:flex-1">
+            Poznámka
+            <input name="note" placeholder="hotově / převodem" className={input} />
+          </label>
+          <button className={`${btn} col-span-2 bg-neutral-900 text-white`}>Zapsat</button>
+        </form>
+        {payouts.length > 0 && (
+          <ul className="mt-3 divide-y text-sm">
+            {payouts.map((p) => (
+              <li key={p.id} className="flex items-center justify-between gap-2 py-2">
+                <span>
+                  {dayLabel(p.paidOn)} · {p.kind === "vyplata" ? "výplata" : "záloha"} za {monthName(p.forMonth)}
+                  {p.note && <span className="text-neutral-500"> · {p.note}</span>}
+                </span>
+                <span className="flex items-center gap-3">
+                  <b className="tabular-nums">{kc(p.amountKc)}</b>
+                  <form action={A.deletePayoutAction}>
+                    {hid}
+                    <input type="hidden" name="payoutId" value={p.id} />
+                    <button className="text-xs text-neutral-500 underline">smazat</button>
+                  </form>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <details className="rounded-2xl bg-neutral-50 p-4 ring-1 ring-neutral-200">
+        <summary className="cursor-pointer font-semibold">⚙️ Nastavení</summary>
+        <form action={A.updateHelperAction} className="mt-3 flex flex-wrap items-end gap-2">
+          {hid}
+          <label className="flex flex-col text-sm">
+            Jméno
+            <input name="name" defaultValue={helper.name} className={input} />
+          </label>
+          <label className="flex flex-col text-sm">
+            Kč za den
+            <input name="rate" type="number" min={0} defaultValue={helper.dailyRateKc} className={`${input} w-28`} />
+          </label>
+          <label className="flex items-center gap-1 text-sm">
+            <input type="checkbox" name="active" defaultChecked={helper.active} /> aktivní (odkaz funguje)
+          </label>
+          <button className={`${btn} ring-1 ring-neutral-300`}>Uložit</button>
+        </form>
+      </details>
+    </div>
+  );
+}
+
+function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className={`rounded-xl p-3 ${strong ? "bg-amber-50 ring-1 ring-amber-200" : "bg-neutral-50"}`}>
+      <div className="text-xs text-neutral-500">{label}</div>
+      <div className={`tabular-nums ${strong ? "font-bold text-amber-900" : "font-semibold"}`}>{value}</div>
+    </div>
+  );
+}
