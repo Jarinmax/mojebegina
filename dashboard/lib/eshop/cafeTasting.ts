@@ -154,7 +154,7 @@ export const CAFE_TASTING_ELIGIBLE_TEXT = "Nabídka platí k begině 3 l polévk
 export const CAFE_TASTING_ONCE_TEXT = "Dárek získáte jednou, i když v první objednávce koupíte víc begin. Nárok ověříme podle e-mailu v pokladně.";
 export const CAFE_TASTING_FOR_ALL_TEXT = "Pro kavárny, bistra i domácnosti.";
 export const CAFE_TASTING_SYRUPS_ONLY_HEADING = "Chcete ochutnat jen sirupy?";
-export const CAFE_TASTING_SYRUPS_ONLY_TEXT = "Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml za 349 Kč. Set můžete objednat i samostatně a poslat Zásilkovnou.";
+export const CAFE_TASTING_SYRUPS_ONLY_TEXT = "Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml za 189 Kč. Set můžete objednat i samostatně a poslat Zásilkovnou.";
 export const CAFE_TASTING_SYRUPS_ONLY_LINK = "Vybrat 5 sirupů na ochutnání";
 export const CAFE_TASTING_SOUPS_ONLY_TEXT =
   "Chcete nejdřív ochutnat polévky? Samostatné vzorky po 200 ml si můžete po domluvě vyzvednout v Zahradním bistru Begina ve Viticích. Jeden vzorek stojí 49 Kč.";

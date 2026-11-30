@@ -101,13 +101,13 @@ describe("ochutnávkový set sirupů", () => {
     if (!bare.ok) expect(bare.error).toContain("vyberte prosím pět různých sirupů");
   });
 
-  it("set + sáčky 650 ml = cena Zásilkovny za sáčky (104 Kč); běžná cena setu = 104 Kč", () => {
+  it("set + sáčky 650 ml = cena Zásilkovny za sáčky (104 Kč); samotný set za běžnou cenu = jen Zásilkovna 89 Kč (krabice v ceně setu)", () => {
     const withPouch = priceCart([{ sku: CHOICE, quantity: 1 }, { sku: "lipovy-sirup-750ml", quantity: 4 }], "zasilkovna", index([set(SET_CAMPAIGN_SKU, 189, 100), pouch]), opts);
     expect(withPouch.ok && withPouch.value.shippingKc).toBe(104);
     const regular = setCartSku(SET_SKU, SET_DEFAULT_CHOICE)!;
-    const full = priceCart([{ sku: regular, quantity: 1 }], "zasilkovna", index([set(SET_SKU, 249)]), opts);
-    expect(full.ok && full.value.shippingKc).toBe(104);
-    expect(full.ok && full.value.totalKc).toBe(353);
+    const full = priceCart([{ sku: regular, quantity: 1 }], "zasilkovna", index([set(SET_SKU, 189)]), opts);
+    expect(full.ok && full.value.shippingKc).toBe(89);
+    expect(full.ok && full.value.totalKc).toBe(278);
     // pět sáčků se do krabice nevejde ani se setem
     expect(quoteZasilkovna([{ quantity: 5, product: pouch, variant: pouch.variants[0] }, { quantity: 1, product: set(SET_CAMPAIGN_SKU, 189), variant: set(SET_CAMPAIGN_SKU, 189).variants[0] }])).toEqual({ available: false, reason: "too_many" });
   });

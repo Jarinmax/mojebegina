@@ -99,7 +99,7 @@ export const HOME_TILE_CAFE = {
 // Bez „zdarma“ a bez kampaňové ceny 189 Kč (Lucie 20. 11. 2026).
 export const HOME_TILE_HOME = {
   title: "Nakupuji domů",
-  points: ["Bylinkové sirupy v begině 3 l od 499 Kč.", "Ochutnávkový set 5 sirupů za 349 Kč, poslat jde i Zásilkovnou.", "Chlazená doprava po celé ČR."],
+  points: ["Bylinkové sirupy v begině 3 l od 499 Kč.", "Ochutnávkový set 5 sirupů za 189 Kč, poslat jde i Zásilkovnou.", "Chlazená doprava po celé ČR."],
   button: "Nakoupit domů",
   // Stránka jen pro zákazníky domů: kategorie a nejoblíbenější (Lucie 20. 11. 2026 večer).
   href: "/nakupuji-domu",
@@ -125,7 +125,7 @@ export const HOME_SHOP_HOME = {
   path: "/nakupuji-domu",
   title: "Nakupuji domů",
   description: "Čerstvé polévky, bylinkové sirupy, čaje, ovocné nápoje, koktejly a zmrzliny Begina domů. Chlazená doprava po celé ČR, ochutnávkový set sirupů i Zásilkovnou.",
-  points: ["Bylinkové sirupy v begině 3 l od 499 Kč", "Ochutnávkový set 5 sirupů za 349 Kč, i Zásilkovnou", "Chlazená doprava po celé ČR"],
+  points: ["Bylinkové sirupy v begině 3 l od 499 Kč", "Ochutnávkový set 5 sirupů za 189 Kč, i Zásilkovnou", "Chlazená doprava po celé ČR"],
 } as const;
 
 export const HOME_WHY_TITLE = "Proč Beginu berou kavárny a bistra";
@@ -175,7 +175,7 @@ export function homeShopSetPoint(setPriceKc: number, includesShipping: boolean):
 /** 28. 11. 2026: dvě dlaždice pod úvodem – každý zákazník si zvolí svou cestu. */
 export const HOME_DOORS = [
   { title: "Pro kavárny a bistra", text: "Hotové polévky a sirupy na menu. K první begině 2 + 2 vzorky zdarma.", button: "Nabídka pro kavárny", href: "/pro-kavarny", photo: "/eshop/uvod/begina-krabice-lipovy-sirup-kavarna-4x5.webp", alt: "Obsluha v kavárně točí Lipový sirup z krabice s kohoutkem do hrnku" },
-  { title: "Domů", text: "Ochutnejte 3 polévky za 299 Kč (+ chlazená doprava) nebo sadu 5 sirupů za 349 Kč.", button: "Nakoupit domů", href: "/nakupuji-domu", photo: "/eshop/uvod/svarak-deluxe-zima-4x5.webp", alt: "Ruce drží sklenici horkého Svařáku Deluxe, vedle pomeranč a koření" },
+  { title: "Domů", text: "Ochutnejte 3 polévky za 299 Kč (+ chlazená doprava) nebo sadu 5 sirupů za 189 Kč.", button: "Nakoupit domů", href: "/nakupuji-domu", photo: "/eshop/uvod/svarak-deluxe-zima-4x5.webp", alt: "Ruce drží sklenici horkého Svařáku Deluxe, vedle pomeranč a koření" },
 ] as const;
 
 /** 28. 11. 2026: atmosférické fotky u nejoblíbenějších na úvodu (bílé produktové fotky zůstávají v kategoriích a u produktů). */
