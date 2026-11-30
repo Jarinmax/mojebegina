@@ -4,7 +4,7 @@
 // Set je jeden produkt se dvěma baleními v DB:
 //   - SET_CAMPAIGN_SKU: akční cena 189 Kč včetně dopravy Zásilkovnou (od SET_CAMPAIGN_FROM),
 //     prvních 100 setů (počítadlo v tastingSetServer.ts),
-//   - SET_SKU: běžná cena 349 Kč + doprava.
+//   - SET_SKU: běžná cena (od 30. 11. 2026 189 Kč) + Zásilkovna 89 Kč (krabice je v ceně setu).
 // Zákazník vidí vždy jen jedno z nich (catalogServer.ts).
 //
 // Výběr pěti sirupů se nese v řádku košíku jako přípona SKU:
@@ -28,8 +28,9 @@ export const SET_LAUNCHED = true;
  * od zahájení prodeje nabízel a prodával. null = akce ještě nemá termín.
  * Nastavuje se při spuštění setu na „spuštění + 7 dní“.
  */
-// spuštění 18. 11. 2026 + 7 celých dní → akce od 26. 11. 2026 0:00 (Praha)
-export const SET_CAMPAIGN_FROM: string | null = "2026-11-26T00:00:00+01:00";
+// Akce běžela 26.–30. 11. 2026. 30. 11. (Lucie „ano“) ukončena: set stojí
+// normálně 189 Kč (cena balení SET_SKU v DB) + Zásilkovna 89 Kč, bez přeškrtnuté ceny.
+export const SET_CAMPAIGN_FROM: string | null = null;
 export function campaignRunning(now: Date, from: string | null = SET_CAMPAIGN_FROM): boolean {
   return from !== null && now.getTime() >= new Date(from).getTime();
 }
@@ -148,7 +149,8 @@ export const SET_DELIVERY_NOTE_CAMPAIGN =
   "Doprava Zásilkovnou na výdejní místo je v ceně. Když set přidáte k chlazenému zboží, přibalíme ho do stejného balíku a nic navíc neplatíte.";
 export const SET_DELIVERY_NOTE =
   "Set posíláme Zásilkovnou na výdejní místo. Když ho přidáte k chlazenému zboží, přibalíme ho do stejného balíku a nic navíc neplatíte.";
-export const SET_HOME_BANNER = "Ochutnávkový set sirupů – 5 × 100 ml za 189 Kč vč. dopravy";
+// 30. 11. 2026 (Lucie): akce skončila – 189 Kč + Zásilkovna 89 Kč, „vč. dopravy“ pryč.
+export const SET_HOME_BANNER = "Ochutnávkový set sirupů – 5 sirupů po 100 ml podle Vašeho výběru za 189 Kč";
 export const SET_SYRUPS_HEADING = "Složení sirupů, ze kterých vybíráte";
 export const SET_PICK_FAVOURITES = "Vybrat 5 nejoblíbenějších";
 export const SET_LINK_QUESTION = "Nevíte, který?";

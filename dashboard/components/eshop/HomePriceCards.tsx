@@ -20,7 +20,7 @@ export function homePriceCards(soup: { portions: number; perPortionKc: number },
   ];
 }
 
-export default function HomePriceCards({ cards, setSlug, setPriceKc = 349, showShop = true }: { cards: readonly PriceCard[]; setSlug: string; setPriceKc?: number; /** 28. 11. 2026: na úvodu vypnuto – cestu „Domů“ nabízí dlaždice pod úvodem */ showShop?: boolean }) {
+export default function HomePriceCards({ cards, setSlug, setPriceKc = 189, showShop = true }: { cards: readonly PriceCard[]; setSlug: string; setPriceKc?: number; /** 28. 11. 2026: na úvodu vypnuto – cestu „Domů“ nabízí dlaždice pod úvodem */ showShop?: boolean }) {
   return (
     <section className="max-w-6xl mx-auto px-4 pt-8 sm:pt-10" aria-labelledby="ceny-porci">
       <h2 id="ceny-porci" className="font-serif text-[1.75rem] sm:text-[2.25rem] leading-tight text-[#2A2622] text-center">

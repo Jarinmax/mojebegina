@@ -109,7 +109,9 @@ export function quoteZasilkovna(lines: readonly Line[]): ZasilkovnaQuote {
   if (weightGrams > ZASILKOVNA_OVERSIZE_MAX_GRAMS) return { available: false, reason: "over_limit" };
   const carrierKc = weightGrams <= ZASILKOVNA_STANDARD_MAX_GRAMS ? ZASILKOVNA_STANDARD_KC : ZASILKOVNA_OVERSIZE_KC;
   const onlyCampaignSets = pouches === 0 && sets.every((line) => line.variant.sku !== undefined && isCampaignSetSku(line.variant.sku));
-  return { available: true, priceKc: onlyCampaignSets ? 0 : carrierKc + ZASILKOVNA_BOX_KC, weightGrams, pouches };
+  // 30. 11. 2026 (Lucie): krabice setu je v ceně setu — samotný set platí jen Zásilkovnu (89 Kč).
+  const onlySets = pouches === 0;
+  return { available: true, priceKc: onlyCampaignSets ? 0 : onlySets ? carrierKc : carrierKc + ZASILKOVNA_BOX_KC, weightGrams, pouches };
 }
 
 /** Věta o doručení na stránce produktu (14. 11. 2026, Lucie): sirupy jdou i Zásilkovnou. */
