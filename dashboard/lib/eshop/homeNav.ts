@@ -17,8 +17,8 @@ export type HomeCategory = {
 };
 
 export const HOME_CATEGORIES: HomeCategory[] = [
-  { slug: "polevky", menuLabel: "Čerstvé polévky", stripLabel: "Čerstvé polévky", icon: "/eshop/hero/ikona-polevky-bez.webp", iconSize: [320, 320] },
-  { slug: "sirupy", menuLabel: "Bylinkové sirupy", stripLabel: "Bylinkové sirupy", icon: "/eshop/hero/ikona-sirupy-bez.webp", iconSize: [320, 320] },
+  { slug: "polevky", menuLabel: "Čerstvé polévky", stripLabel: "Čerstvé polévky", icon: "/eshop/hero/ikona-polevky-bez2.webp", iconSize: [320, 320] },
+  { slug: "sirupy", menuLabel: "Bylinkové sirupy", stripLabel: "Bylinkové sirupy", icon: "/eshop/hero/ikona-sirupy-bez2.webp", iconSize: [320, 320] },
   { slug: "caje", menuLabel: "Čaje", stripLabel: "Čaje", icon: "/eshop/hero/ikona-caje-bez.webp", iconSize: [320, 320], group: "napoje" },
   {
     slug: "ovocne-napoje",
