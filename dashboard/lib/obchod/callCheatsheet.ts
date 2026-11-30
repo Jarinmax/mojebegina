@@ -1,4 +1,4 @@
-// Taháček k hovoru (Lucie 27. 11. 2026) — krátká verze manuálu na jednu stránku,
+// Taháček k hovoru (Lucie 27. 11. 2026; 30. 11.: set sirupů 189 Kč + Zásilkovna je i pro kavárny, samotné vzorky neprodáváme) — krátká verze manuálu na jednu stránku,
 // zobrazená nahoře na stránce Manuál pro obchodníky a ke stažení jako PDF.
 // Porce polévky s dopravou se počítá stejně jako na webu (aktuální palivový příplatek).
 import { renderDocument, type DocLine } from "@/lib/eshop/legal/termsPdf";
@@ -22,7 +22,8 @@ export function callCheatsheetSections(): CheatsheetSection[] {
     {
       title: "Cíl hovoru",
       paragraphs: [
-        "Jediný cíl: první objednávka. Buď první begina 3 l (k ní 2 vzorky polévek + 2 vzorky sirupů zdarma), nebo Ochutnávka polévek 3 × 450 ml (299 Kč při osobním odběru ve Viticích) či set sirupů 5 × 100 ml (349 Kč). Objednávají sami na begina.cz.",
+        "Jediný cíl: první objednávka na begina.cz. Buď první begina 3 l – k ní si vyberou 2 vzorky polévek po 200 ml a 2 vzorky sirupů po 100 ml zdarma (jednou na zákazníka) –, nebo Ochutnávka polévek 3 × 450 ml (299 Kč při osobním odběru ve Viticích), nebo Ochutnávkový set sirupů 5 × 100 ml (189 Kč + Zásilkovna 89 Kč). Set i Ochutnávka polévek jsou pro kavárny i domácnosti.",
+        "Samotné vzorky (bez beginy) neprodáváme – vzorky jsou jen k begině 3 l.",
       ],
     },
     {

@@ -76,7 +76,8 @@ export const SALES_MANUAL_SECTIONS: ManualSection[] = [
     items: [
       { text: "K první begině 3 l (polévka, sirup, Svařák Deluxe, Lady Carneval): 2 vzorky polévek a 2 vzorky sirupů zdarma. Bez IČO, jednou na zákazníka." },
       { text: "Další vzorky k begině po 49 Kč. Vybírají se na begina.cz na stránce Pro kavárny." },
-      { text: "Bez beginy: Ochutnávka polévek 3 × 450 ml (299 Kč při osobním odběru ve Viticích, s chlazenou dopravou podle aktuálního ceníku na e-shopu) a set sirupů 5 × 100 ml (349 Kč). Kdykoli a opakovaně." },
+      { text: "Bez beginy: Ochutnávka polévek 3 × 450 ml (299 Kč při osobním odběru ve Viticích, s chlazenou dopravou podle aktuálního ceníku na e-shopu) a Ochutnávkový set sirupů 5 × 100 ml (189 Kč + Zásilkovna 89 Kč). Pro kavárny, bistra i domácnosti, kdykoli a opakovaně." },
+      { text: "Samotné vzorky (bez beginy) neprodáváme – vzorky jsou jen k begině 3 l. Nikdy neříkat, že prodáváme jen vzorky po 49 Kč." },
     ],
   },
   {
