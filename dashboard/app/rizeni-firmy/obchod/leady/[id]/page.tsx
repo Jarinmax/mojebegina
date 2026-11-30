@@ -20,6 +20,7 @@ import { getAuthContext } from "@/lib/data/authContext";
 import { canReadSalesManual } from "@/lib/data/salesManualAuth";
 import { suggestHeardFrom } from "@/lib/data/heardFrom";
 import { getGoogleCalendarConnectionStatus } from "@/lib/data/googleCalendar";
+import { listCustomersInCity } from "@/lib/data/nearbyCustomers";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +73,15 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
   const venueTypeLabel = lead.venueType
     ? (VENUE_TYPE_LABELS[lead.venueType as VenueType] ?? lead.venueType)
     : null;
-  const locationLine = [lead.city, venueTypeLabel].filter(Boolean).join(" · ");
+  // Jarin 30. 11. 2026: typ podniku a město musí svítit hned nahoře + jestli tam už máme zákazníka.
+  const VENUE_ICONS: Record<string, string> = { kavarna: "☕", bistro: "🥪", restaurace: "🍽️", hotel: "🏨", jine: "🏷️" };
+  const cityLabel = lead.city ? lead.city.charAt(0).toLocaleUpperCase("cs") + lead.city.slice(1) : null;
+  let nearby: Awaited<ReturnType<typeof listCustomersInCity>> = [];
+  try {
+    nearby = await listCustomersInCity(lead.city);
+  } catch (error) {
+    console.error("listCustomersInCity", error);
+  }
 
   return (
     <div>
@@ -110,7 +119,35 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
               {lead.contactEmail}
             </a>
           )}
-          {locationLine && <p className="text-xs text-neutral-500">{locationLine}</p>}
+          <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2">
+            {venueTypeLabel ? (
+              <p className="text-base font-semibold text-begina-primary-900">
+                {VENUE_ICONS[lead.venueType ?? ""] ?? "🏷️"} {venueTypeLabel}
+                {cityLabel ? ` · ${cityLabel}` : ""}
+              </p>
+            ) : (
+              <p className="text-base font-semibold text-amber-800">
+                ❓ Typ podniku neznámý{cityLabel ? ` · ${cityLabel}` : ""} — zeptej se, co mají za podnik
+              </p>
+            )}
+            <p className="text-xs text-neutral-500">
+              Tak to uvedl/a · kontakt přišel z: {SOURCE_LABELS[lead.source as LeadSource] ?? lead.source}
+            </p>
+            {nearby.length > 0 && (
+              <div className="mt-2 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-1.5 text-sm text-emerald-900">
+                <p className="font-medium">🟢 Ve stejném městě ({cityLabel}) už máme zákazníka:</p>
+                <ul className="mt-0.5">
+                  {nearby.map((c) => (
+                    <li key={c.name}>
+                      {c.name}
+                      {c.lastAt ? ` — naposledy ${new Date(c.lastAt).toLocaleDateString("cs-CZ", { timeZone: "Europe/Prague" })}` : ""}
+                      {c.orders > 1 ? ` (${c.orders}×)` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
           {showManual && (
             <Link
               href="/rizeni-firmy/obchod/manual#tahacek"
