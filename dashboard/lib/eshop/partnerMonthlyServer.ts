@@ -18,7 +18,7 @@
 // Neaktivní řádky nejdou v pokladně uplatnit.
 import { and, eq, gte, lt, ne, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { eshopCoupons, orders } from "@/lib/db/schema";
+import { eshopCoupons, idokladArchive, orders } from "@/lib/db/schema";
 import type * as schema from "@/lib/db/schema";
 import { pragueMonthStart } from "./couponsServer";
 import { suggestSalutation } from "./salutation";
@@ -95,7 +95,7 @@ export async function loadPartnerMonthRows<T extends PgQueryResultHKT>(db: AnyDb
     })
     .from(orders)
     .where(and(eq(orders.channel, "eshop"), eq(orders.paymentStatus, "paid"), ne(orders.fulfillmentStatus, "cancelled"), gte(orders.paidAt, from), lt(orders.paidAt, to)));
-  return rows.flatMap((row) =>
+  const eshopRows: PartnerOrderRow[] = rows.flatMap((row) =>
     row.paidAt
       ? [
           {
@@ -113,6 +113,74 @@ export async function loadPartnerMonthRows<T extends PgQueryResultHKT>(db: AnyDb
         ]
       : []
   );
+  return [...eshopRows, ...(await loadOldEshopRows(db, month))];
+}
+
+/**
+ * Objednávky ze STARÉHO e-shopu (WooCommerce, čísla objednávek pod 70000000)
+ * fakturované ještě v iDokladu na začátku listopadu 2026 — i to jsou nákupy
+ * přes e-shop (Lucie 30. 11. 2026: Food Fest Crew, obj. 5228). Bere se
+ * z archivu iDokladu: uhrazené v daném měsíci, zboží = celkem − doprava.
+ */
+/** Zboží na faktuře z iDokladu = celkem − řádky dopravy a poplatků (jako lib/data/idokladPurchaseHistory.ts). */
+function archiveGoodsKc(totalKc: number, items: unknown): number {
+  if (!Array.isArray(items)) return Math.round(totalKc);
+  let fees = 0;
+  for (const raw of items) {
+    if (!raw || typeof raw !== "object") continue;
+    const item = raw as { Name?: unknown; Prices?: { TotalWithVat?: unknown } };
+    if (typeof item.Name !== "string" || !/doprav|přeprav|poštovn|balné|balne|dobírk|dobirk|osobní (odběr|vyzvednutí)/i.test(item.Name)) continue;
+    const total = Number(item.Prices?.TotalWithVat);
+    if (Number.isFinite(total)) fees += total;
+  }
+  return Math.max(0, Math.round(totalKc - fees));
+}
+
+async function loadOldEshopRows<T extends PgQueryResultHKT>(db: AnyDb<T>, month: YearMonth): Promise<PartnerOrderRow[]> {
+  const first = `${monthKey(month)}-01`;
+  const next = `${monthKey(addMonths(month, 1))}-01`;
+  let rows: { number: string; paidDate: string | null; totalKc: string | null; name: string | null; ico: string | null; email: string | null; orderNumber: string | null; items: unknown }[];
+  try {
+    rows = await db
+      .select({
+        number: idokladArchive.number,
+        paidDate: idokladArchive.paidDate,
+        totalKc: idokladArchive.totalKc,
+        name: idokladArchive.partnerName,
+        ico: idokladArchive.partnerIco,
+        email: idokladArchive.partnerEmail,
+        orderNumber: sql<string | null>`${idokladArchive.raw}->>'OrderNumber'`,
+        items: sql<unknown>`${idokladArchive.raw}->'Items'`,
+      })
+      .from(idokladArchive)
+      .where(
+        and(
+          eq(idokladArchive.docKind, "invoice"),
+          sql`${idokladArchive.paidDate} >= ${first}::date AND ${idokladArchive.paidDate} < ${next}::date`,
+          sql`(${idokladArchive.raw}->>'OrderNumber') ~ '^[0-9]{1,7}$'`
+        )
+      );
+  } catch (error) {
+    console.error("Partnerský program: archiv iDokladu se nepodařilo načíst", error instanceof Error ? error.message.slice(0, 200) : error);
+    return [];
+  }
+  return rows.flatMap((row) => {
+    const totalKc = row.totalKc === null ? NaN : Number(row.totalKc);
+    if (!row.paidDate || !Number.isFinite(totalKc)) return [];
+    return [
+      {
+        orderNumber: Number(row.orderNumber),
+        paidAt: new Date(`${String(row.paidDate).slice(0, 10)}T12:00:00Z`),
+        goodsKc: archiveGoodsKc(totalKc, row.items),
+        totalKc,
+        email: row.email,
+        ico: row.ico,
+        company: row.ico ? row.name : null,
+        name: row.name,
+        personName: null,
+      },
+    ];
+  });
 }
 
 async function readNote<T extends PgQueryResultHKT>(db: AnyDb<T>, code: string): Promise<string | null> {
