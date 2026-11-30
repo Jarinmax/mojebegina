@@ -143,6 +143,7 @@ export const HOME_VENUES: { name: string; city?: string; serves?: string }[] = [
   { name: "Cukrárna Kavárna Adélka", city: "Praha 11", serves: "polévky, Svařák Deluxe a bylinkové sirupy" }, // souhlas 28. 11. 2026 (T. S. Zeithaml); Matúškova 831/1, Praha 11 – Háje; faktury: 6 druhů polévek, Svařák Deluxe, Lipový a Zázvorový sirup
   { name: "Starý chřestýš", city: "Praha 6", serves: "ovocné nápoje, koktejly a bylinkové sirupy" }, // souhlas 28. 11. 2026 (Šimona Rybárová); Praha 6 – Baba; 2026: Dům u jezera, Lady Carneval, Zázvorový + Heřmánkový sirup (poslední 21. 9.)
   { name: "Café Kandík", city: "Hradištko", serves: "polévky" }, // souhlas 28. 11. 2026 (Ing. Markéta Bejkovská); obj. 25. 11. 2026: Kulajda, Dýňová, Gulášová, Rajčatová s řepou
+  { name: "KC Vlna", city: "Praha 8", serves: "polévky" }, // souhlas 30. 11. 2026 (Jiří Patočka, Volnočasové a sportovní centrum PP, z.s. – chce uvést „KC Vlna, Praha 8“); dodání Osinalická 1069, Praha 8; faktury od 13. 5. 2026 pravidelně jen polévky (Dýňová, Rajčatová s řepou, Gulášová, Kulajda, Rajčatová, Špenátová), poslední 24. 11. 2026
 ];
 export const HOME_VENUES_SERVES_PREFIX = "Ochutnáte:";
 export const HOME_VENUES_NOTE = "Nabídka v podnicích se může měnit podle sezóny.";
