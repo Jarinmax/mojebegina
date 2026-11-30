@@ -72,7 +72,7 @@ export function lineType(item: string): LineType {
 
 export type CustomerRow = { key: string; name: string; email: string | null; invoices: string[]; totalKc: number; goodsKc: number; shippingKc: number; tier: string };
 
-/** Úroveň partnerského programu (jen informativně, ze všech faktur). */
+/** Úroveň partnerského programu podle částky zboží (pásma z begina.cz/partnersky-program). */
 export function tierLabel(goodsKc: number): string {
   if (goodsKc > 20000) return "individuální dohoda";
   if (goodsKc > 12000) return "7 %";
@@ -94,7 +94,23 @@ export function customersFromLines(lines: InvoiceLineRow[]): CustomerRow[] {
     if (!c.email && l.email) c.email = l.email;
     map.set(l.customerKey, c);
   }
-  return [...map.values()].map((c) => ({ ...c, tier: tierLabel(c.goodsKc) })).sort((a, b) => b.goodsKc - a.goodsKc || a.name.localeCompare(b.name, "cs"));
+  return [...map.values()].map((c) => ({ ...c, tier: "–" })).sort((a, b) => b.goodsKc - a.goodsKc || a.name.localeCompare(b.name, "cs"));
+}
+
+/** Klient partnerského programu (jen e-shopové objednávky měsíce) – viz evaluatePartnerMonth. */
+export type PartnerTierClient = { key: string; emails: string[]; goodsKc: number };
+
+/**
+ * Úroveň na další měsíc JEN podle objednávek z e-shopu (Lucie 30. 11. 2026:
+ * Art-n-coffee nakupuje mimo e-shop, takže do partnerského programu nespadá).
+ * Zákazník z faktur se spáruje s klientem programu podle IČO nebo e-mailu.
+ */
+export function applyPartnerTiers(customers: CustomerRow[], clients: PartnerTierClient[]): CustomerRow[] {
+  return customers.map((c) => {
+    const email = (c.email ?? (c.key.includes("@") ? c.key : "")).toLowerCase();
+    const client = clients.find((p) => p.key === `ico:${c.key}` || (email && p.emails.includes(email)));
+    return { ...c, tier: client ? tierLabel(client.goodsKc) : "–" };
+  });
 }
 
 /** Název položky z faktury → přesný název z e-shopu + balení. */

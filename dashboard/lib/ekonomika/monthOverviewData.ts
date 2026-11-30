@@ -3,8 +3,11 @@ import { profitByMonth } from "./beginaProfit";
 import { loadProfitInvoices } from "./beginaProfitServer";
 import type { EconomyRow } from "./economy";
 import { loadEconomyYear } from "./economyServer";
-import { customersFromLines, groupCosts, groupIncome, productsFromLines, splitShipping, type CustomerRow, type Group, type InvoiceLineRow, type ProductRow } from "./monthOverview";
+import { applyPartnerTiers, customersFromLines, groupCosts, groupIncome, productsFromLines, splitShipping, type CustomerRow, type Group, type InvoiceLineRow, type ProductRow } from "./monthOverview";
 import { loadMonthInvoiceLines } from "./monthOverviewServer";
+import { db } from "@/lib/db/client";
+import { evaluatePartnerMonth } from "@/lib/eshop/partnerMonthly";
+import { loadPartnerMonthRows } from "@/lib/eshop/partnerMonthlyServer";
 import { loadRecipes, recipeTablesExist } from "@/lib/receptury/recipesServer";
 
 export type MonthOverview = {
@@ -22,7 +25,7 @@ export type MonthOverview = {
 };
 
 export async function loadMonthOverview(year: number, month: number): Promise<MonthOverview> {
-  const [yearRows, lines, profitInvoices, recipesReady] = await Promise.all([loadEconomyYear(year), loadMonthInvoiceLines(year, month), loadProfitInvoices(year), recipeTablesExist()]);
+  const [yearRows, lines, profitInvoices, recipesReady, partnerRows] = await Promise.all([loadEconomyYear(year), loadMonthInvoiceLines(year, month), loadProfitInvoices(year), recipeTablesExist(), loadPartnerMonthRows(db, { year, month })]);
   const rows: EconomyRow[] = yearRows.filter((r) => Number(r.entryDate.slice(5, 7)) === month);
   const income = groupIncome(rows);
   const costs = groupCosts(rows);
@@ -42,7 +45,7 @@ export async function loadMonthOverview(year: number, month: number): Promise<Mo
     costs,
     begina: splitShipping(beginaRows),
     profit,
-    customers: customersFromLines(lines),
+    customers: applyPartnerTiers(customersFromLines(lines), evaluatePartnerMonth(partnerRows)),
     products: productsFromLines(lines),
     invoiceLines: lines,
   };
