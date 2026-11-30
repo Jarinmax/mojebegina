@@ -10,6 +10,7 @@ import { stripCategories, type HomeCategory } from "@/lib/eshop/homeNav";
 // 22. 11. 2026 odpoledne (Lucie): ikony byly miniaturní a nalepené na béžový úvod — teď samostatné bílé dlaždice
 // na bílém podkladu, větší ikona a tučnější popisek. Dřív (22. 11.): o polovinu nižší — na počítači ikona vedle popisku, aby bylo vidět „Chci ochutnávku do provozu“.
 // Všech šest vždy v jedné řadě (Lucie 14. 11. 2026): na mobilu menší ikony a popisky.
+// 30. 11. 2026 (Lucie): na mobilu po třech, neúplná spodní řada vycentrovaná.
 /** krátké popisky do dlaždic — na jeden řádek (Lucie 22. 11. 2026 večer) */
 const SHORT_LABELS: Record<string, string> = {
   polevky: "Polévky",
@@ -33,9 +34,9 @@ export default function CategoryIconStrip({ id, categories, upcoming = [] }: { i
   const shown = stripCategories(categories).filter((category) => !upcoming.includes(category.slug));
   return (
     <nav id={id} aria-label="Kategorie" className="bg-white scroll-mt-20">
-      <ul className={`max-w-6xl mx-auto px-1 sm:px-4 pt-3 pb-1 sm:pt-4 sm:pb-2 grid grid-cols-3 ${SM_COLS[shown.length] ?? "sm:grid-cols-6"} gap-2 sm:gap-3 lg:gap-4`}>
+      <ul className={`max-w-6xl mx-auto px-1 sm:px-4 pt-3 pb-1 sm:pt-4 sm:pb-2 flex flex-wrap justify-center sm:grid ${SM_COLS[shown.length] ?? "sm:grid-cols-6"} gap-2 sm:gap-3 lg:gap-4`}>
         {shown.map((category) => (
-          <li key={category.slug} className="min-w-0">
+          <li key={category.slug} className="min-w-0 w-[calc((100%-1rem)/3)] sm:w-auto">
             <ShopLink
               href={`/kategorie/${category.slug}`}
               className="group relative flex flex-col items-center justify-end gap-1 h-full px-1 sm:px-2 py-2 text-center rounded-xl sm:rounded-2xl border-2 border-[#DDD3BF] bg-white shadow-[0_2px_6px_rgba(60,40,20,0.08)] transition duration-200 hover:-translate-y-0.5 hover:border-[#4F5B2B] hover:shadow-md active:bg-[#F3EDE1]"
