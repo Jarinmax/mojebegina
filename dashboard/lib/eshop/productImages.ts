@@ -165,6 +165,11 @@ const BACKDROP: Record<string, string> = {
   "/eshop/ovocne-napoje/malinovy-svarak-nealko-hlavni.jpg": "#fefefe",
   "/eshop/ovocne-napoje/malinovy-svarak-nealko-begina.jpg": "#fefefe",
   // alkoholické koktejly od 13. 11. 2026 (hlavní fotka)
+  // 1. 12. 2026 (Lucie): koktejly v krémovém stylu
+  "/eshop/koktejly/svarak-deluxe-kremova-v2.jpg": "#e9d7c2",
+  "/eshop/koktejly/lady-carneval-kremova-v1.jpg": "#eadfcc",
+  "/eshop/koktejly/granatovy-bond-kremova-v1.jpg": "#eadfcd",
+  "/eshop/koktejly/kosmopolitan-kremova-v1.jpg": "#eae0cd",
   "/eshop/koktejly/lady-carneval-hlavni.jpg": "#fefefe",
   "/eshop/koktejly/granatovy-bond-hlavni.jpg": "#fefefe",
   "/eshop/koktejly/svarak-deluxe-hlavni.jpg": "#fefefe",
