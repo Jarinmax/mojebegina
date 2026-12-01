@@ -13,7 +13,7 @@ export default function CafeStickyContact({ formAnchor }: { formAnchor: string }
         <div className="flex gap-2">
           <a
             href={OPERATOR.phoneHref}
-            className="flex-1 rounded-full border-2 border-[#5E6B34] py-2.5 text-center text-base font-semibold text-[#3F4A1F] active:bg-[#F3EDE1]"
+            className="flex-1 rounded-full border-2 border-[#DDD3BF] py-2.5 text-center text-base font-semibold text-[#2A2622] active:bg-[#F3EDE1]"
           >
             📞 Zavolat
           </a>

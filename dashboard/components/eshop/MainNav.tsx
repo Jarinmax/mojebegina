@@ -141,7 +141,7 @@ function DesktopNav({ entries }: { entries: MenuEntry[] }) {
                   link={entry}
                   className={
                     entry.highlight
-                      ? "whitespace-nowrap rounded-full bg-[#5E6B34] px-3.5 py-1.5 font-medium text-white hover:bg-[#4A5527]"
+                      ? "whitespace-nowrap rounded-full bg-[#A51C1C] px-3.5 py-1.5 font-medium text-white hover:bg-[#8A1616]"
                       : "hover:underline underline-offset-4 whitespace-nowrap"
                   }
                 />
@@ -233,7 +233,7 @@ function MobileNav({ entries }: { entries: MenuEntry[] }) {
               {entries.map((entry, i) =>
                 entry.kind === "link" ? (
                   <li key={entry.href}>
-                    <EntryLink link={entry} onClick={close} className={entry.highlight ? `${row} font-semibold text-[#4A5527] bg-[#FAF6EF]` : row} />
+                    <EntryLink link={entry} onClick={close} className={entry.highlight ? `${row} font-semibold text-[#2A2622] bg-[#FAF6EF]` : row} />
                   </li>
                 ) : (
                   <li key={entry.label}>

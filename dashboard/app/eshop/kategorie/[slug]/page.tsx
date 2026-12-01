@@ -77,13 +77,13 @@ export default async function CategoryPage({ params }: PageProps<"/eshop/kategor
         ))}
         {category.ageRestricted && <p className="mt-3 font-medium">🔞 {AGE_RESTRICTION_NOTICE}</p>}
         {category.slug === "polevky" && (
-          <p className="mt-4 rounded-xl border border-[#5E6B34] bg-[#FAF6EF] px-4 py-3 text-sm sm:text-base text-neutral-800">
+          <p className="mt-4 rounded-xl border border-[#DDD3BF] bg-[#FAF6EF] px-4 py-3 text-sm sm:text-base text-neutral-800">
             {CATEGORY_SOUPS_TEASER.text}{" "}
-            <ShopLink href={CATEGORY_SOUPS_TEASER.pricesHref} className="font-semibold text-[#4A5527] underline underline-offset-4">
+            <ShopLink href={CATEGORY_SOUPS_TEASER.pricesHref} className="font-semibold text-[#2A2622] underline underline-offset-4">
               {CATEGORY_SOUPS_TEASER.pricesLabel}
             </ShopLink>{" "}
             {CATEGORY_SOUPS_TEASER.offerText}{" "}
-            <ShopLink href={CATEGORY_SOUPS_TEASER.href} className="font-semibold text-[#4A5527] underline underline-offset-4">
+            <ShopLink href={CATEGORY_SOUPS_TEASER.href} className="font-semibold text-[#2A2622] underline underline-offset-4">
               {CATEGORY_SOUPS_TEASER.label} →
             </ShopLink>
           </p>
@@ -95,7 +95,7 @@ export default async function CategoryPage({ params }: PageProps<"/eshop/kategor
           <p className="text-sm text-neutral-500">Připravujeme — na e-shopu je brzy doplníme.</p>
           {/* 29. 11. 2026 (Lucie, audit TOP 5): místo mrtvého konce nabídka pro kavárny a bistra */}
           <p className="text-base text-neutral-700">Kavárnám a bistrům je dodáváme už teď, na domluvu.</p>
-          <ShopLink href="/pro-kavarny#napiste-nam" className="rounded-full bg-[#5E6B34] px-5 py-2.5 text-base font-semibold text-white hover:bg-[#4A5527]">
+          <ShopLink href="/pro-kavarny#napiste-nam" className="rounded-full bg-[#A51C1C] px-5 py-2.5 text-base font-semibold text-white hover:bg-[#8A1616]">
             Chci, abyste mi zavolali →
           </ShopLink>
         </div>

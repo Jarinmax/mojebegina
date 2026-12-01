@@ -82,7 +82,7 @@ export default async function Page() {
               {CAFE_HEADER_POINTS.map((point) => (
                 <li key={point} className="block">
                   {/* fajfka jako součást textu – při zalomení zůstane u prvního slova (Lucie 29. 11.) */}
-                  <span className="text-[#5E6B34] font-semibold mr-1.5" aria-hidden="true">✓</span>
+                  <span className="text-[#2A2622] font-semibold mr-1.5" aria-hidden="true">✓</span>
                   {point}
                 </li>
               ))}
@@ -97,7 +97,7 @@ export default async function Page() {
       <RegularOrderLinks className="-mt-4 sm:-mt-8 text-center rounded-xl bg-[#FAF6EF] px-4 py-3" />
 
       {/* Ceny porcí s dopravou (22. 11. 2026); nabídka první beginy a ochutnávek je od 24. 11. v kartách nad tím */}
-      <section className="max-w-3xl mx-auto w-full rounded-2xl border-2 border-[#5E6B34] bg-[#FAF6EF] p-5 sm:p-6 flex flex-col gap-4">
+      <section className="max-w-3xl mx-auto w-full rounded-2xl border-2 border-[#DDD3BF] bg-[#FAF6EF] p-5 sm:p-6 flex flex-col gap-4">
         <h2 className="font-serif text-xl sm:text-2xl text-[#2A2622]">Kolik stojí porce polévky včetně dopravy?</h2>
         <PortionPriceTable rows={soupPortionRows()} />
         <p className="text-sm text-neutral-600">{CAFE_OFFER.tableNote}</p>
@@ -106,7 +106,7 @@ export default async function Page() {
         <PortionPriceTable rows={syrupDrinkRows()} kind="syrup" />
         <p className="text-sm font-medium text-neutral-800">{syrupExampleLine()}</p>
         <p className="text-sm text-neutral-600">Nejlevnější begina sirupu 3 l za {SYRUP_PRICE_KC} Kč, bez slevy. Nápoj = 20 ml sirupu doplněných vodou na 200 ml. Doprava podle hmotnosti zásilky.</p>
-        <a href="#napiste-nam" className="self-start inline-flex items-center justify-center rounded-lg border-2 border-[#5E6B34] text-[#4A5527] hover:bg-white font-semibold px-6 h-12 text-base">
+        <a href="#napiste-nam" className="self-start inline-flex items-center justify-center rounded-lg border-2 border-[#A51C1C] text-[#A51C1C] hover:bg-white font-semibold px-6 h-12 text-base">
           {CAFE_OFFER.callButton}
         </a>
       </section>
@@ -120,7 +120,7 @@ export default async function Page() {
         <h2 className="font-serif text-2xl sm:text-3xl text-center mb-4">{CAFE_PRAISE_TITLE}</h2>
         <ul className="flex flex-col gap-2 text-base text-[#2A2622]">
           {CAFE_PRAISE_POINTS.map((point) => (
-            <li key={point} className="flex gap-2"><span className="text-[#5E6B34]" aria-hidden="true">✓</span>{point}</li>
+            <li key={point} className="flex gap-2"><span className="text-[#2A2622]" aria-hidden="true">✓</span>{point}</li>
           ))}
         </ul>
         {HOME_VENUES.length > 0 && (
@@ -151,7 +151,7 @@ export default async function Page() {
               return (
                 <li key={category.slug}>
                   {stocked.has(category.slug) ? (
-                    <ShopLink href={`/kategorie/${category.slug}`} className={`${box} hover:border-[#5E6B34] transition-colors`}>
+                    <ShopLink href={`/kategorie/${category.slug}`} className={`${box} hover:border-[#A51C1C] transition-colors`}>
                       {icon}
                       <span className="text-base font-medium underline underline-offset-4">{category.menuLabel}</span>
                       {category.slug === CAFE_ALCOHOL_SLUG && <span className="text-sm text-neutral-600">{CAFE_ALCOHOL_NOTE}</span>}
@@ -191,7 +191,7 @@ export default async function Page() {
         <ul className="flex flex-col gap-3">
           {CAFE_HOW_TO_ORDER.points.map((point) => (
             <li key={point.title} className="flex gap-3">
-              <span className="text-[#5E6B34] font-semibold mt-0.5" aria-hidden="true">✓</span>
+              <span className="text-[#2A2622] font-semibold mt-0.5" aria-hidden="true">✓</span>
               <div>
                 <h3 className="font-semibold text-base">{point.title}</h3>
                 <p className="text-base leading-normal text-neutral-700">{point.text}</p>
@@ -201,7 +201,7 @@ export default async function Page() {
         </ul>
         <p className="mt-4 text-center text-base text-neutral-800">
           {CAFE_HOW_TO_ORDER.contact}{" "}
-          <a href={OPERATOR.phoneHref} className="whitespace-nowrap font-semibold text-[#4A5527] underline underline-offset-4">{OPERATOR.phone}</a>
+          <a href={OPERATOR.phoneHref} className="whitespace-nowrap font-semibold text-[#2A2622] underline underline-offset-4">{OPERATOR.phone}</a>
         </p>
       </section>
 
@@ -218,13 +218,13 @@ export default async function Page() {
                   <details key={item.question} className="group rounded-xl border border-[#EDE5D8] bg-[#FAF6EF] px-4 py-3">
                     <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-base font-semibold text-[#2A2622]">
                       {item.question}
-                      <span aria-hidden="true" className="text-xl text-[#4A5527] transition-transform group-open:rotate-45">+</span>
+                      <span aria-hidden="true" className="text-xl text-[#2A2622] transition-transform group-open:rotate-45">+</span>
                     </summary>
                     <p className="mt-2 text-base leading-normal text-neutral-700">{item.answer}</p>
                   </details>
                 ))}
               </div>
-              <ShopLink href={CAFE_FAQ_ALL.href} className="self-start text-base font-medium text-[#4A5527] underline underline-offset-4">
+              <ShopLink href={CAFE_FAQ_ALL.href} className="self-start text-base font-medium text-[#2A2622] underline underline-offset-4">
                 {CAFE_FAQ_ALL.label} →
               </ShopLink>
             </section>

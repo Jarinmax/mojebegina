@@ -17,7 +17,7 @@ export default function PayAgainButton({ orderId, label }: { orderId: string; la
       <button
         type="submit"
         disabled={pending || Boolean(redirectTo)}
-        className="w-full sm:w-auto bg-begina-primary-900 text-white text-sm font-medium rounded-lg px-5 py-3 disabled:opacity-60"
+        className="w-full sm:w-auto bg-[#A51C1C] hover:bg-[#8A1616] text-white text-sm font-medium rounded-lg px-5 py-3 disabled:opacity-60"
       >
         {pending || redirectTo ? "Otevírám platbu…" : label}
       </button>

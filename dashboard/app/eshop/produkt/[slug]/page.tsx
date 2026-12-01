@@ -301,7 +301,7 @@ export default async function ProductPage({ params }: PageProps<"/eshop/produkt/
             <div className="mt-3 flex flex-col items-start gap-1.5 text-sm text-neutral-700">
               {campaign && <p className="text-base font-bold text-begina-accent-700">{SET_CAMPAIGN_PRICE_NOTE}</p>}
               {campaign && showRemainingCounter(campaign.remaining) && (
-                <p className="rounded-full bg-[#F1EFE3] px-2.5 py-0.5 text-[13px] font-medium text-[#4A5527] tabular-nums">{remainingLabel(campaign.remaining)}</p>
+                <p className="rounded-full bg-[#F4EEE2] px-2.5 py-0.5 text-[13px] font-medium text-[#A51C1C] tabular-nums">{remainingLabel(campaign.remaining)}</p>
               )}
               {campaign && <p className="text-[13px] text-neutral-500">{lowestPriceNote(campaign.regularPriceKc)}</p>}
               <p>{SET_UNDER_PRICE}</p>
@@ -320,7 +320,7 @@ export default async function ProductPage({ params }: PageProps<"/eshop/produkt/
             <div className="mt-3 flex flex-col gap-1 text-sm text-neutral-700">
               {openedLine && (
                 <p className="flex items-start gap-2">
-                  <Clock className="w-4 h-4 mt-0.5 shrink-0 text-[#5E6B34]" aria-hidden="true" />
+                  <Clock className="w-4 h-4 mt-0.5 shrink-0 text-[#2A2622]" aria-hidden="true" />
                   {openedLine}
                 </p>
               )}
@@ -353,7 +353,7 @@ export default async function ProductPage({ params }: PageProps<"/eshop/produkt/
                 {askSamplesLink(product) && (
                   <p className="mt-2 text-sm text-neutral-600">
                     {askSamplesLink(product)!.text}{" "}
-                    <a href={askSamplesLink(product)!.href} className="font-semibold text-[#4A5527] underline underline-offset-4">
+                    <a href={askSamplesLink(product)!.href} className="font-semibold text-[#2A2622] underline underline-offset-4">
                       {askSamplesLink(product)!.label} →
                     </a>
                   </p>
@@ -377,7 +377,7 @@ export default async function ProductPage({ params }: PageProps<"/eshop/produkt/
             >
               <p className="mt-3 text-sm text-neutral-700">
                 {CAFE_PRODUCT_LINE.text}{" "}
-                <ShopLink href={`${CAFE_PATH}#ochutnavka`} className="font-medium text-[#4A5527] underline underline-offset-4">
+                <ShopLink href={`${CAFE_PATH}#ochutnavka`} className="font-medium text-[#2A2622] underline underline-offset-4">
                   {CAFE_PRODUCT_LINE.link} →
                 </ShopLink>
               </p>

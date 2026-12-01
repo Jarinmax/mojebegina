@@ -11,7 +11,7 @@ export default function RegularOrderLinks({ className = "", linkClassName = "" }
       {REGULAR_ORDER_LINKS.links.map((l, i) => (
         <span key={l.href}>
           {i > 0 && <span aria-hidden="true"> · </span>}
-          <ShopLink href={l.href} className={`font-semibold text-[#4A5527] underline underline-offset-4 ${linkClassName}`}>
+          <ShopLink href={l.href} className={`font-semibold text-[#2A2622] underline underline-offset-4 ${linkClassName}`}>
             {l.label}
           </ShopLink>
         </span>

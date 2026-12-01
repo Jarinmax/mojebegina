@@ -31,7 +31,7 @@ export default function LandingPageView({ page }: { page: LandingPage }) {
                 className={
                   i === 0
                     ? "inline-flex items-center justify-center rounded-lg bg-[#A51C1C] hover:bg-[#8C1717] text-white font-semibold px-6 h-12 text-base"
-                    : "inline-flex items-center justify-center rounded-lg border-2 border-[#5E6B34] text-[#4A5527] hover:bg-[#FAF6EF] font-semibold px-6 h-12 text-base"
+                    : "inline-flex items-center justify-center rounded-lg border-2 border-[#A51C1C] text-[#A51C1C] hover:bg-[#FAF6EF] font-semibold px-6 h-12 text-base"
                 }
               >
                 {cta.label}
@@ -58,7 +58,7 @@ export default function LandingPageView({ page }: { page: LandingPage }) {
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {page.benefits.map((benefit) => (
             <li key={benefit.title} className="rounded-2xl bg-[#FAF6EF] border border-[#EDE5D8] p-4 flex gap-3">
-              <Check className="flex-none w-6 h-6 text-[#5E6B34]" aria-hidden="true" />
+              <Check className="flex-none w-6 h-6 text-[#2A2622]" aria-hidden="true" />
               <div>
                 <h3 className="font-semibold text-lg leading-snug">{benefit.title}</h3>
                 <p className="mt-1 text-base leading-normal text-neutral-700">{benefit.text}</p>
@@ -78,7 +78,7 @@ export default function LandingPageView({ page }: { page: LandingPage }) {
                 <>
                   <p className="mt-1 text-base leading-normal text-neutral-700">{item.lead}</p>
                   <p className="mt-1">
-                    <ShopLink href={item.link.href} className="text-base font-semibold text-[#4A5527] underline underline-offset-4">
+                    <ShopLink href={item.link.href} className="text-base font-semibold text-[#2A2622] underline underline-offset-4">
                       {item.link.label} →
                     </ShopLink>
                   </p>
@@ -97,7 +97,7 @@ export default function LandingPageView({ page }: { page: LandingPage }) {
         <ul className="flex flex-wrap gap-2">
           {page.links.map((link) => (
             <li key={link.href}>
-              <ShopLink href={link.href} className="inline-flex rounded-full border border-[#5E6B34] px-4 py-2 text-base text-[#4A5527] hover:bg-[#FAF6EF]">
+              <ShopLink href={link.href} className="inline-flex rounded-full border border-[#A51C1C] px-4 py-2 text-base text-[#A51C1C] hover:bg-[#FAF6EF]">
                 {link.label}
               </ShopLink>
             </li>

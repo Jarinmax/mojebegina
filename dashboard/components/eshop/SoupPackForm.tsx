@@ -65,7 +65,7 @@ export default function SoupPackForm({ name, sku, priceKc, facts = [] }: { name:
                       aria-expanded={isOpen}
                       aria-controls={`slozeni-${soup.code}`}
                       onClick={() => setOpen(isOpen ? null : soup.code)}
-                      className="ml-10 mb-2 text-left text-sm font-medium text-[#4A5527] underline underline-offset-4"
+                      className="ml-10 mb-2 text-left text-sm font-medium text-[#2A2622] underline underline-offset-4"
                     >
                       {SOUP_PACK_FACTS_LINK}
                     </button>
@@ -92,7 +92,7 @@ export default function SoupPackForm({ name, sku, priceKc, facts = [] }: { name:
           type="button"
           onClick={handleAdd}
           disabled={!cartSku}
-          className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-lg bg-begina-primary-900 disabled:opacity-50 text-white font-medium px-5 h-11 text-base"
+          className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-lg bg-[#A51C1C] hover:bg-[#8A1616] disabled:opacity-50 text-white font-medium px-5 h-11 text-base"
         >
           {added ? <Check className="w-4 h-4" aria-hidden="true" /> : null}
           {added ? "Přidáno do košíku" : SOUP_PACK_ADD}

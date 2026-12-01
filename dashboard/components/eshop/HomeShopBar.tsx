@@ -18,14 +18,14 @@ export default function HomeShopBar({ prices }: { prices: HomeShopPrices }) {
         <ul className="flex-1 flex flex-wrap gap-x-5 gap-y-1 text-base text-[#3B3631]">
           {items.map((item) => (
             <li key={item} className="whitespace-nowrap">
-              <span className="text-[#5E6B34]" aria-hidden="true">✓ </span>
+              <span className="text-[#2A2622]" aria-hidden="true">✓ </span>
               {item}
             </li>
           ))}
         </ul>
         <ShopLink
           href="/nakupuji-domu"
-          className="self-start md:self-auto shrink-0 rounded-lg border-2 border-[#5E6B34] px-5 py-2 text-base font-semibold text-[#4A5527] hover:bg-[#FAF6EF]"
+          className="self-start md:self-auto shrink-0 rounded-lg border-2 border-[#A51C1C] px-5 py-2 text-base font-semibold text-[#A51C1C] hover:bg-[#FAF6EF]"
         >
           Nakoupit domů
         </ShopLink>

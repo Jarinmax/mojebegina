@@ -28,7 +28,7 @@ export default function CafeVideos({ intro, children }: { intro?: ReactNode; chi
         <style>{`@media (min-width: 768px) { .cafe-video { height: min(28rem, calc(100svh - 23rem)); min-height: 18rem; } }`}</style>
         <div className="flex flex-col gap-2.5 min-w-0">
           <h2 id="kavarna-videa" className="font-serif text-2xl lg:text-[1.6rem] leading-tight text-center md:text-left">{CAFE_VIDEOS_TITLE}</h2>
-          <h3 className="font-serif text-lg text-[#4A5527] text-center md:text-left">{v.title}</h3>
+          <h3 className="font-serif text-lg text-[#2A2622] text-center md:text-left">{v.title}</h3>
           <p className="text-base leading-normal text-neutral-700 text-center md:text-left">{v.text}</p>
           <ShopLink href={v.button.href} className="md:hidden inline-flex items-center justify-center gap-2 rounded-full bg-[#A51C1C] hover:bg-[#8A1616] px-7 py-3.5 text-lg font-semibold text-white">
             {v.button.label}
