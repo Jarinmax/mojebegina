@@ -1,0 +1,27 @@
+-- 201: 2./3. fotky galerie (beginy 3 l, doypacky, koktejly) v krémovém stylu – MAIN
+DO $$ BEGIN IF current_setting('neon.timeline_id', true) IS DISTINCT FROM '70a96b3677653646e65343cae8e27182' THEN RAISE EXCEPTION 'Špatná větev'; END IF; END $$;
+UPDATE product_images SET url = '/eshop/polevky/dynova-polevka-begina-kremova-v1.jpg' WHERE url = '/eshop/polevky/dynova-polevka-begina-v7-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/polevky/gulasova-polevka-z-hlivy-ustricne-begina-kremova-v1.jpg' WHERE url = '/eshop/polevky/gulasova-polevka-z-hlivy-ustricne-begina-v11-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/polevky/kulajda-begina-kremova-v1.jpg' WHERE url = '/eshop/polevky/kulajda-begina-v7-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/polevky/rajcatova-polevka-begina-kremova-v1.jpg' WHERE url = '/eshop/polevky/rajcatova-polevka-begina-v7-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/polevky/rajcatova-polevka-s-cervenou-repou-begina-kremova-v1.jpg' WHERE url = '/eshop/polevky/rajcatova-polevka-s-cervenou-repou-begina-v8-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/polevky/spenatova-polevka-begina-kremova-v1.jpg' WHERE url = '/eshop/polevky/spenatova-polevka-begina-v8-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/bylinny-sirup-saman-sacek-kremova-v1.jpg' WHERE url = '/eshop/sirupy/bylinny-sirup-saman-sacek-v2-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/hermankovy-sirup-sacek-kremova-v1.jpg' WHERE url = '/eshop/sirupy/hermankovy-sirup-sacek-v2-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/ibiskovy-sirup-sacek-kremova-v1.jpg' WHERE url = '/eshop/sirupy/ibiskovy-sirup-sacek-v2-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/lipovy-sirup-sacek-kremova-v1.jpg' WHERE url = '/eshop/sirupy/lipovy-sirup-sacek-v2-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/medunkovy-sirup-s-levanduli-sacek-kremova-v1.jpg' WHERE url = '/eshop/sirupy/medunkovy-sirup-s-levanduli-sacek-v2-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/sipkovy-sirup-sacek-kremova-v1.jpg' WHERE url = '/eshop/sirupy/sipkovy-sirup-sacek-v2-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/zazvorovy-sirup-sacek-kremova-v1.jpg' WHERE url = '/eshop/sirupy/zazvorovy-sirup-sacek-v3-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/bylinny-sirup-saman-doypack-kremova-v1.jpg' WHERE url = '/eshop/sirupy/bylinny-sirup-saman-doypack-v2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/hermankovy-sirup-doypack-kremova-v1.jpg' WHERE url = '/eshop/sirupy/hermankovy-sirup-doypack-v2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/ibiskovy-sirup-doypack-kremova-v1.jpg' WHERE url = '/eshop/sirupy/ibiskovy-sirup-doypack-v2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/lipovy-sirup-doypack-kremova-v1.jpg' WHERE url = '/eshop/sirupy/lipovy-sirup-doypack-v2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/medunkovy-sirup-s-levanduli-doypack-kremova-v1.jpg' WHERE url = '/eshop/sirupy/medunkovy-sirup-s-levanduli-doypack-v2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/sipkovy-sirup-doypack-kremova-v1.jpg' WHERE url = '/eshop/sirupy/sipkovy-sirup-doypack-v2.jpg';
+UPDATE product_images SET url = '/eshop/sirupy/zazvorovy-sirup-doypack-kremova-v1.jpg' WHERE url = '/eshop/sirupy/zazvorovy-sirup-doypack-v3.jpg';
+UPDATE product_images SET url = '/eshop/koktejly/svarak-deluxe-begina-kremova-v1.jpg' WHERE url = '/eshop/koktejly/svarak-deluxe-begina-v4-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/koktejly/lady-carneval-begina-kremova-v1.jpg' WHERE url = '/eshop/koktejly/lady-carneval-begina-v5-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/koktejly/granatovy-bond-begina-kremova-v1.jpg' WHERE url = '/eshop/koktejly/granatovy-bond-begina-v4-etiketa2.jpg';
+UPDATE product_images SET url = '/eshop/koktejly/kosmopolitan-begina-kremova-v1.jpg' WHERE url = '/eshop/koktejly/kosmopolitan-begina-v4-etiketa2.jpg';
+SELECT count(*) AS kremovych_v_galerii FROM product_images WHERE url LIKE '%-kremova-v1.jpg' AND sort_order > 0;
