@@ -2,6 +2,7 @@ import { applyFuelSurchargeFromDb } from "@/lib/eshop/fuelSurchargeServer";
 import { getCatalog } from "@/lib/eshop/catalogServer";
 import HomeHero from "@/components/eshop/HomeHero";
 import HomeReelHero from "@/components/eshop/HomeReelHero";
+import HomeSyrupBlock from "@/components/eshop/HomeSyrupBlock";
 import CategoryIconStrip from "@/components/eshop/CategoryIconStrip";
 import HomePriceCards, { homePriceCards } from "@/components/eshop/HomePriceCards";
 import { soupPortionRows, syrupDrinkRows } from "@/lib/eshop/landingPages";
@@ -64,6 +65,8 @@ export default async function EshopPage() {
           fotkami, jak funguje begina. Méně textu a tlačítek, víc fotek. „Kdo za tím stojí“ je na stránce O nás. */}
       {/* 1. 12. 2026 (Lucie + Jarin): video Z lednice na stůl úplně nahoře, samo se spouští */}
       <HomeReelHero />
+      {/* 1. 12. 2026 (Lucie): sirupy hned pod videem, stejně silné jako polévky */}
+      <HomeSyrupBlock setSlug={tastingSet ? SET_SLUG : null} setPriceKc={tastingSet?.variants[0]?.priceKc ?? 189} />
       <HomeHero />
       <HomeDoors homeText={tastingSet?.variants[0] ? homeDoorHomeText(tastingSet.variants[0].priceKc, tastingSet.tastingCampaign !== undefined) : undefined} />
       {/* 28. 11. 2026 večer (Lucie): místo názvů kaváren jen odkaz na Pro kavárny – proč si Beginu chválí */}
@@ -88,7 +91,7 @@ export default async function EshopPage() {
         {bestsellers.length > 0 && (
           <section>
             <h2 className="font-serif text-2xl sm:text-3xl text-center text-[#2A2622] mb-5">Nejoblíbenější</h2>
-            <ul className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+            <ul className="grid grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
               {bestsellers.map((product) => {
                 const prices = product.variants.map((v) => v.priceKc);
                 const min = Math.min(...prices);

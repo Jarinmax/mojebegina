@@ -29,11 +29,14 @@ export const HOME_STEPS = [
 ] as const;
 
 /** Nejoblíbenější produkty v pořadí od vedení (Lucie 14. 11. 2026: polévka, výrazný a jemný sirup, zimní koktejl). */
+// 1. 12. 2026 (Lucie): úvod nesmí být jen o polévkách — střídat polévka / sirup, v zimě i Zázvorový sirup.
 export const HOME_BESTSELLERS = [
   "dynova-polevka",
-  "bylinny-sirup-saman",
   "lipovy-sirup",
+  "rajcatova-polevka",
+  "zazvorovy-sirup",
   "svarak-deluxe",
+  "bylinny-sirup-saman",
 ] as const;
 
 export const HOME_ABOUT =
@@ -179,12 +182,24 @@ export const HOME_DOORS = [
 ] as const;
 
 /** 28. 11. 2026: atmosférické fotky u nejoblíbenějších na úvodu (bílé produktové fotky zůstávají v kategoriích a u produktů). */
+// 1. 12. 2026 (Lucie): světlé fotky jako v kategoriích (polévky krémové, sirupy limonáda + hrnek), 4 : 5;
+// dřív tmavé atmosférické (/eshop/uvod/*-zima-4x5.webp, *-bistro-4x5-v2.webp)
 export const HOME_BESTSELLER_PHOTOS: Record<string, string> = {
-  "dynova-polevka": "/eshop/uvod/dynova-polevka-bistro-4x5-v2.webp", // 30. 11. 2026 (Lucie): miska 250 ml + ošatka
-  "bylinny-sirup-saman": "/eshop/uvod/bylinny-sirup-saman-zima-4x5.webp",
-  "lipovy-sirup": "/eshop/uvod/lipovy-sirup-limonada-leto-4x5.webp",
-  "svarak-deluxe": "/eshop/uvod/svarak-deluxe-zima-4x5.webp",
+  "dynova-polevka": "/eshop/uvod/dynova-polevka-kremova-4x5.webp",
+  "lipovy-sirup": "/eshop/uvod/lipovy-sirup-4x5.webp",
+  "rajcatova-polevka": "/eshop/uvod/rajcatova-polevka-kremova-4x5.webp",
+  "zazvorovy-sirup": "/eshop/uvod/zazvorovy-sirup-4x5.webp",
+  "svarak-deluxe": "/eshop/uvod/svarak-deluxe-4x5.webp",
+  "bylinny-sirup-saman": "/eshop/uvod/bylinny-sirup-saman-4x5.webp",
 };
+
+/** 1. 12. 2026 (Lucie): blok sirupů hned pod videem, stejně silný jako polévky. */
+export const HOME_SYRUP_BLOCK = {
+  title: "Sirup z beginy: limonáda i horký nápoj",
+  text: "Natočíte trochu sirupu a zalijete horkou vodou – máte horký nápoj. Nebo perlivou a máte limonádu. Ze 3 l sirupu připravíte až 150 porcí.",
+  photo: "/eshop/uvod/lipovy-sirup-4x5.webp",
+  photoAlt: "Lipový sirup jako limonáda s ledem a horký nápoj v hrnku",
+} as const;
 
 type PricedProduct = { slug: string; category: string; variants: readonly { priceKc: number; volumeMl: number | null; label: string | null; soldOut?: boolean }[] };
 

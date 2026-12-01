@@ -26,7 +26,7 @@ export default function HomeReelHero() {
           <p className="mt-3 text-base sm:text-lg text-neutral-700">{HOME_REEL.caption}</p>
           <div className="mt-5 flex flex-wrap gap-3 justify-center md:justify-start">
             <ShopLink href="/kategorie/polevky" className="rounded-full bg-[#A51C1C] hover:bg-[#8A1616] text-white font-semibold px-6 py-3 text-base">Objednat polévky</ShopLink>
-            <ShopLink href="/pro-kavarny#ochutnavka" className="rounded-full border-2 border-[#2A2622] text-[#2A2622] font-semibold px-5 py-2.5 text-base">Chci ochutnat</ShopLink>
+            <ShopLink href="/kategorie/sirupy" className="rounded-full border-2 border-[#2A2622] text-[#2A2622] font-semibold px-5 py-2.5 text-base">Objednat sirupy</ShopLink>{/* 1. 12. 2026 (Lucie): dřív „Chci ochutnat“ → /pro-kavarny#ochutnavka */}
           </div>
         </div>
       </div>
