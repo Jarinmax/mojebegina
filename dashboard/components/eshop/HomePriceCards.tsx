@@ -12,10 +12,11 @@ export const HOME_SHOP_TITLE = "Nakupujete domů?";
 const czk = (value: number) => `${value.toLocaleString("cs-CZ", { maximumFractionDigits: 2 })} Kč`;
 
 /** Karty z vypočtených řádků (soupPortionRows / syrupDrinkRows pro 3 balení). */
-export function homePriceCards(soup: { portions: number; perPortionKc: number }, drink: { portions: number; perPortionKc: number }): PriceCard[] {
+export function homePriceCards(soup: { order: string; portions: number; perPortionKc: number }, drink: { portions: number; perPortionKc: number }): PriceCard[] {
   return [
     // 27. 11. 2026 (Lucie): přesné znění; „3 × 3 l“ s nezalomitelnými mezerami
-    { label: "Polévka (250 ml)", price: czk(Math.round(soup.perPortionKc)), priceSuffix: "za porci včetně dopravy", note: `3\u00a0×\u00a03\u00a0l polévky vystačí na ${soup.portions} porcí.`, href: "/polevky-pro-kavarny" },
+    // 1. 12. 2026 (Lucie): „od“ cena při 5 beginách (pořád nejnižší pásmo dopravy do 14,99 kg); dřív 3 × 3 l = 39 Kč
+    { label: "Polévka (250 ml)", price: `od ${czk(Math.round(soup.perPortionKc))}`, priceSuffix: "za porci včetně dopravy", note: `Při objednávce ${soup.order.replace(/ /g, "\u00a0")} polévky (${soup.portions} porcí).`, href: "/polevky-pro-kavarny" },
     { label: "Limonáda nebo horký nápoj (200 ml)", price: `od ${czk(drink.perPortionKc)}`, priceSuffix: "za porci včetně dopravy", note: `Z 3\u00a0×\u00a03\u00a0l sirupu připravíte až ${drink.portions} porcí limonády nebo horkého nápoje.`, href: "/bylinne-sirupy-pro-kavarny" },
   ];
 }
