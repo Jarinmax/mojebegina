@@ -1,6 +1,5 @@
 import { applyFuelSurchargeFromDb } from "@/lib/eshop/fuelSurchargeServer";
 import { getCatalog } from "@/lib/eshop/catalogServer";
-import HomeHero from "@/components/eshop/HomeHero";
 import HomeReelHero from "@/components/eshop/HomeReelHero";
 import HomeSyrupBlock from "@/components/eshop/HomeSyrupBlock";
 import CategoryIconStrip from "@/components/eshop/CategoryIconStrip";
@@ -64,25 +63,17 @@ export default async function EshopPage() {
           pruh kaváren (jen se souhlasem), kategorie, cena za porci, nejoblíbenější s atmosférickými
           fotkami, jak funguje begina. Méně textu a tlačítek, víc fotek. „Kdo za tím stojí“ je na stránce O nás. */}
       {/* 1. 12. 2026 (Lucie + Jarin): video Z lednice na stůl úplně nahoře, samo se spouští */}
+      {/* 1. 12. 2026 (Lucie): velký tmavý banner HomeHero zrušen (třetí úvodní blok za sebou); hlavní nadpis pro vyhledávače zůstává */}
+      <h1 className="sr-only">Hotové polévky a nápoje do kavárny i domů</h1>
       <HomeReelHero />
       {/* 1. 12. 2026 (Lucie): sirupy hned pod videem, stejně silné jako polévky */}
       <HomeSyrupBlock setSlug={tastingSet ? SET_SLUG : null} setPriceKc={tastingSet?.variants[0]?.priceKc ?? 189} />
-      <HomeHero />
       <HomeDoors homeText={tastingSet?.variants[0] ? homeDoorHomeText(tastingSet.variants[0].priceKc, tastingSet.tastingCampaign !== undefined) : undefined} />
       {/* 28. 11. 2026 večer (Lucie): místo názvů kaváren jen odkaz na Pro kavárny – proč si Beginu chválí */}
       <HomePriceCards cards={homePriceCards(soupPortionRows([5])[0], syrupDrinkRows([3])[0], soupPortionRows([3])[0])} setSlug={SET_SLUG} setPriceKc={tastingSet?.variants[0]?.priceKc ?? 189} showShop={false} />
       {/* 30. 11. 2026 (Lucie): ikony kategorií až pod cenou porce */}
       <div className="pt-6 sm:pt-7"><CategoryIconStrip id={STRIP_ID} categories={availableHomeCategories(categories.map((c) => c.slug))} upcoming={categories.map((c) => c.slug).filter((slug) => !products.some((product) => product.category === slug))} /></div>
-      <div className="max-w-6xl mx-auto px-4 pt-8 sm:pt-10">
-        {/* Novinka: ochutnávkový set sirupů (17. 11. 2026); od 30. 11. stálá cena 189 Kč, pruh zůstává; 30. 11. (Lucie) nad Kde nás ochutnáte, olivový místo jantarového */}
-        {tastingSet && (
-          <ShopLink href={`/produkt/${SET_SLUG}`} className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-2xl bg-[#4A5527] hover:bg-[#3F4A1F] transition-colors px-5 py-4 text-center text-base sm:text-lg font-semibold leading-snug text-white">
-            <span className="shrink-0 rounded-full bg-white text-[#4A5527] px-3 py-0.5 text-xs sm:text-sm font-bold uppercase tracking-wide">Novinka</span>
-            <span>{SET_HOME_BANNER}</span>
-            <span className="text-xl" aria-hidden="true">→</span>
-          </ShopLink>
-        )}
-      </div>
+      {/* 1. 12. 2026 (Lucie): pruh Novinka – Ochutnávkový set zrušen, set je v bloku sirupů pod videem */}
       {/* 28. 11. 2026 21:49 (Lucie): pod cenami porcí krátký přehled podniků (nejvýše 4); úplný seznam na Pro kavárny ze stejného HOME_VENUES */}
       <HomeVenues />
       <div className="max-w-6xl mx-auto px-4 pt-10 pb-12 sm:pt-14 sm:pb-14 flex flex-col gap-10 sm:gap-14">
@@ -91,7 +82,7 @@ export default async function EshopPage() {
         {bestsellers.length > 0 && (
           <section>
             <h2 className="font-serif text-2xl sm:text-3xl text-center text-[#2A2622] mb-5">Nejoblíbenější</h2>
-            <ul className="grid grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+            <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 lg:gap-5">
               {bestsellers.map((product) => {
                 const prices = product.variants.map((v) => v.priceKc);
                 const min = Math.min(...prices);
@@ -100,7 +91,7 @@ export default async function EshopPage() {
                   <li key={product.slug}>
                     <ShopLink href={`/produkt/${product.slug}`} className="group block text-center">
                       <span className="relative block aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#F0EADF]">
-                        <Image src={HOME_BESTSELLER_PHOTOS[product.slug] ?? product.image} alt={product.name} fill sizes="(min-width: 1024px) 17rem, 50vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                        <Image src={HOME_BESTSELLER_PHOTOS[product.slug] ?? product.image} alt={product.name} fill sizes="(min-width: 1024px) 11rem, (min-width: 640px) 33vw, 50vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
                       </span>
                       <span className="mt-2 block text-base font-medium text-[#2A2622] group-hover:underline underline-offset-2">{product.name}</span>
                       <span className="block text-sm text-neutral-600 tabular-nums">{priceText.replace(/ /g, "\u00a0")}</span>

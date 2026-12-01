@@ -67,6 +67,13 @@ export default function EshopFooter({ cookieSettings = false }: { cookieSettings
                   </a>
                 </span>
               </li>
+              {/* 1. 12. 2026 (Lucie): odkazy na sociální sítě Beginy (stránka FB z Metricoolu, IG @begina.cz) */}
+              <li className="mt-1">
+                Sledujte nás:{" "}
+                <a href="https://www.facebook.com/591604297366046" target="_blank" rel="noopener noreferrer" className="inline-block py-1 text-begina-primary-900 underline underline-offset-2">Facebook</a>
+                {" · "}
+                <a href="https://www.instagram.com/begina.cz/" target="_blank" rel="noopener noreferrer" className="inline-block py-1 text-begina-primary-900 underline underline-offset-2">Instagram</a>
+              </li>
             </ul>
           </section>
           <section aria-labelledby="paticka-provozovatel" className={block}>

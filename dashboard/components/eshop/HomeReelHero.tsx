@@ -9,11 +9,11 @@ export default function HomeReelHero() {
   if (!HOME_REEL.src) return null;
   return (
     <section className="bg-[#FAF6EF]" aria-labelledby="home-reel-hero">
-      <div className="max-w-5xl mx-auto px-4 pt-4 pb-6 sm:pt-6 flex flex-col md:flex-row items-center gap-5 md:gap-10">
+      <div className="max-w-5xl mx-auto px-4 pt-4 pb-6 sm:pt-6 flex flex-col md:flex-row items-center md:justify-center gap-5 md:gap-12">
         <video
           src={HOME_REEL.src}
           poster={HOME_REEL.poster ?? undefined}
-          className="w-auto max-w-full h-[70svh] md:h-[34rem] aspect-[9/16] rounded-2xl bg-black object-cover"
+          className="w-auto max-w-full h-[70svh] md:h-[38rem] aspect-[9/16] rounded-2xl bg-black object-cover"
           autoPlay
           muted
           loop

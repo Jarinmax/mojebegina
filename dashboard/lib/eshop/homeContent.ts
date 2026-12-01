@@ -188,9 +188,9 @@ export const HOME_DOORS = [
 // dřív tmavé atmosférické (/eshop/uvod/*-zima-4x5.webp, *-bistro-4x5-v2.webp)
 export const HOME_BESTSELLER_PHOTOS: Record<string, string> = {
   "dynova-polevka": "/eshop/uvod/dynova-polevka-kremova-4x5.webp",
-  "lipovy-sirup": "/eshop/uvod/lipovy-sirup-4x5.webp",
+  "lipovy-sirup": "/eshop/uvod/lipovy-sirup-kremova-4x5.webp",
   "rajcatova-polevka": "/eshop/uvod/rajcatova-polevka-kremova-4x5.webp",
-  "zazvorovy-sirup": "/eshop/uvod/zazvorovy-sirup-4x5.webp",
+  "zazvorovy-sirup": "/eshop/uvod/zazvorovy-sirup-kremova-4x5.webp",
   "svarak-deluxe": "/eshop/uvod/svarak-deluxe-4x5.webp",
   "bylinny-sirup-saman": "/eshop/uvod/bylinny-sirup-saman-4x5.webp",
   kulajda: "/eshop/uvod/kulajda-kremova-4x5.webp",
@@ -200,7 +200,7 @@ export const HOME_BESTSELLER_PHOTOS: Record<string, string> = {
 export const HOME_SYRUP_BLOCK = {
   title: "Sirup z beginy: limonáda i horký nápoj",
   text: "Natočíte trochu sirupu a zalijete horkou vodou – máte horký nápoj. Nebo perlivou a máte limonádu. Ze 3 l sirupu připravíte až 150 porcí.",
-  photo: "/eshop/uvod/lipovy-sirup-4x5.webp",
+  photo: "/eshop/uvod/lipovy-sirup-kremova-4x5.webp",
   photoAlt: "Lipový sirup jako limonáda s ledem a horký nápoj v hrnku",
 } as const;
 
@@ -227,6 +227,6 @@ export function homeShopPrices(products: readonly PricedProduct[], setSlug: stri
 export const HOME_REEL: { src: string | null; poster: string | null; title: string; caption: string } = {
   src: "/eshop/video/reel-z-lednice-v3.mp4", // stejné video jako na Pro kavárny (Lucie 28. 11. 22:30)
   poster: "/eshop/video/reel-z-lednice-v3-nahled.jpg",
-  title: "Dýňová polévka z lednice na stůl",
+  title: "Polévka z lednice na stůl do minuty", // 1. 12. 2026 (Lucie): ne jen dýňová, pointa je rychlost
   caption: "Natočíte jednu porci, ohřejete ji párou z kávovaru a nalijete do misky.",
 };

@@ -8,7 +8,7 @@ import { HOME_SYRUP_BLOCK } from "@/lib/eshop/homeContent";
 export default function HomeSyrupBlock({ setSlug, setPriceKc }: { setSlug: string | null; setPriceKc: number }) {
   return (
     <section className="bg-white" aria-labelledby="home-syrup-block">
-      <div className="max-w-5xl mx-auto px-4 py-8 sm:py-10 flex flex-col md:flex-row-reverse items-center gap-5 md:gap-10">
+      <div className="max-w-5xl mx-auto px-4 py-8 sm:py-10 flex flex-col md:flex-row-reverse items-center md:justify-center gap-5 md:gap-12">
         <span className="relative block w-full max-w-sm md:max-w-none md:w-[24rem] aspect-[4/5] overflow-hidden rounded-2xl bg-white">
           <Image src={HOME_SYRUP_BLOCK.photo} alt={HOME_SYRUP_BLOCK.photoAlt} fill sizes="(min-width: 768px) 24rem, 90vw" className="object-cover" />
         </span>
