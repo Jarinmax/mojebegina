@@ -6,7 +6,7 @@ import TaskList from "./TaskList";
 type Pay = { id: string; paidOn: string; amountKc: number; kind: string; forMonth: string };
 type Day = { id: string; day: string; amountKc: number; note: string | null };
 
-export default function KartaView({ token, name, today, tasks, days, payouts, months, e }: { token: string; name: string; today: string; tasks: HelperTask[]; days: Day[]; payouts: Pay[]; months: MonthSummary[]; e: Earnings }) {
+export default function KartaView({ token, name, today, tasks, days, payouts, months, e, production }: { token: string; name: string; today: string; tasks: HelperTask[]; days: Day[]; payouts: Pay[]; months: MonthSummary[]; e: Earnings; production?: React.ReactNode }) {
   const [current, ...rest] = months;
   const older = rest.slice(0, 3);
   const done = tasks.filter((t) => t.doneAt).length;
@@ -43,6 +43,8 @@ export default function KartaView({ token, name, today, tasks, days, payouts, mo
         )}
         {tasks.length > 0 && done === tasks.length && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-center font-medium text-emerald-800">Všechno hotovo, díky! 🎉</p>}
       </section>
+
+      {production}
 
       <section className="mb-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200">
         <h2 className="mb-3 text-lg font-semibold">💰 Moje výplata</h2>

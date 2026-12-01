@@ -2772,6 +2772,8 @@ export const helperTasks = pgTable(
     /** Kontrolní osoba potvrdila „Zkontroloval jsem, úkol splněn“ (0075). */
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
     reviewedByName: text("reviewed_by_name"),
+    /** Výroba podle receptu — várka (production_runs) s předvyplněným počtem begin (0075). */
+    productionRunId: uuid("production_run_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("helper_tasks_helper_day_idx").on(table.helperId, table.day)]

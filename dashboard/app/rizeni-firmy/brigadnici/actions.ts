@@ -6,10 +6,13 @@ import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { isValidDay, isValidMonth } from "@/lib/brigadnici/money";
 import * as B from "@/lib/brigadnici/server";
+import { addProductionTask } from "@/lib/brigadnici/production";
+import { parseBatchCount } from "@/lib/receptury/recipes";
 
 async function guard() {
   const ctx = await getAuthContext();
   if (!ctx || !isInvoiceIssuer(ctx)) throw new Error("Nemáš oprávnění.");
+  return ctx;
 }
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const kc = (f: FormData, k: string) => {
@@ -144,5 +147,16 @@ export async function setDaySupervisorAction(f: FormData) {
   const v = str(f, "supervisor");
   if (v === "default") await B.clearDaySupervisor(id, day(f));
   else await B.setDaySupervisor(id, day(f), userOrNull(f, "supervisor"));
+  back(id);
+}
+
+/** Úkol „výroba podle receptu“ — vznikne várka s předvyplněným počtem begin. */
+export async function addProductionTaskAction(f: FormData) {
+  const ctx = await guard();
+  const id = str(f, "id");
+  const helper = await B.getHelper(id);
+  if (!helper) throw new Error("Brigádník nenalezen.");
+  const count = Math.min(parseBatchCount(str(f, "beginy")), 100);
+  await addProductionTask({ helperId: id, day: day(f), slug: str(f, "slug"), count, photo: f.get("photo") === "on", byUserId: ctx.userId, byName: ctx.name, helperName: helper.name });
   back(id);
 }
