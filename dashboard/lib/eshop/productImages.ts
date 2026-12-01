@@ -39,6 +39,7 @@ const BACKDROP: Record<string, string> = {
   "/eshop/polevky/kulajda-kremova-v1.jpg": "#ebe1ce",
   "/eshop/polevky/rajcatova-polevka-kremova-v1.jpg": "#ebe3d0",
   "/eshop/polevky/rajcatova-polevka-s-cervenou-repou-kremova-v1.jpg": "#eee3d0",
+  "/eshop/polevky/spenatova-polevka-kremova-v2.jpg": "#ede0cc",
   "/eshop/polevky/spenatova-polevka-kremova-v1.jpg": "#efe2ce",
   "/eshop/polevky/dynova-polevka-miska-v6.jpg": "#fefefe",
   "/eshop/polevky/rajcatova-polevka-miska-v6.jpg": "#fefefe",
