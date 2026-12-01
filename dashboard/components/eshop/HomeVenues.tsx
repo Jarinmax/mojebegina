@@ -52,7 +52,8 @@ export default function HomeVenues({ venues = HOME_VENUES }: { venues?: Venue[] 
           {venues.map((v) => <Tile key={v.name} v={v} />)}
         </ul>
       )}
-      {carousel && (
+      {/* 1. 12. 2026 (Lucie): odkaz na všechny podniky jen když jich je víc, než karusel rozumně ukáže (nad 12); do té doby karusel ukazuje všechny */}
+      {venues.length > 12 && (
         <p className="mt-3 text-center">
           <ShopLink href={HOME_VENUES_ALL_LINK.href} className="text-base font-medium text-[#4A5527] underline underline-offset-4">{HOME_VENUES_ALL_LINK.text}</ShopLink>
         </p>
