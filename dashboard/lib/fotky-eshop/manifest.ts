@@ -70,7 +70,8 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
     "svarak-deluxe-adventni-reel-hudba-life-is-beautiful.mp4"
   ],
   "logo/reels/zdroje": [
-    "z-lednice-zaber3-nalevani-do-misky.mp4"
+    "z-lednice-zaber3-nalevani-do-misky.mp4",
+    "z-lednice-zaber3-posledni-snimek-bez-misky.jpg"
   ],
   "logo/vzor-beginy": [
     "begina-drzena-za-roh-kohoutek-uprostred.jpg",
@@ -109,7 +110,11 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
     "spenatova-polevka.jpg"
   ],
   "polevky/nalevani": [
-    "dynova-polevka.jpg"
+    "dynova-polevka.jpg",
+    "gulasova-polevka-z-hlivy-ustricne.jpg",
+    "rajcatova-polevka-s-cervenou-repou.jpg",
+    "rajcatova-polevka.jpg",
+    "spenatova-polevka.jpg"
   ],
   "polevky/ochutnavka": [
     "ochutnavka-polevek-3x450.jpg"
