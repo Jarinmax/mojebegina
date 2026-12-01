@@ -57,12 +57,12 @@ export default async function BrigadniciPage() {
         {list.length === 0 && <li className="text-neutral-500">Zatím tu není žádný brigádník.</li>}
         {supervisorCards.map((a) => (
           <li key={a.userId}>
-            <Link href="/prace" className="block rounded-2xl bg-sky-50 p-4 ring-1 ring-sky-200 hover:shadow">
+            <Link href={`/rizeni-firmy/brigadnici/kontrolor/${a.userId}`} className="block rounded-2xl bg-sky-50 p-4 ring-1 ring-sky-200 hover:shadow">
               <div className="text-lg font-semibold">🧑‍💼 {a.name}</div>
               <div className="mt-2 text-sm text-neutral-700">
                 Kontroluje dnes: {supervisors.get(a.userId)?.join(", ") ?? "nikoho"}
               </div>
-              <div className="text-sm text-neutral-700">Jeho úkoly a volání → Práce týmu</div>
+              <div className="text-sm text-neutral-700">Otevřít jeho kartu (co vidí, koho kontroluje, jeho úkoly)</div>
             </Link>
           </li>
         ))}
