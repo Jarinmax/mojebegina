@@ -170,6 +170,15 @@ const BACKDROP: Record<string, string> = {
   "/eshop/koktejly/lady-carneval-kremova-v1.jpg": "#eadfcc",
   "/eshop/koktejly/granatovy-bond-kremova-v1.jpg": "#eadfcd",
   "/eshop/koktejly/kosmopolitan-kremova-v1.jpg": "#eae0cd",
+  // 1. 12. 2026 (Lucie): čaje – hlavní fotky v krémovém stylu
+  "/eshop/caje/bylinny-caj-saman-kremova-v1.jpg": "#e0cdb1",
+  "/eshop/caje/cerny-caj-golden-nepal-kremova-v1.jpg": "#e3d5bd",
+  "/eshop/caje/hermankovy-caj-kremova-v1.jpg": "#e1d3bc",
+  "/eshop/caje/ibiskovy-caj-kremova-v1.jpg": "#e2d3bb",
+  "/eshop/caje/jasminovy-zeleny-caj-kremova-v1.jpg": "#e1d4bc",
+  "/eshop/caje/lipovy-caj-kremova-v1.jpg": "#e0d0b6",
+  "/eshop/caje/medunkovy-caj-s-levanduli-kremova-v1.jpg": "#e3d2b9",
+  "/eshop/caje/zazvorovy-caj-kremova-v1.jpg": "#e3d4bd",
   // 1. 12. 2026 (Lucie): 2./3. fotky galerie v krémovém stylu
   "/eshop/polevky/dynova-polevka-begina-kremova-v1.jpg": "#eddfc7",
   "/eshop/polevky/gulasova-polevka-z-hlivy-ustricne-begina-kremova-v1.jpg": "#ebd8c2",
