@@ -53,8 +53,8 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
     "logo-begina.png"
   ],
   "logo/povedene": [
-    "dynova-pusinka-si-moja-4x5.jpg",
     "dynova-cepovani-z-beginy-kavarna-9x16.jpg",
+    "dynova-pusinka-si-moja-4x5.jpg",
     "malinovy-svarak-nealko-adventni-venec-9x16.jpg",
     "malinovy-svarak-nealko-para-detail-9x16.jpg",
     "malinovy-svarak-nealko-ruce-hrnek-9x16.jpg",
@@ -68,6 +68,9 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
     "dynova-z-lednice-na-stul-za-minutu-hudba-check-this-out.mp4",
     "hotove-polevky-do-kavarny-i-domu-hudba-runway.mp4",
     "svarak-deluxe-adventni-reel-hudba-life-is-beautiful.mp4"
+  ],
+  "logo/reels/zdroje": [
+    "z-lednice-zaber3-nalevani-do-misky.mp4"
   ],
   "logo/vzor-beginy": [
     "begina-drzena-za-roh-kohoutek-uprostred.jpg",
@@ -118,6 +121,9 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
     "rajcatova-polevka-s-cervenou-repou.jpg",
     "rajcatova-polevka.jpg",
     "spenatova-polevka.jpg"
+  ],
+  "polevky/vzory": [
+    "dynova-vzor-shora-kremove-pozadi.jpg"
   ],
   "sirupy/begina-3l": [
     "bylinny-sirup-saman.jpg",
