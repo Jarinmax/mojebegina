@@ -14,4 +14,5 @@ export async function reviewTaskAction(f: FormData) {
   if (!r.ok) throw new Error(r.error);
   revalidatePath("/rizeni-firmy/kontrola-brigadniku");
   revalidatePath("/rizeni-firmy");
+  revalidatePath("/prace");
 }

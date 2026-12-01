@@ -108,7 +108,7 @@ export default async function CompanyOverviewPage() {
       <OverdueLeadsBanner leads={teamOverdue} />
 
       {pendingReview > 0 && (
-        <Link href="/rizeni-firmy/kontrola-brigadniku" className="mb-4 block rounded-2xl bg-amber-50 p-4 font-semibold text-amber-900 ring-1 ring-amber-300">
+        <Link href={isInvoiceIssuer(ctx) ? "/rizeni-firmy/kontrola-brigadniku" : "/prace#brigadnici"} className="mb-4 block rounded-2xl bg-amber-50 p-4 font-semibold text-amber-900 ring-1 ring-amber-300">
           🔍 Ke kontrole: {pendingReview} {pendingReview === 1 ? "úkol" : pendingReview < 5 ? "úkoly" : "úkolů"} brigádníků → zkontrolovat
         </Link>
       )}

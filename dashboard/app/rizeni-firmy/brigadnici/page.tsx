@@ -4,7 +4,8 @@ import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { pragueToday } from "@/lib/data/callActivityValidation";
 import { kc } from "@/lib/brigadnici/format";
-import { helperOverview, helpersTablesExist, listHelpers } from "@/lib/brigadnici/server";
+import { helperOverview, helpersTablesExist, listHelpers, reviewTablesExist, supervisorFor } from "@/lib/brigadnici/server";
+import { WORK_ASSIGNEES } from "@/lib/data/workTasksAuth";
 import { createHelperAction } from "./actions";
 
 // BRIGÁDNÍCI (Jarin 30. 11. 2026): karty brigádníků na DPP — denní úkoly,
@@ -17,6 +18,16 @@ export default async function BrigadniciPage() {
   if (!(await helpersTablesExist())) notFound();
   const today = pragueToday(new Date());
   const [list, overview] = await Promise.all([listHelpers(), helperOverview(today)]);
+  // Kontrolní osoby (Jarin 1. 12. 2026): Jarda má jednu kartu — Moje práce (volání,
+  // úkoly, brigádníci). Tady je jen vidět, koho dnes kontroluje, a odkaz na jeho úkoly.
+  const supervisors = new Map<string, string[]>();
+  if (await reviewTablesExist()) {
+    for (const h of list.filter((x) => x.active)) {
+      const s = await supervisorFor(h.id, today);
+      if (s) supervisors.set(s, [...(supervisors.get(s) ?? []), h.name]);
+    }
+  }
+  const supervisorCards = WORK_ASSIGNEES.filter((a) => supervisors.has(a.userId) || a.name === "Jaroslav Blahout");
 
   return (
     <div className="max-w-3xl">
@@ -44,6 +55,17 @@ export default async function BrigadniciPage() {
           );
         })}
         {list.length === 0 && <li className="text-neutral-500">Zatím tu není žádný brigádník.</li>}
+        {supervisorCards.map((a) => (
+          <li key={a.userId}>
+            <Link href="/prace" className="block rounded-2xl bg-sky-50 p-4 ring-1 ring-sky-200 hover:shadow">
+              <div className="text-lg font-semibold">🧑‍💼 {a.name}</div>
+              <div className="mt-2 text-sm text-neutral-700">
+                Kontroluje dnes: {supervisors.get(a.userId)?.join(", ") ?? "nikoho"}
+              </div>
+              <div className="text-sm text-neutral-700">Jeho úkoly a volání → Práce týmu</div>
+            </Link>
+          </li>
+        ))}
       </ul>
 
       <form action={createHelperAction} className="flex flex-wrap items-end gap-2 rounded-2xl bg-neutral-50 p-4 ring-1 ring-neutral-200">
