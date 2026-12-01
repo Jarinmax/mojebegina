@@ -1,0 +1,124 @@
+// BRIGÁDNÍCI — nástroje asistenta pro karty brigádníků (Jarin 1. 12. 2026:
+// „doplnit, abys to zvládl sám“). Jen pro Jaroslava a Lucii (isInvoiceIssuer).
+// Asistent smí karty číst a PŘIDÁVAT úkoly na den; nic nemaže, nemění sazby,
+// výplaty ani odkazy (tokeny) brigádníků.
+import "server-only";
+import { getAuthContext } from "@/lib/data/authContext";
+import { INVOICE_ISSUER_NAMES, isInvoiceIssuer } from "@/lib/data/invoiceAuth";
+import { isValidDay } from "@/lib/brigadnici/money";
+import { addTasks, getHelper, helpersTablesExist, listHelpers, tasksFor } from "@/lib/brigadnici/server";
+import { ArgError, idempotencyKey, requiredUuid } from "../args";
+import { defineTool, type AgentTool } from "../define";
+
+const DENIED = `Karty brigádníků smí číst a upravovat jen ${INVOICE_ISSUER_NAMES}.`;
+const NO_TABLE = "Karty brigádníků v databázi ještě nejsou.";
+const issuerOnly = (ctx: Parameters<typeof isInvoiceIssuer>[0]) => isInvoiceIssuer(ctx);
+const BASE_URL = "https://moje.begina.cz/rizeni-firmy/brigadnici";
+const MAX_TASKS = 20;
+
+function pragueToday(): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
+}
+
+function parseDay(args: Record<string, unknown>): string {
+  const raw = typeof args.day === "string" ? args.day.trim() : "";
+  if (!raw) return pragueToday();
+  if (!isValidDay(raw)) throw new ArgError("Argument day musí být RRRR-MM-DD.");
+  return raw;
+}
+
+async function guard(): Promise<string | null> {
+  const ctx = await getAuthContext();
+  if (!ctx || !isInvoiceIssuer(ctx)) return DENIED;
+  if (!(await helpersTablesExist())) return NO_TABLE;
+  return null;
+}
+
+export const BRIGADNICI_TOOLS: AgentTool[] = [
+  defineTool({
+    name: "helpers_list",
+    title: "Brigádníci — karty a úkoly na den",
+    description:
+      "JEN ČTENÍ — seznam brigádníků (karty: id, jméno, aktivní) a jejich úkoly na zvolený den (výchozí dnes v Europe/Prague): název, povinná fotka, hotovo kdy. id brigádníka použij pro helper_add_tasks.",
+    write: false,
+    visible: issuerOnly,
+    properties: { day: { type: "string", description: "Den RRRR-MM-DD (výchozí dnes)." } },
+    required: [],
+    parse: (args) => parseDay(args),
+    execute: async (day) => {
+      const denied = await guard();
+      if (denied) return { ok: false, error: denied };
+      const helpers = await listHelpers();
+      const out = [];
+      for (const h of helpers) {
+        const tasks = await tasksFor(h.id, day);
+        out.push({
+          id: h.id,
+          name: h.name,
+          active: h.active,
+          tasks: tasks.map((t) => ({ id: t.id, title: t.title, photoRequired: t.photoRequired, doneAt: t.doneAt })),
+          url: `${BASE_URL}/${h.id}`,
+        });
+      }
+      return { ok: true, data: { day, helpers: out, url: BASE_URL } };
+    },
+  }),
+  defineTool({
+    name: "helper_add_tasks",
+    title: "Brigádníci — přidat úkoly na kartu",
+    description:
+      "ZÁPIS — přidá úkoly na kartu brigádníka na zvolený den (výchozí dnes). Každý úkol: title (max. 2000 znaků, víc řádků povoleno) a photo (true = brigádník musí úkol potvrdit fotkou). Před zápisem ukaž uživateli náhled a zapiš až po jeho souhlasu. Úkol se stejným názvem, který už na ten den na kartě je, se znovu nepřidá.",
+    write: true,
+    visible: issuerOnly,
+    properties: {
+      helper_id: { type: "string", description: "id brigádníka z helpers_list (UUID)." },
+      day: { type: "string", description: "Den RRRR-MM-DD (výchozí dnes)." },
+      tasks: {
+        type: "array",
+        description: `Úkoly (1–${MAX_TASKS}).`,
+        items: {
+          type: "object",
+          properties: {
+            title: { type: "string", description: "Název úkolu, případně s podbody na dalších řádcích." },
+            photo: { type: "boolean", description: "Povinná fotka při odškrtnutí." },
+          },
+          required: ["title"],
+        },
+      },
+    },
+    required: ["helper_id", "tasks"],
+    parse: (args) => {
+      const helperId = requiredUuid(args, "helper_id");
+      const day = parseDay(args);
+      if (!Array.isArray(args.tasks) || args.tasks.length === 0) throw new ArgError("Argument tasks musí být neprázdné pole.");
+      if (args.tasks.length > MAX_TASKS) throw new ArgError(`Najednou nejvýš ${MAX_TASKS} úkolů.`);
+      const tasks = args.tasks.map((t, i) => {
+        const o = (t ?? {}) as Record<string, unknown>;
+        const title = typeof o.title === "string" ? o.title.replace(/\r\n/g, "\n").trim().slice(0, 2000) : "";
+        if (!title) throw new ArgError(`Úkol č. ${i + 1} nemá název.`);
+        return { title, photo: o.photo === true };
+      });
+      return { helperId, day, tasks, key: idempotencyKey(args) };
+    },
+    execute: async ({ helperId, day, tasks }) => {
+      const denied = await guard();
+      if (denied) return { ok: false, error: denied };
+      const helper = await getHelper(helperId);
+      if (!helper) return { ok: false, error: "Brigádník s tímto id neexistuje." };
+      const existing = new Set((await tasksFor(helperId, day)).map((t) => t.title.trim()));
+      const fresh = tasks.filter((t) => !existing.has(t.title));
+      await addTasks(helperId, day, fresh);
+      return {
+        ok: true,
+        summary: { added: fresh.length, skipped: tasks.length - fresh.length },
+        data: {
+          helper: helper.name,
+          day,
+          added: fresh.map((t) => t.title),
+          skippedAsDuplicate: tasks.filter((t) => existing.has(t.title)).map((t) => t.title),
+          url: `${BASE_URL}/${helperId}`,
+        },
+      };
+    },
+  }),
+];

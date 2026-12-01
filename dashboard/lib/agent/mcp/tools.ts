@@ -36,6 +36,7 @@ import { BATCH_TOOLS } from "./tools/batches";
 import { SKLAD_TOOLS } from "./tools/sklad";
 import { RECIPE_TOOLS } from "./tools/recipes";
 import { MAIL_TOOLS } from "./tools/mail";
+import { BRIGADNICI_TOOLS } from "./tools/brigadnici";
 import { ORDER_TOOLS } from "./tools/orders";
 import { LEAD_TOOLS } from "./tools/leads";
 import { OVERVIEW_TOOLS } from "./tools/overview";
@@ -476,6 +477,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   ...SKLAD_TOOLS,
   ...RECIPE_TOOLS,
   ...MAIL_TOOLS,
+  ...BRIGADNICI_TOOLS,
 ];
 
 export const SERVER_INSTRUCTIONS = [
