@@ -236,7 +236,7 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
         ) : (
           <ShopLink
             href="/pokladna"
-            className="mt-5 w-full flex items-center justify-center bg-begina-primary-900 hover:bg-begina-primary-800 text-white text-sm font-medium rounded-lg h-11"
+            className="mt-5 w-full flex items-center justify-center bg-[#A51C1C] hover:bg-[#8A1616] text-white text-sm font-medium rounded-lg h-11"
           >
             Pokračovat k objednávce
           </ShopLink>
