@@ -180,7 +180,7 @@ export function homeShopSetPoint(setPriceKc: number, includesShipping: boolean):
 /** 28. 11. 2026: dvě dlaždice pod úvodem – každý zákazník si zvolí svou cestu. */
 export const HOME_DOORS = [
   { title: "Pro kavárny a bistra", text: "Hotové polévky a sirupy na menu. K první begině 2 + 2 vzorky zdarma.", button: "Nabídka pro kavárny", href: "/pro-kavarny", photo: "/eshop/uvod/begina-krabice-lipovy-sirup-kavarna-4x5.webp", alt: "Obsluha v kavárně točí Lipový sirup z krabice s kohoutkem do hrnku" },
-  { title: "Domů", text: "Ochutnejte 3 polévky za 299 Kč (+ chlazená doprava) nebo sadu 5 sirupů za 189 Kč.", button: "Nakoupit domů", href: "/nakupuji-domu", photo: "/eshop/uvod/svarak-deluxe-zima-4x5.webp", alt: "Ruce drží sklenici horkého Svařáku Deluxe, vedle pomeranč a koření" },
+  { title: "Domů", text: "Ochutnejte 3 polévky za 299 Kč (+ chlazená doprava) nebo sadu 5 sirupů za 189 Kč.", button: "Nakoupit domů", href: "/nakupuji-domu", photo: "/eshop/uvod/ochutnavka-polevek-kremova-4x5.webp", alt: "Ochutnávka polévek – tři sáčky a tři misky polévek na krémovém podkladu" /* 1. 12. 2026 (Lucie): místo tmavého svařáku */ },
 ] as const;
 
 /** 28. 11. 2026: atmosférické fotky u nejoblíbenějších na úvodu (bílé produktové fotky zůstávají v kategoriích a u produktů). */
