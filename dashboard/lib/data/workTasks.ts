@@ -233,6 +233,37 @@ export async function createWorkTask(input: CreateWorkTaskInput): Promise<WorkTa
   return { ok: true };
 }
 
+/**
+ * Úkol pro Jardu zapsaný asistentem (Jarin 1. 12. 2026: „potřebuji mu dávat
+ * další úkoly“). Smí jen Jaroslav nebo Lucie (kontrola v nástroji); úkol jde
+ * vždy na Jaroslava Blahouta, bez fotky a bez schválení.
+ */
+export async function createWorkTaskForJarda(
+  actor: { userId: string; name: string },
+  input: { title: string; description: string; dueDate: string; priority: string }
+): Promise<WorkTasksResult> {
+  const jarda = WORK_ASSIGNEES[0].userId;
+  const validated = validateCreateWorkTask({ ...input, assigneeUserId: jarda }, [jarda]);
+  if (!validated.ok) return validated;
+  const v = validated.value;
+  const id = randomUUID();
+  await db.batch([
+    db.insert(workTasks).values({
+      id,
+      title: v.title,
+      description: v.description,
+      assigneeUserId: jarda,
+      createdBy: actor.userId,
+      dueDate: v.dueDate,
+      priority: v.priority,
+      photoRequirement: "none",
+      requiresApproval: false,
+    }),
+    db.insert(workTaskActivity).values({ taskId: id, actorUserId: actor.userId, actorName: actor.name, kind: "created" }),
+  ]);
+  return { ok: true };
+}
+
 const managersArray = () => sql`ARRAY[${sql.join(WORK_MANAGER_USER_IDS.map((m) => sql`${m}`), sql`, `)}]::text[]`;
 
 /**

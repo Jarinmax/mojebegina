@@ -37,6 +37,7 @@ import { SKLAD_TOOLS } from "./tools/sklad";
 import { RECIPE_TOOLS } from "./tools/recipes";
 import { MAIL_TOOLS } from "./tools/mail";
 import { BRIGADNICI_TOOLS } from "./tools/brigadnici";
+import { JARDA_UKOLY_TOOLS } from "./tools/jardaUkoly";
 import { ORDER_TOOLS } from "./tools/orders";
 import { LEAD_TOOLS } from "./tools/leads";
 import { OVERVIEW_TOOLS } from "./tools/overview";
@@ -478,6 +479,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   ...RECIPE_TOOLS,
   ...MAIL_TOOLS,
   ...BRIGADNICI_TOOLS,
+  ...JARDA_UKOLY_TOOLS,
 ];
 
 export const SERVER_INSTRUCTIONS = [

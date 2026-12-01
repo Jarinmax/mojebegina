@@ -13,6 +13,7 @@ import { WORK_ASSIGNEES } from "@/lib/data/workTasksAuth";
 import { pragueToday } from "@/lib/data/workTasksValidation";
 import TaskCard from "./TaskCard";
 import BrigadniciKontrola from "./BrigadniciKontrola";
+import BrigadniciBanner from "./BrigadniciBanner";
 import CreateTaskForm from "./CreateTaskForm";
 import NotificationsPanel from "./NotificationsPanel";
 import { toCard } from "./taskCardData";
@@ -81,49 +82,10 @@ export default async function PracePage() {
 
       {isCallWorker && <PushSubscribeButton />}
 
-      {authCtx && <BrigadniciKontrola userId={authCtx.userId} today={today} />}
+      {authCtx && <BrigadniciBanner userId={authCtx.userId} today={today} />}
 
+      {/* Pořadí karty (Jarin 1. 12. 2026): nahoře leady a volání, pod tím úkoly, pak brigádníci. */}
       {isCallWorker && <ScheduledCalls calls={scheduledCalls} />}
-
-      {canViewJardaRewards(authCtx) && (
-        <Link href="/prace/odmeny" className="flex items-center justify-between rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-medium text-begina-primary-900 min-h-11">
-          <span>{isJardaCardManager(authCtx) ? "Jarda Blahout – zákazníci a odměny" : "Moji zákazníci a odměny"}</span>
-          <span className="flex items-center gap-2">
-            {pendingProposals > 0 && (
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">
-                {isJardaCardManager(authCtx) ? `${pendingProposals} ke schválení` : `${pendingProposals} čeká na potvrzení`}
-              </span>
-            )}
-            <span aria-hidden>›</span>
-          </span>
-        </Link>
-      )}
-
-      {/* 24. 11. 2026 (Lucie): „Kontrola e-shopu – Lucie“ pryč — registr se už nepoužívá; /prace/kontrola-eshopu zůstává */}
-
-      {isManager && (
-        <>
-          <Section title="Ke kontrole" tasks={waiting} today={today} isManager={isManager} />
-          <CreateTaskForm assignees={WORK_ASSIGNEES} today={today} photosEnabled={photosEnabled} />
-          <div className="rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm text-begina-primary-900">
-            {WORK_ASSIGNEES.map((a) => {
-              const mine = tasks.filter((t) => t.assigneeUserId === a.userId);
-              return (
-                <p key={a.userId}>
-                  <span className="font-medium">{a.name}:</span> {mine.filter((t) => t.status === "open" || t.status === "returned").length}{" "}
-                  nesplněných, {mine.filter((t) => t.status === "submitted").length} ke kontrole,{" "}
-                  {mine.filter((t) => doneToday.includes(t)).length} splněno dnes
-                  {calls ? ` · Denní volání ${calls.doneToday}/${calls.totalToday}` : ""}
-                </p>
-              );
-            })}
-          </div>
-        </>
-      )}
-
-      <Section title="Úkoly" tasks={active} today={today} isManager={isManager} empty="Žádné nesplněné úkoly." />
-
-      {!isManager && <Section title="Čeká na schválení" tasks={waiting} today={today} isManager={isManager} />}
 
       {calls && (
         <section className="flex flex-col gap-2">
@@ -154,6 +116,49 @@ export default async function PracePage() {
           ))}
           <TodayCalls calls={calls.todayCalls.calls} showAuthor={calls.todayCalls.allAuthors} back="prace" />
         </section>
+      )}
+
+
+      {/* 24. 11. 2026 (Lucie): „Kontrola e-shopu – Lucie“ pryč — registr se už nepoužívá; /prace/kontrola-eshopu zůstává */}
+
+      {isManager && (
+        <>
+          <Section title="Ke kontrole" tasks={waiting} today={today} isManager={isManager} />
+          <CreateTaskForm assignees={WORK_ASSIGNEES} today={today} photosEnabled={photosEnabled} />
+          <div className="rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm text-begina-primary-900">
+            {WORK_ASSIGNEES.map((a) => {
+              const mine = tasks.filter((t) => t.assigneeUserId === a.userId);
+              return (
+                <p key={a.userId}>
+                  <span className="font-medium">{a.name}:</span> {mine.filter((t) => t.status === "open" || t.status === "returned").length}{" "}
+                  nesplněných, {mine.filter((t) => t.status === "submitted").length} ke kontrole,{" "}
+                  {mine.filter((t) => doneToday.includes(t)).length} splněno dnes
+                  {calls ? ` · Denní volání ${calls.doneToday}/${calls.totalToday}` : ""}
+                </p>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      <Section title="Úkoly" tasks={active} today={today} isManager={isManager} empty="Žádné nesplněné úkoly." />
+
+      {!isManager && <Section title="Čeká na schválení" tasks={waiting} today={today} isManager={isManager} />}
+
+      {authCtx && <BrigadniciKontrola userId={authCtx.userId} today={today} />}
+
+      {canViewJardaRewards(authCtx) && (
+        <Link href="/prace/odmeny" className="flex items-center justify-between rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-medium text-begina-primary-900 min-h-11">
+          <span>{isJardaCardManager(authCtx) ? "Jarda Blahout – zákazníci a odměny" : "Moji zákazníci a odměny"}</span>
+          <span className="flex items-center gap-2">
+            {pendingProposals > 0 && (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">
+                {isJardaCardManager(authCtx) ? `${pendingProposals} ke schválení` : `${pendingProposals} čeká na potvrzení`}
+              </span>
+            )}
+            <span aria-hidden>›</span>
+          </span>
+        </Link>
       )}
 
       <Section title="Splněno za posledních 7 dní" tasks={done} today={today} isManager={isManager} />
