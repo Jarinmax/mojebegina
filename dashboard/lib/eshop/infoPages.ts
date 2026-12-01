@@ -58,6 +58,10 @@ export type InfoPage = {
   title: string;
   /** Řádek pod nadpisem, např. „Platné a účinné od …“. */
   subtitle?: string;
+  /** Krátká věta v krémovém pruhu pod nadpisem (značkové stránky, Lucie 1. 12. 2026). */
+  lead?: string;
+  /** true = značkový vzhled: krémový pruh s patkovým nadpisem, obsah v kartách, dole tlačítka (Lucie 1. 12. 2026). */
+  brand?: boolean;
   description: string;
   /** null = text připravujeme */
   blocks: InfoBlock[] | null;
@@ -94,7 +98,9 @@ const aboutPage: InfoPage = {
   path: "/o-nas",
   footerLabel: "O nás",
   title: "O nás",
-  description: "Za Beginou stojí Jarin a Lucie — čerstvé polévky, bylinkové sirupy, čaje, ovocné nápoje, alkoholické koktejly a zmrzliny.",
+  lead: "Kdo stojí za Beginou a odkud se vzala",
+  brand: true,
+  description: "Za Beginou stojí Jarin a Lucie — čerstvé polévky, bylinkové sirupy, čaje, ovocné nápoje a alkoholické koktejly.",
   hideOperatorLine: true,
   blocks: [
     {
@@ -103,7 +109,7 @@ const aboutPage: InfoPage = {
       paragraphs: [
         "Za Beginou stojíme my dva – Jarin a Lucie. Spojuje nás chuť vytvářet něco vlastního a nabídnout vám dobré jídlo a nápoje pro každý den. Receptury a kombinace chutí vznikají v Jarinově kuchyni, o Beginu a její rozvoj se staráme společně.",
         "V roce 2023 jsme začali tvořit společně. V Českém Krumlově jsme otevřeli Simon Gallery, kde vznikaly naše první čaje a ovocné nápoje z čisté filtrované vody. Na tuto zkušenost jsme později navázali značkou Begina.",
-        "Dnes v naší nabídce najdete čerstvé polévky, bylinkové sirupy, čaje, ovocné nápoje, alkoholické koktejly a zmrzliny.",
+        "Dnes v naší nabídce najdete čerstvé polévky, bylinkové sirupy, čaje, ovocné nápoje a alkoholické koktejly.",
         "Chceme vám usnadnit každodenní přípravu i chvíle, kdy se u stolu sejde více lidí. Polévku stačí ohřát, sirup naředit a nápoj podávat.",
         "Begina. Když rozhoduje chuť.",
       ],
@@ -116,10 +122,13 @@ const waterPage: InfoPage = {
   path: "/o-vode",
   footerLabel: "O vodě",
   title: "Čistá filtrovaná voda",
+  lead: "Proč vaříme z vody, kterou si sami filtrujeme",
+  brand: true,
   description: "Proč Begina vaří z čisté filtrované vody: aby chutnaly suroviny, ne voda.",
   hideOperatorLine: true,
   blocks: [
     {
+      image: { src: "/eshop/caje/lipovy-caj-kremova-v1.jpg", alt: "Lipový čaj Begina ledový i horký", width: 1024, height: 1024 },
       paragraphs: [
         // Znění od 14. 11. 2026 (Lucie): o chuti, bez technologie filtrace a bez zdravotních tvrzení.
         "Vodu si pro Beginu filtrujeme sami. Z vodovodu má každá voda trochu jinou chuť a vůni, a to je v polévce nebo v čaji znát. Po filtraci je čistá a chuťově neutrální.",
@@ -135,6 +144,8 @@ const packagingPage: InfoPage = {
   path: PACKAGING_PAGE_PATH,
   footerLabel: "O balení",
   title: "O balení",
+  lead: "Begina – třílitrový sáček s kohoutkem",
+  brand: true,
   description: "Třílitrové balení Begina s kohoutkem a menší balení 650 ml a 500 ml.",
   hideOperatorLine: true,
   blocks: [
@@ -187,6 +198,8 @@ export function shippingPageFor(mode: ShippingMode, options: ShippingOptions = {
     path: "/doprava",
     footerLabel: "Doprava",
     title: "Doprava a platba",
+    lead: "Chlazeně po celé ČR, osobní odběr ve Viticích, platba převodem nebo kartou",
+    brand: true,
     description: "Způsoby doručení a platby v e-shopu Begina.",
     // Lucie 22. 11. 2026: Česká republika a Slovensko jako záložky — každý vidí jen svoje.
     ...(byWeight && slovakiaEnabledFromEnv()

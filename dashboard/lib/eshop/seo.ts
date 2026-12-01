@@ -229,7 +229,7 @@ export function faqJsonLd(items: { question: string; answer: string }[]) {
     mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
+      acceptedAnswer: { "@type": "Answer", text: item.answer.replace(/\n\n/g, " ") },
     })),
   };
 }

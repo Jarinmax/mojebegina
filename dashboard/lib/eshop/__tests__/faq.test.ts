@@ -35,7 +35,7 @@ describe("Časté otázky", () => {
     const ld = faqJsonLd(FAQ_ITEMS);
     expect(ld["@type"]).toBe("FAQPage");
     expect(ld.mainEntity).toHaveLength(FAQ_ITEMS.length);
-    expect(ld.mainEntity[0].acceptedAnswer.text).toBe(FAQ_ITEMS[0].answer);
+    expect(ld.mainEntity[0].acceptedAnswer.text).toBe(FAQ_ITEMS[0].answer.replace(/\n\n/g, " "));
   });
 
   it("Organization a LocalBusiness: telefon, e-mail, Vitice 119, doručení ČR (Slovensko jen při zapnutém doručení)", () => {
@@ -44,6 +44,6 @@ describe("Časté otázky", () => {
     expect(local).toMatchObject({ "@type": "LocalBusiness", address: { streetAddress: "Vitice 119", postalCode: "281 06" } });
     expect(JSON.stringify(local.areaServed)).toContain("Česká republika");
     expect(JSON.stringify(local.areaServed).includes("Slovensko")).toBe(SLOVAKIA_DELIVERY_ALLOWED);
-    expect(FAQ_ITEMS.map((i) => i.answer).join(" ").includes("Slovensko")).toBe(SLOVAKIA_DELIVERY_ALLOWED);
+    expect(FAQ_ITEMS.map((i) => i.answer).join(" ").includes("Doručujeme i na Slovensko")).toBe(SLOVAKIA_DELIVERY_ALLOWED);
   });
 });

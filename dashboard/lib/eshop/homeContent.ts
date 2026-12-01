@@ -129,7 +129,7 @@ export function homeSyrupPoint(products: readonly SyrupProduct[]): string {
 export const HOME_SHOP_HOME = {
   path: "/nakupuji-domu",
   title: "Nakupuji domů",
-  description: "Čerstvé polévky, bylinkové sirupy, čaje, ovocné nápoje, koktejly a zmrzliny Begina domů. Chlazená doprava po celé ČR, ochutnávkový set sirupů i Zásilkovnou.",
+  description: "Čerstvé polévky, bylinkové sirupy, čaje, ovocné nápoje a koktejly Begina domů. Chlazená doprava po celé ČR, ochutnávkový set sirupů i Zásilkovnou.",
   points: ["Bylinkové sirupy v begině 3 l od 499 Kč", "Ochutnávkový set 5 sirupů za 189 Kč, i Zásilkovnou", "Chlazená doprava po celé ČR"],
 } as const;
 
