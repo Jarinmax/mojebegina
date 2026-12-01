@@ -7,6 +7,8 @@ import { earnings, isValidDay, monthSummaries } from "@/lib/brigadnici/money";
 import { daySupervisorOverride, getHelper, helpersTablesExist, listDays, listPayouts, listTemplates, reviewTablesExist, tasksFor } from "@/lib/brigadnici/server";
 import { listInternalStaff } from "@/lib/data/orders";
 import HelperView from "./HelperView";
+import type { ProductionRun } from "@/lib/receptury/productionRuns";
+import { recipeOptions, runsForTasks } from "@/lib/brigadnici/production";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +27,9 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const review = await reviewTablesExist();
   const staff = review ? (await listInternalStaff().catch(() => [])).map((s) => ({ id: s.userId, name: s.name ?? s.email ?? s.userId })) : [];
   const override = review ? await daySupervisorOverride(id, day) : undefined;
+  const recipes = await recipeOptions().catch(() => []);
+  const runMap = await runsForTasks(tasks).catch(() => new Map<string, ProductionRun>());
+  const runs = Object.fromEntries([...runMap].map(([taskId, r]) => [taskId, { id: r.id, items: r.items.length, doneItems: r.doneItems.length, steps: r.steps.length, doneSteps: r.doneSteps.length, finished: r.finishedAt !== null }]));
   const supervision = review ? { staff, defaultId: helper.supervisorUserId ?? null, override } : null;
   const e = earnings(
     days.map((d) => ({ day: d.day, amountKc: d.amountKc, note: d.note })),
@@ -35,5 +40,5 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "moje.begina.cz";
   const proto = host.startsWith("localhost") ? "http" : "https";
   const link = `${proto}://${host}/karta/${helper.token}`;
-  return <HelperView helper={helper} day={day} today={today} tasks={tasks} days={days} payouts={payouts} templates={templates} months={monthSummaries(days, payouts, today)} e={e} link={link} supervision={supervision} />;
+  return <HelperView helper={helper} day={day} today={today} tasks={tasks} days={days} payouts={payouts} templates={templates} months={monthSummaries(days, payouts, today)} e={e} link={link} supervision={supervision} recipes={recipes} runs={runs} />;
 }

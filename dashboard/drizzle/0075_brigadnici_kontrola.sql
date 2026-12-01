@@ -14,3 +14,6 @@ CREATE TABLE IF NOT EXISTS "helper_day_supervisors" (
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   CONSTRAINT "helper_day_supervisors_helper_day_unique" UNIQUE ("helper_id", "day")
 );
+--> statement-breakpoint
+-- Úkol „výroba podle receptu“ (Jarin 1. 12. 2026): úkol nese rozpracovanou várku z Receptů.
+ALTER TABLE "helper_tasks" ADD COLUMN IF NOT EXISTS "production_run_id" uuid;

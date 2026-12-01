@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Box, Progress, QuantityCell, rowClass } from "@/app/rizeni-firmy/recepty/[slug]/IngredientChecklist";
 import { progressAction, setMarkAction } from "../actions";
+import type { RunProgress } from "@/lib/receptury/productionRuns";
 
 type Status = "ok" | "saving" | "error";
 
@@ -16,7 +17,11 @@ export function RunChecklist({
   initialItems,
   initialSteps,
   readOnly,
+  markAction = setMarkAction,
+  loadAction = progressAction,
 }: {
+  markAction?: (runId: string, kind: "item" | "step", index: number, done: boolean) => Promise<RunProgress | null>;
+  loadAction?: (runId: string) => Promise<RunProgress | null>;
   runId: string;
   items: { name: string; qty: string }[];
   steps: string[];
@@ -32,7 +37,7 @@ export function RunChecklist({
   const refresh = useCallback(async () => {
     if (pending.current > 0) return;
     try {
-      const p = await progressAction(runId);
+      const p = await loadAction(runId);
       if (p && pending.current === 0) {
         setDoneItems(p.doneItems);
         setDoneSteps(p.doneSteps);
@@ -41,7 +46,7 @@ export function RunChecklist({
     } catch {
       // bez internetu — zkusí se znovu za chvíli
     }
-  }, [runId]);
+  }, [runId, loadAction]);
 
   useEffect(() => {
     if (readOnly) return;
@@ -64,7 +69,7 @@ export function RunChecklist({
     pending.current += 1;
     setStatus("saving");
     try {
-      const p = await setMarkAction(runId, kind, index, done);
+      const p = await markAction(runId, kind, index, done);
       if (!p) throw new Error("neuloženo");
       pending.current -= 1;
       if (pending.current === 0) {

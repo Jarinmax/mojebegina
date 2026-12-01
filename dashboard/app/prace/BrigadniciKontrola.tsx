@@ -1,6 +1,9 @@
 import { timeLabel } from "@/lib/brigadnici/format";
 import { helpersTablesExist, helpersToReview, reviewTablesExist, tasksFor } from "@/lib/brigadnici/server";
 import { reviewTaskAction } from "@/app/rizeni-firmy/kontrola-brigadniku/actions";
+import { runsForTasks } from "@/lib/brigadnici/production";
+import { formatQuantity } from "@/lib/receptury/recipes";
+import type { ProductionRun } from "@/lib/receptury/productionRuns";
 
 // Moje práce → Brigádníci (Jarin 1. 12. 2026): Jarda má jednu kartu — volání,
 // svoje úkoly i odpovědnost za brigádníky svěřené mu na den. Tady jen
@@ -14,6 +17,7 @@ export default async function BrigadniciKontrola({ userId, today }: { userId: st
   const helpers = await helpersToReview(userId, today, false);
   if (helpers.length === 0) return null;
   const rows = await Promise.all(helpers.map(async (h) => ({ h, tasks: await tasksFor(h.id, today) })));
+  const runs: Map<string, ProductionRun> = await runsForTasks(rows.flatMap((r) => r.tasks)).catch(() => new Map<string, ProductionRun>());
   const pending = rows.reduce((n, r) => n + r.tasks.filter((t) => t.doneAt && !t.reviewedAt).length, 0);
 
   return (
@@ -32,6 +36,30 @@ export default async function BrigadniciKontrola({ userId, today }: { userId: st
                 <div className="mt-1 text-xs text-neutral-600">
                   {t.reviewedAt ? `🔍 zkontrolováno v ${timeLabel(t.reviewedAt)}` : t.doneAt ? `✅ odškrtnuto v ${timeLabel(t.doneAt)} — zkontroluj` : "⬜ zatím nehotovo"}
                 </div>
+                {runs.get(t.id) &&
+                  (() => {
+                    const r = runs.get(t.id)!;
+                    return (
+                      <details className="mt-2 rounded-lg bg-white p-2 ring-1 ring-amber-200">
+                        <summary className="cursor-pointer text-xs font-medium text-amber-900">
+                          🍲 várka: suroviny {r.doneItems.length}/{r.items.length} · postup {r.doneSteps.length}/{r.steps.length}
+                          {r.finishedAt ? " · dokončeno" : ""}
+                        </summary>
+                        <ul className="mt-2 space-y-0.5 text-xs">
+                          {r.items.map((i, n) => (
+                            <li key={`i${n}`}>
+                              {r.doneItems.includes(n) ? "✅" : "⬜"} {formatQuantity(i.quantity * r.batchCount, i.unit)} {i.name}
+                            </li>
+                          ))}
+                          {r.steps.map((st, n) => (
+                            <li key={`s${n}`}>
+                              {r.doneSteps.includes(n) ? "✅" : "⬜"} {n + 1}. {st}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    );
+                  })()}
                 {t.photoKey && (
                   <a href={`/api/karta/foto/${t.id}`} target="_blank" rel="noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

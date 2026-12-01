@@ -11,10 +11,12 @@ const input = "rounded-lg border px-3 py-2 text-base";
 type Day = { id: string; day: string; amountKc: number; note: string | null };
 type Pay = { id: string; paidOn: string; amountKc: number; kind: string; forMonth: string; note: string | null };
 type Tpl = { id: string; name: string; tasks: { title: string; photo: boolean }[] };
+export type RunInfo = { id: string; items: number; doneItems: number; steps: number; doneSteps: number; finished: boolean };
 type Supervision = { staff: { id: string; name: string }[]; defaultId: string | null; override: string | null | undefined } | null;
 
-export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision }: {
+export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs }: {
   helper: Helper; day: string; today: string; tasks: HelperTask[]; days: Day[]; payouts: Pay[]; templates: Tpl[]; months: MonthSummary[]; e: Earnings; link: string; supervision: Supervision;
+  recipes: { slug: string; name: string }[]; runs: Record<string, RunInfo>;
 }) {
   const nameOf = (uid: string | null | undefined) => (uid ? supervision?.staff.find((s) => s.id === uid)?.name ?? "neznámý uživatel" : "nikdo");
   const effective = supervision ? (supervision.override !== undefined ? supervision.override : supervision.defaultId) : null;
@@ -75,6 +77,12 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
                     {t.reviewedAt && <span className="text-emerald-700"> · 🔍 zkontroloval {t.reviewedByName} v {timeLabel(t.reviewedAt)}</span>}
                     {t.doneAt && !t.reviewedAt && supervision && effective && <span className="text-amber-700"> · čeká na kontrolu ({nameOf(effective)})</span>}
                   </div>
+                  {runs[t.id] && (
+                    <Link href={`/rizeni-firmy/recepty/varka/${runs[t.id].id}`} className="mt-1 block text-xs text-amber-800 underline">
+                      🍲 várka: suroviny {runs[t.id].doneItems}/{runs[t.id].items} · postup {runs[t.id].doneSteps}/{runs[t.id].steps}
+                      {runs[t.id].finished ? " · dokončeno" : ""} → otevřít
+                    </Link>
+                  )}
                   <details className="mt-1">
                     <summary className="cursor-pointer text-xs text-blue-700">upravit</summary>
                     <form action={A.editTaskAction} className="mt-2 space-y-2">
@@ -138,6 +146,28 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
           </label>
           <button className={`${btn} bg-neutral-900 text-white`}>+ Přidat</button>
         </form>
+
+        {recipes.length > 0 && (
+          <form action={A.addProductionTaskAction} className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 p-3 ring-1 ring-amber-200">
+            {hid}
+            {hday}
+            <span className="w-full text-sm font-semibold">🍲 Výroba podle receptu</span>
+            <select name="slug" required className={input}>
+              {recipes.map((r) => (
+                <option key={r.slug} value={r.slug}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+            <label className="flex items-center gap-1 text-sm">
+              <input name="beginy" type="number" min={1} max={100} defaultValue={10} className={`${input} w-20`} /> begin
+            </label>
+            <label className="flex items-center gap-1 text-sm">
+              <input type="checkbox" name="photo" /> 📷 fotka na konci
+            </label>
+            <button className={`${btn} bg-amber-700 text-white`}>+ Zadat výrobu</button>
+          </form>
+        )}
 
         <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">
           {templates.length > 0 && (
