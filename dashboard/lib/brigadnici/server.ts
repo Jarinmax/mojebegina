@@ -166,6 +166,7 @@ export async function toggleTaskByHelper(token: string, taskId: string): Promise
     .update(helperTasks)
     .set(found.task.doneAt ? { doneAt: null, reviewedAt: null, reviewedByName: null } : { doneAt: new Date() })
     .where(eq(helperTasks.id, taskId));
+  if (!found.task.doneAt) await (await import("./notify")).notifySupervisorTaskDone(found.task, found.helper.name);
   return true;
 }
 
@@ -180,6 +181,7 @@ export async function completeWithPhoto(token: string, taskId: string, bytes: Ui
   const key = `brigadnici/${found.helper.id}/${taskId}-${randomBytes(6).toString("hex")}.jpg`;
   await storage.put(key, clean.value.bytes);
   await db.update(helperTasks).set({ photoKey: key, doneAt: new Date() }).where(eq(helperTasks.id, taskId));
+  if (!found.task.doneAt) await (await import("./notify")).notifySupervisorTaskDone(found.task, found.helper.name);
   return { ok: true };
 }
 

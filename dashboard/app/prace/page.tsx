@@ -12,6 +12,7 @@ import PushSubscribeButton from "./PushSubscribeButton";
 import { WORK_ASSIGNEES } from "@/lib/data/workTasksAuth";
 import { pragueToday } from "@/lib/data/workTasksValidation";
 import TaskCard from "./TaskCard";
+import BrigadniciKontrola from "./BrigadniciKontrola";
 import CreateTaskForm from "./CreateTaskForm";
 import NotificationsPanel from "./NotificationsPanel";
 import { toCard } from "./taskCardData";
@@ -79,6 +80,8 @@ export default async function PracePage() {
       <NotificationsPanel items={notifications} />
 
       {isCallWorker && <PushSubscribeButton />}
+
+      {authCtx && <BrigadniciKontrola userId={authCtx.userId} today={today} />}
 
       {isCallWorker && <ScheduledCalls calls={scheduledCalls} />}
 
