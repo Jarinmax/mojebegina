@@ -1,4 +1,4 @@
-// Brigádníci — zobrazení fotky úkolu: vedení (Lucie, Jarin) nebo brigádník
+// Brigádníci — zobrazení fotky úkolu: vedení (Lucie, Jarin), kontrolní osoba svěřená na ten den (0075) nebo brigádník
 // se svým odkazem (?t=token). R2 → podepsaný odkaz na 5 minut, Blob → stream.
 import { NextResponse } from "next/server";
 import { getAuthContext } from "@/lib/data/authContext";
@@ -16,11 +16,13 @@ export async function GET(request: Request, ctx: { params: Promise<{ id: string 
   try {
     const token = new URL(request.url).searchParams.get("t") ?? undefined;
     let manager = false;
+    let userId: string | undefined;
     if (!token) {
       const auth = await getAuthContext();
       manager = !!auth && isInvoiceIssuer(auth);
+      userId = auth?.userId;
     }
-    const key = await photoKeyFor(id, { token, manager });
+    const key = await photoKeyFor(id, { token, manager, userId });
     const storage = getPhotoStorage();
     if (!key || !storage) return missing();
     if (storage.read) {

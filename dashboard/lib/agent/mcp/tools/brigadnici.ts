@@ -56,7 +56,7 @@ export const BRIGADNICI_TOOLS: AgentTool[] = [
           id: h.id,
           name: h.name,
           active: h.active,
-          tasks: tasks.map((t) => ({ id: t.id, title: t.title, photoRequired: t.photoRequired, doneAt: t.doneAt })),
+          tasks: tasks.map((t) => ({ id: t.id, title: t.title, photoRequired: t.photoRequired, doneAt: t.doneAt, reviewedAt: t.reviewedAt ?? null, reviewedBy: t.reviewedByName ?? null })),
           url: `${BASE_URL}/${h.id}`,
         });
       }
