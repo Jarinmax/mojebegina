@@ -9,7 +9,7 @@ type ProductImageProps = {
   size?: "sm" | "md" | "lg";
 };
 
-const BOX = { sm: "w-16 h-16 rounded-lg", md: "aspect-[4/3] rounded-xl", lg: "aspect-square rounded-2xl" };
+const BOX = { sm: "w-16 h-16 rounded-lg", md: "aspect-square rounded-xl" /* 1. 12. 2026 (Lucie): fotky jsou čtvercové – bez pruhů po stranách */, lg: "aspect-square rounded-2xl" };
 const ICON = { sm: "w-7 h-7", md: "w-12 h-12", lg: "w-20 h-20" };
 const SIZES = { sm: "64px", md: "(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw", lg: "(min-width: 768px) 480px, 100vw" };
 
