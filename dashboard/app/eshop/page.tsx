@@ -70,7 +70,7 @@ export default async function EshopPage() {
       <HomeHero />
       <HomeDoors homeText={tastingSet?.variants[0] ? homeDoorHomeText(tastingSet.variants[0].priceKc, tastingSet.tastingCampaign !== undefined) : undefined} />
       {/* 28. 11. 2026 večer (Lucie): místo názvů kaváren jen odkaz na Pro kavárny – proč si Beginu chválí */}
-      <HomePriceCards cards={homePriceCards(soupPortionRows([3])[0], syrupDrinkRows([3])[0])} setSlug={SET_SLUG} setPriceKc={tastingSet?.variants[0]?.priceKc ?? 189} showShop={false} />
+      <HomePriceCards cards={homePriceCards(soupPortionRows([5])[0], syrupDrinkRows([3])[0])} setSlug={SET_SLUG} setPriceKc={tastingSet?.variants[0]?.priceKc ?? 189} showShop={false} />
       {/* 30. 11. 2026 (Lucie): ikony kategorií až pod cenou porce */}
       <div className="pt-6 sm:pt-7"><CategoryIconStrip id={STRIP_ID} categories={availableHomeCategories(categories.map((c) => c.slug))} upcoming={categories.map((c) => c.slug).filter((slug) => !products.some((product) => product.category === slug))} /></div>
       <div className="max-w-6xl mx-auto px-4 pt-8 sm:pt-10">
