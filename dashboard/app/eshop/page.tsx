@@ -1,6 +1,7 @@
 import { applyFuelSurchargeFromDb } from "@/lib/eshop/fuelSurchargeServer";
 import { getCatalog } from "@/lib/eshop/catalogServer";
 import HomeHero from "@/components/eshop/HomeHero";
+import HomeReelHero from "@/components/eshop/HomeReelHero";
 import CategoryIconStrip from "@/components/eshop/CategoryIconStrip";
 import HomePriceCards, { homePriceCards } from "@/components/eshop/HomePriceCards";
 import { soupPortionRows, syrupDrinkRows } from "@/lib/eshop/landingPages";
@@ -61,6 +62,8 @@ export default async function EshopPage() {
       {/* Nová úvodní stránka (Lucie + Jarin 28. 11. 2026): úvod s fotkou, dvě dlaždice Pro kavárny / Domů,
           pruh kaváren (jen se souhlasem), kategorie, cena za porci, nejoblíbenější s atmosférickými
           fotkami, jak funguje begina. Méně textu a tlačítek, víc fotek. „Kdo za tím stojí“ je na stránce O nás. */}
+      {/* 1. 12. 2026 (Lucie + Jarin): video Z lednice na stůl úplně nahoře, samo se spouští */}
+      <HomeReelHero />
       <HomeHero />
       <HomeDoors homeText={tastingSet?.variants[0] ? homeDoorHomeText(tastingSet.variants[0].priceKc, tastingSet.tastingCampaign !== undefined) : undefined} />
       {/* 28. 11. 2026 večer (Lucie): místo názvů kaváren jen odkaz na Pro kavárny – proč si Beginu chválí */}
@@ -106,21 +109,7 @@ export default async function EshopPage() {
           </section>
         )}
 
-        {/* Reels (Lucie 28. 11. 2026) – zobrazí se, až bude nahrané video (HOME_REEL.src) */}
-        {HOME_REEL.src && (
-          <section className="flex flex-col items-center" aria-labelledby="home-reel">
-            <h2 id="home-reel" className="font-serif text-2xl sm:text-3xl text-center text-[#2A2622] mb-4">{HOME_REEL.title}</h2>
-            <video
-              src={HOME_REEL.src}
-              poster={HOME_REEL.poster ?? undefined}
-              className="w-full max-w-[20rem] aspect-[9/16] rounded-2xl bg-black object-contain"
-              playsInline
-              controls
-              preload="none"
-            />
-            {HOME_REEL.caption && <p className="mt-3 max-w-[22rem] text-center text-base text-neutral-700">{HOME_REEL.caption}</p>}
-          </section>
-        )}
+        {/* Reels přesunuto nahoru (HomeReelHero, 1. 12. 2026) */}
 
         {/* Jak funguje begina */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8 items-center">
