@@ -12,9 +12,12 @@ describe("Kde nás ochutnáte", () => {
     expect(screen.queryByTestId("venues-carousel")).toBeNull();
     expect(screen.queryByText("Zobrazit všechny podniky")).toBeNull();
   });
-  it("od 5 podniků karusel a odkaz na všechny", () => {
+  it("od 5 podniků karusel, odkaz na všechny až nad 12 podniků (Lucie 1. 12. 2026)", () => {
     render(<HomeVenues venues={["A", "B", "C", "D", "E"].map((name) => ({ name }))} />);
     expect(screen.getByTestId("venues-carousel")).toBeTruthy();
+    expect(screen.queryByText("Zobrazit všechny podniky")).toBeNull();
+    cleanup();
+    render(<HomeVenues venues={Array.from({ length: 13 }, (_, i) => ({ name: `P${i}` }))} />);
     expect(screen.getByRole("link", { name: "Zobrazit všechny podniky" }).getAttribute("href")).toBe("/eshop/pro-kavarny#vsechny-podniky");
   });
 });
