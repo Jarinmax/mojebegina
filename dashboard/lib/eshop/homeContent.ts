@@ -31,14 +31,14 @@ export const HOME_STEPS = [
 /** Nejoblíbenější produkty v pořadí od vedení (Lucie 14. 11. 2026: polévka, výrazný a jemný sirup, zimní koktejl). */
 // 1. 12. 2026 (Lucie): úvod nesmí být jen o polévkách — střídat polévka / sirup, v zimě i Zázvorový sirup.
 // 1. 12. 2026 (Lucie): pořadí podle prodejů ve fakturách za 12 měsíců — Dýňová, Kulajda, Tomatová, Svařák Deluxe;
-// ze sirupů nejvíc Lipový a Zázvorový. Šaman vypadl (prodává se málo).
+// ze sirupů Lipový; Šaman se hodně prodával v bistru (Storyous, mimo faktury) — Lucie 1. 12. místo Zázvorového.
 export const HOME_BESTSELLERS = [
   "dynova-polevka",
   "lipovy-sirup",
   "kulajda",
   "svarak-deluxe",
   "rajcatova-polevka",
-  "zazvorovy-sirup",
+  "bylinny-sirup-saman",
 ] as const;
 
 export const HOME_ABOUT =
