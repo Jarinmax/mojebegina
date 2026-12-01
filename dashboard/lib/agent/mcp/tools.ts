@@ -39,6 +39,7 @@ import { MAIL_TOOLS } from "./tools/mail";
 import { BRIGADNICI_TOOLS } from "./tools/brigadnici";
 import { ORDER_TOOLS } from "./tools/orders";
 import { LEAD_TOOLS } from "./tools/leads";
+import { LEAD_WRITE_TOOLS } from "./tools/leadsWrite";
 import { OVERVIEW_TOOLS } from "./tools/overview";
 import { SALES_TOOLS } from "./tools/sales";
 import { SEARCH_TOOLS } from "./tools/search";
@@ -465,6 +466,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   ...SEARCH_TOOLS,
   ...OVERVIEW_TOOLS,
   ...LEAD_TOOLS,
+  ...LEAD_WRITE_TOOLS,
   ...SALES_TOOLS,
   ...DAILY_CALL_TOOLS,
   ...CORE_TOOLS,
