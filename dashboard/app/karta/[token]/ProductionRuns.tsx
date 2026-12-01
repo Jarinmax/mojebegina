@@ -1,15 +1,17 @@
 import { beginLabel, formatQuantity } from "@/lib/receptury/recipes";
 import type { ProductionRun } from "@/lib/receptury/productionRuns";
+import type { RunBatch } from "@/lib/brigadnici/production";
+import { formatCzDate } from "@/lib/vyroba/batches";
 import { RunChecklist } from "@/app/rizeni-firmy/recepty/varka/[id]/RunChecklist";
 import { helperRunMarkAction, helperRunProgressAction } from "../actions";
 
 // Výroba podle receptu v kartě brigádníka (Jarin 1. 12. 2026): stejný seznam
 // surovin a postupu jako „Začít výrobu“ v Receptech, s předvyplněným počtem begin.
-export default function ProductionRuns({ token, runs }: { token: string; runs: { taskId: string; run: ProductionRun }[] }) {
+export default function ProductionRuns({ token, runs }: { token: string; runs: { taskId: string; run: ProductionRun; batch?: RunBatch | null }[] }) {
   if (runs.length === 0) return null;
   return (
     <>
-      {runs.map(({ taskId, run }) => {
+      {runs.map(({ taskId, run, batch }) => {
         const closed = run.finishedAt !== null || run.cancelledAt !== null;
         const items = run.items.map((i) => ({ name: i.name, qty: formatQuantity(i.quantity * run.batchCount, i.unit) }));
         return (
@@ -18,6 +20,12 @@ export default function ProductionRuns({ token, runs }: { token: string; runs: {
             <p className="mb-2 text-sm text-stone-600">
               {beginLabel(run.batchCount)} · {((run.batchMl * run.batchCount) / 1000).toLocaleString("cs-CZ")} l
             </p>
+            {batch && (
+              <p className="mb-3 rounded-lg bg-stone-100 px-3 py-2 text-sm">
+                <b>Šarže: {batch.code}</b>
+                {batch.bestBefore ? ` · spotřebujte do ${formatCzDate(batch.bestBefore)}` : ""}
+              </p>
+            )}
             <RunChecklist
               runId={run.id}
               items={items}
@@ -38,7 +46,7 @@ export default function ProductionRuns({ token, runs }: { token: string; runs: {
                 </ul>
               </div>
             )}
-            <p className="mt-3 text-sm text-stone-600">Až bude všechno hotové, odškrtni úkol nahoře v seznamu.</p>
+            <p className="mt-3 text-sm text-stone-600">Až bude všechno hotové, odškrtni úkol nahoře v seznamu – várka se tím uzavře a přiřadí k šarži.</p>
           </section>
         );
       })}

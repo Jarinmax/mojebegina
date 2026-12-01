@@ -8,7 +8,7 @@ import { db } from "@/lib/db/client";
 import { helperTasks } from "@/lib/db/schema";
 import { beginLabel } from "@/lib/receptury/recipes";
 import { loadRecipes } from "@/lib/receptury/recipesServer";
-import { createRun, getRun, productionRunsTableExists, type ProductionRun } from "@/lib/receptury/productionRuns";
+import { closeRun, createRun, getRun, productionRunsTableExists, type ProductionRun } from "@/lib/receptury/productionRuns";
 import { getHelperByToken } from "./server";
 
 export async function recipeOptions(): Promise<{ slug: string; name: string }[]> {
@@ -65,4 +65,74 @@ export async function runIdForHelperTask(token: string, taskId: string): Promise
     .where(and(eq(helperTasks.id, taskId), eq(helperTasks.helperId, helper.id)))
     .limit(1);
   return task?.runId ?? null;
+}
+
+// Várka ↔ šarže (Jarin 1. 12. 2026): když brigádník odškrtne úkol „Výroba“,
+// várka se dokončí a přiřadí k šarži. Šarže zapsaná předem (s číslem várky
+// v poznámce) se použije; jinak se založí nová s výchozí trvanlivostí.
+const RECIPE_TO_PRODUCT: Record<string, string> = {
+  "gulasova-polevka-z-hlivy": "gulasova-polevka-z-hlivy-ustricne",
+  "malinovy-svarak": "malinovy-svarak-nealko",
+  "rajcatova-polevka-s-repou": "rajcatova-polevka-s-cervenou-repou",
+  "saman-sirup": "bylinny-sirup-saman",
+  "tomatova-polevka": "rajcatova-polevka",
+  cosmopolitan: "kosmopolitan",
+};
+
+export type RunBatch = { code: string; bestBefore: string | null; lineId: string | null };
+
+export async function batchForRun(runId: string): Promise<RunBatch | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(runId)) return null;
+  const rows = (
+    await db.execute(sql`
+      SELECT b.code, l.id AS line_id, l.best_before
+      FROM production_batches b
+      LEFT JOIN production_batch_lines l ON l.batch_id = b.id
+      WHERE (b.note ILIKE ${"%" + runId + "%"} OR b.source_ref = ${"varka:" + runId})
+        AND b.cancelled_at IS NULL
+      ORDER BY b.created_at DESC, l.volume_ml DESC
+      LIMIT 1`)
+  ).rows as { code: string; line_id: string | null; best_before: string | Date | null }[];
+  const r = rows[0];
+  if (!r) return null;
+  const bb = r.best_before ? (r.best_before instanceof Date ? r.best_before.toISOString() : String(r.best_before)).slice(0, 10) : null;
+  return { code: r.code, bestBefore: bb, lineId: r.line_id };
+}
+
+export async function batchesForRuns(runIds: string[]): Promise<Map<string, RunBatch>> {
+  const map = new Map<string, RunBatch>();
+  for (const id of runIds) {
+    const b = await batchForRun(id).catch(() => null);
+    if (b) map.set(id, b);
+  }
+  return map;
+}
+
+/** Úkol „Výroba“ odškrtnutý → dokončit várku a zajistit šarži. Chyby nesmí zablokovat odškrtnutí. */
+export async function onProductionTaskDone(task: { productionRunId: string | null }, helperName: string): Promise<void> {
+  const runId = task.productionRunId;
+  if (!runId) return;
+  try {
+    const run = await getRun(runId);
+    if (!run) return;
+    await closeRun(runId, "finish");
+    if (await batchForRun(runId)) return;
+    const productSlug = RECIPE_TO_PRODUCT[run.recipeSlug] ?? run.recipeSlug;
+    const [product] = (await db.execute(sql`SELECT id FROM products WHERE slug = ${productSlug} LIMIT 1`)).rows as { id: string }[];
+    if (!product) return;
+    const { createBatch } = await import("@/lib/vyroba/batchesServer");
+    const { todayPrague } = await import("@/lib/projekt/projectServer");
+    const volume = [3000, 650, 500, 200, 100].includes(run.batchMl) ? run.batchMl : 3000;
+    await createBatch(
+      {
+        productId: product.id,
+        producedOn: todayPrague(),
+        lines: [{ volumeMl: volume as 3000, quantity: run.batchCount }],
+        note: `Várka ${runId} – ${helperName}`,
+      },
+      { userId: null, name: `${helperName} (dovařeno v kartě)`, source: "web", sourceRef: `varka:${runId}` },
+    );
+  } catch (err) {
+    console.error("onProductionTaskDone", err);
+  }
 }
