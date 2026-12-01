@@ -112,6 +112,7 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
   "polevky/nalevani": [
     "dynova-polevka.jpg",
     "gulasova-polevka-z-hlivy-ustricne.jpg",
+    "kulajda.jpg",
     "rajcatova-polevka-s-cervenou-repou.jpg",
     "rajcatova-polevka.jpg",
     "spenatova-polevka.jpg"
