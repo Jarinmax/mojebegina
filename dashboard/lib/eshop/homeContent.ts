@@ -191,7 +191,7 @@ export const HOME_BESTSELLER_PHOTOS: Record<string, string> = {
   "lipovy-sirup": "/eshop/uvod/lipovy-sirup-kremova-4x5.webp",
   "rajcatova-polevka": "/eshop/uvod/rajcatova-polevka-kremova-4x5.webp",
   "zazvorovy-sirup": "/eshop/uvod/zazvorovy-sirup-kremova-4x5.webp",
-  "svarak-deluxe": "/eshop/uvod/svarak-deluxe-4x5.webp",
+  "svarak-deluxe": "/eshop/uvod/svarak-deluxe-kremova-4x5.webp",
   "bylinny-sirup-saman": "/eshop/uvod/bylinny-sirup-saman-4x5.webp",
   kulajda: "/eshop/uvod/kulajda-kremova-4x5.webp",
 };
