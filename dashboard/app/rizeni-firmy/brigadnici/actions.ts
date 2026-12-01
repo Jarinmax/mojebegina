@@ -160,3 +160,17 @@ export async function addProductionTaskAction(f: FormData) {
   await addProductionTask({ helperId: id, day: day(f), slug: str(f, "slug"), count, photo: f.get("photo") === "on", byUserId: ctx.userId, byName: ctx.name, helperName: helper.name });
   back(id);
 }
+
+/** Karta kontrolní osoby: zaškrtnutí brigádníci = obvykle kontroluje tahle osoba. */
+export async function setSupervisedHelpersAction(f: FormData) {
+  await guard();
+  const userId = str(f, "userId").slice(0, 200);
+  if (!userId) throw new Error("Chybí kontrolní osoba.");
+  const chosen = new Set(f.getAll("helper").map((v) => String(v)));
+  for (const h of await B.listHelpers()) {
+    if (chosen.has(h.id)) await B.setDefaultSupervisor(h.id, userId);
+    else if (h.supervisorUserId === userId) await B.setDefaultSupervisor(h.id, null);
+  }
+  revalidatePath(`/rizeni-firmy/brigadnici/kontrolor/${userId}`);
+  revalidatePath("/rizeni-firmy/brigadnici");
+}
