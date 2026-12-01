@@ -33,7 +33,7 @@ export default function HomePriceCards({ cards, setSlug, setPriceKc = 189, showS
           <li key={card.href}>
             <ShopLink
               href={card.href}
-              className="group block h-full rounded-2xl bg-[#EDEFDF] hover:bg-[#E3E6D0] transition-colors px-5 py-3.5 sm:px-6 sm:py-4"
+              className="group block h-full rounded-2xl bg-[#F4EEE2] hover:bg-[#EDE5D8] transition-colors px-5 py-3.5 sm:px-6 sm:py-4"
             >
               <span className="flex items-start justify-between gap-3">
                 <span className="text-base font-medium text-[#2A2622]">{card.label}</span>

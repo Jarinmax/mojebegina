@@ -53,7 +53,7 @@ export default function CafeStartCards({ soupPack, syrupSet, beginaHref = "#vybe
             Vyberte si tři různé polévky po 450 ml. Při odběru ve Viticích zaplatíte {formatPrice(soupPack.priceKc)}
             {soupPack.coldShippingKc !== null ? `, s chlazenou dopravou ${formatPrice(soupPack.priceKc + soupPack.coldShippingKc)}` : ""}.
           </p>
-          <ShopLink href={`/produkt/${SOUP_PACK_SLUG}#vyber`} className={`${button} bg-[#2F3B1E] hover:bg-[#232D16] text-white`}>
+          <ShopLink href={`/produkt/${SOUP_PACK_SLUG}#vyber`} className={`${button} border-2 border-[#A51C1C] text-[#A51C1C] hover:bg-[#FBF3E6]`}>
             Vybrat 3 polévky
           </ShopLink>
         </div>
@@ -68,7 +68,7 @@ export default function CafeStartCards({ soupPack, syrupSet, beginaHref = "#vybe
               {syrupSet.includesShipping ? " včetně dopravy Zásilkovnou" : " + doprava"}
             </span>
           </p>
-          <ShopLink href={`/produkt/${SET_SLUG}#vyber`} className={`${button} border-2 border-[#DDD3BF] text-[#2A2622] hover:bg-[#F4F2EA]`}>
+          <ShopLink href={`/produkt/${SET_SLUG}#vyber`} className={`${button} border-2 border-[#A51C1C] text-[#A51C1C] hover:bg-[#FBF3E6]`}>
             Vybrat 5 sirupů
           </ShopLink>
         </div>
