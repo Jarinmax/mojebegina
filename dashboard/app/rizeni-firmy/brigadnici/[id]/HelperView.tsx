@@ -11,10 +11,13 @@ const input = "rounded-lg border px-3 py-2 text-base";
 type Day = { id: string; day: string; amountKc: number; note: string | null };
 type Pay = { id: string; paidOn: string; amountKc: number; kind: string; forMonth: string; note: string | null };
 type Tpl = { id: string; name: string; tasks: { title: string; photo: boolean }[] };
+type Supervision = { staff: { id: string; name: string }[]; defaultId: string | null; override: string | null | undefined } | null;
 
-export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link }: {
-  helper: Helper; day: string; today: string; tasks: HelperTask[]; days: Day[]; payouts: Pay[]; templates: Tpl[]; months: MonthSummary[]; e: Earnings; link: string;
+export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision }: {
+  helper: Helper; day: string; today: string; tasks: HelperTask[]; days: Day[]; payouts: Pay[]; templates: Tpl[]; months: MonthSummary[]; e: Earnings; link: string; supervision: Supervision;
 }) {
+  const nameOf = (uid: string | null | undefined) => (uid ? supervision?.staff.find((s) => s.id === uid)?.name ?? "neznámý uživatel" : "nikdo");
+  const effective = supervision ? (supervision.override !== undefined ? supervision.override : supervision.defaultId) : null;
   const id = helper.id;
   const worked = days.find((d) => d.day === day);
   const hid = <input type="hidden" name="id" value={id} />;
@@ -69,7 +72,23 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
                   <div className="text-xs text-neutral-500">
                     {t.photoRequired && "📷 vyžaduje fotku · "}
                     {t.doneAt ? `hotovo v ${timeLabel(t.doneAt)}` : "zatím nehotovo"}
+                    {t.reviewedAt && <span className="text-emerald-700"> · 🔍 zkontroloval {t.reviewedByName} v {timeLabel(t.reviewedAt)}</span>}
+                    {t.doneAt && !t.reviewedAt && supervision && effective && <span className="text-amber-700"> · čeká na kontrolu ({nameOf(effective)})</span>}
                   </div>
+                  <details className="mt-1">
+                    <summary className="cursor-pointer text-xs text-blue-700">upravit</summary>
+                    <form action={A.editTaskAction} className="mt-2 space-y-2">
+                      {hid}
+                      <input type="hidden" name="taskId" value={t.id} />
+                      <textarea name="title" required maxLength={2000} rows={3} defaultValue={t.title} className={`${input} w-full`} />
+                      <div className="flex items-center gap-3">
+                        <label className="flex items-center gap-1 text-sm">
+                          <input type="checkbox" name="photo" defaultChecked={t.photoRequired} /> 📷 vyžaduje fotku
+                        </label>
+                        <button className={`${btn} bg-neutral-900 text-white`}>Uložit úpravu</button>
+                      </div>
+                    </form>
+                  </details>
                   {t.photoKey && (
                     <a href={`/api/karta/foto/${t.id}`} target="_blank" rel="noreferrer">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -87,6 +106,28 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
           ))}
           {tasks.length === 0 && <li className="text-sm text-neutral-500">Na tento den zatím žádné úkoly.</li>}
         </ul>
+
+        {supervision && (
+          <div className="mb-3 rounded-xl bg-neutral-50 p-3 text-sm ring-1 ring-neutral-200">
+            <div className="mb-2">
+              🔍 Kontroluje {day === today ? "dnes" : "tento den"}: <b>{nameOf(effective)}</b>
+            </div>
+            <form action={A.setDaySupervisorAction} className="flex flex-wrap items-center gap-2">
+              {hid}
+              {hday}
+              <select name="supervisor" defaultValue={supervision.override === undefined ? "default" : supervision.override ?? "-"} className={input}>
+                <option value="default">jako obvykle ({nameOf(supervision.defaultId)})</option>
+                <option value="-">tento den nikdo</option>
+                {supervision.staff.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+              <button className={`${btn} ring-1 ring-neutral-300`}>Uložit na tento den</button>
+            </form>
+          </div>
+        )}
 
         <form action={A.addTaskAction} className="flex flex-wrap items-center gap-2">
           {hid}
@@ -242,6 +283,23 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
           </label>
           <button className={`${btn} ring-1 ring-neutral-300`}>Uložit</button>
         </form>
+        {supervision && (
+          <form action={A.setDefaultSupervisorAction} className="mt-3 flex flex-wrap items-end gap-2">
+            {hid}
+            <label className="flex flex-col text-sm">
+              Obvyklá kontrolní osoba
+              <select name="supervisor" defaultValue={supervision.defaultId ?? "-"} className={input}>
+                <option value="-">nikdo</option>
+                {supervision.staff.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className={`${btn} ring-1 ring-neutral-300`}>Uložit</button>
+          </form>
+        )}
       </details>
     </div>
   );

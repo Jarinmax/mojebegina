@@ -2753,6 +2753,8 @@ export const helpers = pgTable("helpers", {
   token: text("token").notNull().unique(),
   dailyRateKc: integer("daily_rate_kc").notNull().default(500),
   active: boolean("active").notNull().default(true),
+  /** Výchozí kontrolní osoba (0075) — uživatel MojeBegina, který odškrtnuté úkoly kontroluje. */
+  supervisorUserId: text("supervisor_user_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -2767,6 +2769,9 @@ export const helperTasks = pgTable(
     sort: integer("sort").notNull().default(0),
     doneAt: timestamp("done_at", { withTimezone: true }),
     photoKey: text("photo_key"),
+    /** Kontrolní osoba potvrdila „Zkontroloval jsem, úkol splněn“ (0075). */
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedByName: text("reviewed_by_name"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("helper_tasks_helper_day_idx").on(table.helperId, table.day)]
@@ -2783,6 +2788,19 @@ export const helperDays = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [unique("helper_days_helper_day_unique").on(table.helperId, table.day)]
+);
+
+/** Kontrolní osoba svěřená na konkrétní den (0075); bez záznamu platí helpers.supervisor_user_id. */
+export const helperDaySupervisors = pgTable(
+  "helper_day_supervisors",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    helperId: uuid("helper_id").notNull().references(() => helpers.id),
+    day: date("day", { mode: "string" }).notNull(),
+    supervisorUserId: text("supervisor_user_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [unique("helper_day_supervisors_helper_day_unique").on(table.helperId, table.day)]
 );
 
 export const helperPayouts = pgTable("helper_payouts", {

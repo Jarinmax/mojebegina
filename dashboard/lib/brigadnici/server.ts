@@ -4,7 +4,7 @@
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { helperDays, helperPayouts, helperTasks, helperTemplates, helpers } from "@/lib/db/schema";
+import { helperDays, helperDaySupervisors, helperPayouts, helperTasks, helperTemplates, helpers } from "@/lib/db/schema";
 import { sanitizeJpeg } from "@/lib/prace/jpeg";
 import { getPhotoStorage } from "@/lib/prace/photoStorage";
 import { TOKEN_RE } from "./money";
@@ -69,7 +69,86 @@ export async function deleteOpenTask(taskId: string) {
 }
 
 export async function reopenTask(taskId: string) {
-  await db.update(helperTasks).set({ doneAt: null }).where(eq(helperTasks.id, taskId));
+  await db.update(helperTasks).set({ doneAt: null, reviewedAt: null, reviewedByName: null }).where(eq(helperTasks.id, taskId));
+}
+
+/** Vedení upraví text úkolu a povinnou fotku (Jarin 1. 12. 2026 — dřív šlo jen smazat). */
+export async function updateTask(taskId: string, title: string, photo: boolean) {
+  await db.update(helperTasks).set({ title, photoRequired: photo }).where(eq(helperTasks.id, taskId));
+}
+
+// ---- Kontrola úkolů (0075) — kontrolní osoba potvrzuje odškrtnuté úkoly ----
+
+export async function reviewTablesExist(): Promise<boolean> {
+  const r = await db.execute(sql`SELECT to_regclass('public.helper_day_supervisors') IS NOT NULL AS present`);
+  return (r.rows?.[0] as { present?: boolean } | undefined)?.present === true;
+}
+
+/** Kdo kontroluje brigádníka v daný den: záznam na den, jinak výchozí kontrolní osoba. */
+export async function supervisorFor(helperId: string, day: string): Promise<string | null> {
+  const [override] = await db
+    .select({ s: helperDaySupervisors.supervisorUserId })
+    .from(helperDaySupervisors)
+    .where(and(eq(helperDaySupervisors.helperId, helperId), eq(helperDaySupervisors.day, day)))
+    .limit(1);
+  if (override) return override.s;
+  const [h] = await db.select({ s: helpers.supervisorUserId }).from(helpers).where(eq(helpers.id, helperId)).limit(1);
+  return h?.s ?? null;
+}
+
+/** Záznam na den: undefined = žádný (platí výchozí), null = ten den nikdo, jinak id uživatele. */
+export async function daySupervisorOverride(helperId: string, day: string): Promise<string | null | undefined> {
+  const [row] = await db
+    .select({ s: helperDaySupervisors.supervisorUserId })
+    .from(helperDaySupervisors)
+    .where(and(eq(helperDaySupervisors.helperId, helperId), eq(helperDaySupervisors.day, day)))
+    .limit(1);
+  return row ? row.s : undefined;
+}
+
+export async function setDefaultSupervisor(helperId: string, userId: string | null) {
+  await db.update(helpers).set({ supervisorUserId: userId }).where(eq(helpers.id, helperId));
+}
+
+/** Kontrolní osoba jen na jeden den (null = ten den nikdo). */
+export async function setDaySupervisor(helperId: string, day: string, userId: string | null) {
+  await db
+    .insert(helperDaySupervisors)
+    .values({ helperId, day, supervisorUserId: userId })
+    .onConflictDoUpdate({ target: [helperDaySupervisors.helperId, helperDaySupervisors.day], set: { supervisorUserId: userId } });
+}
+
+export async function clearDaySupervisor(helperId: string, day: string) {
+  await db.delete(helperDaySupervisors).where(and(eq(helperDaySupervisors.helperId, helperId), eq(helperDaySupervisors.day, day)));
+}
+
+/** Brigádníci, které má daný uživatel v daný den zkontrolovat (allHelpers = vedení vidí všechny aktivní). */
+export async function helpersToReview(userId: string, day: string, allHelpers: boolean): Promise<Helper[]> {
+  const list = (await listHelpers()).filter((h) => h.active);
+  if (allHelpers) return list;
+  const out: Helper[] = [];
+  for (const h of list) if ((await supervisorFor(h.id, day)) === userId) out.push(h);
+  return out;
+}
+
+/** Počet odškrtnutých a ještě nezkontrolovaných úkolů pro kontrolní osobu (upozornění v kartě). */
+export async function pendingReviewCount(userId: string, day: string): Promise<number> {
+  let n = 0;
+  for (const h of await helpersToReview(userId, day, false)) {
+    n += (await tasksFor(h.id, day)).filter((t) => t.doneAt && !t.reviewedAt).length;
+  }
+  return n;
+}
+
+/** Kontrolní osoba potvrdí úkol. Smí jen u brigádníka, kterého má ten den svěřeného (vedení u všech). */
+export async function reviewTask(taskId: string, user: { id: string; name: string | null; manager: boolean }): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!/^[0-9a-f-]{36}$/i.test(taskId)) return { ok: false, error: "Úkol nebyl nalezen." };
+  const [task] = await db.select().from(helperTasks).where(eq(helperTasks.id, taskId)).limit(1);
+  if (!task) return { ok: false, error: "Úkol nebyl nalezen." };
+  if (!task.doneAt) return { ok: false, error: "Úkol ještě není odškrtnutý." };
+  if (!user.manager && (await supervisorFor(task.helperId, task.day)) !== user.id) return { ok: false, error: "Tohoto brigádníka dnes nekontroluješ." };
+  await db.update(helperTasks).set({ reviewedAt: new Date(), reviewedByName: user.name ?? "kontrola" }).where(eq(helperTasks.id, taskId));
+  return { ok: true };
 }
 
 async function taskOfHelper(token: string, taskId: string): Promise<{ helper: Helper; task: HelperTask } | null> {
@@ -83,7 +162,10 @@ async function taskOfHelper(token: string, taskId: string): Promise<{ helper: He
 export async function toggleTaskByHelper(token: string, taskId: string): Promise<boolean> {
   const found = await taskOfHelper(token, taskId);
   if (!found || found.task.photoRequired) return false;
-  await db.update(helperTasks).set({ doneAt: found.task.doneAt ? null : new Date() }).where(eq(helperTasks.id, taskId));
+  await db
+    .update(helperTasks)
+    .set(found.task.doneAt ? { doneAt: null, reviewedAt: null, reviewedByName: null } : { doneAt: new Date() })
+    .where(eq(helperTasks.id, taskId));
   return true;
 }
 
@@ -101,11 +183,14 @@ export async function completeWithPhoto(token: string, taskId: string, bytes: Ui
   return { ok: true };
 }
 
-export async function photoKeyFor(taskId: string, access: { token?: string; manager?: boolean }): Promise<string | null> {
+export async function photoKeyFor(taskId: string, access: { token?: string; manager?: boolean; userId?: string }): Promise<string | null> {
   if (!/^[0-9a-f-]{36}$/i.test(taskId)) return null;
-  if (access.manager) {
-    const [task] = await db.select({ key: helperTasks.photoKey }).from(helperTasks).where(eq(helperTasks.id, taskId)).limit(1);
-    return task?.key ?? null;
+  if (access.manager || access.userId) {
+    const [task] = await db.select({ key: helperTasks.photoKey, helperId: helperTasks.helperId, day: helperTasks.day }).from(helperTasks).where(eq(helperTasks.id, taskId)).limit(1);
+    if (!task) return null;
+    if (access.manager) return task.key ?? null;
+    if ((await reviewTablesExist()) && (await supervisorFor(task.helperId, task.day)) === access.userId) return task.key ?? null;
+    if (!access.token) return null;
   }
   if (!access.token) return null;
   const found = await taskOfHelper(access.token, taskId);

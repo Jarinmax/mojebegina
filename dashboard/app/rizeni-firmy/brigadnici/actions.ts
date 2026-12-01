@@ -116,3 +116,33 @@ export async function deletePayoutAction(f: FormData) {
   await B.deletePayout(str(f, "payoutId"));
   back(str(f, "id"));
 }
+
+export async function editTaskAction(f: FormData) {
+  await guard();
+  const id = str(f, "id");
+  const taskId = str(f, "taskId");
+  const title = str(f, "title").replace(/\r\n/g, "\n").slice(0, 2000);
+  if (title && /^[0-9a-f-]{36}$/i.test(taskId)) await B.updateTask(taskId, title, f.get("photo") === "on");
+  back(id);
+}
+
+const userOrNull = (f: FormData, k: string) => {
+  const v = str(f, k);
+  return v && v !== "-" ? v.slice(0, 200) : null;
+};
+
+export async function setDefaultSupervisorAction(f: FormData) {
+  await guard();
+  const id = str(f, "id");
+  await B.setDefaultSupervisor(id, userOrNull(f, "supervisor"));
+  back(id);
+}
+
+export async function setDaySupervisorAction(f: FormData) {
+  await guard();
+  const id = str(f, "id");
+  const v = str(f, "supervisor");
+  if (v === "default") await B.clearDaySupervisor(id, day(f));
+  else await B.setDaySupervisor(id, day(f), userOrNull(f, "supervisor"));
+  back(id);
+}

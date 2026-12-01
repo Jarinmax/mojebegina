@@ -16,6 +16,8 @@ import { canReadSalesManual } from "@/lib/data/salesManualAuth";
 import OverdueLeadsBanner from "./obchod/OverdueLeadsBanner";
 import { loadTeamOverdueLeads } from "@/lib/obchod/overdueLeadsServer";
 import { isJardaCardManager } from "@/lib/data/jardaRewards";
+import { helpersTablesExist, pendingReviewCount, reviewTablesExist } from "@/lib/brigadnici/server";
+import Link from "next/link";
 
 // Security Phase 8 — obsahová stránka "Řízení firmy". Autorizace (ADMIN
 // nebo EXECUTIVE) řeší výhradně app/rizeni-firmy/layout.tsx nad touhle
@@ -80,6 +82,16 @@ export default async function CompanyOverviewPage() {
     .then((rows) => rows.reduce((sum, r) => sum + r.quantity, 0))
     .catch(() => null);
 
+  // Kontrola úkolů brigádníků (Jarin 1. 12. 2026) — upozornění pro kontrolní osobu.
+  const pendingReview = await (async () => {
+    try {
+      if (!ctx || !(await helpersTablesExist()) || !(await reviewTablesExist())) return 0;
+      return await pendingReviewCount(ctx.userId, todayPrague());
+    } catch {
+      return 0;
+    }
+  })();
+
   return (
     <div>
       <CompanyOverviewIntro lastUpdated={content.lastUpdated} />
@@ -94,6 +106,12 @@ export default async function CompanyOverviewPage() {
       />
 
       <OverdueLeadsBanner leads={teamOverdue} />
+
+      {pendingReview > 0 && (
+        <Link href="/rizeni-firmy/kontrola-brigadniku" className="mb-4 block rounded-2xl bg-amber-50 p-4 font-semibold text-amber-900 ring-1 ring-amber-300">
+          🔍 Ke kontrole: {pendingReview} {pendingReview === 1 ? "úkol" : pendingReview < 5 ? "úkoly" : "úkolů"} brigádníků → zkontrolovat
+        </Link>
+      )}
 
       <SectionMenu
         flags={{
