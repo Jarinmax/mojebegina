@@ -83,7 +83,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     group: "Polévky a nápoje",
     question: "Jak dlouho vydrží sirupy, čaje a ovocné nápoje po otevření?",
     answer:
-      "Bylinkové sirupy vydrží po otevření 3 měsíce, čaje 14 dní a ovocné nápoje 5 dní. Podmínky skladování najdete u konkrétního výrobku a na obalu. Vždy rozhoduje datum „Spotřebujte do“ na obalu.",
+      "Po otevření uchovávejte v lednici: bylinkové sirupy vydrží 3 měsíce, čaje 14 dní a ovocné nápoje 5 dní. Vždy rozhoduje datum „Spotřebujte do“ na obalu.",
   },
   {
     group: "Polévky a nápoje",
