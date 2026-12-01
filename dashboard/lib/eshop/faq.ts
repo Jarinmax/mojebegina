@@ -7,69 +7,120 @@
 import { CAFE_PATH } from "./cafePage";
 import type { InfoPage } from "./infoPages";
 // Slovensko jen když je doručení zapnuté (od 18. 11. 2026 vypnuté kvůli povinnostem k obalům).
-import { SLOVAKIA_DELIVERY_ALLOWED } from "./shipping";
-import { syrupModelLine } from "./portionPrices";
+import { SLOVAKIA_DELIVERY_ALLOWED, SLOVAKIA_SELF_TRANSPORT } from "./shipping";
+import { soupPortionRows, syrupModelLine } from "./portionPrices";
+import { HOME_VENUES } from "./homeContent";
 
 export const FAQ_PATH = "/caste-otazky";
 
+export type FaqGroup = "Objednávka a platba" | "Doprava" | "Polévky a nápoje" | "Ochutnávka" | "Pro kavárny a bistra";
+/** Pořadí skupin na stránce (rozklikávací seznam, Lucie 1. 12. 2026). */
+export const FAQ_GROUPS: FaqGroup[] = ["Objednávka a platba", "Doprava", "Polévky a nápoje", "Ochutnávka", "Pro kavárny a bistra"];
+
 export type FaqItem = {
   question: string;
+  /** Odstavce oddělené prázdným řádkem (\n\n); v JSON-LD se spojí mezerou. */
   answer: string;
+  group?: FaqGroup;
   /** úvodní věta s odkazem (ochutnávka polévek, 24. 11. 2026); answer = lead + rest kvůli JSON-LD */
   lead?: string;
   rest?: string;
   link?: { label: string; href: string };
 };
 
+const venuesLine = () =>
+  HOME_VENUES.map((v) => (v.city ? `${v.name} (${v.city})` : v.name)).join(", ");
+
 export const FAQ_ITEMS: FaqItem[] = [
   // 22. 11. 2026 (Lucie): první dvě otázky přesně v tomto znění; dopravce se nejmenuje (Jarin)
   {
+    group: "Objednávka a platba",
     question: "Kde si můžeme objednat hotové polévky a nápoje do kavárny?",
     answer:
       "Přímo na e-shopu Begina. Polévky dodáváme v třílitrových sáčcích s kohoutkem. Natočíte si porci a ohřejete ji. Z nápojů se vodou ředí pouze sirupy. Čaje a ovocné nápoje můžete rovnou podávat.",
   },
   {
-    question: "Jak posíláte objednávky po České republice?",
-    answer:
-      `Chlazené objednávky posíláme po celé ČR chlazenou přepravou. Před doručením se Vám ozve přímo dopravce. Cena přepravy závisí na hmotnosti zásilky.${SLOVAKIA_DELIVERY_ALLOWED ? " Doručujeme i na Slovensko (kromě alkoholických nápojů)." : ""} Vybrané sirupy v kapsičkách a ochutnávkový set sirupů posíláme také Zásilkovnou. Objednávku si můžete po domluvě zdarma vyzvednout i v našem bistru ve Viticích.`,
-  },
-  {
-    question: "Jak dlouho vydrží polévka po otevření?",
-    answer:
-      "Polévku skladujte v lednici do 4 °C před otevřením i po něm. Beginu 3 l s kohoutkem spotřebujte po otevření do 14 dnů. Malý sáček (ochutnávka 450 ml, vzorek 200 ml) spotřebujte po otevření do 5 dnů. Vždy rozhoduje datum „Spotřebujte do“ na obalu – otevřením nezačíná nová lhůta, která by ho přesáhla.",
-  },
-  {
-    question: "Jsou vaše polévky veganské?",
-    answer:
-      "Ano. Polévky a nealkoholické nápoje jsou 100% rostlinné, vhodné pro vegany i vegetariány. Vyrábíme je z čisté filtrované vody.",
-  },
-  {
-    question: "Kolik stojí porce polévky?",
-    get answer() {
-      return `Polévka v begině 3 l stojí 379 Kč a vystačí až na 12 porcí po 250 ml – porce tak vychází na 31,58 Kč. Nápoj ze sirupu: ${syrupModelLine(true)}`;
-    },
-  },
-  {
+    group: "Objednávka a platba",
     question: "Můžu si objednat i domů?",
     answer:
       "Ano. Objednat si můžete i domů. Polévky posíláme chlazeně po celé ČR. Před doručením se Vám ozve dopravce.",
   },
   {
-    question: "Jak ochutnat polévky a sirupy?",
+    group: "Objednávka a platba",
+    question: "Jak můžu zaplatit?",
     answer:
-      "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí k begině 3 l polévky, sirupu, Svařáku Deluxe nebo Lady Carneval, pro kavárny, bistra i domácnosti. Dárek získáte jednou, i když v první objednávce koupíte víc begin. K objednávce třílitrové beginy si můžete přidat další vzorky za 49 Kč za kus. Pošleme chlazenou přepravou, nebo si objednávku vyzvednete ve Viticích. Chcete ochutnat jen sirupy? Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml. Vzorky polévek po 200 ml za 49 Kč si můžete po domluvě vyzvednout v Zahradním bistru Begina ve Viticích.",
+      "Bankovním převodem předem – po objednávce Vám pošleme platební údaje a QR kód, splatnost je 5 dní a objednávku vyřídíme po připsání platby. Nebo kartou online: platební karta, Apple Pay nebo Google Pay.",
   },
   {
-    question: "Mají kavárny a bistra zvláštní ceník?",
-    answer: "Ceny jsou stejné jako na e-shopu. Při pravidelném odběru získáte slevu 3 až 7 % v partnerském programu.",
+    group: "Doprava",
+    question: "Jak posíláte objednávky po České republice?",
+    answer:
+      `Chlazené objednávky posíláme po celé ČR chlazenou přepravou. Před doručením se Vám ozve přímo dopravce. Cena přepravy závisí na hmotnosti zásilky.${SLOVAKIA_DELIVERY_ALLOWED ? " Doručujeme i na Slovensko (kromě alkoholických nápojů)." : ""} Vybrané sirupy v kapsičkách a ochutnávkový set sirupů posíláme také Zásilkovnou. Objednávku si můžete po domluvě zdarma vyzvednout i v našem bistru ve Viticích.`,
+  },
+  ...(!SLOVAKIA_DELIVERY_ALLOWED && SLOVAKIA_SELF_TRANSPORT
+    ? [
+        {
+          group: "Doprava" as FaqGroup,
+          question: "Prodáváte i na Slovensko?",
+          answer:
+            "Polévky, bylinkové sirupy, čaje a ovocné nápoje prodáváme i zákazníkům ze Slovenska, alkoholické nápoje ne. Doprava není v ceně: chlazenou přepravu CoolBalík si objednáte a zaplatíte sami. Až bude objednávka připravená, pošleme Vám e-mail s hmotností zásilky a zásilku dovezeme na depo CoolBalíku. Zákazníci ze Slovenska platí v e-shopu jen kartou online.",
+        },
+      ]
+    : []),
+  {
+    group: "Doprava",
+    question: "Dodáváte beginy v krabici?",
+    answer:
+      "Polévky a ostatní nápoje dodáváme bez vnější krabice. Třílitrové sirupy dodáváme vždy v kartonové krabici s otvorem pro kohoutek. Ostatní balení 3 l Vám do krabice zabalíme na přání – v košíku zaškrtněte „Zabalit do kartonové krabice“ (19 Kč za krabici).",
   },
   {
+    group: "Polévky a nápoje",
+    question: "Jak dlouho vydrží polévka po otevření?",
+    answer:
+      "Polévku skladujte v lednici do 4 °C před otevřením i po něm. Beginu 3 l s kohoutkem spotřebujte po otevření do 14 dnů. Malý sáček (ochutnávka 450 ml, vzorek 200 ml) spotřebujte po otevření do 5 dnů. Vždy rozhoduje datum „Spotřebujte do“ na obalu – otevřením nezačíná nová lhůta, která by ho přesáhla.",
+  },
+  {
+    group: "Polévky a nápoje",
+    question: "Jak dlouho vydrží sirupy, čaje a ovocné nápoje po otevření?",
+    answer:
+      "Bylinkové sirupy vydrží po otevření 3 měsíce, čaje 14 dní a ovocné nápoje 5 dní. Podmínky skladování najdete u konkrétního výrobku a na obalu. Vždy rozhoduje datum „Spotřebujte do“ na obalu.",
+  },
+  {
+    group: "Polévky a nápoje",
+    question: "Jsou vaše polévky veganské?",
+    answer:
+      "Ano. Polévky a nealkoholické nápoje jsou 100% rostlinné, vhodné pro vegany i vegetariány. Vyrábíme je z čisté filtrované vody.",
+  },
+  {
+    group: "Polévky a nápoje",
     question: "Jak se polévka z beginy připravuje?",
     answer: "Beginu vezmete do ruky a natočíte kohoutkem jen objednanou porci. Polévku ohřejete, sirup zalijete vodou. Zbytek počká v lednici.",
   },
   {
+    group: "Polévky a nápoje",
+    question: "Kolik stojí porce polévky?",
+    get answer() {
+      const five = soupPortionRows([5])[0];
+      return `Polévka v begině 3 l stojí 379 Kč a vystačí až na 12 porcí po 250 ml – bez dopravy vychází porce na 31,58 Kč. I s chlazenou dopravou vyjde porce od ${Math.round(five.perPortionKc)} Kč (při objednávce ${five.order.replace(/ /g, "\u00a0")}). Nápoj ze sirupu: ${syrupModelLine(true)}`;
+    },
+  },
+  {
+    group: "Ochutnávka",
+    question: "Jak ochutnat polévky a sirupy?",
+    answer:
+      "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí k begině 3 l polévky, sirupu, Svařáku Deluxe nebo Lady Carneval, pro kavárny, bistra i domácnosti. Dárek získáte jednou, i když v první objednávce koupíte víc begin. Další vzorky si k begině můžete přidat za 49 Kč za kus.\n\nChcete ochutnat jen sirupy? Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml.\n\nVzorky polévek po 200 ml za 49 Kč si můžete po domluvě vyzvednout v Zahradním bistru Begina ve Viticích.",
+  },
+  {
+    group: "Ochutnávka",
     question: "Kde můžu Beginu ochutnat?",
-    answer: "V Zahradním bistru Begina ve Viticích – Vitice 119, areál Zahradnictví Jandl.",
+    get answer() {
+      return `V Zahradním bistru Begina ve Viticích – Vitice 119, areál Zahradnictví Jandl. Beginu nalévají také tyto podniky: ${venuesLine()}.`;
+    },
+  },
+  {
+    group: "Pro kavárny a bistra",
+    question: "Mají kavárny a bistra zvláštní ceník?",
+    answer: "Ceny jsou stejné jako na e-shopu. Při pravidelném odběru získáte slevu 3 až 7 % v partnerském programu.",
   },
 ];
 
@@ -77,6 +128,8 @@ export const FAQ_PAGE: InfoPage = {
   path: FAQ_PATH,
   footerLabel: "Časté otázky",
   title: "Časté otázky",
+  lead: "Objednávka, doprava, trvanlivost a ochutnávka na jednom místě",
+  brand: true,
   description: "Hotové polévky a nápoje pro kavárny a bistra i domů: doprava po celé ČR, trvanlivost, cena porce, ochutnávka do provozu.",
   blocks: faqBlocks(FAQ_ITEMS),
   hideOperatorLine: true,
@@ -87,7 +140,7 @@ export function faqBlocks(items: readonly FaqItem[]): InfoPage["blocks"] {
   return items.map((item) =>
     item.lead && item.link
       ? { heading: item.question, paragraphs: [item.lead, ...(item.rest ? [item.rest] : [])], linkAfterFirst: item.link }
-      : { heading: item.question, paragraphs: [item.answer] }
+      : { heading: item.question, paragraphs: item.answer.split("\n\n") }
   );
 }
 

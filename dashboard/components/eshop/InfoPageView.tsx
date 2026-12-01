@@ -35,10 +35,41 @@ export function linkify(text: string): ReactNode[] {
   );
 }
 
+/** Spodní tlačítka značkových stránek (místo kolotoče ikon, Lucie 1. 12. 2026). */
+export function InfoBrandCta() {
+  return (
+    <div className="mt-10 rounded-2xl bg-[#FAF6EF] border border-[#EDE5D8] px-5 py-6 sm:px-8 sm:py-7 text-center">
+      <p className="font-serif text-xl sm:text-2xl text-[#2A2622]">Ochutnejte Beginu</p>
+      <div className="mt-4 flex flex-col sm:flex-row gap-3 justify-center">
+        <ShopLink href="/kategorie/polevky" className="inline-flex items-center justify-center rounded-full bg-[#A51C1C] hover:bg-[#8A1616] px-6 py-3 text-base font-semibold text-white">
+          Objednat polévky
+        </ShopLink>
+        <ShopLink href="/pro-kavarny" className="inline-flex items-center justify-center rounded-full border-2 border-[#A51C1C] px-6 py-3 text-base font-semibold text-[#A51C1C] hover:bg-[#FBF3E6]">
+          Pro kavárny a bistra
+        </ShopLink>
+      </div>
+    </div>
+  );
+}
+
 export default function InfoPageView({ page, children }: { page: InfoPage; children?: ReactNode }) {
+  const brand = !!page.brand;
   const renderBlock = (block: InfoBlock, i: number) => (
-            <section key={block.heading ?? i} id={block.anchor} className={block.anchor ? "scroll-mt-28" : undefined}>
-              {block.heading && <h2 className="font-medium text-lg text-begina-primary-900 mb-2">{block.heading}</h2>}
+            <section
+              key={block.heading ?? i}
+              id={block.anchor}
+              className={[
+                block.anchor ? "scroll-mt-28" : "",
+                brand && block.heading ? "rounded-2xl border border-[#EDE5D8] bg-white p-5 sm:p-6" : "",
+                brand && !block.heading ? "text-base sm:text-lg" : "",
+              ].join(" ").trim() || undefined}
+            >
+              {block.heading &&
+                (brand ? (
+                  <h2 className="font-serif text-xl sm:text-2xl text-[#2A2622] mb-2">{block.heading}</h2>
+                ) : (
+                  <h2 className="font-medium text-lg text-begina-primary-900 mb-2">{block.heading}</h2>
+                ))}
               {block.subheading && <h3 className="font-medium text-begina-primary-900 mb-1.5">{block.subheading}</h3>}
               {block.paragraphs?.map((text, j) => (
                 <Fragment key={text}>
@@ -57,7 +88,7 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
                       width={block.image.width ?? 1200}
                       height={block.image.height ?? 1200}
                       sizes="(min-width: 640px) 24rem, 90vw"
-                      className="my-5 w-full max-w-sm mx-auto rounded-2xl"
+                      className={brand ? "my-6 w-full max-w-md mx-auto rounded-2xl" : "my-5 w-full max-w-sm mx-auto rounded-2xl"}
                     />
                   )}
                 </Fragment>
@@ -74,7 +105,7 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
               {block.rows && block.rowsHeader && (
                 <table className="w-full max-w-md my-3 text-sm sm:text-base tabular-nums border border-neutral-200 rounded-xl overflow-hidden border-separate border-spacing-0">
                   <thead>
-                    <tr className="bg-begina-primary-900/5 text-begina-primary-900">
+                    <tr className={brand ? "bg-[#F4EEE2] text-[#2A2622]" : "bg-begina-primary-900/5 text-begina-primary-900"}>
                       <th scope="col" className="text-left font-medium px-4 py-2">{block.rowsHeader[0]}</th>
                       <th scope="col" className="text-right font-medium px-4 py-2">{block.rowsHeader[1]}</th>
                     </tr>
@@ -161,9 +192,18 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
   );
 
   return (
-    <article className="max-w-3xl mx-auto px-4 py-8 sm:py-10">
-      <h1 className="text-2xl leading-tight font-semibold tracking-tight text-balance">{page.title}</h1>
-      {page.subtitle && <p className="mt-1 text-sm text-neutral-500">{page.subtitle}</p>}
+    <>
+    {brand && (
+      <header className="bg-[#FAF6EF] border-b border-[#EDE5D8]">
+        <div className="max-w-3xl mx-auto px-4 py-10 sm:py-14 text-center">
+          <h1 className="font-serif text-3xl sm:text-4xl leading-tight text-[#2A2622] text-balance">{page.title}</h1>
+          {page.lead && <p className="mt-3 text-base sm:text-lg text-neutral-600 text-balance">{page.lead}</p>}
+        </div>
+      </header>
+    )}
+    <article className={brand ? "max-w-3xl mx-auto px-4 py-8 sm:py-10" : "max-w-3xl mx-auto px-4 py-8 sm:py-10"}>
+      {!brand && <h1 className="text-2xl leading-tight font-semibold tracking-tight text-balance">{page.title}</h1>}
+      {!brand && page.subtitle && <p className="mt-1 text-sm text-neutral-500">{page.subtitle}</p>}
       {page.download && (
         <p className="mt-3 text-sm">
           <EshopFileLink href={page.download.path} className="underline underline-offset-2">
@@ -180,7 +220,7 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
       )}
 
       {page.blocks ? (
-        <div className="mt-6 flex flex-col gap-6 text-neutral-700 leading-relaxed">
+        <div className={brand ? "flex flex-col gap-5 text-neutral-700 leading-relaxed" : "mt-6 flex flex-col gap-6 text-neutral-700 leading-relaxed"}>
           {page.tabs
             ? (
                 <InfoTabs
@@ -218,9 +258,14 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
           Provozovatel: {OPERATOR.name}, sídlo {OPERATOR.address}, IČO {OPERATOR.ico}
         </p>
       )}
-      <ShopLink href="/" className="mt-4 inline-block text-sm font-medium underline underline-offset-2">
-        Zpět do e-shopu
-      </ShopLink>
+      {brand ? (
+        <InfoBrandCta />
+      ) : (
+        <ShopLink href="/" className="mt-4 inline-block text-sm font-medium underline underline-offset-2">
+          Zpět do e-shopu
+        </ShopLink>
+      )}
     </article>
+    </>
   );
 }

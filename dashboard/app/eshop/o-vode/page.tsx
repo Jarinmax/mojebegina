@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { pageShareMeta } from "@/lib/eshop/shareMeta";
 import InfoPageView from "@/components/eshop/InfoPageView";
-import PageCarousel from "@/components/eshop/PageCarousel";
 import { INFO_PAGES } from "@/lib/eshop/infoPages";
 
 const page = INFO_PAGES.water;
@@ -15,8 +14,6 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <InfoPageView page={page}>
-      <PageCarousel />
-    </InfoPageView>
+    <InfoPageView page={page} />
   );
 }

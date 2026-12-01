@@ -53,7 +53,8 @@ function categoryTile(category: Pick<Category, "slug" | "name" | "image">): Caro
 export function categoryCarousel(catalog: Catalog, exceptSlug?: string): PageCarouselContent {
   return {
     label: "Naše produkty",
-    tiles: catalog.categories.filter((c) => c.slug !== exceptSlug).map(categoryTile),
+    // 1. 12. 2026 (Lucie): kategorie bez zboží (zmrzliny) se nikde neukazuje
+    tiles: catalog.categories.filter((c) => c.slug !== exceptSlug && catalog.products.some((p) => p.category === c.slug)).map(categoryTile),
   };
 }
 

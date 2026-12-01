@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { pageShareMeta } from "@/lib/eshop/shareMeta";
 import InfoPageView from "@/components/eshop/InfoPageView";
-import PageCarousel from "@/components/eshop/PageCarousel";
 import { INFO_PAGES, shippingPageFor } from "@/lib/eshop/infoPages";
 import { shippingModeFromEnv, zasilkovnaEnabledFromEnv } from "@/lib/eshop/shipping";
 import { applyFuelSurchargeFromDb } from "@/lib/eshop/fuelSurchargeServer";
@@ -20,8 +19,6 @@ export default async function Page() {
   await applyFuelSurchargeFromDb();
   return (
     // Ceník podle hmotnosti jen s ESHOP_WEIGHT_SHIPPING=on (jinak dosavadní text).
-    <InfoPageView page={shippingPageFor(shippingModeFromEnv(), { zasilkovna: zasilkovnaEnabledFromEnv() })}>
-      <PageCarousel />
-    </InfoPageView>
+    <InfoPageView page={shippingPageFor(shippingModeFromEnv(), { zasilkovna: zasilkovnaEnabledFromEnv() })} />
   );
 }

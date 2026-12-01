@@ -121,9 +121,14 @@ function catalogWith(productNames: string[]): Catalog {
 }
 
 describe("co ukazuje kolotoč na stránkách", () => {
-  it("výchozí: všechny kategorie s fotkou; na stránce kategorie bez ní samotné", () => {
-    expect(categoryCarousel(catalogWith([])).tiles.map((t) => t.href)).toEqual(TILES.map((t) => t.href));
-    expect(categoryCarousel(catalogWith([]), "caje").tiles.map((t) => t.key)).toEqual(["polevky", "sirupy", "ovocne-napoje", "koktejly"]);
+  it("výchozí: kategorie, ve kterých je zboží; na stránce kategorie bez ní samotné (1. 12. 2026: prázdná se neukazuje)", () => {
+    const withAll = (() => {
+      const c = catalogWith([]);
+      return { ...c, products: c.categories.map((cat, i) => ({ ...(catalogWith(["x"]).products[0]), slug: `p-${i}`, category: cat.slug })) };
+    })();
+    expect(categoryCarousel(withAll as never).tiles.map((t) => t.href)).toEqual(TILES.map((t) => t.href));
+    expect(categoryCarousel(withAll as never, "caje").tiles.map((t) => t.key)).toEqual(["polevky", "sirupy", "ovocne-napoje", "koktejly"]);
+    expect(categoryCarousel(catalogWith([])).tiles).toEqual([]);
   });
 
   it("O vodě: vybrané nápoje v pořadí od vedení, nalezené podle názvu (velikost písmen, diakritika)", () => {
@@ -156,11 +161,13 @@ describe("co ukazuje kolotoč na stránkách", () => {
   it("kolotoč je na informačních stránkách a u produktu; ne na úvodu, v kategorii, košíku, pokladně a objednávce", () => {
     const APP = path.join(__dirname, "../../app/eshop");
     const source = (route: string) => readFileSync(path.join(APP, route, "page.tsx"), "utf8");
-    for (const route of ["o-nas", "o-vode", "o-baleni", "doprava", "obchodni-podminky", "ochrana-osobnich-udaju", "produkt/[slug]"]) {
+    for (const route of ["obchodni-podminky", "ochrana-osobnich-udaju", "produkt/[slug]"]) {
       expect(source(route), route).toContain("<PageCarousel");
     }
-    // O vodě od 9. 11. 2026 stejný kolotoč kategorií jako O nás
-    expect(source("o-vode")).toContain("<PageCarousel />");
+    // 1. 12. 2026 (Lucie): značkové info stránky mají místo kolotoče tlačítka (InfoBrandCta)
+    for (const route of ["o-nas", "o-vode", "o-baleni", "doprava"]) {
+      expect(source(route), route).not.toContain("PageCarousel");
+    }
     for (const route of ["kategorie/[slug]", "kosik", "pokladna", "objednavka/[id]"]) {
       expect(existsSync(path.join(APP, route, "page.tsx")), route).toBe(true);
       expect(source(route), route).not.toContain("PageCarousel");
