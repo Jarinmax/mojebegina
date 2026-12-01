@@ -94,13 +94,13 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
                   {choiceLine(line.sku) && <p className="text-xs text-neutral-700 mt-0.5">{choiceLine(line.sku)}</p>}
                 </div>
                 {line.lineTotalKc === 0 && line.variant.priceKc > 0 ? (
-                  <p className="shrink-0 self-start rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Zdarma</p>
+                  <p className="shrink-0 self-start rounded-full bg-[#A51C1C] px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Zdarma</p>
                 ) : (
                   <p className="font-medium tabular-nums shrink-0">{formatKc(line.lineTotalKc)}</p>
                 )}
               </div>
               {line.lineTotalKc === 0 && line.variant.priceKc > 0 ? (
-                <p className="text-xs font-semibold text-[#2F6322] mt-0.5">Dárek k první begině</p>
+                <p className="text-xs font-semibold text-[#A51C1C] mt-0.5">Dárek k první begině</p>
               ) : isCafeTasting(line.product) ? (
                 <p className="text-xs text-neutral-500 mt-0.5">Vzorek navíc</p>
               ) : (
@@ -120,7 +120,7 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
                     type="checkbox"
                     checked={boxes.boxed.includes(line.sku)}
                     onChange={(e) => boxes.toggle(line.sku, e.target.checked)}
-                    className="w-4 h-4 accent-[#5E6B34]"
+                    className="w-4 h-4 accent-[#A51C1C]"
                   />
                   <span>
                     Zabalit do kartonové krabice{" "}

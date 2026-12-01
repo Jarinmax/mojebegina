@@ -33,7 +33,7 @@ export default async function Page() {
       <section className="bg-[#FAF6EF] border-b border-[#EDE5D8]">
         <div className="max-w-6xl mx-auto px-4 py-6 sm:py-10 text-center">
           <h1 className="font-serif text-3xl sm:text-4xl text-[#2A2622]">{HOME_SHOP_HOME.title}</h1>
-          <ul className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-base text-[#4A5527] font-medium">
+          <ul className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-base text-[#2A2622] font-medium">
             {[homeSyrupPoint(products).replace(/\.$/, ""), set?.variants[0] ? homeShopSetPoint(set.variants[0].priceKc, set.tastingCampaign !== undefined) : HOME_SHOP_HOME.points[1], ...HOME_SHOP_HOME.points.slice(2)].map((point) => (
               <li key={point} className="inline-flex items-center gap-1">
                 <Check className="w-4 h-4 shrink-0" aria-hidden="true" />

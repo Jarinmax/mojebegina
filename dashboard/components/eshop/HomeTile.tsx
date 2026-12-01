@@ -10,7 +10,7 @@ export default function HomeTile({ tile, prominent = false }: { tile: Tile; prom
     <div
       className={
         prominent
-          ? "rounded-2xl border-2 border-[#5E6B34] bg-[#FAF6EF] p-5 sm:p-6 flex flex-col"
+          ? "rounded-2xl border-2 border-[#DDD3BF] bg-[#FAF6EF] p-5 sm:p-6 flex flex-col"
           : "rounded-2xl border border-[#EDE5D8] bg-white p-5 sm:p-6 flex flex-col"
       }
     >
@@ -18,7 +18,7 @@ export default function HomeTile({ tile, prominent = false }: { tile: Tile; prom
       <ul className="mt-3 flex flex-col gap-2 text-base leading-normal text-neutral-800">
         {tile.points.map((point) => (
           <li key={point} className="flex gap-2.5">
-            <Check className="flex-none mt-0.5 w-5 h-5 text-[#5E6B34]" aria-hidden="true" />
+            <Check className="flex-none mt-0.5 w-5 h-5 text-[#2A2622]" aria-hidden="true" />
             <span>{point}</span>
           </li>
         ))}
@@ -27,8 +27,8 @@ export default function HomeTile({ tile, prominent = false }: { tile: Tile; prom
         href={tile.href}
         className={
           prominent
-            ? "mt-4 self-start rounded-full border-2 border-[#5E6B34] bg-[#5E6B34] px-6 py-2.5 text-base font-semibold text-white hover:bg-[#4A5527]"
-            : "mt-4 self-start rounded-full border-2 border-[#5E6B34] px-6 py-2.5 text-base font-semibold text-[#4A5527] hover:bg-[#FAF6EF]"
+            ? "mt-4 self-start rounded-full border-2 border-[#A51C1C] bg-[#A51C1C] px-6 py-2.5 text-base font-semibold text-white hover:bg-[#8A1616]"
+            : "mt-4 self-start rounded-full border-2 border-[#A51C1C] px-6 py-2.5 text-base font-semibold text-[#A51C1C] hover:bg-[#FAF6EF]"
         }
       >
         {tile.button}
@@ -36,7 +36,7 @@ export default function HomeTile({ tile, prominent = false }: { tile: Tile; prom
       {tile.extraText && tile.extraLink && (
         <p className="mt-3 text-sm leading-normal text-neutral-600">
           {tile.extraText}{" "}
-          <ShopLink href={tile.extraLink.href} className="font-semibold text-[#4A5527] underline underline-offset-4">
+          <ShopLink href={tile.extraLink.href} className="font-semibold text-[#2A2622] underline underline-offset-4">
             {tile.extraLink.label} →
           </ShopLink>
         </p>

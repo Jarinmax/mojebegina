@@ -52,7 +52,7 @@ export default function CategoryIconStrip({ id, categories, upcoming = [] }: { i
                   className="h-full w-auto transition-transform duration-200 group-hover:-translate-y-1"
                 />
               </span>
-              <span className="w-full min-h-[2.5em] sm:min-h-0 flex items-center justify-center sm:block sm:truncate text-sm leading-tight lg:text-[15px] font-semibold text-[#3F4A1F] group-hover:underline underline-offset-4">
+              <span className="w-full min-h-[2.5em] sm:min-h-0 flex items-center justify-center sm:block sm:truncate text-sm leading-tight lg:text-[15px] font-semibold text-[#2A2622] group-hover:underline underline-offset-4">
                 {SHORT_LABELS[category.slug] ?? category.stripLabel}
               </span>
             </ShopLink>

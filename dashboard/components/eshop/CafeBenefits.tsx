@@ -15,7 +15,7 @@ export default function CafeBenefits({ headingLevel = "h2" }: { headingLevel?: "
         const Icon = ICONS[benefit.icon];
         return (
           <li key={benefit.title} className="rounded-2xl bg-[#FAF6EF] border border-[#EDE5D8] p-5 flex gap-4 text-left">
-            <Icon className="flex-none w-7 h-7 text-[#5E6B34]" aria-hidden="true" />
+            <Icon className="flex-none w-7 h-7 text-[#2A2622]" aria-hidden="true" />
             <div>
               <Heading className="font-semibold text-lg leading-snug text-[#2A2622]">{benefit.title}</Heading>
               <p className="mt-1 text-base leading-normal text-neutral-700">{benefit.text}</p>

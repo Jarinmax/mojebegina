@@ -37,7 +37,7 @@ export default function HomePriceCards({ cards, setSlug, setPriceKc = 189, showS
             >
               <span className="flex items-start justify-between gap-3">
                 <span className="text-base font-medium text-[#2A2622]">{card.label}</span>
-                <ArrowRight className="w-5 h-5 shrink-0 text-[#4A5527] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <ArrowRight className="w-5 h-5 shrink-0 text-[#2A2622] transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </span>
               <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
                 <span className="font-serif text-[2.1rem] sm:text-[2.5rem] leading-none text-[#2A2622] whitespace-nowrap">{card.price}</span>
@@ -50,7 +50,7 @@ export default function HomePriceCards({ cards, setSlug, setPriceKc = 189, showS
       </ul>
       {showShop && <div className="mt-8 border-t border-[#E3DED0] pt-6 flex flex-col md:flex-row md:items-center gap-3 md:gap-10">
         <h2 className="font-serif text-[1.75rem] sm:text-[2rem] leading-tight text-[#2A2622] md:flex-1">{HOME_SHOP_TITLE}</h2>
-        <div className="flex flex-wrap gap-x-10 gap-y-3 text-lg font-medium text-[#4A5527]">
+        <div className="flex flex-wrap gap-x-10 gap-y-3 text-lg font-medium text-[#2A2622]">
           <ShopLink href="/nakupuji-domu" className="inline-flex items-center gap-2 underline underline-offset-4">
             Nakoupit domů <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </ShopLink>

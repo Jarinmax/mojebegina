@@ -35,7 +35,7 @@ import { useCart } from "./useCart";
 import { useEshopHref } from "./EshopBase";
 
 const input =
-  "w-full rounded-lg border border-neutral-300 bg-white px-3 h-12 text-base text-[#2A2622] focus:outline-none focus:ring-2 focus:ring-[#5E6B34]";
+  "w-full rounded-lg border border-neutral-300 bg-white px-3 h-12 text-base text-[#2A2622] focus:outline-none focus:ring-2 focus:ring-[#A51C1C]";
 
 // 22. 11. 2026 (Lucie): polopatě — vybrané vzorky zdarma zeleně se štítkem
 // „zdarma“, každý další vzorek má u sebe „+49 Kč“.
@@ -50,16 +50,16 @@ function ItemList({ items, chosen, free, toggle }: { items: readonly CafeTasting
         const isFree = checked ? free.has(item.sku) : usedFree < quota;
         const box = checked
           ? isFree
-            ? "border-[#3F7A2E] bg-[#E6F2DF] ring-1 ring-[#3F7A2E]"
-            : "border-[#5E6B34] bg-white ring-1 ring-[#5E6B34]"
+            ? "border-[#A51C1C] bg-[#FBF3E6] ring-1 ring-[#A51C1C]"
+            : "border-[#DDD3BF] bg-white ring-1 ring-[#A51C1C]"
           : "border-neutral-200 bg-white";
         return (
           <label key={item.sku} className={`flex items-center gap-3 rounded-xl border px-3 min-h-12 py-2 text-base cursor-pointer ${box}`}>
-            <input type="checkbox" checked={checked} onChange={() => toggle(item.sku)} className="w-5 h-5 accent-[#3F7A2E]" />
+            <input type="checkbox" checked={checked} onChange={() => toggle(item.sku)} className="w-5 h-5 accent-[#A51C1C]" />
             <span className="flex-1">{item.name}</span>
             <span
               className={`shrink-0 text-sm tabular-nums whitespace-nowrap ${
-                isFree ? (checked ? "font-semibold text-[#2F6322]" : "text-[#3F7A2E]") : checked ? "font-semibold text-[#2A2622]" : "text-neutral-500"
+                isFree ? (checked ? "font-semibold text-[#A51C1C]" : "text-[#A51C1C]") : checked ? "font-semibold text-[#2A2622]" : "text-neutral-500"
               }`}
             >
               {isFree ? "zdarma" : `+${CAFE_TASTING_PRICE_KC} Kč`}
@@ -124,7 +124,7 @@ export default function CafeTastingForm({
   }
 
   return (
-    <section id="ochutnavka" className="rounded-2xl border-2 border-[#5E6B34] bg-[#FAF6EF] p-5 sm:p-6 flex flex-col gap-5 scroll-mt-24">
+    <section id="ochutnavka" className="rounded-2xl border-2 border-[#DDD3BF] bg-[#FAF6EF] p-5 sm:p-6 flex flex-col gap-5 scroll-mt-24">
       <div>
         <h2 className="font-serif text-2xl text-[#2A2622]">{CAFE_TASTING_HEADING}</h2>
         <p className="mt-1 text-base text-neutral-700">{CAFE_TASTING_GIFT_TEXT}</p>
@@ -166,7 +166,7 @@ export default function CafeTastingForm({
             <span>1 begina{beginaName ? ` – ${beginaName}` : " (vyberte nahoře)"}</span>
             <span className="tabular-nums whitespace-nowrap shrink-0">{formatKc(beginaPrice)}</span>
           </li>
-          <li className="flex justify-between gap-3 text-[#2F6322]">
+          <li className="flex justify-between gap-3 text-[#A51C1C]">
             <span>{free.size} {samples(free.size)} zdarma</span>
             <span className="tabular-nums whitespace-nowrap shrink-0">0 Kč</span>
           </li>
@@ -182,7 +182,7 @@ export default function CafeTastingForm({
           <strong className="tabular-nums whitespace-nowrap shrink-0">{formatKc(total)}</strong>
         </p>
         <p className="mt-1 text-sm text-neutral-600">{CAFE_TASTING_DELIVERY}</p>
-        {CAFE_TASTING_CREDIT_ENABLED && <p className="mt-1 text-sm font-medium text-[#4A5527]">{CAFE_TASTING_CREDIT_TEXT}</p>}
+        {CAFE_TASTING_CREDIT_ENABLED && <p className="mt-1 text-sm font-medium text-[#2A2622]">{CAFE_TASTING_CREDIT_TEXT}</p>}
       </div>
       {error && (
         <p role="alert" className="text-base font-medium text-[#A51C1C]">

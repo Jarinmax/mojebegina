@@ -65,7 +65,7 @@ export default function SoupPackForm({ name, sku, priceKc, facts = [] }: { name:
                       aria-expanded={isOpen}
                       aria-controls={`slozeni-${soup.code}`}
                       onClick={() => setOpen(isOpen ? null : soup.code)}
-                      className="ml-10 mb-2 text-left text-sm font-medium text-[#4A5527] underline underline-offset-4"
+                      className="ml-10 mb-2 text-left text-sm font-medium text-[#2A2622] underline underline-offset-4"
                     >
                       {SOUP_PACK_FACTS_LINK}
                     </button>

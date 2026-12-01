@@ -23,7 +23,7 @@ export default function ProductReviews({ summary, reviews }: { summary: ReviewSu
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <Stars value={review.rating} />
                 <span className="font-medium">{review.authorName}</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#F1EFE3] px-2 py-0.5 text-xs font-medium text-[#4A5527]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#F4EEE2] px-2 py-0.5 text-xs font-medium text-[#A51C1C]">
                   <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                   {VERIFIED_LABEL}
                 </span>

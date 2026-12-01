@@ -96,7 +96,7 @@ export default function HomeHero() {
                 <ShopLink
                   key={b.href}
                   href={b.href}
-                  className={`inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-lg font-semibold transition-colors w-full sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${i === 0 ? "bg-[#A51C1C] hover:bg-[#8A1616] text-white focus-visible:outline-[#A51C1C]" : "bg-white text-[#4A5527] border-2 border-[#4A5527] hover:bg-[#F4EEE2] lg:border-white focus-visible:outline-[#4A5527]"}`}
+                  className={`inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-lg font-semibold transition-colors w-full sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${i === 0 ? "bg-[#A51C1C] hover:bg-[#8A1616] text-white focus-visible:outline-[#A51C1C]" : "bg-white text-[#A51C1C] border-2 border-[#A51C1C] hover:bg-[#F4EEE2] lg:border-white focus-visible:outline-[#A51C1C]"}`}
                 >
                   {b.label}
                   <ArrowRight className="w-5 h-5" aria-hidden="true" />

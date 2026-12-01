@@ -45,7 +45,7 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
                   <p className="mb-2">{linkify(text)}</p>
                   {j === 0 && block.linkAfterFirst && (
                     <p className="mb-3">
-                      <ShopLink href={block.linkAfterFirst.href} className="font-semibold text-[#4A5527] underline underline-offset-4">
+                      <ShopLink href={block.linkAfterFirst.href} className="font-semibold text-[#2A2622] underline underline-offset-4">
                         {block.linkAfterFirst.label} →
                       </ShopLink>
                     </p>

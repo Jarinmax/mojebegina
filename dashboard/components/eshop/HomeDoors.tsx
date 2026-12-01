@@ -18,7 +18,7 @@ export default function HomeDoors({ homeText }: { homeText?: string }) {
               <span className="block py-4 pr-4">
                 <span className="block font-serif text-2xl sm:text-[1.9rem] leading-tight text-[#2A2622]">{door.title}</span>
                 <span className="mt-1.5 block text-base leading-snug text-neutral-700">{door.href === "/nakupuji-domu" && homeText ? homeText : door.text}</span>
-                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border-2 border-[#4A5527] px-4 py-2 text-sm font-semibold text-[#4A5527] group-hover:bg-[#4A5527] group-hover:text-white transition-colors">
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border-2 border-[#A51C1C] px-4 py-2 text-sm font-semibold text-[#A51C1C] group-hover:bg-[#8A1616] group-hover:text-white transition-colors">
                   {door.button}
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </span>

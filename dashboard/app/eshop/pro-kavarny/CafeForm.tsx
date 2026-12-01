@@ -6,7 +6,7 @@ import { CAFE_FORM_DONE, CAFE_FORM_HEADING, type CafeField, type CafeFormPlace }
 import { submitCafeInquiryAction, type CafeFormState } from "./actions";
 
 const input =
-  "w-full rounded-lg border border-neutral-300 bg-white px-3 h-11 text-base text-[#2A2622] focus:outline-none focus:ring-2 focus:ring-[#5E6B34] aria-[invalid=true]:border-[#A51C1C]";
+  "w-full rounded-lg border border-neutral-300 bg-white px-3 h-11 text-base text-[#2A2622] focus:outline-none focus:ring-2 focus:ring-[#A51C1C] aria-[invalid=true]:border-[#A51C1C]";
 
 /** heading/anchorId: na Pro kavárny a bistra je při objednávce ochutnávky tenhle formulář druhá možnost (20. 11. 2026). */
 export default function CafeForm({ place = "kavarny", heading = CAFE_FORM_HEADING, anchorId = "ochutnavka", intro }: { place?: CafeFormPlace; heading?: string; anchorId?: string; intro?: string }) {
@@ -15,8 +15,8 @@ export default function CafeForm({ place = "kavarny", heading = CAFE_FORM_HEADIN
 
   if (state.status === "done") {
     return (
-      <section id={anchorId} className="rounded-2xl border border-[#5E6B34] bg-[#FAF6EF] p-6 text-center" aria-live="polite">
-        <CheckCircle2 aria-hidden="true" className="w-10 h-10 mx-auto text-[#5E6B34]" />
+      <section id={anchorId} className="rounded-2xl border border-[#DDD3BF] bg-[#FAF6EF] p-6 text-center" aria-live="polite">
+        <CheckCircle2 aria-hidden="true" className="w-10 h-10 mx-auto text-[#2A2622]" />
         <p className="mt-3 text-lg font-semibold text-[#2A2622]">{CAFE_FORM_DONE}</p>
       </section>
     );
@@ -49,7 +49,7 @@ export default function CafeForm({ place = "kavarny", heading = CAFE_FORM_HEADIN
         </label>
       </div>
       <details className="text-base" open={invalid("note") ? true : undefined}>
-        <summary className="cursor-pointer select-none font-medium text-[#4A5527] underline underline-offset-4 w-fit">+ Přidat poznámku</summary>
+        <summary className="cursor-pointer select-none font-medium text-[#2A2622] underline underline-offset-4 w-fit">+ Přidat poznámku</summary>
         <textarea name="note" rows={3} aria-label="Poznámka" aria-invalid={invalid("note")} className={`${input} h-auto py-2.5 mt-2`} />
       </details>
       {/* past na roboty — člověk pole nevidí */}

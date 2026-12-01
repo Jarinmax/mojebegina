@@ -1002,13 +1002,13 @@ export default function CheckoutForm({
 
       {/* 22. 11. 2026 (Lucie): souhrn hezčí — bílá karta, vzorky čitelně, krabice zaškrtnutím přímo tady
           (formulář pro kavárny jde rovnou do pokladny a košík přeskočí). */}
-      <aside className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl shadow-[0_4px_16px_rgba(20,80,40,0.08)] lg:sticky lg:top-20 overflow-hidden">
-        <h2 className="font-serif text-xl text-emerald-900 px-5 py-3.5 bg-emerald-100 border-b border-emerald-200">Vaše objednávka</h2>
+      <aside className="bg-[#FAF6EF] border-2 border-[#E3D9C9] rounded-2xl shadow-[0_4px_16px_rgba(60,40,20,0.08)] lg:sticky lg:top-20 overflow-hidden">
+        <h2 className="font-serif text-xl text-[#2A2622] px-5 py-3.5 bg-[#F4EEE2] border-b border-[#E3D9C9]">Vaše objednávka</h2>
         <div className="p-5">
         {tastingWithoutBegina && (
           <p role="alert" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{CAFE_TASTING_BEGINA_REMOVED}</p>
         )}
-        <ul className="text-sm divide-y divide-emerald-200/70">
+        <ul className="text-sm divide-y divide-[#E3D9C9]">
           {lines.map((line) => {
             const sample = isCafeTasting(line.product);
             const free = line.lineTotalKc === 0 && line.variant.priceKc > 0;
@@ -1029,7 +1029,7 @@ export default function CheckoutForm({
                     )}
                   </span>
                   {free ? (
-                    <span className="shrink-0 self-start rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Zdarma</span>
+                    <span className="shrink-0 self-start rounded-full bg-[#A51C1C] px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Zdarma</span>
                   ) : (
                     <span className="tabular-nums whitespace-nowrap">{formatKc(line.lineTotalKc)}</span>
                   )}
@@ -1044,7 +1044,7 @@ export default function CheckoutForm({
                       type="checkbox"
                       checked={cartBoxes.boxed.includes(line.sku)}
                       onChange={(e) => cartBoxes.toggle(line.sku, e.target.checked)}
-                      className="w-4 h-4 accent-emerald-600"
+                      className="w-4 h-4 accent-[#A51C1C]"
                     />
                     Zabalit do kartonové krabice <span className="text-neutral-500">+{formatPrice(BOX_PRICE_KC)}{line.quantity > 1 ? " / ks" : ""}</span>
                   </label>
@@ -1081,7 +1081,7 @@ export default function CheckoutForm({
         </ul>
         <p className="mt-2 text-xs text-neutral-600">{VAT_NOTE}</p>
 
-        <CouponBox coupons={coupons} className="mt-4 pt-4 border-t border-emerald-200" />
+        <CouponBox coupons={coupons} className="mt-4 pt-4 border-t border-[#E3D9C9]" />
 
         {containsAgeRestricted && (
           <label className="mt-5 flex items-start gap-2 text-xs text-neutral-600">
@@ -1151,7 +1151,7 @@ export default function CheckoutForm({
         <button
           type="submit"
           disabled={pending || blockedLines.length > 0 || !quote.available}
-          className="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-base font-semibold rounded-lg h-12 shadow-md shadow-emerald-600/20"
+          className="mt-4 w-full bg-[#A51C1C] hover:bg-[#8A1616] disabled:opacity-60 text-white text-base font-semibold rounded-lg h-12 shadow-md shadow-[#A51C1C]/20"
         >
           {pending ? "Odesílám…" : "Objednat s povinností platby"}
         </button>

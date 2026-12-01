@@ -33,7 +33,7 @@ export default function CafeStartCards({ soupPack, syrupSet, beginaHref = "#vybe
   const button = compact ? BUTTON_C : BUTTON;
   return (
     <section aria-label="Jak začít" className={`grid grid-cols-1 md:grid-cols-3 ${compact ? "gap-3" : "gap-4"} ${className}`}>
-      <div className={`${card} border-2 border-[#5E6B34]`}>
+      <div className={`${card} border-2 border-[#DDD3BF]`}>
         <h2 className={title}>První begina 3 l</h2>
         <p className={text}>{CAFE_TASTING_GIFT_TEXT}</p>
         {beginaHref.startsWith("#") ? (
@@ -68,7 +68,7 @@ export default function CafeStartCards({ soupPack, syrupSet, beginaHref = "#vybe
               {syrupSet.includesShipping ? " včetně dopravy Zásilkovnou" : " + doprava"}
             </span>
           </p>
-          <ShopLink href={`/produkt/${SET_SLUG}#vyber`} className={`${button} border-2 border-[#5E6B34] text-[#4A5527] hover:bg-[#F4F2EA]`}>
+          <ShopLink href={`/produkt/${SET_SLUG}#vyber`} className={`${button} border-2 border-[#DDD3BF] text-[#2A2622] hover:bg-[#F4F2EA]`}>
             Vybrat 5 sirupů
           </ShopLink>
         </div>

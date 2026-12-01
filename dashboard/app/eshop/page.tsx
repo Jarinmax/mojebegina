@@ -117,7 +117,7 @@ export default async function EshopPage() {
             <ol className="flex flex-col gap-5">
               {HOME_STEPS.map((step, i) => (
                 <li key={step.title} className="flex gap-4">
-                  <span className="flex-none w-9 h-9 rounded-full bg-[#4A5527] text-white font-semibold flex items-center justify-center">{i + 1}</span>
+                  <span className="flex-none w-9 h-9 rounded-full bg-[#A51C1C] text-white font-semibold flex items-center justify-center">{i + 1}</span>
                   <div>
                     <h3 className="font-semibold text-lg text-[#2A2622]">{step.title}</h3>
                     <p className="text-base leading-normal text-neutral-700">{step.text}</p>
