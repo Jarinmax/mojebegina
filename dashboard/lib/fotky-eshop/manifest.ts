@@ -67,7 +67,8 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
   "logo/reels": [
     "dynova-z-lednice-na-stul-za-minutu-hudba-check-this-out.mp4",
     "hotove-polevky-do-kavarny-i-domu-hudba-runway.mp4",
-    "svarak-deluxe-adventni-reel-hudba-life-is-beautiful.mp4"
+    "svarak-deluxe-adventni-reel-hudba-life-is-beautiful.mp4",
+    "z-lednice-na-stul-v3-tmave-napisy.mp4"
   ],
   "logo/reels/zdroje": [
     "z-lednice-zaber3-nalevani-do-misky.mp4",
