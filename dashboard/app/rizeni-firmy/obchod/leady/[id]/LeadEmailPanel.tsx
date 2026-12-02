@@ -3,9 +3,10 @@
 // ukázalo jen po uložení zpětné vazby a jen s vyplněným e-mailem.
 import { useState, useTransition } from "react";
 import { saveLeadEmailAction } from "./emailActions";
-import LeadEmailComposer from "./LeadEmailComposer";
+import LeadEmailRequest from "./LeadEmailRequest";
 
-export default function LeadEmailPanel({ leadId, email, salesName, salesPhone }: { leadId: string; email: string | null; salesName: string | null; salesPhone: string | null }) {
+// 2. 12. 2026 večer (Lucie): místo psaní e-mailu obchodníkem jen žádost „připravte e-mail“ – viz LeadEmailRequest.
+export default function LeadEmailPanel({ leadId, email, pendingRequest }: { leadId: string; email: string | null; pendingRequest: { text: string; at: string } | null }) {
   const [value, setValue] = useState(email ?? "");
   const [saved, setSaved] = useState<string | null>(email);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +49,7 @@ export default function LeadEmailPanel({ leadId, email, salesName, salesPhone }:
 
   return (
     <div className="mt-1">
-      <LeadEmailComposer leadId={leadId} email={saved} salesName={salesName} salesPhone={salesPhone} />
+      <LeadEmailRequest leadId={leadId} pending={pendingRequest} />
     </div>
   );
 }

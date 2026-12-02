@@ -1,5 +1,6 @@
 import WhatsAppButtons from "./WhatsAppButtons";
 import LeadEmailPanel from "./LeadEmailPanel";
+import { pendingEmailRequest } from "@/lib/obchod/emailRequest";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLeadDetail, listLeadSourceOrders, listStaffOptions } from "@/lib/data/leads";
@@ -53,6 +54,7 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
     notFound();
   }
   const { lead, activity } = detail;
+  const pendingEmail = pendingEmailRequest(activity.map((a) => ({ kind: a.kind, body: a.body, createdAt: new Date(a.createdAt) })));
   const [staff, sourceOrders, reward, purchases] = await Promise.all([listStaffOptions(), listLeadSourceOrders(lead.id), getLeadRewardAssignment(lead.id), getLeadPurchaseHistory(db, lead.id)]);
 
   // Komu se termín dalšího kontaktu zapíše do Google kalendáře (vlastník
@@ -175,7 +177,7 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
             <WhatsAppButtons leadId={lead.id} phone={lead.contactPhone} salesName={ctx?.name ?? null} salesPhone={salesPhoneFor(ctx?.userId)} />
           )}
           {showManual && (
-            <LeadEmailPanel leadId={lead.id} email={lead.contactEmail} salesName={ctx?.name ?? null} salesPhone={salesPhoneFor(ctx?.userId)} />
+            <LeadEmailPanel leadId={lead.id} email={lead.contactEmail} pendingRequest={pendingEmail ? { text: pendingEmail.text, at: pendingEmail.createdAt.toLocaleString("cs-CZ", { timeZone: "Europe/Prague", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) } : null} />
           )}
           {showManual && (
             // Taháček přímo v kartě (nápad Jarina, 30. 11. 2026) – stejný text jako v Manuálu, oprava se projeví všude.
