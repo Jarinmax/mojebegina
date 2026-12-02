@@ -1,6 +1,6 @@
 // Polévka s sebou v kelímku — nový směr pro kavárny (Lucie 2. 12. 2026).
 // Kavárna polévku stočí z beginy, ohřeje a prodá v kelímku. Kelímky neprodáváme (Lucie 2. 12.):
-// kavárna je koupí u svého dodavatele obalů; k první objednávce přibalíme leták do výlohy.
+// kavárna je koupí u svého dodavatele obalů; leták do výlohy připravujeme (zatím ho neslibujeme).
 export const SOUP_TO_GO_PATH = "/polevka-s-sebou";
 export const SOUP_TO_GO_TITLE = "Polévka s sebou";
 export const SOUP_TO_GO_LEAD = "Polévka v kelímku do ruky – z beginy natočíte, ohřejete a prodáte za minutu";
@@ -35,5 +35,6 @@ export const SOUP_TO_GO_POINTS = [
   "Po otevření vydrží v lednici 14 dní – natáčíte postupně, nic nevyhodíte",
   "100% rostlinné polévky z čisté filtrované vody",
   "Chlazeně po celé ČR, osobní odběr ve Viticích u Kolína",
-  "K první objednávce přibalíme leták do výlohy „Polévka s sebou“",
+  // 2. 12. 2026 (Lucie): leták do výlohy zatím není – bod vrátit, až bude hotový
+  "K první třílitrové begině 2 vzorky polévek a 2 vzorky sirupů zdarma",
 ] as const;

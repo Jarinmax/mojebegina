@@ -38,7 +38,7 @@ import PageCarousel from "@/components/eshop/PageCarousel";
 import DescriptionBlocks from "@/components/eshop/DescriptionBlocks";
 import { parseDescription } from "@/lib/eshop/productDescription";
 import type { ReactNode } from "react";
-import { CAFE_PATH, CAFE_PRODUCT_LINE } from "@/lib/eshop/cafePage";
+import { CAFE_PATH, CAFE_PRODUCT_LINE, CATEGORY_SOUPS_TEASER } from "@/lib/eshop/cafePage";
 import { isTastingBegina } from "@/lib/eshop/cafeTasting";
 import { isCafeTasting } from "@/lib/eshop/cafeTasting";
 import { TERMS_PATH } from "@/lib/eshop/soupFoodInfo";
@@ -380,6 +380,14 @@ export default async function ProductPage({ params }: PageProps<"/eshop/produkt/
                 <ShopLink href="/kosik#vzorky-zdarma" className="font-semibold text-[#A51C1C] underline underline-offset-4">
                   {CAFE_PRODUCT_LINE.link} →
                 </ShopLink>
+                {product.category === "polevky" && (
+                  // 2. 12. 2026 (Lucie): u polévek i tip „polévka s sebou“
+                  <span className="mt-1 block">
+                    <ShopLink href={CATEGORY_SOUPS_TEASER.toGoHref} className="font-semibold text-[#A51C1C] underline underline-offset-4">
+                      {CATEGORY_SOUPS_TEASER.toGoLabel} →
+                    </ShopLink>
+                  </span>
+                )}
               </p>
             </VariantOnly>
           )}
