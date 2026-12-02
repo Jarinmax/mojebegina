@@ -144,8 +144,9 @@ export const LEAD_TOOLS: AgentTool[] = [
     name: "get_lead",
     title: "Detail leadu",
     description:
-      "Detail leadu a jeho ÚPLNÁ historie od nejnovějšího (zaznamenané hovory, poznámky, změny fáze, přiřazení, další kroky) po stránkách přes cursor. " +
-      "Poznámka nebo naplánovaný krok v historii neznamená, že se akce (např. odeslání e-mailu) skutečně stala.",
+      "Detail leadu a jeho ÚPLNÁ historie od nejnovějšího (zaznamenané hovory, poznámky, odeslané e-maily z karty leadu, změny fáze, přiřazení, další kroky) po stránkách přes cursor. " +
+      "Další krok a termín (nextStep, nextContactDate) říká, co je domluveno a kdo je na tahu. " +
+      "Poznámka nebo naplánovaný krok v historii neznamená, že se akce (např. odeslání e-mailu) skutečně stala — odeslaný e-mail je v historii jako záznam email_sent.",
     write: false,
     properties: { lead_id: { type: "string", description: "id leadu (UUID) ze search_mojebegina nebo list_leads." }, ...PAGING_PROPERTIES },
     required: ["lead_id"],

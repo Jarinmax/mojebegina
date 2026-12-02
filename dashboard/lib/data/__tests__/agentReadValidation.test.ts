@@ -45,6 +45,10 @@ describe("popis historie leadu", () => {
       imported: "ano (import z tabulky)",
     });
     expect(describeLeadActivity({ kind: "call_logged", metadata: { nextFollowUpAt: "nesmysl" } }).nextContactDate).toBeNull();
+    expect(describeLeadActivity({ kind: "email_sent", metadata: { subject: "Nabídka Begina", to: "kavarna@example.cz", messageId: "x" } })).toEqual({
+      subject: "Nabídka Begina",
+      to: "kavarna@example.cz",
+    });
     expect(describeLeadActivity({ kind: "neznamy", metadata: { a: 1 } })).toEqual({});
   });
 });
