@@ -126,7 +126,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     group: "Pro kavárny a bistra",
     question: "Můžu polévku prodávat s sebou v kelímku?",
     answer:
-      "Ano. Porci 250–300 ml natočíte z beginy, ohřejete a nalijete do papírové misky na polévku 350 ml s víčkem. Kelímky si objednáte u svého dodavatele obalů, k první objednávce přibalíme leták do výlohy. Celý postup najdete na stránce Polévka s sebou (begina.cz/polevka-s-sebou).",
+      "Ano. Porci 250–300 ml natočíte z beginy, ohřejete a nalijete do papírového kelímku 350 ml s víčkem. Kelímky si objednáte u svého dodavatele obalů, k první objednávce přibalíme leták do výlohy. Celý postup najdete na stránce Polévka s sebou (begina.cz/polevka-s-sebou).",
   },
 ];
 

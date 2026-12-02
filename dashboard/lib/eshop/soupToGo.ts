@@ -18,7 +18,7 @@ export const SOUP_TO_GO_STEPS = [
   { title: "Prodejte", text: "Nalijete do kelímku, zavřete víčkem a podáte. Celé to zvládnete za minutu." },
 ] as const;
 export const SOUP_TO_GO_CUP_TIP =
-  "Kelímky si objednáte u svého dodavatele obalů: papírová miska na polévku 350 ml s víčkem, určená na horká jídla (ne kelímek na kávu). Do 350ml misky se vejde porce 250–300 ml s rezervou, aby se při nesení nevylévala.";
+  "Kelímky si objednáte u svého dodavatele obalů: papírový kelímek 350 ml s víčkem na horké nápoje. Porce 250–300 ml se do něj vejde s rezervou, aby se při nesení nevylévala. Polévka je hladká, takže se dá pít rovnou z kelímku za chůze.";
 export const SOUP_TO_GO_POINTS = [
   "Po otevření vydrží v lednici 14 dní – natáčíte postupně, nic nevyhodíte",
   "100% rostlinné polévky z čisté filtrované vody",
