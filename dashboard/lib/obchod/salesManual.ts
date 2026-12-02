@@ -24,14 +24,14 @@ export const SALES_MANUAL_SECTIONS: ManualSection[] = [
         text: "Hlavní věta do každého hovoru: „Kávovar už máte. Polévku ohřejete párou za chvilku, bez kuchyně – a prodáte ji v kelímku s sebou.“",
         note: "Přesně to ukazuje video na úvodní stránce begina.cz – ukaž ho nebo pošli odkaz. Mikrovlnku zmiňuj jen jako odpověď na námitku.",
       },
-      { text: "Postup pro kavárnu: natočit z beginy porci 250–300 ml do vlastní konvičky → ohřát párou z kávovaru → nalít do papírové misky na polévku 350 ml s víčkem → prodat." },
+      { text: "Postup pro kavárnu: natočit z beginy porci 250–300 ml do vlastní konvičky → ohřát párou z kávovaru → nalít do papírového kelímku 350 ml s víčkem → prodat." },
       {
         get text() {
           return `Porce polévky vychází od ${Math.round(soupPortionRows([5])[0].perPortionKc)} Kč včetně chlazené dopravy (při objednávce 5 × 3 l, begina 3 l = 12 porcí). Ptej se: „Za kolik byste ji prodávali?“ – rozdíl je jejich zisk bez vaření.`;
         },
       },
       { text: "Nejlépe se prodávají: Dýňová polévka, Kulajda, Tomatová polévka. Po otevření vydrží v lednici 14 dní – stačí prodat necelou porci denně." },
-      { text: "Kelímky neprodáváme – kavárna je koupí u svého dodavatele obalů (papírová miska na polévku 350 ml s víčkem na horká jídla, ne kelímek na kávu). K první objednávce přibalíme leták do výlohy „Polévka s sebou“." },
+      { text: "Kelímky neprodáváme – kavárna je koupí u svého dodavatele obalů (papírový kelímek 350 ml s víčkem na horké nápoje – porce 250–300 ml se vejde s rezervou; polévka je hladká, dá se pít rovnou z kelímku za chůze). K první objednávce přibalíme leták do výlohy „Polévka s sebou“." },
       {
         text: "Námitka „Tryskou polévku nechci, pak mi smrdí mléko“: „Trysku po polévce jen odpustíte a otřete jako po každém mléce. Polévka se ohřívá ve vlastní konvičce, ne v té na mléko. A kdo nechce, ohřeje ji v mikrovlnce.“",
       },
