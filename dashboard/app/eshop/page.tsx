@@ -11,6 +11,7 @@ import { brandShareMeta } from "@/lib/eshop/shareMeta";
 import { HOME_DESCRIPTION, HOME_TITLE, jsonLd, organizationJsonLd } from "@/lib/eshop/seo";
 import ShopLink from "@/components/eshop/ShopLink";
 import HomeVenues from "@/components/eshop/HomeVenues";
+import SoupToGoBanner from "@/components/eshop/SoupToGoBanner";
 import Image from "next/image";
 import { CAFE_CALLBACK_TEXT, CAFE_TASTING_FORM_HEADING } from "@/lib/eshop/cafeTasting";
 import CafeForm from "@/app/eshop/pro-kavarny/CafeForm";
@@ -66,6 +67,8 @@ export default async function EshopPage() {
       {/* 1. 12. 2026 (Lucie): velký tmavý banner HomeHero zrušen (třetí úvodní blok za sebou); hlavní nadpis pro vyhledávače zůstává */}
       <h1 className="sr-only">Hotové polévky a nápoje do kavárny i domů</h1>
       <HomeReelHero />
+      {/* 2. 12. 2026 (Lucie): polévka s sebou = hlavní chyták pro kavárny, hned pod videem */}
+      <div className="max-w-5xl mx-auto px-4 pt-6 sm:pt-8"><SoupToGoBanner perPortionKc={soupPortionRows([5])[0].perPortionKc} /></div>
       {/* 1. 12. 2026 (Lucie): sirupy hned pod videem, stejně silné jako polévky */}
       <HomeSyrupBlock setSlug={tastingSet ? SET_SLUG : null} setPriceKc={tastingSet?.variants[0]?.priceKc ?? 189} />
       <HomeDoors homeText={tastingSet?.variants[0] ? homeDoorHomeText(tastingSet.variants[0].priceKc, tastingSet.tastingCampaign !== undefined) : undefined} />
