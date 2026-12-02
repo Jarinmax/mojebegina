@@ -51,5 +51,5 @@ export function emailTemplates(salesName: string | null, salesPhone: string | nu
 }
 
 export function mailtoHref(to: string, t: Pick<EmailTemplate, "subject" | "body">): string {
-  return `mailto:${encodeURIComponent(to).replace(/%40/g, "@")}?cc=info@begina.cz&subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body)}`;
+  return `mailto:${encodeURIComponent(to).replace(/%40/g, "@")}?bcc=info@begina.cz&subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body)}`;
 }
