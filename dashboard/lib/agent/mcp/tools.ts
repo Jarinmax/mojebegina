@@ -45,6 +45,7 @@ import { OVERVIEW_TOOLS } from "./tools/overview";
 import { SALES_TOOLS } from "./tools/sales";
 import { SEARCH_TOOLS } from "./tools/search";
 import { REQUEST_TOOLS } from "./tools/requests";
+import { SELLER_EMAIL_TOOLS } from "./tools/sellerEmail";
 import { listTeamRequests } from "@/lib/data/teamRequests";
 import { NODE_PRIORITIES } from "@/lib/data/companyNodeValidation";
 import { STAGE_LABELS } from "@/app/rizeni-firmy/obchod/leadLabels";
@@ -493,6 +494,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   ...MAIL_TOOLS,
   ...BRIGADNICI_TOOLS,
   ...REQUEST_TOOLS,
+  ...SELLER_EMAIL_TOOLS,
 ];
 
 export const SERVER_INSTRUCTIONS = [
@@ -505,6 +507,7 @@ export const SERVER_INSTRUCTIONS = [
   "E-mail odeslaný z karty leadu v MojeBegina je v historii leadu (get_lead) jako „odeslaný e-mail“ s předmětem a adresátem. Poznámka nebo plán (např. „poslat nabídku e-mailem“) NEZNAMENÁ, že e-mail byl odeslán, a e-mail poslaný mimo MojeBegina systém nezná.",
   "Komu uživatel volal (dnes či jindy): get_salesperson_activity bez argumentů = jeho hovory za dnešek. Co je u kontaktu domluveno, kdo má udělat další krok a kdy: get_lead (fáze, nextStep, nextContactDate a celá historie hovorů, poznámek a e-mailů).",
   "Požadavky pro vedení: když uživatel z týmu něco potřebuje od vedení (Jaroslav Viner, Lucie) — vzorky, materiál, schválení, pomoc… — nabídni submit_request (znění zopakuj, odešli po souhlasu). Vedení: otevřené požadavky (list_requests, openRequests v my_overview) oznam na začátku rozhovoru slovy „<jméno> žádá o …“; vyřízení přes resolve_request jen na pokyn.",
+  "E-mail obchodníka („pošli e-mailem zprávu pro …“): vždy nejdřív prepare_email, text sám zkontroluj podle reviewChecklist a oprav, ukaž uživateli celý náhled i varování a send_email volej až po jeho výslovném „ano“ se stejnými argumenty a preview_token. Posílat jde jen zákazníkům z jeho leadů a vedení (Jarin, Lucie, info@begina.cz).",
   "Když je výsledek oříznutý (truncated), řekni to a případně načti další stránku přes nextCursor; nestahuj hromadně celou databázi.",
   "Před každým zápisem uživateli stručně řekni, co přesně zapíšeš a kam, a zapiš až po jeho souhlasu.",
   "Každý nový zápis má nový idempotency_key (např. UUID); při opakování téhož zápisu po chybě použij stejný klíč.",
