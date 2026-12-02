@@ -37,12 +37,22 @@ function escapeHtml(value: string): string {
 // odrážky, nadpisy, tučné. body umí jednoduchý markdown:
 //   ## Nadpis / ### Menší nadpis, řádky „- “ nebo „• “ = odrážky,
 //   **tučně**. Ostatní řádky jsou odstavce (prázdný řádek = nový odstavec).
+//   Odkaz [text](https://…) a náhled obrázku ![popis](https://…) přímo v těle
+//   (Lucie 2. 12. 2026: leták zákazníkovi vždy jako náhled v e-mailu).
+const IMG_RE = /!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)/g;
+const LINK_RE = /\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g;
 function inlineHtml(value: string): string {
-  return escapeHtml(value).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  return escapeHtml(value)
+    .replace(IMG_RE, '<img src="$2" alt="$1" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:8px;margin:4px 0">')
+    .replace(LINK_RE, '<a href="$2" style="color:#b3261e;font-weight:700">$1</a>')
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 }
 
 function inlineText(value: string): string {
-  return value.replace(/\*\*(.+?)\*\*/g, "$1");
+  return value
+    .replace(IMG_RE, "")
+    .replace(LINK_RE, "$1 ($2)")
+    .replace(/\*\*(.+?)\*\*/g, "$1");
 }
 
 const BULLET_RE = /^\s*[-•*]\s+/;
