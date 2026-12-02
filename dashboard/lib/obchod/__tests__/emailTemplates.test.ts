@@ -11,7 +11,7 @@ describe("emailTemplates", () => {
   });
   it("mailto s diakritikou a zalomením řádků", () => {
     const href = mailtoHref("volnocaskov@gmail.com", { subject: "Begina – děkuji", body: "Dobrý den,\n\nahoj" });
-    expect(href.startsWith("mailto:volnocaskov@gmail.com?subject=")).toBe(true);
+    expect(href.startsWith("mailto:volnocaskov@gmail.com?cc=info@begina.cz&subject=")).toBe(true);
     expect(href).toContain("%0A%0A");
     expect(decodeURIComponent(href.split("subject=")[1].split("&")[0])).toBe("Begina – děkuji");
   });
