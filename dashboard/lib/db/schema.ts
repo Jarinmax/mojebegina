@@ -2824,3 +2824,33 @@ export const helperTemplates = pgTable("helper_templates", {
   tasks: jsonb("tasks").$type<{ title: string; photo: boolean }[]>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// Nový recept z kuchyně (0079, Jarin 2. 12. 2026).
+export const recipeDrafts = pgTable("recipe_drafts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  helperTaskId: uuid("helper_task_id"),
+  helperId: uuid("helper_id"),
+  madeBy: text("made_by"),
+  createdByName: text("created_by_name"),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+  totalWeightG: integer("total_weight_g"),
+  portions: integer("portions"),
+  resultNote: text("result_note"),
+});
+
+export const recipeDraftLines = pgTable("recipe_draft_lines", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  draftId: uuid("draft_id").notNull().references(() => recipeDrafts.id, { onDelete: "cascade" }),
+  /** "ingredient" | "step" | "note" */
+  kind: text("kind").notNull(),
+  name: text("name"),
+  amount: numeric("amount", { precision: 10, scale: 2 }),
+  unit: text("unit"),
+  text: text("text"),
+  authorName: text("author_name"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  editedByName: text("edited_by_name"),
+  editedAt: timestamp("edited_at", { withTimezone: true }),
+});

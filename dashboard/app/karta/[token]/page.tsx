@@ -5,6 +5,9 @@ import { earnings, monthSummaries } from "@/lib/brigadnici/money";
 import { getHelperByToken, helpersTablesExist, listDays, listPayouts, tasksFor } from "@/lib/brigadnici/server";
 import KartaView from "./KartaView";
 import ProductionRuns from "./ProductionRuns";
+import RecipeDrafts from "./RecipeDrafts";
+import { draftsForTasks, type Draft } from "@/lib/brigadnici/drafts";
+import { timeLabel } from "@/lib/brigadnici/format";
 import type { ProductionRun } from "@/lib/receptury/productionRuns";
 import { batchesForRuns, runsForTasks } from "@/lib/brigadnici/production";
 
@@ -29,6 +32,18 @@ export default async function KartaPage({ params }: { params: Promise<{ token: s
   const months = monthSummaries(days, payouts, today);
   const runs = await runsForTasks(tasks).catch(() => new Map<string, ProductionRun>());
   const batches = await batchesForRuns([...runs.values()].map((r) => r.id)).catch(() => new Map());
-  const production = <ProductionRuns token={token} runs={[...runs].map(([taskId, run]) => ({ taskId, run, batch: batches.get(run.id) ?? null }))} />;
+  const drafts = await draftsForTasks(tasks.map((t) => t.id)).catch(() => new Map<string, Draft>());
+  const production = (
+    <>
+      <RecipeDrafts
+        token={token}
+        drafts={[...drafts].map(([taskId, d]) => ({
+          taskId, id: d.id, name: d.name, finished: d.finishedAt !== null, totalWeightG: d.totalWeightG, portions: d.portions, resultNote: d.resultNote,
+          lines: d.lines.map((l) => ({ id: l.id, kind: l.kind, name: l.name, amount: l.amount, unit: l.unit, text: l.text, time: timeLabel(l.createdAt) })),
+        }))}
+      />
+      <ProductionRuns token={token} runs={[...runs].map(([taskId, run]) => ({ taskId, run, batch: batches.get(run.id) ?? null }))} />
+    </>
+  );
   return <KartaView token={token} name={helper.name} today={today} tasks={tasks} days={days} payouts={payouts} months={months} e={e} production={production} />;
 }

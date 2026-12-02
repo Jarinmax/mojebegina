@@ -11,12 +11,14 @@ const input = "rounded-lg border px-3 py-2 text-base";
 type Day = { id: string; day: string; amountKc: number; note: string | null };
 type Pay = { id: string; paidOn: string; amountKc: number; kind: string; forMonth: string; note: string | null };
 type Tpl = { id: string; name: string; tasks: { title: string; photo: boolean }[] };
+export type DraftInfo = { id: string; ingredients: number; steps: number; notes: number; finished: boolean; portions: number | null };
 export type RunInfo = { id: string; items: number; doneItems: number; steps: number; doneSteps: number; finished: boolean; batchCount: number };
 type Supervision = { staff: { id: string; name: string }[]; defaultId: string | null; override: string | null | undefined } | null;
 
-export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs }: {
+export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs, drafts, draftsReady }: {
   helper: Helper; day: string; today: string; tasks: HelperTask[]; days: Day[]; payouts: Pay[]; templates: Tpl[]; months: MonthSummary[]; e: Earnings; link: string; supervision: Supervision;
   recipes: { slug: string; name: string }[]; runs: Record<string, RunInfo>;
+  drafts: Record<string, DraftInfo>; draftsReady: boolean;
 }) {
   const nameOf = (uid: string | null | undefined) => (uid ? supervision?.staff.find((s) => s.id === uid)?.name ?? "neznámý uživatel" : "nikdo");
   const effective = supervision ? (supervision.override !== undefined ? supervision.override : supervision.defaultId) : null;
@@ -77,6 +79,12 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
                     {t.reviewedAt && <span className="text-emerald-700"> · 🔍 zkontroloval {t.reviewedByName} v {timeLabel(t.reviewedAt)}</span>}
                     {t.doneAt && !t.reviewedAt && supervision && effective && <span className="text-amber-700"> · čeká na kontrolu ({nameOf(effective)})</span>}
                   </div>
+                  {drafts[t.id] && (
+                    <Link href={`/rizeni-firmy/recepty/navrh/${drafts[t.id].id}`} className="mt-1 block text-xs text-violet-800 underline">
+                      📝 recept: suroviny {drafts[t.id].ingredients} · kroky {drafts[t.id].steps} · poznámky {drafts[t.id].notes}
+                      {drafts[t.id].finished ? ` · hotovo, ${drafts[t.id].portions ?? "?"} porcí` : ""} → otevřít celý recept
+                    </Link>
+                  )}
                   {runs[t.id] && (
                     <Link href={`/rizeni-firmy/recepty/varka/${runs[t.id].id}`} className="mt-1 block text-xs text-amber-800 underline">
                       🍲 várka: suroviny {runs[t.id].doneItems}/{runs[t.id].items} · postup {runs[t.id].doneSteps}/{runs[t.id].steps}
@@ -175,6 +183,16 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
               <input type="checkbox" name="photo" /> 📷 fotka na konci
             </label>
             <button className={`${btn} bg-amber-700 text-white`}>+ Zadat výrobu</button>
+          </form>
+        )}
+
+        {draftsReady && (
+          <form action={A.addDraftTaskAction} className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-violet-50 p-3 ring-1 ring-violet-200">
+            {hid}
+            {hday}
+            <span className="w-full text-sm font-semibold">📝 Nový recept (zapisuje suroviny, postup a porce)</span>
+            <input name="name" required maxLength={120} placeholder="Název, např. Bramborový salát" className={`${input} min-w-0 flex-1`} />
+            <button className={`${btn} bg-violet-700 text-white`}>+ Zadat nový recept</button>
           </form>
         )}
 

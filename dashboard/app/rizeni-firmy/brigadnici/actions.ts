@@ -8,6 +8,7 @@ import { isValidDay, isValidMonth } from "@/lib/brigadnici/money";
 import * as B from "@/lib/brigadnici/server";
 import { addProductionTask } from "@/lib/brigadnici/production";
 import { parseBatchCount } from "@/lib/receptury/recipes";
+import * as D from "@/lib/brigadnici/drafts";
 
 async function guard() {
   const ctx = await getAuthContext();
@@ -181,4 +182,52 @@ export async function setSupervisedHelpersAction(f: FormData) {
   }
   revalidatePath(`/rizeni-firmy/brigadnici/kontrolor/${userId}`);
   revalidatePath("/rizeni-firmy/brigadnici");
+}
+
+// ---- Nový recept z kuchyně (Jarin 2. 12. 2026) ----
+
+export async function addDraftTaskAction(f: FormData) {
+  const ctx = await guard();
+  const id = str(f, "id");
+  const helper = await B.getHelper(id);
+  const name = str(f, "name").slice(0, 120);
+  if (!helper || !name) throw new Error("Chybí název receptu.");
+  await D.addDraftTask({ helperId: id, helperName: helper.name, day: day(f), name, byName: ctx.name });
+  back(id);
+}
+
+const numOrNull = (f: FormData, k: string) => {
+  const n = Number(str(f, k).replace(",", "."));
+  return str(f, k) && Number.isFinite(n) ? n : null;
+};
+const lineFrom = (f: FormData): D.LineInput => ({
+  kind: (["ingredient", "step", "note"].includes(str(f, "kind")) ? str(f, "kind") : "note") as D.LineInput["kind"],
+  name: str(f, "name"),
+  amount: numOrNull(f, "amount"),
+  unit: str(f, "unit") || "g",
+  text: str(f, "text"),
+});
+const backDraft = (draftId: string) => revalidatePath(`/rizeni-firmy/recepty/navrh/${draftId}`);
+
+export async function draftEditLineAction(f: FormData) {
+  const ctx = await guard();
+  await D.editLineByManager(str(f, "lineId"), lineFrom(f), ctx.name ?? "vedení");
+  backDraft(str(f, "draftId"));
+}
+export async function draftDeleteLineAction(f: FormData) {
+  await guard();
+  await D.deleteLineByManager(str(f, "lineId"));
+  backDraft(str(f, "draftId"));
+}
+export async function draftAddLineManagerAction(f: FormData) {
+  const ctx = await guard();
+  await D.addLineByManager(str(f, "draftId"), lineFrom(f), ctx.name ?? "vedení");
+  backDraft(str(f, "draftId"));
+}
+export async function draftResultManagerAction(f: FormData) {
+  await guard();
+  const w = numOrNull(f, "weight");
+  const p = numOrNull(f, "portions");
+  await D.setResultByManager(str(f, "draftId"), w ? Math.round(w) : null, p ? Math.round(p) : null, str(f, "note").slice(0, 500) || null, str(f, "name").slice(0, 120) || null);
+  backDraft(str(f, "draftId"));
 }

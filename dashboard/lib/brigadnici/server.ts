@@ -200,6 +200,8 @@ async function taskOfHelper(token: string, taskId: string): Promise<{ helper: He
 export async function toggleTaskByHelper(token: string, taskId: string): Promise<boolean> {
   const found = await taskOfHelper(token, taskId);
   if (!found || found.task.photoRequired) return false;
+  // Úkol „Nový recept“ se dokončuje zapsáním výsledku v kartě receptu (počet porcí).
+  if (found.task.title.startsWith("📝 Nový recept:")) return false;
   await db
     .update(helperTasks)
     .set(found.task.doneAt ? { doneAt: null, reviewedAt: null, reviewedByName: null } : { doneAt: new Date() })
