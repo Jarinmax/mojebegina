@@ -195,6 +195,9 @@ export const CATEGORY_SOUPS_TEASER = {
   offerText: "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma.",
   label: "Vybrat první balení",
   href: `${CAFE_PATH}#ochutnavka`,
+  // 2. 12. 2026 (Lucie): polévka s sebou byla na e-shopu schovaná
+  toGoLabel: "Polévka s sebou: jak ji prodávat v kelímku",
+  toGoHref: "/polevka-s-sebou",
 } as const;
 /** SEO titulek a popis kategorie Čerstvé polévky (dokument ChatGPT). */
 export const SOUPS_CATEGORY_SEO = {

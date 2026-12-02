@@ -86,6 +86,11 @@ export default async function CategoryPage({ params }: PageProps<"/eshop/kategor
             <ShopLink href={CATEGORY_SOUPS_TEASER.href} className="font-semibold text-[#2A2622] underline underline-offset-4">
               {CATEGORY_SOUPS_TEASER.label} →
             </ShopLink>
+            <span className="mt-1 block">
+              <ShopLink href={CATEGORY_SOUPS_TEASER.toGoHref} className="font-semibold text-[#A51C1C] underline underline-offset-4">
+                {CATEGORY_SOUPS_TEASER.toGoLabel} →
+              </ShopLink>
+            </span>
           </p>
         )}
       </section>

@@ -102,6 +102,9 @@ export default async function Page() {
       {/* 29. 11. 2026 (nápad Lucie): stálé kavárny vzorky nepotřebují – rovnou k nákupu */}
       <RegularOrderLinks className="-mt-4 sm:-mt-8 text-center rounded-xl bg-[#FAF6EF] px-4 py-3" />
 
+      {/* 2. 12. 2026 (Lucie): polévka s sebou hned pod kartami s ochutnávkami (dřív až pod cenami, byla schovaná) */}
+      <div className="max-w-3xl mx-auto w-full"><SoupToGoBanner perPortionKc={soupPortionRows([5])[0].perPortionKc} /></div>
+
       {/* Ceny porcí s dopravou (22. 11. 2026); nabídka první beginy a ochutnávek je od 24. 11. v kartách nad tím */}
       <section className="max-w-3xl mx-auto w-full rounded-2xl border-2 border-[#DDD3BF] bg-[#FAF6EF] p-5 sm:p-6 flex flex-col gap-4">
         <h2 className="font-serif text-xl sm:text-2xl text-[#2A2622]">Kolik stojí porce polévky včetně dopravy?</h2>
@@ -117,8 +120,6 @@ export default async function Page() {
         </a>
       </section>
 
-      {/* 2. 12. 2026 (Lucie): polévka s sebou až pod video a možnosti objednávky, ne jako první */}
-      <div className="max-w-3xl mx-auto w-full"><SoupToGoBanner perPortionKc={soupPortionRows([5])[0].perPortionKc} /></div>
 
       <section aria-label="Výhody pro provoz">
         <CafeBenefits />
