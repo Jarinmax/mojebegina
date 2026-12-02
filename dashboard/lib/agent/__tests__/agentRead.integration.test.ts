@@ -272,6 +272,8 @@ describe("rozšířené čtecí nástroje nad DB", { timeout: 120_000 }, () => {
       "recipes_price_list",
       // Brigádníci — přehled (úkoly jen se zápisem)
       "helpers_list",
+      // Požadavky týmu pro vedení (zadání a vyřízení jen se zápisem)
+      "list_requests",
     ]);
     for (const tool of tools) expect(tool.annotations, tool.name).toMatchObject({ readOnlyHint: true, destructiveHint: false });
     const colleague = mcp.agentMcpServer(db, kolega, config).listTools().map((t) => t.name);
@@ -404,6 +406,8 @@ describe("rozšířené čtecí nástroje nad DB", { timeout: 120_000 }, () => {
       const names = mcp.agentMcpServer(db, jarda, config).listTools().map((t) => t.name);
       expect(names).toEqual(expect.arrayContaining(["list_leads", "get_lead", "search_crm", "get_salesperson_activity", "my_overview"]));
       expect(names).not.toContain("get_daily_call_report");
+      expect(names).toContain("list_requests"); // požadavky pro vedení (zadání submit_request jen se zápisem)
+      expect(names).not.toContain("resolve_request");
       const mine = await ok("get_salesperson_activity", {}, jarda);
       expect(mine.salesperson).toBe("Jaroslav Blahout");
       expect(mine.period).toMatchObject({ startUtc: "2026-10-13T22:00:00.000Z", endUtcExclusive: "2026-10-14T22:00:00.000Z" });

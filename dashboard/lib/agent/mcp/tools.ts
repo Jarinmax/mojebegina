@@ -44,6 +44,8 @@ import { LEAD_WRITE_TOOLS } from "./tools/leadsWrite";
 import { OVERVIEW_TOOLS } from "./tools/overview";
 import { SALES_TOOLS } from "./tools/sales";
 import { SEARCH_TOOLS } from "./tools/search";
+import { REQUEST_TOOLS } from "./tools/requests";
+import { listTeamRequests } from "@/lib/data/teamRequests";
 import { NODE_PRIORITIES } from "@/lib/data/companyNodeValidation";
 import { STAGE_LABELS } from "@/app/rizeni-firmy/obchod/leadLabels";
 import {
@@ -156,7 +158,7 @@ const CORE_TOOLS: AgentTool[] = [
     name: "my_overview",
     title: "Moje práce",
     description:
-      "Přehled práce přihlášeného uživatele: počty z obchodního kokpitu, jeho leady s dalším kontaktem po termínu nebo do 7 dní a jeho úkoly v Živé mapě firmy.",
+      "Přehled práce přihlášeného uživatele: otevřené požadavky týmu (vedení) nebo moje čekající požadavky, počty z obchodního kokpitu, jeho leady s dalším kontaktem po termínu nebo do 7 dní a jeho úkoly v Živé mapě firmy.",
     write: false,
     properties: {},
     required: [],
@@ -168,9 +170,17 @@ const CORE_TOOLS: AgentTool[] = [
         (lead) => lead.followUpOverdue || (lead.nextFollowUpAt && lead.nextFollowUpAt.getTime() <= in7Days)
       );
       const myTasks = await listCompanyTasks("mine");
+      // Otevřené požadavky týmu (vedení: všech, ostatní: své) — asistent je má zmínit.
+      const requests = await listTeamRequests({ status: "open", limit: 20 }).catch(() => null);
       return {
         ok: true,
         data: {
+          openRequests: requests
+            ? {
+                scope: requests.isHandler ? "požadavky týmu pro vedení — oznam je: „<jméno> žádá o …“" : "moje požadavky čekající na vedení",
+                items: requests.requests.map((r) => ({ id: r.id, from: r.requesterName, request: r.title, details: r.body, createdAt: r.createdAt.toISOString() })),
+              }
+            : null,
           counts,
           leadsToFollowUp: myLeads.map((lead) => leadSummary(lead, issuer)),
           myCompanyTasks: myTasks.map((t) => ({
@@ -482,6 +492,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   ...RECIPE_TOOLS,
   ...MAIL_TOOLS,
   ...BRIGADNICI_TOOLS,
+  ...REQUEST_TOOLS,
 ];
 
 export const SERVER_INSTRUCTIONS = [
@@ -493,6 +504,7 @@ export const SERVER_INSTRUCTIONS = [
   "Mluv o „zaznamenaných hovorech“ — nezapsaný telefonát systém neeviduje. U importovaných leadů je první hovor jen „první evidovaný hovor v MojeBegina“.",
   "E-mail odeslaný z karty leadu v MojeBegina je v historii leadu (get_lead) jako „odeslaný e-mail“ s předmětem a adresátem. Poznámka nebo plán (např. „poslat nabídku e-mailem“) NEZNAMENÁ, že e-mail byl odeslán, a e-mail poslaný mimo MojeBegina systém nezná.",
   "Komu uživatel volal (dnes či jindy): get_salesperson_activity bez argumentů = jeho hovory za dnešek. Co je u kontaktu domluveno, kdo má udělat další krok a kdy: get_lead (fáze, nextStep, nextContactDate a celá historie hovorů, poznámek a e-mailů).",
+  "Požadavky pro vedení: když uživatel z týmu něco potřebuje od vedení (Jaroslav Viner, Lucie) — vzorky, materiál, schválení, pomoc… — nabídni submit_request (znění zopakuj, odešli po souhlasu). Vedení: otevřené požadavky (list_requests, openRequests v my_overview) oznam na začátku rozhovoru slovy „<jméno> žádá o …“; vyřízení přes resolve_request jen na pokyn.",
   "Když je výsledek oříznutý (truncated), řekni to a případně načti další stránku přes nextCursor; nestahuj hromadně celou databázi.",
   "Před každým zápisem uživateli stručně řekni, co přesně zapíšeš a kam, a zapiš až po jeho souhlasu.",
   "Každý nový zápis má nový idempotency_key (např. UUID); při opakování téhož zápisu po chybě použij stejný klíč.",

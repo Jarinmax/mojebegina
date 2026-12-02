@@ -1644,6 +1644,37 @@ export const sellerSales = pgTable(
   ]
 );
 
+// Požadavky týmu pro vedení (Jaroslav Viner 2. 12. 2026): kdo z týmu něco
+// potřebuje (Jarda typicky přes svého Clauda — konektor MojeBegina), zadá
+// požadavek; Viner a Lucie dostanou upozornění v MojeBegina a e-mail, jejich
+// asistent ho vidí (list_requests, my_overview). Vyřízení / zamítnutí se
+// oznámí zpět žadateli. Nic se nemaže.
+export const teamRequests = pgTable(
+  "team_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    requesterUserId: text("requester_user_id").notNull(),
+    requesterName: text("requester_name").notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    leadId: uuid("lead_id").references(() => leads.id),
+    via: text("via").notNull().default("app"), // "app" | "assistant"
+    status: text("status").notNull().default("open"), // "open" | "done" | "declined"
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    resolvedBy: text("resolved_by"),
+    resolvedByName: text("resolved_by_name"),
+    resolutionNote: text("resolution_note"),
+  },
+  (table) => [
+    index("team_requests_status_created_idx").on(table.status, table.createdAt),
+    index("team_requests_requester_idx").on(table.requesterUserId, table.createdAt),
+    check("team_requests_status_check", sql`${table.status} IN ('open', 'done', 'declined')`),
+    check("team_requests_via_check", sql`${table.via} IN ('app', 'assistant')`),
+    check("team_requests_resolved_check", sql`(${table.status} = 'open') = (${table.resolvedAt} IS NULL)`),
+  ]
+);
+
 export const collaboratorPayouts = pgTable(
   "collaborator_payouts",
   {
