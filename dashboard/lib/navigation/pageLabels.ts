@@ -30,6 +30,7 @@ const STATIC: Record<string, string> = {
   "/rizeni-firmy/pokladna/menu": "Menu",
   "/rizeni-firmy/pokladna/uzaverka": "Uzávěrka",
   "/rizeni-firmy/projekt": "Projekt Begina",
+  "/rizeni-firmy/organizer": "Organizér",
   "/rizeni-firmy/receptury": "Náklady a marže",
   "/rizeni-firmy/receptury/cenik": "Ceník surovin a obalů",
   "/rizeni-firmy/recepty": "Recepty",
