@@ -408,6 +408,8 @@ describe("rozšířené čtecí nástroje nad DB", { timeout: 120_000 }, () => {
       expect(names).not.toContain("get_daily_call_report");
       expect(names).toContain("list_requests"); // požadavky pro vedení (zadání submit_request jen se zápisem)
       expect(names).not.toContain("resolve_request");
+      expect(names).toContain("prepare_email"); // e-mail: náhled s kontrolou (odeslání send_email jen se zápisem)
+      expect(names).not.toContain("send_email_from_info");
       const mine = await ok("get_salesperson_activity", {}, jarda);
       expect(mine.salesperson).toBe("Jaroslav Blahout");
       expect(mine.period).toMatchObject({ startUtc: "2026-10-13T22:00:00.000Z", endUtcExclusive: "2026-10-14T22:00:00.000Z" });

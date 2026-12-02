@@ -34,4 +34,7 @@ export const SALES_ONLY_AGENT_TOOLS: ReadonlySet<string> = new Set([
   // požadavky pro vedení (2. 12. 2026) — zadat a sledovat své
   "submit_request",
   "list_requests",
+  // e-mail zákazníkovi z jeho leadu nebo vedení — náhled s kontrolou, pak odeslání (2. 12. 2026)
+  "prepare_email",
+  "send_email",
 ]);

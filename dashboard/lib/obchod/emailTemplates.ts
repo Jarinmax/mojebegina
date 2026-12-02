@@ -18,7 +18,7 @@ export function salesPhoneFor(userId: string | null | undefined): string | null 
   return (userId && SALES_PHONES[userId]) || null;
 }
 
-function signature(salesName: string | null, salesPhone: string | null): string {
+export function signature(salesName: string | null, salesPhone: string | null): string {
   const phone = salesPhone ? `\ntel. ${salesPhone}` : "";
   return salesName ? `${salesName}${phone}\nBegina · begina.cz · info@begina.cz` : `Tým Begina${phone}\nbegina.cz · info@begina.cz`;
 }
