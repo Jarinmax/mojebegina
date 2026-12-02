@@ -34,6 +34,7 @@ export function callCheatsheetSections(): CheatsheetSection[] {
       paragraphs: [
         "Hlavní věta: „Kávovar už máte. Polévku ohřejete párou za chvilku, bez kuchyně – a prodáte ji v kelímku s sebou.“",
         `Jak to funguje: natočit z beginy porci 250–300 ml do konvičky → ohřát párou z kávovaru → nalít do papírového kelímku 350 ml s víčkem → prodat. Porce od ${toGoPortion()} včetně chlazené dopravy (při objednávce 5 × 3 l). Zeptej se: „Za kolik byste ji prodávali?“`,
+        "Když se kavárna ptá, jestli mléko nebude chutnat po polévce: trysku hned po ohřevu otřít vlhkým hadříkem a krátce odpustit, stejně jako po mléce. Ideálně mít jednu konvičku jen na polévku.",
         "Ukaž video na begina.cz (úvodní stránka) a pošli odkaz begina.cz/polevka-s-sebou. Kelímky si kavárna kupuje u svého dodavatele obalů, k první objednávce přibalíme leták do výlohy.",
       ],
     },
