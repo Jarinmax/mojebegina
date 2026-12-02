@@ -32,7 +32,7 @@ export function emailTemplates(salesName: string | null, salesPhone: string | nu
       subject: "Begina – děkuji za hovor",
       body:
         "Dobrý den,\n\n" +
-        "děkuji za dnešní příjemný hovor. Posílám slíbené informace o Begině – 100% rostlinné polévky a nápoje v balení 3 l s kohoutkem, které se v kavárnách a bistrech snadno podávají.\n\n" +
+        "děkuji za dnešní příjemný hovor. Posílám slíbené informace o Begině – hotové polévky a nápoje v balení 3 l s kohoutkem, které se v kavárnách a bistrech snadno podávají.\n\n" +
         `Nabídku pro kavárny a ceník najdete tady: ${PRO_KAVARNY}\n\n` +
         "Kdybyste chtěli ochutnávku nebo cokoli doplnit, stačí odpovědět na tento e-mail.\n\n" +
         `S pozdravem\n${sig}`,
