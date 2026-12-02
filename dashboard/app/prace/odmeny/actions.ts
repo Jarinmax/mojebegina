@@ -5,6 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { addJardaTrustEntry, cancelJardaTrustEntry, setJardaRecurring } from "@/lib/data/jardaTrust";
 import { addJardaPayout, cancelRewardAssignment, confirmRewardAssignment } from "@/lib/data/jardaRewards";
+import { cancelOwnSale, confirmOwnSale, recordOwnSale } from "@/lib/data/sellerSales";
 
 export type PayoutActionState = { error: string } | { success: string } | null;
 
@@ -78,4 +79,44 @@ export async function setRecurringAction(_prev: TrustActionState, formData: Form
 export async function cancelTrustEntryAction(entryId: string): Promise<void> {
   await cancelJardaTrustEntry(entryId);
   revalidatePath("/prace/odmeny");
+}
+
+// --- Vlastní prodeje (zapisuje Jarda i vedení; potvrzuje vedení) --------------
+
+export type OwnSaleActionState = { error: string } | { success: string } | null;
+
+export async function recordOwnSaleAction(_prev: OwnSaleActionState, formData: FormData): Promise<OwnSaleActionState> {
+  try {
+    const variant = String(formData.get("variantId") ?? "");
+    const result = await recordOwnSale({
+      soldOn: String(formData.get("soldOn") ?? ""),
+      variantId: variant && variant !== "jine" ? variant : null,
+      itemName: String(formData.get("itemName") ?? ""),
+      quantity: Number(formData.get("quantity") ?? 0),
+      unitPriceKc: Number(formData.get("unitPriceKc") ?? -1),
+      paidTo: String(formData.get("paidTo") ?? ""),
+      leadId: String(formData.get("leadId") ?? "") || null,
+      customerNote: String(formData.get("customerNote") ?? ""),
+      note: String(formData.get("note") ?? ""),
+    });
+    if (!result.ok) return { error: result.error };
+    revalidatePath("/prace/odmeny");
+    revalidatePath("/prace");
+    return { success: result.message };
+  } catch (error) {
+    console.error("recordOwnSaleAction", error);
+    return { error: "Prodej se nepodařilo zapsat." };
+  }
+}
+
+export async function confirmOwnSaleAction(saleId: string): Promise<void> {
+  await confirmOwnSale(saleId);
+  revalidatePath("/prace/odmeny");
+  revalidatePath("/prace");
+}
+
+export async function cancelOwnSaleAction(saleId: string): Promise<void> {
+  await cancelOwnSale(saleId);
+  revalidatePath("/prace/odmeny");
+  revalidatePath("/prace");
 }

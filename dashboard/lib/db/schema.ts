@@ -1605,6 +1605,45 @@ export const trustRecurring = pgTable(
   ]
 );
 
+// Vlastní prodeje prodejce (Jarda, rozhodnutí Jaroslava Vinera 2. 12. 2026):
+// Jarda zapíše, co sám prodal (Begina, kapsička…); zákazník platí Begině nebo
+// v bistru (Jarda peníze nedrží). Prodej se hned odepíše ze skladu (u balení
+// s hlídaným počtem kusů — stock_deducted = kolik se skutečně odepsalo), odměna
+// (10 %) se počítá jen z prodejů potvrzených vedením. Zamítnutí, stažení nebo
+// zrušení (rejected_at — i u potvrzeného prodeje, oprava chyby) vrátí
+// kusy na sklad. Nic se nemaže.
+export const sellerSales = pgTable(
+  "seller_sales",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sellerUserId: text("seller_user_id").notNull(),
+    soldOn: date("sold_on", { mode: "string" }).notNull(),
+    variantId: uuid("variant_id").references(() => productVariants.id),
+    itemName: text("item_name").notNull(),
+    quantity: integer("quantity").notNull(),
+    unitPriceKc: integer("unit_price_kc").notNull(),
+    totalKc: integer("total_kc").notNull(),
+    paidTo: text("paid_to").notNull(), // "begina" | "bistro"
+    leadId: uuid("lead_id").references(() => leads.id),
+    customerNote: text("customer_note"),
+    note: text("note"),
+    stockDeducted: integer("stock_deducted").notNull().default(0),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    confirmedBy: text("confirmed_by"),
+    rejectedAt: timestamp("rejected_at", { withTimezone: true }),
+    rejectedBy: text("rejected_by"),
+  },
+  (table) => [
+    index("seller_sales_seller_date_idx").on(table.sellerUserId, table.soldOn),
+    check("seller_sales_quantity_check", sql`${table.quantity} > 0`),
+    check("seller_sales_price_check", sql`${table.unitPriceKc} >= 0 AND ${table.totalKc} = ${table.unitPriceKc} * ${table.quantity}`),
+    check("seller_sales_paid_to_check", sql`${table.paidTo} IN ('begina', 'bistro')`),
+    check("seller_sales_stock_check", sql`${table.stockDeducted} >= 0 AND ${table.stockDeducted} <= ${table.quantity}`),
+  ]
+);
+
 export const collaboratorPayouts = pgTable(
   "collaborator_payouts",
   {

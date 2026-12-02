@@ -5,7 +5,10 @@ import { canViewJardaRewards, getJardaRewardsView } from "@/lib/data/jardaReward
 import { CONTRACT, EXCLUSION_LABEL, REWARD_TYPE_LABEL } from "@/lib/data/jardaRewardsValidation";
 import { pragueDateLabel } from "@/lib/data/callHistoryValidation";
 import PayoutForm from "./PayoutForm";
-import { cancelTrustEntryAction, confirmProposalAction, rejectProposalAction } from "./actions";
+import { cancelOwnSaleAction, cancelTrustEntryAction, confirmOwnSaleAction, confirmProposalAction, rejectProposalAction } from "./actions";
+import OwnSaleForm from "./OwnSaleForm";
+import { getOwnSalesView, type OwnSalesView } from "@/lib/data/sellerSales";
+import { OWN_SALE_PERCENT, PAID_TO_LABEL } from "@/lib/data/sellerSalesValidation";
 import { canViewJardaTrust, getJardaTrustView } from "@/lib/data/jardaTrust";
 import { addMonths } from "@/lib/data/trustValidation";
 import { RecurringForm, TrustEntryForm } from "./TrustForms";
@@ -25,7 +28,7 @@ export default async function JardaOdmenyPage() {
   const ctx = await getAuthContext();
   if (!canViewJardaRewards(ctx)) redirect("/prace");
   const trust = canViewJardaTrust(ctx) ? await getJardaTrustView() : null;
-  const view = await getJardaRewardsView();
+  const [view, ownSales] = await Promise.all([getJardaRewardsView(), getOwnSalesView()]);
   const { summary } = view;
 
   return (
@@ -44,10 +47,13 @@ export default async function JardaOdmenyPage() {
       <dl className="grid grid-cols-2 gap-2">
         <Stat label="Zákazníků" value={String(summary.customerCount)} />
         <Stat label="Objem (zboží bez dopravy)" value={kc(summary.volumeKc)} />
+        <Stat label="Vlastní prodeje (potvrzené)" value={kc(summary.ownSalesKc)} />
         <Stat label="Odměna celkem" value={kc(summary.earnedKc)} />
         <Stat label="Zaplaceno (podle jeho faktur)" value={kc(summary.paidOutKc)} />
         <Stat label="Zbývá vyplatit" value={kc(summary.remainingKc)} />
       </dl>
+
+      <OwnSalesSection sales={ownSales} />
 
       <section className="flex flex-col gap-2">
         <h2 className="text-sm font-medium text-begina-primary-900">Vyúčtování po měsících</h2>
@@ -62,10 +68,12 @@ export default async function JardaOdmenyPage() {
               {m.lines.map((l, i) => (
                 <li key={i} className="flex justify-between gap-2 text-sm text-neutral-700">
                   <span className="min-w-0">
-                    {l.customer} · {l.orderNumber ? (l.orderNumber.startsWith("fakt.") ? l.orderNumber : `obj. ${l.orderNumber}`) : "objednávka"}
+                    {l.kind === "own_sale"
+                      ? l.customer
+                      : `${l.customer} · ${l.orderNumber ? (l.orderNumber.startsWith("fakt.") ? l.orderNumber : `obj. ${l.orderNumber}`) : "objednávka"}`}
                     <span className="block text-xs text-neutral-500">
                       {l.label}
-                      {l.kind === "commission" ? ` ze ${kc(l.baseKc)}` : ""}
+                      {l.kind !== "bonus" ? ` ze ${kc(l.baseKc)}` : ""}
                     </span>
                   </span>
                   <span className="shrink-0 tabular-nums">{kc(l.amountKc)}</span>
@@ -185,6 +193,85 @@ export default async function JardaOdmenyPage() {
       </section>
       {trust && <TrustSection trust={trust} />}
     </div>
+  );
+}
+
+const dayLabel = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d}. ${m}. ${y}`;
+};
+
+// Vlastní prodeje — Jarda zapíše, co sám prodal; odměna 10 % až po potvrzení vedením.
+function OwnSalesSection({ sales }: { sales: OwnSalesView }) {
+  const line = (s: OwnSalesView["pending"][number]) => (
+    <>
+      <span className="block font-medium text-begina-primary-900">
+        {s.quantity}× {s.itemName}
+      </span>
+      <span className="block text-xs text-neutral-600">
+        {dayLabel(s.soldOn)} · {s.quantity} × {kc(s.unitPriceKc)} = {kc(s.totalKc)} · {PAID_TO_LABEL[s.paidTo]}
+        {s.customer ? ` · ${s.customer}` : ""}
+        {s.stockDeducted > 0 ? ` · ze skladu ${s.stockDeducted} ks` : ""}
+      </span>
+      {s.note && <span className="block text-xs text-neutral-500">{s.note}</span>}
+    </>
+  );
+  return (
+    <section className="flex flex-col gap-2">
+      <div>
+        <h2 className="text-sm font-medium text-begina-primary-900">{sales.isManager ? "Jardovy vlastní prodeje" : "Moje prodeje"}</h2>
+        <p className="text-xs text-neutral-500">
+          Co {sales.isManager ? "Jarda prodal" : "jste prodal"} sám (Begina, kapsička…). Odměna {OWN_SALE_PERCENT} % z ceny prodeje se počítá po potvrzení vedením. Prodané balení se hned odepíše ze skladu.
+        </p>
+      </div>
+      <OwnSaleForm today={sales.today} variants={sales.variants} customers={sales.customers} isManager={sales.isManager} />
+
+      {sales.pending.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-medium text-begina-primary-900">
+            {sales.isManager ? "Prodeje ke schválení" : "Čekají na potvrzení"} ({sales.pending.length})
+          </h3>
+          {sales.pending.map((s) => (
+            <div key={s.id} className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm flex flex-col gap-2">
+              <span>{line(s)}</span>
+              <div className="flex gap-2">
+                {sales.isManager && (
+                  <form action={confirmOwnSaleAction.bind(null, s.id)}>
+                    <button type="submit" className="min-h-11 rounded-lg bg-begina-primary-900 px-4 text-sm font-medium text-begina-primary-50">Potvrdit</button>
+                  </form>
+                )}
+                <form action={cancelOwnSaleAction.bind(null, s.id)}>
+                  <button type="submit" className="min-h-11 rounded-lg border border-red-200 bg-white px-4 text-sm font-medium text-red-700">
+                    {sales.isManager ? "Zamítnout" : "Stáhnout"}
+                  </button>
+                </form>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {sales.confirmed.length > 0 && (
+        <details className="rounded-xl border border-neutral-200 bg-white px-4 py-3">
+          <summary className="cursor-pointer text-sm font-medium text-begina-primary-900">Potvrzené prodeje (posledních {sales.confirmed.length})</summary>
+          <ul className="mt-2 flex flex-col gap-2">
+            {sales.confirmed.map((s) => (
+              <li key={s.id} className="flex items-start justify-between gap-2 text-sm">
+                <span className="min-w-0">{line(s)}</span>
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="tabular-nums">{kc(Math.round(s.totalKc * OWN_SALE_PERCENT) / 100)}</span>
+                  {sales.isManager && (
+                    <form action={cancelOwnSaleAction.bind(null, s.id)}>
+                      <button type="submit" className="text-xs text-red-700 underline">Zrušit</button>
+                    </form>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
   );
 }
 
