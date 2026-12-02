@@ -63,6 +63,18 @@ function TaskRow({ token, task }: { token: string; task: Task }) {
     </span>
   );
 
+  if (task.title.startsWith("📝 Nový recept:")) {
+    return (
+      <li className={`flex items-center gap-3 rounded-xl border p-4 ${done ? "border-emerald-200 bg-emerald-50" : "border-violet-300 bg-violet-50"}`}>
+        {check}
+        <span className="flex-1">
+          <span className={done ? "text-stone-500 line-through" : "font-semibold"}>{task.title}</span>
+          <span className="mt-1 block text-sm text-violet-800">{done ? `Hotovo v ${task.doneAt}` : "👇 Zapisuj suroviny a postup níž v kartě receptu, na konci výsledek."}</span>
+        </span>
+      </li>
+    );
+  }
+
   if (task.photoRequired) {
     return (
       <li>

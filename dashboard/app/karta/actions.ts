@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { toggleTaskByHelper } from "@/lib/brigadnici/server";
 import { runIdForHelperTask } from "@/lib/brigadnici/production";
+import { addLineByHelper, finishByHelper } from "@/lib/brigadnici/drafts";
 import { getRunProgress, setRunMark, type RunProgress } from "@/lib/receptury/productionRuns";
 
 
@@ -25,4 +26,27 @@ export async function helperRunProgressAction(token: string, taskId: string, run
   const allowed = await runIdForHelperTask(token, taskId);
   if (!allowed || allowed !== runId) return null;
   return getRunProgress(runId);
+}
+
+// Nový recept z kuchyně — brigádník zapisuje suroviny, postup a poznámky.
+
+const num = (v: FormDataEntryValue | null) => {
+  const n = Number(String(v ?? "").replace(",", ".").trim());
+  return Number.isFinite(n) ? n : null;
+};
+
+export async function draftAddLineAction(token: string, draftId: string, f: FormData): Promise<boolean> {
+  const kind = String(f.get("kind") ?? "");
+  if (kind !== "ingredient" && kind !== "step" && kind !== "note") return false;
+  const ok = await addLineByHelper(token, draftId, { kind, name: String(f.get("name") ?? ""), amount: num(f.get("amount")), unit: String(f.get("unit") ?? "g"), text: String(f.get("text") ?? "") });
+  revalidatePath(`/karta/${token}`);
+  return ok;
+}
+
+export async function draftFinishAction(token: string, draftId: string, f: FormData): Promise<boolean> {
+  const w = num(f.get("weight"));
+  const p = num(f.get("portions"));
+  const ok = await finishByHelper(token, draftId, w && w > 0 ? Math.round(w) : null, p && p > 0 ? Math.round(p) : null, String(f.get("note") ?? "").trim().slice(0, 500) || null);
+  revalidatePath(`/karta/${token}`);
+  return ok;
 }

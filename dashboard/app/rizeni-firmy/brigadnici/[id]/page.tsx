@@ -6,6 +6,7 @@ import { pragueToday } from "@/lib/data/callActivityValidation";
 import { earnings, isValidDay, monthSummaries } from "@/lib/brigadnici/money";
 import { daySupervisorOverride, getHelper, helpersTablesExist, listDays, listPayouts, listTemplates, reviewTablesExist, tasksFor } from "@/lib/brigadnici/server";
 import { listInternalStaff } from "@/lib/data/orders";
+import { draftsForTasks, draftsTablesExist, type Draft } from "@/lib/brigadnici/drafts";
 import HelperView from "./HelperView";
 import type { ProductionRun } from "@/lib/receptury/productionRuns";
 import { recipeOptions, runsForTasks } from "@/lib/brigadnici/production";
@@ -30,6 +31,9 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const recipes = await recipeOptions().catch(() => []);
   const runMap = await runsForTasks(tasks).catch(() => new Map<string, ProductionRun>());
   const runs = Object.fromEntries([...runMap].map(([taskId, r]) => [taskId, { id: r.id, items: r.items.length, doneItems: r.doneItems.length, steps: r.steps.length, doneSteps: r.doneSteps.length, finished: r.finishedAt !== null, batchCount: r.batchCount }]));
+  const draftMap = await draftsForTasks(tasks.map((t) => t.id)).catch(() => new Map<string, Draft>());
+  const drafts = Object.fromEntries([...draftMap].map(([taskId, d]) => [taskId, { id: d.id, ingredients: d.lines.filter((l) => l.kind === "ingredient").length, steps: d.lines.filter((l) => l.kind === "step").length, notes: d.lines.filter((l) => l.kind === "note").length, finished: d.finishedAt !== null, portions: d.portions }]));
+  const draftsReady = await draftsTablesExist().catch(() => false);
   const supervision = review ? { staff, defaultId: helper.supervisorUserId ?? null, override } : null;
   const e = earnings(
     days.map((d) => ({ day: d.day, amountKc: d.amountKc, note: d.note })),
@@ -40,5 +44,5 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "moje.begina.cz";
   const proto = host.startsWith("localhost") ? "http" : "https";
   const link = `${proto}://${host}/karta/${helper.token}`;
-  return <HelperView helper={helper} day={day} today={today} tasks={tasks} days={days} payouts={payouts} templates={templates} months={monthSummaries(days, payouts, today)} e={e} link={link} supervision={supervision} recipes={recipes} runs={runs} />;
+  return <HelperView helper={helper} day={day} today={today} tasks={tasks} days={days} payouts={payouts} templates={templates} months={monthSummaries(days, payouts, today)} e={e} link={link} supervision={supervision} recipes={recipes} runs={runs} drafts={drafts} draftsReady={draftsReady} />;
 }
