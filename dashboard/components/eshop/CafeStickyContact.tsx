@@ -4,7 +4,7 @@ import { OPERATOR } from "@/lib/eshop/operator";
 // formulář „Chci, abyste mi zavolali“ je na telefonu až na ~9. obrazovce,
 // proto je kontakt pořád po ruce dole. Na počítači (od md) se neukazuje.
 // Nastavení cookies zůstává v patičce.
-export default function CafeStickyContact({ formAnchor }: { formAnchor: string }) {
+export default function CafeStickyContact({ samplesAnchor = "vyber-beginy" }: { formAnchor?: string; samplesAnchor?: string }) {
   return (
     <>
       {/* místo pod obsahem, ať lišta nezakryje patičku */}
@@ -17,11 +17,12 @@ export default function CafeStickyContact({ formAnchor }: { formAnchor: string }
           >
             📞 Zavolat
           </a>
+          {/* 2. 12. 2026 (Lucie): „Chci ochutnat“ vedlo na formulář „zavolejte mi“, ne na vzorky — teď vede na výběr beginy se vzorky */}
           <a
-            href={`#${formAnchor}`}
+            href={`#${samplesAnchor}`}
             className="flex-1 rounded-full bg-[#A51C1C] py-2.5 text-center text-base font-semibold text-white active:bg-[#8A1616]"
           >
-            Chci ochutnat →
+            4 vzorky zdarma →
           </a>
         </div>
       </div>
