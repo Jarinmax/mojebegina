@@ -25,7 +25,7 @@ export default function CartSamplePicker({
     <section id="vzorky-zdarma" className="mb-5 rounded-2xl border-2 border-[#A51C1C] bg-[#FBF3E6] p-4 sm:p-5 flex flex-col gap-4 scroll-mt-24">
       <div>
         <h2 className="font-serif text-xl sm:text-2xl text-[#2A2622]">
-          {done ? "✓ 4 vzorky zdarma jsou v košíku" : "🎁 K první begině 4 vzorky zdarma"}
+          {done ? "✓ Čtyři vzorky zdarma jsou v košíku" : "🎁 K první begině čtyři vzorky zdarma"}
         </h2>
         <p className="mt-1 text-base text-neutral-700">
           {done ? "Vzorky můžete ještě změnit." : "Zaškrtněte 2 polévky a 2 sirupy, přibalíme je k objednávce."}

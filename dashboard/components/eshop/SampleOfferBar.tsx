@@ -7,8 +7,8 @@ export default function SampleOfferBar() {
     <div className="bg-[#A51C1C] text-white print:hidden">
       <p className="max-w-7xl mx-auto px-4 py-2 text-center text-sm sm:text-base leading-snug">
         <span aria-hidden="true">🎁 </span>
-        <strong className="font-semibold">K první begině 3 l 4 vzorky zdarma</strong>
-        <span className="hidden sm:inline"> (2 polévky + 2 sirupy) – vyberete si je v košíku.</span>{" "}
+        <strong className="font-semibold">K první třílitrové begině čtyři vzorky zdarma</strong>
+        <span className="hidden sm:inline"> (2 polévky a 2 sirupy) – vyberete si je v košíku.</span>{" "}
         <ShopLink href="/kategorie/polevky" className="underline underline-offset-4 font-semibold whitespace-nowrap">
           Vybrat beginu →
         </ShopLink>

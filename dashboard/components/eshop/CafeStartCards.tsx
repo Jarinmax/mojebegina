@@ -36,7 +36,7 @@ export default function CafeStartCards({ soupPack, syrupSet, beginaHref = "#vybe
       {/* 2. 12. 2026 (Lucie): nabídka vzorků musí být hned vidět — červený rámeček a jasný název */}
       <div className={`${card} border-2 border-[#A51C1C] bg-[#FBF3E6]`}>
         <p className="text-xs font-semibold uppercase tracking-wide text-[#A51C1C]">🎁 Nejlepší začátek</p>
-        <h2 className={title}>Begina 3 l + 4 vzorky zdarma</h2>
+        <h2 className={title}>Třílitrová begina a čtyři vzorky zdarma</h2>
         <p className={text}>{CAFE_TASTING_GIFT_TEXT}</p>
         {beginaHref.startsWith("#") ? (
           <a href={beginaHref} className={`${button} bg-[#A51C1C] hover:bg-[#8C1717] text-white`}>
