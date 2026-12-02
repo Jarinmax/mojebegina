@@ -11,6 +11,7 @@ import { trackFunnel } from "@/lib/eshop/funnelClient";
 import { trackMeta } from "@/lib/eshop/metaPixel";
 import ShopLink from "./ShopLink";
 import { useCart } from "./useCart";
+import { notifyAddedToCart } from "./CartToast";
 
 export default function TastingSetForm({ name, sku, priceKc }: { name: string; sku: string; priceKc: number }) {
   const { add } = useCart();
@@ -26,6 +27,7 @@ export default function TastingSetForm({ name, sku, priceKc }: { name: string; s
     trackFunnel("add_to_cart");
     trackMeta("AddToCart", { content_type: "product", content_ids: [sku], content_name: name, contents: [{ id: sku, quantity: count, item_price: priceKc }], value: priceKc * count });
     setAdded(true);
+    notifyAddedToCart(name, count);
   }
 
   return (
