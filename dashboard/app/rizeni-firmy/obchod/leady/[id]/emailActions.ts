@@ -30,8 +30,8 @@ export async function sendLeadEmailAction(
 
 export async function requestLeadEmailAction(leadId: string, text: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const { EMAIL_REQUEST_PREFIX } = await import("@/lib/obchod/emailRequest");
-  const clean = text.trim().slice(0, 1000);
-  if (clean.length < 3) return { ok: false, error: "Napiš, co má zákazník dostat." };
+  const clean = text.trim().slice(0, 1900);
+  if (clean.length < 20) return { ok: false, error: "Napiš víc – co ochutnal, co chce, co jsi slíbil a co dál." };
   const res = await addLeadNote(leadId, `${EMAIL_REQUEST_PREFIX}${clean}`);
   if (!res.ok) return { ok: false, error: res.error };
   revalidatePath(`/rizeni-firmy/obchod/leady/${leadId}`);

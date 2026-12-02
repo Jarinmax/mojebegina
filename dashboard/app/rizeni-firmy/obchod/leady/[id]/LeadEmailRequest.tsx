@@ -21,19 +21,29 @@ export default function LeadEmailRequest({ leadId, pending: initialPending }: { 
           ⏳ <b>E-mail se připravuje</b> ({pendingReq.at}): „{pendingReq.text}“. Odejde z info@ tvým jménem, v leadu pak uvidíš „E-mail odeslán“.
         </p>
       )}
-      <p className="text-xs text-neutral-600">Napiš nebo nadiktuj jednou větou, co má zákazník dostat (co jsi slíbil). E-mail připravíme a pošleme za tebe.</p>
+      <div className="text-xs text-neutral-600">
+        <p>Nadiktuj klidně celou domluvu, čím víc, tím lepší e-mail. Řekni hlavně:</p>
+        <ul className="mt-1 list-disc pl-4">
+          <li>co ochutnal a co mu chutnalo,</li>
+          <li>co a kolik chce (polévky, sirupy, jak často),</li>
+          <li>co jsi slíbil poslat (video, cenu, vzorky, leták),</li>
+          <li>na co se ptal a co ho trápí (cena, doprava, porce),</li>
+          <li>kdy se ozveš nebo co se domluvilo dál.</li>
+        </ul>
+        <p className="mt-1">E-mail z toho připravíme a pošleme za tebe.</p>
+      </div>
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
-        rows={2}
-        placeholder="např. slíbil jsem video, cenu za porci a vzorky k první begině"
+        rows={5}
+        placeholder="např. Ochutnal dýňovou a kulajdu, chutnalo. Chce zkusit 2 × 3 l týdně. Slíbil jsem video, jak se ohřívá párou, a cenu za porci. Ptal se na dopravu. Zavolám v pondělí."
         className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-begina-primary-900"
       />
       <div className="flex flex-wrap items-center gap-2">
         <DictateButton onText={(t) => setText((prev) => (prev ? `${prev} ${t}` : t))} />
         <button
           type="button"
-          disabled={text.trim().length < 3 || busy}
+          disabled={text.trim().length < 20 || busy}
           onClick={() =>
             start(async () => {
               setError(null);
