@@ -1,0 +1,106 @@
+/* Karta brigádníka ve stylu Jarinových „Mise dne“ (Jarin 2. 12. 2026):
+   teplá bílá / noční švestka podle nastavení telefonu, Begina červená, splněno = zelená;
+   Baloo 2 + Nunito, jeden sloupec, velké palce. */
+.mise{color-scheme:light dark;--bg:light-dark(#fff8f2,#1b1320);--card:light-dark(#ffffff,#271c2e);--ink:light-dark(#22161c,#f7eef2);--mut:light-dark(#7a6a70,#b9a8b2);--red:#d7263d;--ok:#1f9d55;--okbg:light-dark(#e3f7ea,#143524);--line:light-dark(#efe2da,#3a2c40);--cyan:#22d3ee;
+  min-height:100vh;background:var(--bg);color:var(--ink);font:20px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.mise *{box-sizing:border-box;min-width:0}
+.mise .wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+.mise h1{font:800 clamp(28px,7vw,40px)/1.05 "Baloo 2",system-ui,sans-serif;margin:4px 0 2px;text-wrap:balance}
+.mise .sub{color:var(--mut);margin:0 0 6px}
+.mise .motto{margin:0 0 14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:15px}
+.mise .motto span{color:var(--ok)}
+.mise .mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:5px;margin:0 0 14px}
+.mise .mode a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;border-radius:14px;font:800 19px "Baloo 2",sans-serif;color:var(--mut);text-decoration:none}
+.mise .mode a.on{background:var(--ink);color:var(--bg)}
+.mise .mode a.on.os{background:#8b3fd1;color:#fff}
+.mise .daynav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mise .daynav a,.mise .daynav span.dis{min-width:52px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 22px "Baloo 2",system-ui,sans-serif;display:grid;place-items:center;text-decoration:none}
+.mise .daynav span.dis{opacity:.35}
+.mise .daynav b{flex:1;text-align:center;font:800 22px "Baloo 2",system-ui,sans-serif}
+.mise .hero{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:18px;margin-bottom:18px}
+.mise .mring{position:relative;width:150px;height:150px}
+.mise .mring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.mise .mring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:800 34px/1 "Baloo 2",system-ui,sans-serif}
+.mise .mring .num small{display:block;font:600 14px Nunito,system-ui,sans-serif;color:var(--mut);margin-top:4px}
+.mise .stats{display:grid;gap:8px}
+.mise .stat{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.mise .stat b{font:800 24px "Baloo 2",system-ui,sans-serif;white-space:nowrap}
+.mise .cheer{font:700 18px/1.3 "Baloo 2",system-ui,sans-serif;color:var(--red);min-height:24px}
+.mise .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.mise .tabs button{min-height:50px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 18px "Baloo 2",system-ui,sans-serif;display:flex;align-items:center;gap:6px;transform:none!important;filter:none!important}
+.mise .tabs button.on{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,211,238,.25),0 0 12px rgba(34,211,238,.35)!important}
+.mise .tabs button i{font-style:normal;min-width:26px;height:26px;border-radius:13px;background:var(--line);display:inline-grid;place-items:center;font:800 14px Nunito,system-ui,sans-serif;padding:0 7px}
+.mise .tabs button.on i{background:var(--cyan);color:#0b1020}
+.mise .list{display:grid;gap:12px}
+.mise .task{--c:#64748b;display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:start;background:var(--card);border:2px solid var(--line);border-left:8px solid var(--c);border-radius:20px;padding:14px;cursor:pointer;transition:background .25s,border-color .25s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;position:relative;overflow:hidden}
+.mise .task:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mise .box{width:54px;height:54px;border-radius:16px;border:3px solid var(--c);display:grid;place-items:center;position:relative;z-index:1}
+.mise .box svg{width:32px;height:32px;opacity:0;transform:scale(.4);transition:.25s}
+.mise .tag{font:800 15px Nunito,system-ui,sans-serif;color:var(--c);position:relative;z-index:1}
+.mise .tt{font:700 24px/1.25 "Baloo 2",system-ui,sans-serif;margin:2px 0;position:relative;z-index:1;overflow-wrap:anywhere}
+.mise .dt{color:var(--mut);font-size:18px;white-space:pre-line;position:relative;z-index:1;overflow-wrap:anywhere}
+.mise .hint{margin-top:6px;font:800 15px Nunito,system-ui,sans-serif;color:var(--ok);position:relative;z-index:1}
+.mise .task.done{background:var(--okbg);border-color:var(--ok);--c:var(--ok)}
+.mise .task.done .box{background:var(--ok)}
+.mise .task.done .box svg{opacity:1;transform:scale(1)}
+.mise .task.done .tt{text-decoration:line-through;text-decoration-thickness:2px}
+.mise .task.pop{animation:mise-pop .45s}
+.mise .task.busy{opacity:.6}
+.mise .hold-fill{position:absolute;inset:0;background:var(--ok);opacity:.22;transform:scaleX(0);transform-origin:left;pointer-events:none}
+.mise .holding>.hold-fill{transition:transform 1.5s linear;transform:scaleX(1)}
+.mise .shake{animation:mise-shake .4s}
+@keyframes mise-shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes mise-pop{40%{transform:scale(1.04)}}
+.mise .c-vyroba{--c:#1f6feb}.mise .c-recept{--c:#8b3fd1}.mise .c-expedice{--c:#c2410c}.mise .c-foto{--c:#d48a00}.mise .c-ostatni{--c:#64748b}.mise .c-osobni{--c:#8b3fd1}
+.mise .photo{grid-column:1/-1;display:grid;gap:8px;position:relative;z-index:1}
+.mise .photo img{max-height:220px;width:100%;object-fit:cover;border-radius:14px}
+.mise .pbtn{min-height:52px;border-radius:14px;border:0;background:#d48a00;color:#fff;font:800 19px "Baloo 2",system-ui,sans-serif}
+.mise .err{color:var(--red);font-weight:800;font-size:15px}
+.mise .empty{padding:30px 16px;text-align:center;color:var(--mut);background:var(--card);border:2px dashed var(--line);border-radius:20px}
+.mise .del{position:absolute;top:8px;right:8px;z-index:2;min-width:40px;min-height:40px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--mut);font:800 16px Nunito,system-ui,sans-serif}
+.mise .lock{display:flex;gap:8px;align-items:center;background:light-dark(#f4ecff,#2a1f3d);border:2px solid light-dark(#e2d1fb,#4a3470);border-radius:16px;padding:10px 12px;margin:0 0 14px;font-size:16px;line-height:1.35}
+.mise .add{background:var(--card);border:2px dashed #8b3fd1;border-radius:20px;padding:12px;margin:0 0 14px;display:grid;gap:10px}
+.mise .add textarea{width:100%;min-height:76px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:18px/1.4 Nunito,sans-serif;padding:10px}
+.mise .add button{min-height:54px;border-radius:16px;border:0;background:#8b3fd1;color:#fff;font:800 20px "Baloo 2",system-ui,sans-serif}
+.mise .panel{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:16px;margin-top:14px}
+.mise .panel h2{font:800 24px/1.1 "Baloo 2",system-ui,sans-serif;margin:0 0 4px}
+.mise .msub{color:var(--mut);margin:0 0 10px;font-size:15px}
+.mise .mbig{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:6px}
+.mise .mbig b{font:800 clamp(26px,7vw,34px) "Baloo 2",system-ui,sans-serif;color:var(--red);white-space:nowrap}
+.mise .mrow{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:17px}
+.mise .mrow span:first-child{flex:1}
+.mise .mrow span:last-child{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mise .mline{border-top:2px solid var(--line);margin:8px 0}
+.mise .mlist{display:grid;gap:8px;margin-top:10px}
+.mise .mitem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:2px solid var(--line);font-size:16px}
+.mise .mitem b{font:800 17px "Baloo 2",system-ui,sans-serif;white-space:nowrap}
+.mise .mitem small{display:block;color:var(--mut);font-size:13px}
+.mise .ok{color:var(--ok);font-weight:800}
+.mise .foot{font-size:13px;color:var(--mut);margin-top:12px}
+.mise .win{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,8,16,.55);z-index:50;padding:20px}
+.mise .win.on{display:grid}
+.mise .winc{background:var(--card);border-radius:28px;padding:26px 22px;text-align:center;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mise .winc h2{font:800 32px/1.1 "Baloo 2",system-ui,sans-serif;margin:8px 0}
+.mise .winc button{min-height:50px;padding:0 22px;border-radius:16px;border:0;background:var(--red);color:#fff;font:800 18px "Baloo 2",system-ui,sans-serif}
+.mise .trophy{font-size:84px;line-height:1;animation:mise-beat 1s infinite}
+@keyframes mise-beat{50%{transform:scale(1.12)}}
+.mise canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+@media(max-width:420px){.mise .hero{grid-template-columns:120px 1fr}.mise .mring{width:120px;height:120px}.mise .mring .num{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.mise *{animation:none!important;transition:none!important}}
+
+/* Výroba podle receptu a Nový recept (sdílené komponenty se světlými třídami)
+   — v tmavém režimu je přebarvíme do noční švestky. */
+.mise .prod section{border-radius:24px!important}
+@media (prefers-color-scheme: dark){
+  .mise .prod .bg-white,.mise .prod .bg-stone-50,.mise .prod .bg-stone-100,.mise .prod .bg-white\/80{background:var(--card)!important}
+  .mise .prod .bg-emerald-50,.mise .prod .bg-green-50{background:var(--okbg)!important}
+  .mise .prod .bg-amber-50,.mise .prod .bg-violet-50,.mise .prod .bg-red-50,.mise .prod .bg-neutral-50,.mise .prod .bg-neutral-100{background:#33243b!important}
+  .mise .prod [class*="text-stone-"],.mise .prod [class*="text-neutral-"],.mise .prod [class*="text-gray-"]{color:var(--mut)!important}
+  .mise .prod .text-stone-900,.mise .prod .text-neutral-900,.mise .prod h2,.mise .prod h3,.mise .prod b{color:var(--ink)!important}
+  .mise .prod [class*="text-emerald-"],.mise .prod [class*="text-green-"]{color:#4ade80!important}
+  .mise .prod [class*="text-amber-"]{color:#fbbf24!important}
+  .mise .prod [class*="text-violet-"]{color:#c4a5f5!important}
+  .mise .prod [class*="text-red-"]{color:#f87171!important}
+  .mise .prod [class*="border-stone-"],.mise .prod [class*="border-neutral-"],.mise .prod [class*="ring-"]{border-color:var(--line)!important;--tw-ring-color:var(--line)!important}
+  .mise .prod input,.mise .prod select,.mise .prod textarea{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important}
+}

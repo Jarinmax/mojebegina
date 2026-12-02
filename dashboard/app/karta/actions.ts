@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { toggleTaskByHelper } from "@/lib/brigadnici/server";
 import { runIdForHelperTask } from "@/lib/brigadnici/production";
 import { addLineByHelper, finishByHelper } from "@/lib/brigadnici/drafts";
+import { addPersonalTask, deletePersonalTask, togglePersonalTask } from "@/lib/brigadnici/personal";
 import { getRunProgress, setRunMark, type RunProgress } from "@/lib/receptury/productionRuns";
 
 
@@ -47,6 +48,24 @@ export async function draftFinishAction(token: string, draftId: string, f: FormD
   const w = num(f.get("weight"));
   const p = num(f.get("portions"));
   const ok = await finishByHelper(token, draftId, w && w > 0 ? Math.round(w) : null, p && p > 0 ? Math.round(p) : null, String(f.get("note") ?? "").trim().slice(0, 500) || null);
+  revalidatePath(`/karta/${token}`);
+  return ok;
+}
+
+// Osobní složka — vlastní úkoly brigádníka, vidí je jen on.
+
+export async function personalAddAction(token: string, title: string): Promise<boolean> {
+  const ok = await addPersonalTask(token, title);
+  revalidatePath(`/karta/${token}`);
+  return ok;
+}
+export async function personalToggleAction(token: string, id: string): Promise<boolean> {
+  const ok = await togglePersonalTask(token, id);
+  revalidatePath(`/karta/${token}`);
+  return ok;
+}
+export async function personalDeleteAction(token: string, id: string): Promise<boolean> {
+  const ok = await deletePersonalTask(token, id);
   revalidatePath(`/karta/${token}`);
   return ok;
 }
