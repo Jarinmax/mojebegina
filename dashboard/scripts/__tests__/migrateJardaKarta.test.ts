@@ -14,6 +14,7 @@ import {
   LEAD_TATIANA,
   ORG_VIP_DOGS,
   LEAD_MONIKA,
+  LEAD_KRALUPY,
   ORDER_MONIKA,
   LEAD_VINER_JOKE,
 } from "../migrate-jarda-karta.mjs";
@@ -205,6 +206,23 @@ describe("scripts/migrate-jarda-karta.mjs — úklid Jardovy karty při buildu",
     const again = (await pg.query(`SELECT * FROM seller_reward_assignments ORDER BY lead_id`)).rows;
     await runJardaCardMigration();
     expect((await pg.query(`SELECT * FROM seller_reward_assignments ORDER BY lead_id`)).rows).toEqual(again);
+  });
+
+  it("Kralupy (Jardův kontakt): Nový zákazník potvrzený Vinerem 2. 12. 2026 + záznam v historii; podruhé nic", async () => {
+    const pg = await productionLike();
+    await pg.exec(`INSERT INTO leads (id, contact_name, source, stage, owner_user_id) VALUES ('${LEAD_KRALUPY}', 'Logistic areal Kralupy', 'existing_database', 'negotiating', '${BLAHOUT}')`);
+    restoreFetch = mockNeonFetch(pg);
+    process.env.VERCEL_ENV = "production";
+    process.env.DATABASE_URL = DATABASE_URL;
+    await runJardaCardMigration();
+    const read = async () => ({
+      a: (await pg.query(`SELECT reward_type, basis, confirmed_by FROM seller_reward_assignments WHERE lead_id = '${LEAD_KRALUPY}'`)).rows,
+      h: (await pg.query(`SELECT kind, metadata->>'reason' AS reason FROM lead_activity WHERE lead_id = '${LEAD_KRALUPY}'`)).rows,
+    });
+    const after = await read();
+    expect(after).toEqual({ a: [{ reward_type: "new", basis: "confirmed_at_signing", confirmed_by: VINER }], h: [{ kind: "note_added", reason: "decision_2026_12_02" }] });
+    await runJardaCardMigration();
+    expect(await read()).toEqual(after);
   });
 
   it("když záznamy v databázi nejsou (jiná větev), nic nespadne a nic nevznikne kromě karty", async () => {

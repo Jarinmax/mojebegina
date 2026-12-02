@@ -181,12 +181,27 @@ describe("měsíční vyúčtování", () => {
   });
 });
 
-describe("faktury mimo e-shop (říjen 2026, Cats & Coffee / VIP Dogs)", () => {
-  it("odpovídají archivu Příjmy 2026: 758 + 1137 Kč zboží bez dopravy", async () => {
+describe("faktury mimo e-shop (říjen 2026, Cats & Coffee / VIP Dogs, Kralupy)", () => {
+  it("odpovídají archivu: 758 + 1137 Kč (Příjmy 2026) a 1348 Kč (iDoklad), zboží bez dopravy", async () => {
     const { LEGACY_REWARD_ORDERS } = await import("../jardaRewardsValidation");
     expect(LEGACY_REWARD_ORDERS.map((o) => [o.orderNumber, o.subtotalKc])).toEqual([
       ["fakt. 20260194", 758],
       ["fakt. 20260201", 1137],
+      ["fakt. 20260190", 1348],
     ]);
+  });
+});
+
+describe("Kralupy (fakt. 20260190): Jardův klient, první hovor 8. 10. 2026", () => {
+  it("Nový zákazník potvrzený vedením → 5 % z 1348 Kč = 67,40 Kč v říjnu 2026", async () => {
+    const { computeJardaRewards, LEGACY_REWARD_ORDERS } = await import("../jardaRewardsValidation");
+    const LEAD = "8b0c8f55-dfd8-428e-8f1f-c40d723ab2bd";
+    const r = computeJardaRewards(
+      [{ id: LEAD, displayName: "Logistic areal Kralupy", convertedOrganizationId: null, jardaCallTimes: [new Date("2026-10-08T09:09:30Z")] }],
+      [{ leadId: LEAD, type: "new", basis: "confirmed_at_signing", recordedAt: new Date("2026-12-02T12:00:00Z"), confirmedAt: new Date("2026-12-02T12:00:00Z"), upsellProductIds: [], note: null }],
+      LEGACY_REWARD_ORDERS.filter((o) => o.sourceLeadId === LEAD)
+    );
+    expect(r.excluded).toEqual([]);
+    expect(r.customers.map((c) => [c.paidGoodsKc, c.totalKc, c.lines.map((l) => [l.month, l.percent, l.amountKc])])).toEqual([[1348, 67.4, [["2026-10", 5, 67.4]]]]);
   });
 });

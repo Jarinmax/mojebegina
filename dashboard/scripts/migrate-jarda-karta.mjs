@@ -12,7 +12,11 @@
 //      d) kontakt „Jaroslav Viner“ (vtip, ne Jardův kontakt) → vlastník Viner,
 //      e) VIP Dogs (Tatiana) a Monika Chuda jako „Nový zákazník“ — rozpracované
 //         kontakty potvrzené při podpisu dohody 14. 11. 2026 (bod 6),
-//         rozhodnutí vedení 15. 11. 2026.
+//         rozhodnutí vedení 15. 11. 2026,
+//      f) Logistic areal Kralupy (Happy Grill Bar) jako „Nový zákazník“ —
+//         Jardův klient (první hovor 8. 10. 2026, faktura 20260190 z 16. 10.
+//         2026, jediná od tohoto odběratele), započítání potvrdil Jaroslav
+//         Viner 2. 12. 2026.
 //      Ke každé změně se zapíše záznam do historie kontaktu.
 //   • Preview: jen na Neon větvi Preview (DATABASE_URL na produkční timeline →
 //     nic se nezmění). Jinde (lokálně, testy) nic.
@@ -32,6 +36,8 @@ export const ORG_VIP_DOGS = "62e8cddb-a7b1-4941-a052-2e98658917af";
 export const LEAD_MONIKA = "46ab2978-2504-47e8-8733-6196e3f8a890";
 export const ORDER_MONIKA = "b6e7f691-46f6-4002-9234-e7ee232b54cb";
 export const LEAD_VINER_JOKE = "60258664-f3fa-417d-8987-aadbf59b4dc8";
+// ověřeno read-only v Production 2. 12. 2026
+export const LEAD_KRALUPY = "8b0c8f55-dfd8-428e-8f1f-c40d723ab2bd";
 
 const AUTHOR_NAME = "Jaroslav Viner (úklid Jardovy karty 15. 11. 2026)";
 
@@ -114,6 +120,24 @@ export function cleanupStatements() {
                 AND NOT EXISTS (SELECT 1 FROM seller_reward_assignments WHERE lead_id = $1::uuid AND cancelled_at IS NULL)`,
       params: [leadId, BLAHOUT, VINER],
     })),
+    // f) Kralupy — Jardův klient, potvrzeno vedením 2. 12. 2026
+    {
+      query: `WITH ins AS (
+                INSERT INTO seller_reward_assignments (lead_id, seller_user_id, reward_type, basis, recorded_at, note, recorded_by, confirmed_at, confirmed_by)
+                SELECT $1::uuid, $2::text, 'new', 'confirmed_at_signing', '2026-12-02T12:00:00Z'::timestamptz,
+                       'Jardův klient (první hovor 8. 10. 2026, faktura 20260190 z 16. 10. 2026) — započítání potvrdil Jaroslav Viner 2. 12. 2026.', $3::text,
+                       '2026-12-02T12:00:00Z'::timestamptz, $3::text
+                WHERE EXISTS (SELECT 1 FROM leads WHERE id = $1::uuid AND owner_user_id = $2::text)
+                  AND NOT EXISTS (SELECT 1 FROM seller_reward_assignments WHERE lead_id = $1::uuid AND cancelled_at IS NULL)
+                RETURNING lead_id
+              )
+              INSERT INTO lead_activity (lead_id, author_user_id, author_name, kind, body, metadata)
+              SELECT lead_id, $3::text, 'Jaroslav Viner', 'note_added',
+                     'Typ zákazníka podle dohody o odměňování: Nový zákazník (Jardův klient, faktura 20260190) — potvrdilo vedení 2. 12. 2026.',
+                     jsonb_build_object('rewardAssignment', 'new', 'confirmed', true, 'reason', 'decision_2026_12_02')
+                FROM ins`,
+      params: [LEAD_KRALUPY, BLAHOUT, VINER],
+    },
   ];
 }
 
