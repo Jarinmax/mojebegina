@@ -36,6 +36,7 @@ const CAFE_HEADER_POINTS = [
 import { CAFE_PRAISE_POINTS, CAFE_PRAISE_TITLE, CAFE_PRAISE_VENUES_TITLE, HOME_VENUES } from "@/lib/eshop/homeContent";
 import CafeTastingForm from "@/components/eshop/CafeTastingForm";
 import CafeStartCards from "@/components/eshop/CafeStartCards";
+import { SOUP_TO_GO_PATH, SOUP_TO_GO_PHOTO } from "@/lib/eshop/soupToGo";
 import { startCardOffers } from "@/lib/eshop/startOffers";
 import { CAFE_CALLBACK_TEXT, CAFE_TASTING_FORM_HEADING, isCafeTasting, isCafeTastingSku } from "@/lib/eshop/cafeTasting";
 
@@ -97,6 +98,15 @@ export default async function Page() {
       <RegularOrderLinks className="-mt-4 sm:-mt-8 text-center rounded-xl bg-[#FAF6EF] px-4 py-3" />
 
       {/* Ceny porcí s dopravou (22. 11. 2026); nabídka první beginy a ochutnávek je od 24. 11. v kartách nad tím */}
+      {/* 2. 12. 2026 (Lucie): nový směr — polévka s sebou v kelímku */}
+      <ShopLink href={SOUP_TO_GO_PATH} className="max-w-3xl mx-auto w-full flex items-center gap-4 rounded-2xl border border-[#EDE5D8] bg-white p-4 hover:border-[#A51C1C] transition-colors">
+        <Image src={SOUP_TO_GO_PHOTO.src} alt={SOUP_TO_GO_PHOTO.alt} width={160} height={160} className="h-20 w-20 sm:h-24 sm:w-24 rounded-xl object-cover shrink-0" />
+        <span className="flex flex-col">
+          <span className="font-serif text-xl text-[#2A2622]">Polévka s sebou v kelímku</span>
+          <span className="text-sm text-neutral-600">Natočit, ohřát, prodat – nový prodej bez vaření. Jak na to →</span>
+        </span>
+      </ShopLink>
+
       <section className="max-w-3xl mx-auto w-full rounded-2xl border-2 border-[#DDD3BF] bg-[#FAF6EF] p-5 sm:p-6 flex flex-col gap-4">
         <h2 className="font-serif text-xl sm:text-2xl text-[#2A2622]">Kolik stojí porce polévky včetně dopravy?</h2>
         <PortionPriceTable rows={soupPortionRows()} />

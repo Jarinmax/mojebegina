@@ -28,6 +28,7 @@ export async function GET() {
     CAFE_PATH,
     FAQ_PATH,
     "/nakupuji-domu",
+    "/polevka-s-sebou",
     ...LANDING_PATHS,
   ];
   return new Response(sitemapXml(paths), {
