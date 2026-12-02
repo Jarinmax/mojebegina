@@ -37,4 +37,6 @@ export const SALES_ONLY_AGENT_TOOLS: ReadonlySet<string> = new Set([
   // e-mail zákazníkovi z jeho leadu nebo vedení — náhled s kontrolou, pak odeslání (2. 12. 2026)
   "prepare_email",
   "send_email",
+  // ceník e-shopu begina.cz, jen čtení (požadavek Jardy, schváleno 2. 12. 2026)
+  "get_price_list",
 ]);
