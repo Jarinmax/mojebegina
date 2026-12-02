@@ -20,6 +20,7 @@ import {
   SOUP_TO_GO_STAND_TITLE,
   SOUP_TO_GO_STEPS,
   SOUP_TO_GO_TITLE,
+  SOUP_TO_GO_VIDEO,
 } from "@/lib/eshop/soupToGo";
 
 export const dynamic = "force-dynamic";
@@ -70,7 +71,18 @@ export default async function Page() {
               </ShopLink>
             </div>
           </div>
-          <Image src={SOUP_TO_GO_PHOTO.src} alt={SOUP_TO_GO_PHOTO.alt} width={1024} height={1024} priority className="w-full max-w-md mx-auto rounded-2xl" />
+          {/* 2. 12. 2026 (Lucie): v hlavičce video Polévka s sebou (v11, bez zvuku, ve smyčce) místo fotky */}
+          <video
+            src={SOUP_TO_GO_VIDEO.src}
+            poster={SOUP_TO_GO_VIDEO.poster}
+            className="w-auto max-w-full h-[70svh] md:h-[36rem] aspect-[9/16] mx-auto rounded-2xl bg-black object-cover"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label={SOUP_TO_GO_PHOTO.alt}
+          />
         </div>
       </header>
 

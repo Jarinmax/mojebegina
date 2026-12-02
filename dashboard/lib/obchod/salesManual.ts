@@ -81,10 +81,10 @@ export const SALES_MANUAL_SECTIONS: ManualSection[] = [
     items: [
       { text: "„Konzervanty nepřidáváme. Jediné, co přidáváme, je vitamin C jako antioxidant.“" },
       {
-        text: "Nikdy neříkat „žádná éčka“. Vitamin C je sám éčko (E 300) a kokosové mléko v Dýňové polévce, Kulajdě, Špenátové polévce a Rajčatové polévce s červenou řepou obsahuje emulgátor E 435.",
+        text: "Nikdy neříkat „žádná éčka“. Vitamin C je sám éčko (E 300) a kokosové mléko v Dýňové polévce, Kulajdě, Špenátové polévce, Tomatové polévce a Rajčatové polévce s červenou řepou obsahuje emulgátor E 435 (Gulášová polévka z hlívy ústřičné kokosové mléko nemá).",
       },
       {
-        text: "Na dotaz: v Tomatové polévce a Rajčatové polévce s červenou řepou je kyselina citronová z pasírovaných rajčat – je to regulátor kyselosti v surovině, ne konzervant, a sami ho nepřidáváme.",
+        text: "V Tomatové polévce a Rajčatové polévce s červenou řepou je kyselina citronová z pasírovaných rajčat. Sami ji nepřidáváme, ale u těchto dvou polévek proto „bez konzervantů“ neříkáme. U ostatních polévek ano (rozhodnutí Lucie 25. 11. 2026).",
       },
       { text: "U alkoholických koktejlů: ve Svařáku Deluxe jsou siřičitany z vína, v Lady Carneval barviva E 110 a E 124 z Aperolu. Sami nic z toho nepřidáváme." },
       { text: "U Lady Carneval nikdy neříkat „bez umělých barviv“." },
