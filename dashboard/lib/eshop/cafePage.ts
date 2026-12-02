@@ -185,16 +185,17 @@ export const SOUPS_FOR_CAFES_PATH = "/polevky-pro-kavarny";
 export const CAFE_SOUPS_TEASER = {
   text: "Chcete do polední nabídky přidat polévku? Vyberte si ze šesti druhů. V nabídce pro kavárny najdete velikost porce, cenu chlazené dopravy i možnost ochutnat jednotlivé příchutě.",
   label: "Prohlédnout polévky pro svůj podnik",
-  href: SOUPS_FOR_CAFES_PATH,
+  // 2. 12. 2026 (Lucie): všechny odkazy pro kavárny vedou na jednu stránku Pro kavárny a bistra
+  href: CAFE_PATH,
 } as const;
 // 22. 11. 2026 (Lucie): odkaz na ceny porcí + první objednávka rovnou na výběr beginy
 export const CATEGORY_SOUPS_TEASER = {
   text: "Vybíráte polévky do svého podniku?",
   pricesLabel: "Kolik stojí porce s dopravou?",
-  pricesHref: SOUPS_FOR_CAFES_PATH,
+  pricesHref: `${CAFE_PATH}#ceny`,
   offerText: "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma.",
   label: "Vybrat první balení",
-  href: `${CAFE_PATH}#ochutnavka`,
+  href: CAFE_PATH,
   // 2. 12. 2026 (Lucie): polévka s sebou byla na e-shopu schovaná
   toGoLabel: "Polévka s sebou: jak ji prodávat v kelímku",
   toGoHref: "/polevka-s-sebou",

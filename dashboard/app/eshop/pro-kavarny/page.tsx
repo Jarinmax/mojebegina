@@ -106,7 +106,7 @@ export default async function Page() {
       <div className="max-w-3xl mx-auto w-full"><SoupToGoBanner perPortionKc={soupPortionRows([5])[0].perPortionKc} /></div>
 
       {/* Ceny porcí s dopravou (22. 11. 2026); nabídka první beginy a ochutnávek je od 24. 11. v kartách nad tím */}
-      <section className="max-w-3xl mx-auto w-full rounded-2xl border-2 border-[#DDD3BF] bg-[#FAF6EF] p-5 sm:p-6 flex flex-col gap-4">
+      <section id="ceny" className="max-w-3xl mx-auto w-full rounded-2xl border-2 border-[#DDD3BF] bg-[#FAF6EF] p-5 sm:p-6 flex flex-col gap-4 scroll-mt-24">
         <h2 className="font-serif text-xl sm:text-2xl text-[#2A2622]">Kolik stojí porce polévky včetně dopravy?</h2>
         <PortionPriceTable rows={soupPortionRows()} />
         <p className="text-sm text-neutral-600">{CAFE_OFFER.tableNote}</p>

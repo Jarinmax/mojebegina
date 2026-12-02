@@ -96,7 +96,7 @@ export const HOME_TILE_CAFE = {
   button: "Jak to funguje pro kavárny",
   // Odkaz na nabídku polévek (dokument ChatGPT „SEO pro kavárny“, Lucie 22. 11. 2026)
   extraText: "Ceny porcí s dopravou:",
-  extraLink: { label: "Polévky pro kavárny", href: "/polevky-pro-kavarny" },
+  extraLink: { label: "Polévky pro kavárny", href: "/pro-kavarny" },
   // na začátek stránky, ať si podnik nejdřív přečte, jak spolupráce funguje (Lucie 20. 11. 2026 večer)
   href: "/pro-kavarny",
 } as const;
