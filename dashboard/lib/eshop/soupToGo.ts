@@ -5,7 +5,7 @@ export const SOUP_TO_GO_PATH = "/polevka-s-sebou";
 export const SOUP_TO_GO_TITLE = "Polévka s sebou";
 export const SOUP_TO_GO_LEAD = "Polévka v kelímku do ruky – z beginy natočíte, ohřejete a prodáte za minutu";
 export const SOUP_TO_GO_DESCRIPTION =
-  "Polévka s sebou pro kavárny a bistra: porci natočíte z beginy 3 l s kohoutkem, ohřejete a podáte v kelímku. Bez vaření, bez odpadu, porce od 36 Kč včetně chlazené dopravy.";
+  "Polévka s sebou pro kavárny, bistra a stánky na trzích: porci natočíte z beginy 3 l s kohoutkem, ohřejete a podáte v kelímku. Bez vaření, bez odpadu, porce od 36 Kč včetně chlazené dopravy.";
 /** Nejprodávanější polévky (Lucie + Jarin 2. 12. 2026): Dýňová, Kulajda, Tomatová. */
 export const SOUP_TO_GO_SLUGS = ["dynova-polevka", "kulajda", "rajcatova-polevka"] as const;
 export const SOUP_TO_GO_PHOTO = {
@@ -16,6 +16,13 @@ export const SOUP_TO_GO_STEPS = [
   { title: "Natočte", text: "Z beginy natočíte kohoutkem jen jednu porci, 250–300 ml. Zbytek počká v lednici." },
   { title: "Ohřejte", text: "Ohřejete párou z kávovaru, v mikrovlnce nebo v hrnci. Polévka je hladká, bez kousků." },
   { title: "Prodejte", text: "Nalijete do kelímku, zavřete víčkem a podáte. Celé to zvládnete za minutu." },
+] as const;
+// 2. 12. 2026 (Lucie): cílíme i na stánkaře na trzích — stánek většinou nemá kávovar s párou
+export const SOUP_TO_GO_STAND_TITLE = "Na stánku a na trhu";
+export const SOUP_TO_GO_STAND_POINTS = [
+  "Kávovar nepotřebujete: polévku nalijete do polévkového ohřívače nebo hrnce a celý den naléváte do kelímků.",
+  "Beginu do otevření držte v chladu – v zimě stačí chladicí box. Po otevření vydrží v lednici 14 dní, takže pokryje i víkendy trhů po sobě.",
+  "Bez kuchyně a bez vaření na místě. Hladká polévka se dá pít rovnou z kelímku za chůze.",
 ] as const;
 export const SOUP_TO_GO_CUP_TIP =
   "Kelímky si objednáte u svého dodavatele obalů: papírový kelímek 350 ml s víčkem na horké nápoje. Porce 250–300 ml se do něj vejde s rezervou, aby se při nesení nevylévala. Polévka je hladká, takže se dá pít rovnou z kelímku za chůze.";

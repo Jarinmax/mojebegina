@@ -38,6 +38,15 @@ export function callCheatsheetSections(): CheatsheetSection[] {
       ],
     },
     {
+      // 2. 12. 2026 (Lucie): cílíme i na stánkaře na trzích (vánoční, farmářské)
+      title: "NOVINKA: Stánkaři na trzích",
+      paragraphs: [
+        "Hlavní věta: „Bez kuchyně a bez vaření na místě – polévku nalijete do ohřívače nebo hrnce a celý den naléváte do kelímků.“",
+        "Zeptej se: Na jakých trzích stojíte a kdy? Máte ohřívač nebo hrnec a chladicí box? Za kolik byste porci prodávali? Mají povolený prodej potravin (jejich věc, ale zeptej se).",
+        "Námitka „nemám chlazení“ → „Do otevření stačí v zimě chladicí box, po otevření vydrží v lednici 14 dní – pokryje i dva víkendy trhů.“ Odkaz: begina.cz/polevka-s-sebou.",
+      ],
+    },
+    {
       title: "1. Úvod (10 vteřin)",
       paragraphs: [
         "„Dobrý den, tady Jarda (Jarin) z Beginy – děláme chlazené polévky a sirupy ve 3l balení s kohoutkem pro kavárny. Máte prosím minutu?“ U staršího leadu: „Před časem jste se zajímal/a o naše polévky, navazuju na to.“",

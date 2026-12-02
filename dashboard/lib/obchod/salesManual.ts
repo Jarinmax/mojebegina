@@ -39,6 +39,20 @@ export const SALES_MANUAL_SECTIONS: ManualSection[] = [
     ],
   },
   {
+    // 2. 12. 2026 (Lucie): cílíme i na stánkaře na trzích
+    title: "Novinka: Stánkaři na trzích",
+    items: [
+      {
+        text: "Hlavní věta: „Bez kuchyně a bez vaření na místě – polévku nalijete do ohřívače nebo hrnce a celý den naléváte do kelímků.“",
+        note: "Stánek většinou nemá kávovar s párou – pára je hlavní zpráva jen pro kavárny.",
+      },
+      { text: "Kde hledat: vánoční a farmářské trhy, festivaly, food trucky. Kontakty přes organizátory trhů a přímo obcházením stánků." },
+      { text: "Zeptej se: na jakých trzích a kdy stojí, jestli mají ohřívač nebo hrnec a chladicí box, za kolik by porci prodávali a jestli mají povolený prodej potravin (jejich věc, ale zeptej se)." },
+      { text: "Námitka „nemám chlazení“: „Do otevření stačí v zimě chladicí box, po otevření vydrží v lednici 14 dní – pokryje i dva víkendy trhů po sobě.“" },
+      { text: "Odkaz po hovoru: begina.cz/polevka-s-sebou" },
+    ],
+  },
+  {
     title: "Hlavní argumenty",
     items: [
       {
