@@ -16,6 +16,8 @@ import {
   SOUP_TO_GO_PHOTO,
   SOUP_TO_GO_POINTS,
   SOUP_TO_GO_SLUGS,
+  SOUP_TO_GO_STAND_POINTS,
+  SOUP_TO_GO_STAND_TITLE,
   SOUP_TO_GO_STEPS,
   SOUP_TO_GO_TITLE,
 } from "@/lib/eshop/soupToGo";
@@ -23,7 +25,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `${SOUP_TO_GO_TITLE} – pro kavárny a bistra`,
+  title: `${SOUP_TO_GO_TITLE} – pro kavárny, bistra a stánky`,
   description: SOUP_TO_GO_DESCRIPTION,
   alternates: { canonical: SOUP_TO_GO_PATH },
   ...pageShareMeta(SOUP_TO_GO_TITLE, SOUP_TO_GO_DESCRIPTION, SOUP_TO_GO_PATH),
@@ -49,7 +51,7 @@ export default async function Page() {
       <header className="bg-[#FAF6EF] border-b border-[#EDE5D8]">
         <div className="max-w-5xl mx-auto px-4 py-10 sm:py-14 grid gap-8 md:grid-cols-2 md:items-center">
           <div className="text-center md:text-left">
-            <p className="text-sm font-semibold uppercase tracking-wide text-[#A51C1C]">Pro kavárny a bistra</p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-[#A51C1C]">Pro kavárny, bistra a stánky</p>
             <h1 className="mt-2 font-serif text-3xl sm:text-5xl leading-tight text-[#2A2622] text-balance">{SOUP_TO_GO_TITLE}</h1>
             <p className="mt-3 text-base sm:text-lg text-neutral-600 text-balance">{SOUP_TO_GO_LEAD}</p>
             <p className="mt-5 text-[#2A2622]">
@@ -84,6 +86,18 @@ export default async function Page() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="rounded-2xl border border-[#EDE5D8] bg-white p-5 sm:p-7">
+          <h2 className="font-serif text-2xl text-[#2A2622]">{SOUP_TO_GO_STAND_TITLE}</h2>
+          <ul className="mt-3 flex flex-col gap-2 text-[#2A2622]">
+            {SOUP_TO_GO_STAND_POINTS.map((point) => (
+              <li key={point} className="flex gap-2">
+                <span className="text-[#A51C1C] font-semibold" aria-hidden="true">✓</span>
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section>

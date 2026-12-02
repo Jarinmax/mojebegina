@@ -13,7 +13,7 @@ export default function SoupToGoBanner({ perPortionKc, className = "" }: { perPo
       <span className="grid grid-cols-[7rem_1fr] sm:grid-cols-[13rem_1fr] items-center gap-4 sm:gap-8 p-3 sm:p-5">
         <Image src={SOUP_TO_GO_PHOTO.src} alt={SOUP_TO_GO_PHOTO.alt} width={416} height={416} className="w-full aspect-square rounded-xl object-cover" />
         <span className="flex flex-col items-start gap-1.5 sm:gap-2">
-          <span className="text-xs sm:text-sm font-semibold uppercase tracking-wide text-[#A51C1C]">Novinka pro kavárny a bistra</span>
+          <span className="text-xs sm:text-sm font-semibold uppercase tracking-wide text-[#A51C1C]">Novinka pro kavárny, bistra a stánky</span>
           <span className="font-serif text-2xl sm:text-4xl leading-tight text-[#2A2622]">Polévka s sebou</span>
           <span className="text-sm sm:text-lg text-neutral-700">
             Natočit, ohřát, prodat v kelímku. Porce od {Math.round(perPortionKc)} Kč včetně dopravy.
