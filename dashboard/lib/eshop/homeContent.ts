@@ -228,5 +228,5 @@ export const HOME_REEL: { src: string | null; poster: string | null; title: stri
   src: "/eshop/video/reel-z-lednice-v3.mp4", // stejné video jako na Pro kavárny (Lucie 28. 11. 22:30)
   poster: "/eshop/video/reel-z-lednice-v3-nahled.jpg",
   title: "Polévka z lednice na stůl do minuty", // 1. 12. 2026 (Lucie): ne jen dýňová, pointa je rychlost
-  caption: "Natočíte jednu porci, ohřejete ji párou z kávovaru a nalijete do misky. Parní trysku pak hned otřete vlhkým hadříkem a krátce odpusťte, stejně jako po mléce.",
+  caption: "Natočíte jednu porci, ohřejete ji párou z kávovaru a nalijete do misky.",
 };
