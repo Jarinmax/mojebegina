@@ -291,3 +291,12 @@ export async function helperOverview(day: string) {
     FROM helpers h`);
   return new Map((r.rows as { id: string; tasks: number; done: number; owed: number }[]).map((x) => [x.id, x]));
 }
+
+/** Počty úkolů po dnech (pro sérii dní v kartě brigádníka). */
+export async function dayCounts(helperId: string, upTo: string): Promise<{ day: string; total: number; done: number }[]> {
+  const r = await db.execute(sql`
+    SELECT day::text AS day, count(*)::int AS total, count(done_at)::int AS done
+    FROM helper_tasks WHERE helper_id = ${helperId} AND day <= ${upTo}
+    GROUP BY day ORDER BY day DESC LIMIT 120`);
+  return r.rows as { day: string; total: number; done: number }[];
+}

@@ -2893,3 +2893,16 @@ export const recipeDraftLines = pgTable("recipe_draft_lines", {
   editedByName: text("edited_by_name"),
   editedAt: timestamp("edited_at", { withTimezone: true }),
 });
+
+// Osobní složka v kartě brigádníka (0081, Jarin 2. 12. 2026) — vidí jen brigádník sám.
+export const helperPersonalTasks = pgTable(
+  "helper_personal_tasks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    helperId: uuid("helper_id").notNull().references(() => helpers.id),
+    title: text("title").notNull(),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("helper_personal_tasks_helper_idx").on(table.helperId)]
+);
