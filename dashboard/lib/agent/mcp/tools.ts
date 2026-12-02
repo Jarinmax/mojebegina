@@ -32,6 +32,7 @@ import { INVOICING_TOOLS } from "./tools/invoicing";
 import { ECONOMY_TOOLS } from "./tools/economy";
 import { LEGAL_AUDIT_TOOLS } from "./tools/legalAudit";
 import { PROJECT_TOOLS } from "./tools/project";
+import { ORGANIZER_TOOLS } from "./tools/organizer";
 import { BATCH_TOOLS } from "./tools/batches";
 import { SKLAD_TOOLS } from "./tools/sklad";
 import { RECIPE_TOOLS } from "./tools/recipes";
@@ -473,6 +474,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   ...ECONOMY_TOOLS,
   ...LEGAL_AUDIT_TOOLS,
   ...PROJECT_TOOLS,
+  ...ORGANIZER_TOOLS,
   ...BATCH_TOOLS,
   ...SKLAD_TOOLS,
   ...RECIPE_TOOLS,
