@@ -28,6 +28,23 @@ const TITLE_C = "font-serif text-lg leading-tight text-[#2A2622]";
 const TEXT_C = "mt-1.5 text-sm leading-snug text-neutral-700 flex-1";
 const BUTTON_C = "mt-3 inline-flex items-center justify-center rounded-lg font-semibold px-3 h-10 text-sm";
 
+// 2. 12. 2026 (Lucie): ceny na všech třech kartách stejně — dva řádky, cena vždy tučně vpravo
+function PriceRows({ rows, note, compact }: { rows: [string, string][]; note?: string; compact: boolean }) {
+  return (
+    <div className={`mt-3 rounded-lg bg-[#F7F1E8] ${compact ? "px-3 py-2 text-sm" : "px-4 py-3 text-base"}`}>
+      {note && <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#A51C1C]">{note}</p>}
+      <dl className="space-y-0.5">
+        {rows.map(([label, price]) => (
+          <div key={label} className="flex items-baseline justify-between gap-3">
+            <dt className="text-neutral-700">{label}</dt>
+            <dd className="font-bold text-[#2A2622] whitespace-nowrap">{price}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export default function CafeStartCards({ soupPack, syrupSet, begina = null, beginaHref = "#vyber-beginy", className = "-mt-4", compact = false }: CafeStartCardsProps) {
   const card = compact ? CARD_C : CARD;
   const title = compact ? TITLE_C : TITLE;
@@ -39,14 +56,19 @@ export default function CafeStartCards({ soupPack, syrupSet, begina = null, begi
       <div className={`${card} border-2 border-[#A51C1C] bg-[#FBF3E6]`}>
         <p className="text-xs font-semibold uppercase tracking-wide text-[#A51C1C]">🎁 Nejlepší začátek</p>
         <h2 className={title}>Třílitrová begina a čtyři vzorky zdarma</h2>
-        <p className={text}>
-          {CAFE_TASTING_GIFT_TEXT}
-          {begina && begina.coldShippingKc !== null && (
-            <span className="mt-2 block font-semibold text-[#2A2622]">
-              Polévka 3 l od {formatPrice(begina.priceKc)}, s chlazenou dopravou {formatPrice(begina.priceKc + begina.coldShippingKc)}
-            </span>
-          )}
-        </p>
+        <p className={text}>{CAFE_TASTING_GIFT_TEXT}</p>
+        {begina && (
+          <PriceRows
+            compact={compact}
+            note="Polévka 3 l + 4 vzorky zdarma"
+            rows={[
+              ["Osobní odběr ve Viticích", `od ${formatPrice(begina.priceKc)}`],
+              ...(begina.coldShippingKc !== null
+                ? ([["S chlazenou dopravou", `od ${formatPrice(begina.priceKc + begina.coldShippingKc)}`]] as [string, string][])
+                : []),
+            ]}
+          />
+        )}
         {beginaHref.startsWith("#") ? (
           <a href={beginaHref} className={`${button} bg-[#A51C1C] hover:bg-[#8C1717] text-white`}>
             Vybrat beginu a vzorky
@@ -60,10 +82,17 @@ export default function CafeStartCards({ soupPack, syrupSet, begina = null, begi
       {soupPack && (
         <div className={`${card} border border-[#EDE5D8]`}>
           <h2 className={title}>Ochutnávka 3 polévek</h2>
-          <p className={text}>
-            Vyberte si tři různé polévky po 450 ml. Při odběru ve Viticích u Kolína zaplatíte {formatPrice(soupPack.priceKc)}
-            {soupPack.coldShippingKc !== null ? `, s chlazenou dopravou ${formatPrice(soupPack.priceKc + soupPack.coldShippingKc)}` : ""}.
-          </p>
+          <p className={text}>Vyberte si tři různé polévky po 450 ml.</p>
+          <PriceRows
+            compact={compact}
+            note="3 polévky po 450 ml"
+            rows={[
+              ["Osobní odběr ve Viticích", formatPrice(soupPack.priceKc)],
+              ...(soupPack.coldShippingKc !== null
+                ? ([["S chlazenou dopravou", formatPrice(soupPack.priceKc + soupPack.coldShippingKc)]] as [string, string][])
+                : []),
+            ]}
+          />
           <ShopLink href={`/produkt/${SOUP_PACK_SLUG}#vyber`} className={`${button} border-2 border-[#A51C1C] text-[#A51C1C] hover:bg-[#FBF3E6]`}>
             Vybrat 3 polévky
           </ShopLink>
@@ -72,17 +101,19 @@ export default function CafeStartCards({ soupPack, syrupSet, begina = null, begi
       {syrupSet && (
         <div className={`${card} border border-[#EDE5D8]`}>
           <h2 className={title}>Ochutnávka 5 sirupů</h2>
-          <p className={text}>
-            Vyberte si pět příchutí po 100 ml. Set posíláme i Zásilkovnou.
-            <span className="mt-2 block font-semibold text-[#2A2622]">
-              {formatPrice(syrupSet.priceKc)}
-              {syrupSet.includesShipping
-                ? " včetně dopravy Zásilkovnou"
-                : syrupSet.zasilkovnaKc
-                  ? `, se Zásilkovnou ${formatPrice(syrupSet.priceKc + syrupSet.zasilkovnaKc)}`
-                  : " + doprava"}
-            </span>
-          </p>
+          <p className={text}>Vyberte si pět příchutí po 100 ml. Set posíláme i Zásilkovnou.</p>
+          <PriceRows
+            compact={compact}
+            note="5 sirupů po 100 ml"
+            rows={
+              syrupSet.includesShipping
+                ? [["Včetně dopravy Zásilkovnou", formatPrice(syrupSet.priceKc)]]
+                : [
+                    ["Osobní odběr ve Viticích", formatPrice(syrupSet.priceKc)],
+                    ["Se Zásilkovnou", syrupSet.zasilkovnaKc ? formatPrice(syrupSet.priceKc + syrupSet.zasilkovnaKc) : "+ doprava"],
+                  ]
+            }
+          />
           <ShopLink href={`/produkt/${SET_SLUG}#vyber`} className={`${button} border-2 border-[#A51C1C] text-[#A51C1C] hover:bg-[#FBF3E6]`}>
             Vybrat 5 sirupů
           </ShopLink>
