@@ -34,7 +34,7 @@ export const CAFE_BENEFITS: { icon: CafeIcon; title: string; text: string }[] = 
   { icon: "calculator", title: "Spočítané porce", get text() { return `Polévka 250 ml za 31,58 Kč při ceně z e-shopu. Nápoj ze sirupu: ${syrupModelLine(true)}`; } },
   { icon: "leaf", title: "100% rostlinné", text: "Polévky a nealkoholické nápoje jsou vhodné pro vegany i vegetariány." },
   { icon: "droplets", title: "Z čisté filtrované vody", text: "Vše vaříme z čisté filtrované vody. Sirupy, čaje i ovocné nápoje jsou bez konzervantů." },
-  { icon: "truck", title: "Doprava po celé ČR", text: "Chlazená přeprava až k vám, nebo osobní odběr ve Viticích." },
+  { icon: "truck", title: "Doprava po celé ČR", text: "Chlazená přeprava až k vám, nebo osobní odběr ve Viticích u Kolína." },
 ];
 
 /** Kategorie, které provozům dodáváme — včetně alkoholických koktejlů (Lucie 18. 11. 2026); jen se nepropagují jako rostlinné. */
@@ -46,7 +46,7 @@ export const CAFE_ALCOHOL_SLUG = "koktejly";
 export const CAFE_COMING_SOON = "Připravujeme";
 
 export const CAFE_STEPS = [
-  { title: "1 begina + 4 vzorky zdarma", text: "Objednáte si první beginu a my přibalíme 2 vzorky polévek po 200 ml a 2 vzorky sirupů po 100 ml zdarma. Pošleme chlazenou přepravou, nebo si objednávku vyzvednete ve Viticích." },
+  { title: "1 begina + 4 vzorky zdarma", text: "Objednáte si první beginu a my přibalíme 2 vzorky polévek po 200 ml a 2 vzorky sirupů po 100 ml zdarma. Pošleme chlazenou přepravou, nebo si objednávku vyzvednete ve Viticích u Kolína." },
   // Objednávky jdou přes e-shop a chlazenou přepravu, žádné „závozy“ (Lucie 18. 11. 2026)
   { title: "Objednávka na e-shopu", text: "Polévky a nápoje, které Vám chutnaly, si objednáte přímo na e-shopu." },
   { title: "Sleva za pravidelné objednávky", text: "Čím víc objednáte, tím větší slevu dostanete v partnerském programu (3 až 7 %)." },
@@ -63,7 +63,7 @@ export const CAFE_HOW_TO_ORDER = {
     { title: "Bez registrace a bez minimální objednávky", text: "Objednáte přímo na e-shopu, stačí jedna begina." },
     { title: "Faktura na firmu", text: "V pokladně zaškrtněte „Nakupuji na firmu“ a napište IČO – název a sídlo doplníme z ARES. Fakturu Vám pošleme e-mailem, jakmile objednávku odešleme. Nejsme plátci DPH, ceny jsou konečné." },
     { title: "Platba", text: "Převodem předem (QR kód, splatnost 5 dní) nebo kartou, Apple Pay či Google Pay. Stálým kavárnám po domluvě i platba na fakturu." },
-    { title: "Doprava", text: "Chlazeně po celé ČR od 267 Kč – do 15 kg (5 begin polévky) za stejnou cenu. Osobní odběr ve Viticích zdarma po domluvě. Odesíláme obvykle do 5 pracovních dnů od platby." },
+    { title: "Doprava", text: "Chlazeně po celé ČR od 267 Kč – do 15 kg (5 begin polévky) za stejnou cenu. Osobní odběr ve Viticích u Kolína zdarma po domluvě. Odesíláme obvykle do 5 pracovních dnů od platby." },
     { title: "Další objednávky na pár kliků", text: "E-shop si zapamatuje Vaše údaje a u každé objednávky najdete tlačítko „Objednat znovu stejné“. Za pravidelné nákupy sleva 3 až 7 % v partnerském programu." },
   ],
   contact: "Raději po telefonu? Zavolejte",
@@ -208,5 +208,5 @@ export const CAFE_OFFER = {
   text: "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Další vzorky po 49 Kč. Platí jednou na zákazníka.",
   orderButton: "Objednat první beginu",
   callButton: "Chci, abyste mi zavolali",
-  tableNote: "Begina polévky 3 l stojí 379 Kč a vystačí na 12 porcí po 250 ml. Doprava se řídí hmotností objednávky; příklady platí bez slevy. Osobní odběr ve Viticích je po domluvě zdarma.",
+  tableNote: "Begina polévky 3 l stojí 379 Kč a vystačí na 12 porcí po 250 ml. Doprava se řídí hmotností objednávky; příklady platí bez slevy. Osobní odběr ve Viticích u Kolína je po domluvě zdarma.",
 } as const;

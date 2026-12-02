@@ -36,7 +36,8 @@ export type ShippingMethod = {
 // Znění podle zadání Lucie (6. 11. 2026). Celá věta (PICKUP_NOTICE) se ukáže
 // při výběru dopravy, v potvrzení objednávky a v potvrzovacím e-mailu —
 // na úvodní stránce záměrně ne.
-const PICKUP_LABEL = "Osobní odběr – Zahradní Bistro Begina, Vitice 119";
+// 2. 12. 2026 (Lucie): celá adresa, ať je jasné, které Vitice (Středočeský kraj, okres Kolín)
+const PICKUP_LABEL = "Osobní odběr – Zahradní bistro Begina, Vitice 119, 281 06 Vitice (areál Zahradnictví Jandl, okres Kolín)";
 const PICKUP_DESCRIPTION = "Vyzvednutí je možné po předchozí domluvě.";
 export const PICKUP_NOTICE = `${PICKUP_LABEL}. ${PICKUP_DESCRIPTION}`;
 export const PICKUP_METHOD_ID = "osobni-odber";
@@ -196,7 +197,7 @@ export function quoteShipping(
   }
   // Slovensko: dopravu si zákazník zajistí sám (CoolBalík), u nás 0 Kč
   if (slovakiaSelfTransport(destination)) return { available: true, priceKc: 0, weightGrams: null };
-  const individually = `Dopravu takové objednávky domluvíme individuálně — napište nám na ${contact.email} nebo zavolejte na ${contact.phone}. Případně zvolte osobní vyzvednutí ve Viticích (zdarma).`;
+  const individually = `Dopravu takové objednávky domluvíme individuálně — napište nám na ${contact.email} nebo zavolejte na ${contact.phone}. Případně zvolte osobní vyzvednutí ve Viticích u Kolína (zdarma).`;
   const weight = cartWeight(lines);
   if (!weight.ok) {
     const names = lines.filter((line) => weight.skus.includes(line.sku)).map((line) => line.name);

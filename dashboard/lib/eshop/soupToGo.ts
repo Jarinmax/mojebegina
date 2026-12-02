@@ -34,6 +34,6 @@ export const SOUP_TO_GO_CUP_TIP =
 export const SOUP_TO_GO_POINTS = [
   "Po otevření vydrží v lednici 14 dní – natáčíte postupně, nic nevyhodíte",
   "100% rostlinné polévky z čisté filtrované vody",
-  "Chlazeně po celé ČR, osobní odběr ve Viticích",
+  "Chlazeně po celé ČR, osobní odběr ve Viticích u Kolína",
   "K první objednávce přibalíme leták do výlohy „Polévka s sebou“",
 ] as const;

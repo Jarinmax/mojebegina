@@ -59,7 +59,7 @@ describe("patička e-shopu", () => {
     expect(operator.textContent).toContain("Jaroslav Viner");
     expect(operator.textContent).toContain("Mostecká 273/21, 118 00 Praha 1");
     expect(operator.textContent).toContain("IČO: 74337297");
-    expect(operator.textContent).toContain("Sídlo a fakturační adresa. Osobní odběr probíhá v provozovně ve Viticích.");
+    expect(operator.textContent).toContain("Sídlo a fakturační adresa. Osobní odběr probíhá v provozovně ve Viticích u Kolína.");
     const place = screen.getByRole("region", { name: "Provozovna a osobní odběr" });
     expect(place.textContent).toContain("Zahradní Bistro Begina");
     expect(place.textContent).toContain("(areál Zahradnictví Jandl)");
@@ -96,7 +96,7 @@ describe("informační stránky", () => {
   it("Doprava: způsoby doručení a platby z dat pokladny (ceny, splatnost)", () => {
     render(<InfoPageView page={INFO_PAGES.shipping} />);
     expect(screen.getByRole("heading", { level: 1, name: "Doprava a platba" })).toBeTruthy();
-    expect(screen.getByText(/Osobní odběr – Zahradní Bistro Begina, Vitice 119 — zdarma\. Vyzvednutí je možné po předchozí domluvě\./)).toBeTruthy();
+    expect(screen.getByText(/Osobní odběr – Zahradní bistro Begina, Vitice 119, 281 06 Vitice \(areál Zahradnictví Jandl, okres Kolín\) — zdarma\. Vyzvednutí je možné po předchozí domluvě\./)).toBeTruthy();
     expect(screen.getByText(/Chlazená přeprava — 99\s+Kč\./)).toBeTruthy();
     expect(screen.getByText(/Splatnost je 5 dní/)).toBeTruthy();
   });

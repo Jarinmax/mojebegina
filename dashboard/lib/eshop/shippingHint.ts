@@ -24,7 +24,7 @@ export function productShippingNote(beginaGrams: number | null = null): string {
   const first = COLD_SHIPPING_RULES[0];
   const nextFromKg = COLD_SHIPPING_RULES[1].fromKg;
   const fits = Math.floor(((nextFromKg * 1000) - 1) / (beginaGrams && beginaGrams > 0 ? beginaGrams : BEGINA_GRAMS));
-  return `Chlazená doprava po celé ČR od ${formatKc(first.priceKc)} (pod ${nextFromKg} kg, to jsou až ${beginyText(fits)}). Osobní odběr ve Viticích zdarma.`;
+  return `Chlazená doprava po celé ČR od ${formatKc(first.priceKc)} (pod ${nextFromKg} kg, to jsou až ${beginyText(fits)}). Osobní odběr ve Viticích u Kolína zdarma.`;
 }
 
 type HintLine = {
@@ -47,19 +47,19 @@ export function cartShippingHint(lines: readonly HintLine[], options: { weightMo
   if (!weight.ok) return null;
   const cold = coldShippingPrice(weight.grams);
   if (!cold.ok) {
-    return { main: "Objednávka je nad limit chlazené přepravy — dopravu domluvíme individuálně.", extra: "Osobní odběr ve Viticích zdarma." };
+    return { main: "Objednávka je nad limit chlazené přepravy — dopravu domluvíme individuálně.", extra: "Osobní odběr ve Viticích u Kolína zdarma." };
   }
   if (options.zasilkovna) {
     const zas = quoteZasilkovna(lines);
     if (zas.available) {
-      return { main: `Doprava pro váš košík: Zásilkovnou ${formatKc(zas.priceKc)}, nebo chlazeně ${formatKc(cold.priceKc)}.`, extra: "Osobní odběr ve Viticích zdarma." };
+      return { main: `Doprava pro váš košík: Zásilkovnou ${formatKc(zas.priceKc)}, nebo chlazeně ${formatKc(cold.priceKc)}.`, extra: "Osobní odběr ve Viticích u Kolína zdarma." };
     }
   }
   // Bez hmotnosti v závorce (Lucie 24. 11. 2026): skutečná váha se může o pár gramů lišit.
   const main = `Chlazená doprava pro váš košík: ${formatKc(cold.priceKc)}.`;
   const index = COLD_SHIPPING_RULES.indexOf(cold.rule);
   const next = COLD_SHIPPING_RULES[index + 1];
-  if (!next) return { main, extra: "Osobní odběr ve Viticích zdarma." };
+  if (!next) return { main, extra: "Osobní odběr ve Viticích u Kolína zdarma." };
   // Další pásmo začíná PŘESNĚ na své hranici (15 kg = už 379 Kč), proto −1 g.
   const room = next.fromKg * 1000 - weight.grams - 1;
   // Počítá se se skutečnou hmotností nejtěžší beginy v košíku (polévka 2 950 g, sirup 3 826 g) —
@@ -70,7 +70,7 @@ export function cartShippingHint(lines: readonly HintLine[], options: { weightMo
   const upTo = `${next.fromKg.toLocaleString("cs-CZ")} kg`;
   const extra =
     fits >= 1
-      ? `Pod ${upTo} platíte pořád ${formatKc(cold.priceKc)} — ${fits === 1 ? "vejde se" : "vejdou se"} ještě ${beginyText(fits)}. Osobní odběr ve Viticích zdarma.`
-      : "Osobní odběr ve Viticích zdarma.";
+      ? `Pod ${upTo} platíte pořád ${formatKc(cold.priceKc)} — ${fits === 1 ? "vejde se" : "vejdou se"} ještě ${beginyText(fits)}. Osobní odběr ve Viticích u Kolína zdarma.`
+      : "Osobní odběr ve Viticích u Kolína zdarma.";
   return { main, extra };
 }

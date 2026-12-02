@@ -189,7 +189,7 @@ export default function CafeTastingForm({
               <span className="font-semibold">Celkem s dopravou</span>
               <strong className="tabular-nums whitespace-nowrap shrink-0">{formatKc(total + shippingKc)}</strong>
             </p>
-            <p className="mt-1 text-sm text-neutral-600">Při osobním odběru ve Viticích doprava odpadá: {formatKc(total)}.</p>
+            <p className="mt-1 text-sm text-neutral-600">Při osobním odběru ve Viticích u Kolína doprava odpadá: {formatKc(total)}.</p>
           </>
         ) : (
           <>
