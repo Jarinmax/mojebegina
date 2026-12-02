@@ -1,3 +1,4 @@
+import WhatsAppButtons from "./WhatsAppButtons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLeadDetail, listLeadSourceOrders, listStaffOptions } from "@/lib/data/leads";
@@ -130,6 +131,9 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
                 ⬇ Manuál pro obchodníky (PDF)
               </a>
             </div>
+          )}
+          {showManual && (
+            <WhatsAppButtons leadId={lead.id} phone={lead.contactPhone} salesName={ctx?.name ?? null} salesPhone={salesPhoneFor(ctx?.userId)} />
           )}
           {showManual && (
             // Taháček přímo v kartě (nápad Jarina, 30. 11. 2026) – stejný text jako v Manuálu, oprava se projeví všude.
