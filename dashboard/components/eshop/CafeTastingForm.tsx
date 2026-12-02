@@ -73,7 +73,7 @@ export function ItemList({ items, chosen, free, toggle }: { items: readonly Cafe
 
 const samples = (n: number) => (n === 1 ? "vzorek" : n >= 2 && n <= 4 ? "vzorky" : "vzorků");
 
-export type TastingBeginaOption = { sku: string; name: string; priceKc: number };
+export type TastingBeginaOption = { sku: string; name: string; priceKc: number; /** chlazená doprava begina + vzorky; null = neznámá */ shippingKc?: number | null };
 
 export default function CafeTastingForm({
   available,
@@ -98,6 +98,7 @@ export default function CafeTastingForm({
   const paidCount = chosen.size - free.size;
   const total = cafeTastingTotalKc([...chosen]) + beginaPrice;
   const beginaName = beginas.find((option) => option.sku === begina)?.name ?? null;
+  const shippingKc = beginas.find((option) => option.sku === begina)?.shippingKc ?? null;
 
   function toggle(sku: string) {
     setError(null);
@@ -177,11 +178,28 @@ export default function CafeTastingForm({
             </li>
           )}
         </ul>
-        <p className="mt-2 pt-2 border-t border-[#EDE5D8] flex items-baseline justify-between gap-3 text-lg">
-          <span className="font-semibold">Celkem bez dopravy</span>
-          <strong className="tabular-nums whitespace-nowrap shrink-0">{formatKc(total)}</strong>
-        </p>
-        <p className="mt-1 text-sm text-neutral-600">{CAFE_TASTING_DELIVERY}</p>
+        {shippingKc != null ? (
+          <>
+            {/* 2. 12. 2026 (Lucie): zákazník má hned vidět, kolik zaplatí i s dopravou */}
+            <p className="mt-1 flex items-baseline justify-between gap-3 text-base">
+              <span>Chlazená doprava po celé ČR</span>
+              <span className="tabular-nums whitespace-nowrap shrink-0">{formatKc(shippingKc)}</span>
+            </p>
+            <p className="mt-2 pt-2 border-t border-[#EDE5D8] flex items-baseline justify-between gap-3 text-lg">
+              <span className="font-semibold">Celkem s dopravou</span>
+              <strong className="tabular-nums whitespace-nowrap shrink-0">{formatKc(total + shippingKc)}</strong>
+            </p>
+            <p className="mt-1 text-sm text-neutral-600">Při osobním odběru ve Viticích doprava odpadá: {formatKc(total)}.</p>
+          </>
+        ) : (
+          <>
+            <p className="mt-2 pt-2 border-t border-[#EDE5D8] flex items-baseline justify-between gap-3 text-lg">
+              <span className="font-semibold">Celkem bez dopravy</span>
+              <strong className="tabular-nums whitespace-nowrap shrink-0">{formatKc(total)}</strong>
+            </p>
+            <p className="mt-1 text-sm text-neutral-600">{CAFE_TASTING_DELIVERY}</p>
+          </>
+        )}
         {CAFE_TASTING_CREDIT_ENABLED && <p className="mt-1 text-sm font-medium text-[#2A2622]">{CAFE_TASTING_CREDIT_TEXT}</p>}
       </div>
       {error && (

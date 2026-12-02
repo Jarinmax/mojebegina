@@ -1,4 +1,5 @@
 import { applyFuelSurchargeFromDb } from "@/lib/eshop/fuelSurchargeServer";
+import { coldShippingPrice } from "@/lib/eshop/shippingRates";
 import type { Metadata } from "next";
 import { pageShareMeta } from "@/lib/eshop/shareMeta";
 import Image from "next/image";
@@ -63,11 +64,15 @@ export default async function Page() {
   const beginas = (catalog?.products ?? []).flatMap((product) =>
     product.variants
       .filter((variant) => variant.soldOut !== true && isTastingBegina(product, variant))
-      .map((variant) => ({ sku: variant.sku, name: `${product.name} 3 l`, priceKc: variant.priceKc }))
+      .map((variant) => {
+        // 2. 12. 2026 (Lucie): v souhrnu ukázat i chlazenou dopravu (begina + 4 vzorky ≈ 0,7 kg) – stejný ceník jako košík
+        const quote = coldShippingPrice((variant.weightGrams ?? 3000) + 700);
+        return { sku: variant.sku, name: `${product.name} 3 l`, priceKc: variant.priceKc, shippingKc: quote.ok ? quote.priceKc : null };
+      })
   );
   // Ochutnávka polévek 3 × 450 ml (24. 11. 2026): cena a chlazená doprava pro její hmotnost
   // a set sirupů (cena tak, jak ji vidí zákazník) – stejný výpočet jako na Nakupuji domů
-  const { soupPack: soupPackOffer, syrupSet } = startCardOffers(catalog?.products ?? []);
+  const { soupPack: soupPackOffer, syrupSet, begina: beginaOffer } = startCardOffers(catalog?.products ?? []);
   // 30. 11. 2026 (Jarin): kategorie bez zboží (zmrzliny) se nevypisuje vůbec — stejně jako v menu
   const categories = CAFE_CATEGORY_SLUGS.flatMap((slug) => HOME_CATEGORIES.filter((c) => c.slug === slug && present.has(slug) && stocked.has(slug)));
   return (
@@ -91,7 +96,7 @@ export default async function Page() {
           </header>
         }
       >
-        <CafeStartCards soupPack={soupPackOffer} syrupSet={syrupSet} compact className="" />
+        <CafeStartCards soupPack={soupPackOffer} syrupSet={syrupSet} begina={beginaOffer} compact className="" />
       </CafeVideos>
 
       {/* 29. 11. 2026 (nápad Lucie): stálé kavárny vzorky nepotřebují – rovnou k nákupu */}
