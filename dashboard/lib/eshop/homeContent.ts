@@ -225,8 +225,8 @@ export function homeShopPrices(products: readonly PricedProduct[], setSlug: stri
  * Dokud je src null, sekce se nezobrazuje. Video: public/eshop/video/<soubor>.mp4 (9 : 16), poster = první snímek .jpg.
  */
 export const HOME_REEL: { src: string | null; poster: string | null; title: string; caption: string } = {
-  src: "/eshop/video/reel-z-lednice-v4.mp4", // stejné video jako na Pro kavárny; v4 s etiketou Dýňové (Lucie 2. 12. 2026)
-  poster: "/eshop/video/reel-z-lednice-v4-nahled.jpg",
+  src: "/eshop/video/reel-z-lednice-v5.mp4", // stejné video jako na Pro kavárny; v5 bílé decentní písmo (Lucie 2. 12. 2026)
+  poster: "/eshop/video/reel-z-lednice-v5-nahled.jpg",
   title: "Polévka z lednice na stůl do minuty", // 1. 12. 2026 (Lucie): ne jen dýňová, pointa je rychlost
   caption: "Natočíte jednu porci, ohřejete ji párou z kávovaru a nalijete do misky.",
 };
