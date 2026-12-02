@@ -85,6 +85,7 @@ export const LEAD_ACTIVITY_LABELS: Record<string, string> = {
   converted: "převod na zákazníka",
   company_name_set: "název firmy",
   company_details_set: "údaje firmy (název, IČO, sídlo)",
+  email_sent: "odeslaný e-mail (z karty leadu v MojeBegina)",
 };
 
 function str(value: unknown): string | null {
@@ -129,6 +130,8 @@ export function describeLeadActivity(entry: { kind: string; metadata: unknown })
     }
     case "converted":
       return { linkedExistingCustomer: meta.linkedExisting ? "ano" : "ne" };
+    case "email_sent": // lib/obchod/leadEmailSend.ts — text e-mailu je v body
+      return { subject: str(meta.subject), to: str(meta.to) };
     case "created":
       return { imported: str(meta.importBatch) !== null ? "ano (import z tabulky)" : "ne" };
     default:

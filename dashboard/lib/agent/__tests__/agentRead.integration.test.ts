@@ -144,7 +144,7 @@ describe("rozšířené čtecí nástroje nad DB", { timeout: 120_000 }, () => {
       MCP_OAUTH_CLIENT_ID: CLIENT,
       MCP_OAUTH_CLIENT_SECRET: "s".repeat(40),
       MCP_OAUTH_REDIRECT_URIS: REDIRECT,
-      MCP_ALLOWED_USER_IDS: `${VINER},${KOLEGA}`,
+      MCP_ALLOWED_USER_IDS: `${VINER},${KOLEGA},${BLAHOUT}`,
     })!;
     store = await import("../oauthStore");
     mcp = await import("../mcp/server");
@@ -262,12 +262,16 @@ describe("rozšířené čtecí nástroje nad DB", { timeout: 120_000 }, () => {
       // Projekt Begina — jen Jaroslav a Lucie (project_write jen se zápisem)
       "project_overview",
       "project_read_area",
+      // Organizér dne — jen čtení (zápis jen se zápisovým souhlasem)
+      "organizer_read_day",
       "list_batch_products",
       "list_batches",
       "list_stock",
       "list_variant_stock",
       // Ceník surovin — jen Jaroslav a Lucie (změny ceny a nabídek jen se zápisem)
       "recipes_price_list",
+      // Brigádníci — přehled (úkoly jen se zápisem)
+      "helpers_list",
     ]);
     for (const tool of tools) expect(tool.annotations, tool.name).toMatchObject({ readOnlyHint: true, destructiveHint: false });
     const colleague = mcp.agentMcpServer(db, kolega, config).listTools().map((t) => t.name);
@@ -393,6 +397,20 @@ describe("rozšířené čtecí nástroje nad DB", { timeout: 120_000 }, () => {
       expect(data.incompleteRecords).toEqual([
         expect.objectContaining({ name: "Hospoda Opakovaná", warnings: ["chybí výsledek hovoru", "chybí poznámka", "chybí termín dalšího kontaktu"] }),
       ]);
+    });
+
+    it("obchodník (Jarda, jen Obchod/CRM): „komu jsem dnes volal“ = vlastní hovory bez argumentů; frontu kurátora nevidí", async () => {
+      const jarda = await connect(BLAHOUT, "EXECUTIVE");
+      const names = mcp.agentMcpServer(db, jarda, config).listTools().map((t) => t.name);
+      expect(names).toEqual(expect.arrayContaining(["list_leads", "get_lead", "search_crm", "get_salesperson_activity", "my_overview"]));
+      expect(names).not.toContain("get_daily_call_report");
+      const mine = await ok("get_salesperson_activity", {}, jarda);
+      expect(mine.salesperson).toBe("Jaroslav Blahout");
+      expect(mine.period).toMatchObject({ startUtc: "2026-10-13T22:00:00.000Z", endUtcExclusive: "2026-10-14T22:00:00.000Z" });
+      expect(mine.totals.recordedCalls).toBe(6);
+      const detail = await ok("get_lead", { lead_id: L_NEW }, jarda);
+      expect(detail.lead).toMatchObject({ name: "Kavárna U Lípy", owner: "Jaroslav Blahout" });
+      expect(detail.activity.length).toBeGreaterThan(0);
     });
 
     it("období a den bez hovorů", async () => {
