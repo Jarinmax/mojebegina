@@ -9,9 +9,9 @@ import { burst, chime, undoSound, unlockAudio } from "./fx";
 
 export type MiseTask = { id: string; title: string; photoRequired: boolean; doneAt: string | null; hasPhoto: boolean; kind: Kind };
 export type MisePersonal = { id: string; title: string; done: boolean };
-type Kind = "vyroba" | "recept" | "expedice" | "foto" | "ostatni";
+type Kind = "vyroba" | "recept" | "menu" | "expedice" | "foto" | "ostatni";
 
-const KIND: Record<Kind, string> = { vyroba: "Výroba", recept: "Nový recept", expedice: "Expedice", foto: "📷 S fotkou", ostatni: "Úkol" };
+const KIND: Record<Kind, string> = { vyroba: "Výroba", recept: "Nový recept", menu: "Menu na týden", expedice: "Expedice", foto: "📷 S fotkou", ostatni: "Úkol" };
 const PRAISE = ["Stabilita!", "Disciplína!", "Úspěch!", "Paráda!", "Jedeš!", "Tak se to dělá.", "Šampión!", "Krok za krokem!", "Další dole!"];
 const HOLD_MS = 1500;
 const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
@@ -69,8 +69,8 @@ export default function MiseCard(p: Props) {
   }
 
   function toggleWork(t: (typeof work)[number]) {
-    if (t.kind === "recept") {
-      setCheer("Recept se dokončí v kartě receptu dole.");
+    if (t.kind === "recept" || t.kind === "menu") {
+      setCheer(t.kind === "menu" ? "Menu odevzdáš dole v kartě menu." : "Recept se dokončí v kartě receptu dole.");
       return;
     }
     const now = !t.done;
@@ -102,11 +102,11 @@ export default function MiseCard(p: Props) {
 
   const tabs: [typeof tab, string, number | null][] = [
     ["ted", "🎯 Teď", work.filter((t) => !t.done).length],
-    ["vyroba", "Výroba", work.filter((t) => !t.done && (t.kind === "vyroba" || t.kind === "recept")).length],
+    ["vyroba", "Výroba", work.filter((t) => !t.done && (t.kind === "vyroba" || t.kind === "recept" || t.kind === "menu")).length],
     ["vyplata", "💰 Výplata", null],
     ["hotovo", "✅ Hotové", work.filter((t) => t.done).length],
   ];
-  const vis = work.filter((t) => (tab === "hotovo" ? t.done : tab === "ted" ? !t.done : tab === "vyroba" ? !t.done && (t.kind === "vyroba" || t.kind === "recept") : false));
+  const vis = work.filter((t) => (tab === "hotovo" ? t.done : tab === "ted" ? !t.done : tab === "vyroba" ? !t.done && (t.kind === "vyroba" || t.kind === "recept" || t.kind === "menu") : false));
 
   return (
     <div className="mise" onPointerDownCapture={unlockAudio}>
@@ -334,6 +334,18 @@ function WorkTask({ token, t, onToggle, onPhotoDone }: { token: string; t: MiseT
             <img src={`/api/karta/foto/${t.id}?t=${token}`} alt="Fotka k úkolu" />
           )}
           {error && <div className="err">{error}</div>}
+        </div>
+      </div>
+    );
+
+  if (t.kind === "menu")
+    return (
+      <div className={cls}>
+        {box}
+        <div>
+          {tag}
+          <TitleBlock title={t.title} />
+          {!t.done && <div className="hint" style={{ color: "#0f766e" }}>👇 Karta menu je níž – nejdřív 📷 vyfoť menu.</div>}
         </div>
       </div>
     );

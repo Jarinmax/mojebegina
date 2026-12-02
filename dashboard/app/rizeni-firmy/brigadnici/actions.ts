@@ -9,6 +9,9 @@ import * as B from "@/lib/brigadnici/server";
 import { addProductionTask } from "@/lib/brigadnici/production";
 import { parseBatchCount } from "@/lib/receptury/recipes";
 import * as D from "@/lib/brigadnici/drafts";
+import * as M from "@/lib/brigadnici/menu";
+import { nextMonday } from "@/lib/brigadnici/menuShared";
+import { pragueToday } from "@/lib/data/callActivityValidation";
 
 async function guard() {
   const ctx = await getAuthContext();
@@ -230,4 +233,47 @@ export async function draftResultManagerAction(f: FormData) {
   const p = numOrNull(f, "portions");
   await D.setResultByManager(str(f, "draftId"), w ? Math.round(w) : null, p ? Math.round(p) : null, str(f, "note").slice(0, 500) || null, str(f, "name").slice(0, 120) || null);
   backDraft(str(f, "draftId"));
+}
+
+// ——— Týdenní menu bistra (Jarin 2. 12. 2026) ———
+export async function addMenuTaskAction(f: FormData) {
+  const ctx = await guard();
+  const id = str(f, "id");
+  const helper = await B.getHelper(id);
+  if (!helper) throw new Error("Brigádník nenalezen.");
+  const wk = str(f, "week");
+  const weekStart = isValidDay(wk) ? wk : nextMonday(pragueToday(new Date()));
+  await M.addMenuTask({ helperId: id, helperName: helper.name, day: day(f), weekStart, byName: ctx.name });
+  back(id);
+}
+const menuItemFrom = (f: FormData): M.ItemInput => ({ day: str(f, "day") || null, course: str(f, "course"), text: str(f, "text"), priceKc: numOrNull(f, "price") });
+const backMenu = (menuId: string) => {
+  revalidatePath(`/rizeni-firmy/brigadnici/menu/${menuId}`);
+  revalidatePath(`/rizeni-firmy/brigadnici/menu`);
+};
+export async function menuAddItemManagerAction(f: FormData) {
+  const ctx = await guard();
+  const menuId = str(f, "menuId");
+  await M.addItemByManager(menuId, menuItemFrom(f), ctx.name ?? "Vedení");
+  backMenu(menuId);
+}
+export async function menuEditItemAction(f: FormData) {
+  const ctx = await guard();
+  await M.editItemByManager(str(f, "itemId"), menuItemFrom(f), ctx.name ?? "Vedení");
+  backMenu(str(f, "menuId"));
+}
+export async function menuDeleteItemAction(f: FormData) {
+  await guard();
+  await M.deleteItemByManager(str(f, "itemId"));
+  backMenu(str(f, "menuId"));
+}
+export async function menuApproveAction(f: FormData) {
+  const ctx = await guard();
+  await M.setApproved(str(f, "menuId"), str(f, "approved") === "1", ctx.name ?? "Vedení");
+  backMenu(str(f, "menuId"));
+}
+export async function menuRereadAction(f: FormData) {
+  await guard();
+  await M.rereadLastPhoto(str(f, "menuId"));
+  backMenu(str(f, "menuId"));
 }

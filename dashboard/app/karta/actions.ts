@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { toggleTaskByHelper } from "@/lib/brigadnici/server";
 import { runIdForHelperTask } from "@/lib/brigadnici/production";
 import { addLineByHelper, finishByHelper } from "@/lib/brigadnici/drafts";
+import { addItemByHelper, submitByHelper } from "@/lib/brigadnici/menu";
 import { addPersonalTask, deletePersonalTask, togglePersonalTask } from "@/lib/brigadnici/personal";
 import { getRunProgress, setRunMark, type RunProgress } from "@/lib/receptury/productionRuns";
 
@@ -66,6 +67,18 @@ export async function personalToggleAction(token: string, id: string): Promise<b
 }
 export async function personalDeleteAction(token: string, id: string): Promise<boolean> {
   const ok = await deletePersonalTask(token, id);
+  revalidatePath(`/karta/${token}`);
+  return ok;
+}
+
+// Týdenní menu — kuchařka smí jen přidávat jídla a menu odevzdat.
+export async function menuAddItemAction(token: string, menuId: string, input: { day: string | null; course: string; text: string; priceKc: number | null }): Promise<boolean> {
+  const ok = await addItemByHelper(token, menuId, input);
+  revalidatePath(`/karta/${token}`);
+  return ok;
+}
+export async function menuSubmitAction(token: string, menuId: string): Promise<boolean> {
+  const ok = await submitByHelper(token, menuId);
   revalidatePath(`/karta/${token}`);
   return ok;
 }

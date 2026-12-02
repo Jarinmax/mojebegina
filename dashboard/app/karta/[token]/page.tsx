@@ -8,6 +8,9 @@ import { shiftDay, streakDays, taskKind } from "@/lib/brigadnici/mise";
 import KartaView from "./KartaView";
 import ProductionRuns from "./ProductionRuns";
 import RecipeDrafts from "./RecipeDrafts";
+import MenuPanel from "./MenuPanel";
+import { menusForHelperWeeks, menusForTasks, type WeeklyMenu } from "@/lib/brigadnici/menu";
+import { mondayOf, nextMonday } from "@/lib/brigadnici/menuShared";
 import { draftsForTasks, type Draft } from "@/lib/brigadnici/drafts";
 import { timeLabel } from "@/lib/brigadnici/format";
 import type { ProductionRun } from "@/lib/receptury/productionRuns";
@@ -49,9 +52,24 @@ export default async function KartaPage({ params, searchParams }: { params: Prom
   const runs = await runsForTasks(tasks).catch(() => new Map<string, ProductionRun>());
   const batches = await batchesForRuns([...runs.values()].map((r) => r.id)).catch(() => new Map());
   const drafts = await draftsForTasks(tasks.map((t) => t.id)).catch(() => new Map<string, Draft>());
+  const menus = await menusForTasks(tasks.map((t) => t.id)).catch(() => new Map<string, WeeklyMenu>());
+  // Menu na tento a příští týden vidí kuchařka každý den (Jarin 2. 12. 2026).
+  for (const m of await menusForHelperWeeks(helper.id, [mondayOf(today), nextMonday(today)]).catch(() => [])) {
+    if (![...menus.values()].some((x) => x.id === m.id)) menus.set(m.helperTaskId ?? m.id, m);
+  }
   const production =
-    drafts.size + runs.size > 0 ? (
+    drafts.size + runs.size + menus.size > 0 ? (
       <>
+        {menus.size > 0 && (
+          <MenuPanel
+            token={token}
+            menus={[...menus].map(([taskId, m]) => ({
+              taskId, id: m.id, weekStart: m.weekStart, status: m.status, aiStatus: m.aiStatus, submitted: m.submittedAt !== null,
+              photos: m.photos.map((p) => p.id),
+              items: m.items.map((i) => ({ id: i.id, day: i.day, course: i.course, text: i.text, priceKc: i.priceKc, source: i.source, authorName: i.authorName, edited: i.editedAt !== null })),
+            }))}
+          />
+        )}
         <RecipeDrafts
           token={token}
           drafts={[...drafts].map(([taskId, d]) => ({

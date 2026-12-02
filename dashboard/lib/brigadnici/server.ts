@@ -202,6 +202,8 @@ export async function toggleTaskByHelper(token: string, taskId: string): Promise
   if (!found || found.task.photoRequired) return false;
   // Úkol „Nový recept“ se dokončuje zapsáním výsledku v kartě receptu (počet porcí).
   if (found.task.title.startsWith("📝 Nový recept:")) return false;
+  // Úkol „Menu na týden“ se dokončuje odevzdáním menu (Jarin 2. 12. 2026).
+  if (found.task.title.startsWith("🍽 Menu na týden")) return false;
   await db
     .update(helperTasks)
     .set(found.task.doneAt ? { doneAt: null, reviewedAt: null, reviewedByName: null } : { doneAt: new Date() })

@@ -4,7 +4,10 @@ import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { pragueToday } from "@/lib/data/callActivityValidation";
 import { kc } from "@/lib/brigadnici/format";
-import { helperOverview, helpersTablesExist, listHelpers, reviewTablesExist, supervisorFor } from "@/lib/brigadnici/server";
+import { dayCounts, helperOverview, helpersTablesExist, listHelpers, reviewTablesExist, supervisorFor } from "@/lib/brigadnici/server";
+import { streakDays } from "@/lib/brigadnici/mise";
+import { menuTablesExist } from "@/lib/brigadnici/menu";
+import MiseRow from "./MiseRow";
 import { WORK_ASSIGNEES } from "@/lib/data/workTasksAuth";
 import { createHelperAction } from "./actions";
 
@@ -17,7 +20,9 @@ export default async function BrigadniciPage() {
   if (!ctx || !isInvoiceIssuer(ctx)) notFound();
   if (!(await helpersTablesExist())) notFound();
   const today = pragueToday(new Date());
-  const [list, overview] = await Promise.all([listHelpers(), helperOverview(today)]);
+  const [list, overview, menuReady] = await Promise.all([listHelpers(), helperOverview(today), menuTablesExist().catch(() => false)]);
+  // Mise (Jarin 2. 12. 2026): u každého dnešní %, body a série dní jako v jeho kartě.
+  const streaks = new Map(await Promise.all(list.map(async (h) => [h.id, streakDays(await dayCounts(h.id, today).catch(() => []), today)] as const)));
   // Kontrolní osoby (Jarin 1. 12. 2026): Jarda má jednu kartu — Moje práce (volání,
   // úkoly, brigádníci). Tady je jen vidět, koho dnes kontroluje, a odkaz na jeho úkoly.
   const supervisors = new Map<string, string[]>();
@@ -44,9 +49,7 @@ export default async function BrigadniciPage() {
                   <span className="text-lg font-semibold">{h.name}</span>
                   {!h.active && <span className="text-xs text-neutral-500">neaktivní</span>}
                 </div>
-                <div className="mt-2 text-sm text-neutral-700">
-                  Dnes: {o && o.tasks > 0 ? `${o.done} z ${o.tasks} úkolů hotovo` : "bez úkolů"}
-                </div>
+                <MiseRow tasks={o?.tasks ?? 0} done={o?.done ?? 0} streak={streaks.get(h.id) ?? 0} />
                 <div className="text-sm text-neutral-700">
                   Zbývá vyplatit: <b className="tabular-nums">{kc(o?.owed ?? 0)}</b>
                 </div>
@@ -68,6 +71,13 @@ export default async function BrigadniciPage() {
         ))}
       </ul>
 
+      {menuReady && (
+        <Link href="/rizeni-firmy/brigadnici/menu" className="mb-6 block rounded-2xl bg-teal-50 p-4 ring-1 ring-teal-200 hover:shadow">
+          <div className="text-lg font-semibold">🍽 Týdenní menu bistra</div>
+          <div className="text-sm text-neutral-700">Menu od kuchařky z fotky — úpravy a schválení</div>
+        </Link>
+      )}
+
       <form action={createHelperAction} className="flex flex-wrap items-end gap-2 rounded-2xl bg-neutral-50 p-4 ring-1 ring-neutral-200">
         <label className="flex flex-col text-sm">
           Jméno a příjmení
@@ -82,3 +92,4 @@ export default async function BrigadniciPage() {
     </div>
   );
 }
+

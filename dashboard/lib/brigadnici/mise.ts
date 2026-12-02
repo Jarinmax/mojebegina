@@ -39,11 +39,12 @@ export function shiftDay(d: string, n: number): string {
 }
 export { prevDay };
 
-export type TaskKind = "vyroba" | "recept" | "expedice" | "foto" | "ostatni";
+export type TaskKind = "vyroba" | "recept" | "menu" | "expedice" | "foto" | "ostatni";
 /** Barva/druh úkolu podle názvu (jako kategorie v Misích). */
 export function taskKind(t: { title: string; photoRequired: boolean; productionRunId?: string | null }): TaskKind {
   const s = t.title.toLowerCase();
   if (t.title.startsWith("📝 Nový recept:")) return "recept";
+  if (t.title.startsWith("🍽 Menu na týden")) return "menu";
   if (t.productionRunId || /^\W*výroba\b|uvařit|navařit|stáčet|stočit/.test(s)) return "vyroba";
   if (/expedi|vyexpedovat|zabalit|odeslat|zásilk|coolbal/.test(s)) return "expedice";
   if (t.photoRequired) return "foto";

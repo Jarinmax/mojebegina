@@ -2937,3 +2937,50 @@ export const helperPersonalTasks = pgTable(
   },
   (table) => [index("helper_personal_tasks_helper_idx").on(table.helperId)]
 );
+
+// Týdenní menu bistra (0083, Jarin 2. 12. 2026) — kuchařka fotí a přidává, vedení upravuje.
+export const weeklyMenus = pgTable(
+  "weekly_menus",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    weekStart: date("week_start", { mode: "string" }).notNull(),
+    helperTaskId: uuid("helper_task_id").references(() => helperTasks.id),
+    helperId: uuid("helper_id").references(() => helpers.id),
+    cookName: text("cook_name"),
+    createdByName: text("created_by_name"),
+    status: text("status").notNull().default("navrh"),
+    aiStatus: text("ai_status"),
+    aiError: text("ai_error"),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    approvedByName: text("approved_by_name"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("weekly_menus_task_idx").on(table.helperTaskId)]
+);
+
+export const weeklyMenuPhotos = pgTable("weekly_menu_photos", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  menuId: uuid("menu_id").notNull().references(() => weeklyMenus.id, { onDelete: "cascade" }),
+  photoKey: text("photo_key").notNull(),
+  uploadedByName: text("uploaded_by_name"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const weeklyMenuItems = pgTable(
+  "weekly_menu_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    menuId: uuid("menu_id").notNull().references(() => weeklyMenus.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }), // null = celý týden
+    course: text("course").notNull(),
+    text: text("text").notNull(),
+    priceKc: numeric("price_kc", { precision: 10, scale: 2 }),
+    source: text("source").notNull(),
+    authorName: text("author_name"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    editedByName: text("edited_by_name"),
+    editedAt: timestamp("edited_at", { withTimezone: true }),
+  },
+  (table) => [index("weekly_menu_items_menu_idx").on(table.menuId)]
+);

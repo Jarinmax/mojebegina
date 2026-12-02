@@ -15,10 +15,11 @@ export type DraftInfo = { id: string; ingredients: number; steps: number; notes:
 export type RunInfo = { id: string; items: number; doneItems: number; steps: number; doneSteps: number; finished: boolean; batchCount: number };
 type Supervision = { staff: { id: string; name: string }[]; defaultId: string | null; override: string | null | undefined } | null;
 
-export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs, drafts, draftsReady }: {
+export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs, drafts, draftsReady, menus, menuReady, menuWeeks }: {
   helper: Helper; day: string; today: string; tasks: HelperTask[]; days: Day[]; payouts: Pay[]; templates: Tpl[]; months: MonthSummary[]; e: Earnings; link: string; supervision: Supervision;
   recipes: { slug: string; name: string }[]; runs: Record<string, RunInfo>;
   drafts: Record<string, DraftInfo>; draftsReady: boolean;
+  menus: Record<string, { id: string; items: number; photos: number; status: string; submitted: boolean }>; menuReady: boolean; menuWeeks: { value: string; label: string; next: boolean }[];
 }) {
   const nameOf = (uid: string | null | undefined) => (uid ? supervision?.staff.find((s) => s.id === uid)?.name ?? "neznámý uživatel" : "nikdo");
   const effective = supervision ? (supervision.override !== undefined ? supervision.override : supervision.defaultId) : null;
@@ -79,6 +80,12 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
                     {t.reviewedAt && <span className="text-emerald-700"> · 🔍 zkontroloval {t.reviewedByName} v {timeLabel(t.reviewedAt)}</span>}
                     {t.doneAt && !t.reviewedAt && supervision && effective && <span className="text-amber-700"> · čeká na kontrolu ({nameOf(effective)})</span>}
                   </div>
+                  {menus[t.id] && (
+                    <Link href={`/rizeni-firmy/brigadnici/menu/${menus[t.id].id}`} className="mt-1 block text-xs text-teal-800 underline">
+                      🍽 menu: fotky {menus[t.id].photos} · jídla {menus[t.id].items}
+                      {menus[t.id].status === "schvaleno" ? " · schváleno" : menus[t.id].submitted ? " · odevzdáno, čeká na tebe" : ""} → otevřít a upravit
+                    </Link>
+                  )}
                   {drafts[t.id] && (
                     <Link href={`/rizeni-firmy/recepty/navrh/${drafts[t.id].id}`} className="mt-1 block text-xs text-violet-800 underline">
                       📝 recept: suroviny {drafts[t.id].ingredients} · kroky {drafts[t.id].steps} · poznámky {drafts[t.id].notes}
@@ -193,6 +200,20 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
             <span className="w-full text-sm font-semibold">📝 Nový recept (zapisuje suroviny, postup a porce)</span>
             <input name="name" required maxLength={120} placeholder="Název, např. Bramborový salát" className={`${input} min-w-0 flex-1`} />
             <button className={`${btn} bg-violet-700 text-white`}>+ Zadat nový recept</button>
+          </form>
+        )}
+
+        {menuReady && (
+          <form action={A.addMenuTaskAction} className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-teal-50 p-3 ring-1 ring-teal-200">
+            {hid}
+            {hday}
+            <span className="w-full text-sm font-semibold">🍽 Menu na týden (kuchařka vyfotí menu, appka z něj udělá návrh)</span>
+            <select name="week" defaultValue={menuWeeks.find((w) => w.next)?.value} className={`${input} min-w-0 flex-1`}>
+              {menuWeeks.map((w) => (
+                <option key={w.value} value={w.value}>Týden {w.label}{w.next ? " (příští)" : ""}</option>
+              ))}
+            </select>
+            <button className={`${btn} bg-teal-700 text-white`}>+ Zadat menu</button>
           </form>
         )}
 

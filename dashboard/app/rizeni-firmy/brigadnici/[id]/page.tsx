@@ -7,6 +7,8 @@ import { earnings, isValidDay, monthSummaries } from "@/lib/brigadnici/money";
 import { daySupervisorOverride, getHelper, helpersTablesExist, listDays, listPayouts, listTemplates, reviewTablesExist, tasksFor } from "@/lib/brigadnici/server";
 import { listInternalStaff } from "@/lib/data/orders";
 import { draftsForTasks, draftsTablesExist, type Draft } from "@/lib/brigadnici/drafts";
+import { menusForTasks, menuTablesExist, type WeeklyMenu } from "@/lib/brigadnici/menu";
+import { nextMonday, weekLabel } from "@/lib/brigadnici/menuShared";
 import HelperView from "./HelperView";
 import type { ProductionRun } from "@/lib/receptury/productionRuns";
 import { recipeOptions, runsForTasks } from "@/lib/brigadnici/production";
@@ -34,6 +36,11 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const draftMap = await draftsForTasks(tasks.map((t) => t.id)).catch(() => new Map<string, Draft>());
   const drafts = Object.fromEntries([...draftMap].map(([taskId, d]) => [taskId, { id: d.id, ingredients: d.lines.filter((l) => l.kind === "ingredient").length, steps: d.lines.filter((l) => l.kind === "step").length, notes: d.lines.filter((l) => l.kind === "note").length, finished: d.finishedAt !== null, portions: d.portions }]));
   const draftsReady = await draftsTablesExist().catch(() => false);
+  const menuMap = await menusForTasks(tasks.map((t) => t.id)).catch(() => new Map<string, WeeklyMenu>());
+  const menus = Object.fromEntries([...menuMap].map(([taskId, m]) => [taskId, { id: m.id, items: m.items.length, photos: m.photos.length, status: m.status, submitted: m.submittedAt !== null }]));
+  const menuReady = await menuTablesExist().catch(() => false);
+  const nm = nextMonday(today);
+  const menuWeeks = [0, 7, 14].map((n) => { const t = new Date(`${nm}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + n - 7); const w = t.toISOString().slice(0, 10); return { value: w, label: weekLabel(w), next: w === nm }; });
   const supervision = review ? { staff, defaultId: helper.supervisorUserId ?? null, override } : null;
   const e = earnings(
     days.map((d) => ({ day: d.day, amountKc: d.amountKc, note: d.note })),
@@ -44,5 +51,5 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "moje.begina.cz";
   const proto = host.startsWith("localhost") ? "http" : "https";
   const link = `${proto}://${host}/karta/${helper.token}`;
-  return <HelperView helper={helper} day={day} today={today} tasks={tasks} days={days} payouts={payouts} templates={templates} months={monthSummaries(days, payouts, today)} e={e} link={link} supervision={supervision} recipes={recipes} runs={runs} drafts={drafts} draftsReady={draftsReady} />;
+  return <HelperView helper={helper} day={day} today={today} tasks={tasks} days={days} payouts={payouts} templates={templates} months={monthSummaries(days, payouts, today)} e={e} link={link} supervision={supervision} recipes={recipes} runs={runs} drafts={drafts} draftsReady={draftsReady} menus={menus} menuReady={menuReady} menuWeeks={menuWeeks} />;
 }
