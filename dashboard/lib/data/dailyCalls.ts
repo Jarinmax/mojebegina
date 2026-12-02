@@ -378,7 +378,12 @@ export async function getWorkerQueueView(): Promise<WorkerQueueView> {
 
   // Kontakty s nezájmem se pracovníkovi nezobrazují (ani v počtu na dnes).
   const [allCards, doneTodayItems] = await Promise.all([buildQueueCards(publishedPendingRows), getDoneTodayItems()]);
-  const cards = allCards.filter((c) => !c.notInterested);
+  // Jarin 2. 12. 2026: kontakt s termínem dalšího kontaktu AŽ PO DNEŠKU do dnešního
+  // volání nepatří (např. „ozvat se v březnu“) — hovor mohl být zapsaný mimo frontu
+  // (na kartě leadu) a položka ve frontě zůstala viset. Ukáže se zase v den termínu.
+  const cards = allCards.filter(
+    (c) => !c.notInterested && !(c.nextFollowUpAt && pragueDateString(c.nextFollowUpAt) > todayStr)
+  );
   const doneToday = doneTodayItems.length;
 
   return {
