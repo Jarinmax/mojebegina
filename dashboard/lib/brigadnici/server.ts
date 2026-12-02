@@ -78,9 +78,21 @@ export async function updateTask(taskId: string, title: string, photo: boolean) 
   await syncRunCountFromTitle(taskId, title);
 }
 
+/** Vedení změní počet begin u nehotového úkolu Výroba (Jarin 2. 12.: přímo číslem). */
+export async function setProductionCount(taskId: string, count: number) {
+  const [task] = await db.select({ title: helperTasks.title }).from(helperTasks).where(eq(helperTasks.id, taskId)).limit(1);
+  if (!task) return;
+  const label = count === 1 ? "1 begina" : count >= 2 && count <= 4 ? `${count} beginy` : `${count} begin`;
+  const title = /\d{1,3}\s*begin(?:a|y|u)?\b/i.test(task.title)
+    ? task.title.replace(/\d{1,3}\s*begin(?:a|y|u)?\b/i, label)
+    : `${task.title} – ${label}`;
+  await db.update(helperTasks).set({ title }).where(eq(helperTasks.id, taskId));
+  await syncRunCountFromTitle(taskId, title);
+}
+
 /** „🍲 Výroba: Kulajda – 7 begin“ → 7. Bez čísla s „begin/beginy/beginu“ null. */
 export function countFromTitle(title: string): number | null {
-  const m = title.match(/(\d{1,3})\s*begin(?:y|u)?\b/i);
+  const m = title.match(/(\d{1,3})\s*begin(?:a|y|u)?\b/i);
   const n = m ? Number(m[1]) : NaN;
   return Number.isInteger(n) && n >= 1 && n <= 200 ? n : null;
 }
