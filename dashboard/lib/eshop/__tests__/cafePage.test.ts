@@ -105,7 +105,7 @@ describe("nabídky pro kavárny u produktů (22. 11. 2026)", () => {
     expect(askSamplesLink({ category: "polevky", slug: "kulajda" })).toBeNull();
   });
   it("kategorie polévek: ceny porcí a první balení", () => {
-    expect(CATEGORY_SOUPS_TEASER.pricesHref).toBe("/polevky-pro-kavarny");
-    expect(CATEGORY_SOUPS_TEASER.href).toBe("/pro-kavarny#ochutnavka");
+    expect(CATEGORY_SOUPS_TEASER.pricesHref).toBe("/pro-kavarny#ceny");
+    expect(CATEGORY_SOUPS_TEASER.href).toBe("/pro-kavarny");
   });
 });

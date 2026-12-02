@@ -17,7 +17,7 @@ export function homePriceCards(soup: { order: string; portions: number; perPorti
   return [
     // 27. 11. 2026 (Lucie): přesné znění; „3 × 3 l“ s nezalomitelnými mezerami
     // 1. 12. 2026 (Lucie): „od“ cena při 5 beginách (pořád nejnižší pásmo dopravy do 14,99 kg); dřív 3 × 3 l = 39 Kč
-    { label: "Polévka (250 ml)", price: `od ${czk(Math.round(soup.perPortionKc))}`, priceSuffix: "za porci včetně dopravy", note: `Při ${nb(soup.order)} (${soup.portions} porcí).` + (soupSmall ? ` Při ${nb(soupSmall.order)} vyjde porce na ${czk(Math.round(soupSmall.perPortionKc))}.` : ""), href: "/polevky-pro-kavarny" },
+    { label: "Polévka (250 ml)", price: `od ${czk(Math.round(soup.perPortionKc))}`, priceSuffix: "za porci včetně dopravy", note: `Při ${nb(soup.order)} (${soup.portions} porcí).` + (soupSmall ? ` Při ${nb(soupSmall.order)} vyjde porce na ${czk(Math.round(soupSmall.perPortionKc))}.` : ""), href: "/pro-kavarny#ceny" },
     { label: "Limonáda nebo horký nápoj (200 ml)", price: `od ${czk(drink.perPortionKc)}`, priceSuffix: "za porci včetně dopravy", note: `Z 3\u00a0×\u00a03\u00a0l sirupu připravíte až ${drink.portions} porcí limonády nebo horkého nápoje.`, href: "/bylinne-sirupy-pro-kavarny" },
   ];
 }
