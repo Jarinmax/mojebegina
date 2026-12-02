@@ -1,0 +1,19 @@
+"use server";
+// E-mail z leadu vždy po ruce (Lucie 2. 12. 2026): obchodník může poslat e-mail
+// i bez uložené zpětné vazby; chybějící e-mail doplní rovnou do leadu.
+import { revalidatePath } from "next/cache";
+import { addLeadNote, updateLeadContact } from "@/lib/data/leads";
+import { emailTemplates, type EmailTemplateKind } from "@/lib/obchod/emailTemplates";
+
+export async function saveLeadEmailAction(leadId: string, email: string): Promise<{ ok: boolean; error?: string }> {
+  const res = await updateLeadContact(leadId, { contactEmail: email });
+  if (!res.ok) return { ok: false, error: "error" in res ? res.error : "E-mail se nepodařilo uložit." };
+  revalidatePath(`/rizeni-firmy/obchod/leady/${leadId}`);
+  return { ok: true };
+}
+
+export async function logEmailAction(leadId: string, kind: EmailTemplateKind): Promise<void> {
+  const t = emailTemplates(null).find((x) => x.kind === kind);
+  if (!t) return;
+  await addLeadNote(leadId, `E-mail: otevřen e-mail „${t.label}“ k odeslání zákazníkovi.`);
+}
