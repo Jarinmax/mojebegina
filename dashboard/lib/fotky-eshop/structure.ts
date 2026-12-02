@@ -18,7 +18,7 @@ export const FOTKY_CATEGORIES: FotkyCategory[] = [
       { slug: "profilovka", label: "Profilovka Facebook / Instagram" },
       { slug: "facebook-uvodni", label: "Úvodní fotka Facebooku" },
       { slug: "povedene", label: "Povedené fotky pro sociální sítě" },
-      { slug: "reels", label: "Reels a videa pro sociální sítě (se schválenou hudbou)" },
+      { slug: "reels", label: "Schválené Reels a videa (s hudbou na IG/FB, bez hudby na web)" },
       { slug: "vzor-beginy", label: "Skutečná begina – vzor obalu a kohoutku (pro AI obrázky)" },
     ],
   },
