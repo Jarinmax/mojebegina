@@ -45,6 +45,7 @@ import { OVERVIEW_TOOLS } from "./tools/overview";
 import { SALES_TOOLS } from "./tools/sales";
 import { SEARCH_TOOLS } from "./tools/search";
 import { REQUEST_TOOLS } from "./tools/requests";
+import { PRICE_LIST_TOOLS } from "./tools/priceList";
 import { SELLER_EMAIL_TOOLS } from "./tools/sellerEmail";
 import { listTeamRequests } from "@/lib/data/teamRequests";
 import { NODE_PRIORITIES } from "@/lib/data/companyNodeValidation";
@@ -494,6 +495,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   ...MAIL_TOOLS,
   ...BRIGADNICI_TOOLS,
   ...REQUEST_TOOLS,
+  ...PRICE_LIST_TOOLS,
   ...SELLER_EMAIL_TOOLS,
 ];
 
