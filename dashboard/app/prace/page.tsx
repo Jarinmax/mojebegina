@@ -6,6 +6,7 @@ import { getScheduledCallsToday, type ScheduledCallItem } from "@/lib/data/leads
 import { getAuthContext } from "@/lib/data/authContext";
 import { isDailyCallWorker } from "@/lib/data/dailyCallsAuth";
 import { canViewJardaRewards, countPendingRewardProposals, isJardaCardManager } from "@/lib/data/jardaRewards";
+import { countOpenTeamRequests, isRequestHandler } from "@/lib/data/teamRequests";
 import TodayCalls from "./TodayCalls";
 import ScheduledCalls from "./ScheduledCalls";
 import PushSubscribeButton from "./PushSubscribeButton";
@@ -53,13 +54,14 @@ function Section({ title, tasks, today, isManager, empty }: { title: string; tas
 }
 
 export default async function PracePage() {
-  const [{ isManager, today, tasks, cancelled, photosEnabled }, calls, notifications, scheduledCalls, authCtx, pendingProposals] = await Promise.all([
+  const [{ isManager, today, tasks, cancelled, photosEnabled }, calls, notifications, scheduledCalls, authCtx, pendingProposals, openRequests] = await Promise.all([
     listWorkTasks(),
     loadCalls(),
     listWorkNotifications(),
     loadScheduledCalls(),
     getAuthContext(),
     countPendingRewardProposals().catch(() => 0),
+    countOpenTeamRequests(),
   ]);
   const isCallWorker = isDailyCallWorker(authCtx);
   const active = tasks.filter((t) => t.status === "open" || t.status === "returned");
@@ -98,6 +100,18 @@ export default async function PracePage() {
           </span>
         </Link>
       )}
+
+      <Link href="/prace/pozadavky" className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-medium text-begina-primary-900 min-h-11">
+        <span>{isRequestHandler(authCtx) ? "Požadavky týmu" : "Moje požadavky pro vedení"}</span>
+        <span className="flex items-center gap-2">
+          {openRequests > 0 && (
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">
+              {isRequestHandler(authCtx) ? `${openRequests} čeká` : `${openRequests} čeká na vedení`}
+            </span>
+          )}
+          <span aria-hidden>›</span>
+        </span>
+      </Link>
 
       {/* 24. 11. 2026 (Lucie): „Kontrola e-shopu – Lucie“ pryč — registr se už nepoužívá; /prace/kontrola-eshopu zůstává */}
 

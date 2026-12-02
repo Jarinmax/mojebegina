@@ -31,4 +31,7 @@ export const SALES_ONLY_AGENT_TOOLS: ReadonlySet<string> = new Set([
   "get_daily_call_report",
   "get_salesperson_activity",
   "my_overview",
+  // požadavky pro vedení (2. 12. 2026) — zadat a sledovat své
+  "submit_request",
+  "list_requests",
 ]);
