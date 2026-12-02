@@ -4,6 +4,7 @@ import Image from "next/image";
 import { pageShareMeta } from "@/lib/eshop/shareMeta";
 import ShopLink from "@/components/eshop/ShopLink";
 import ProductCard from "@/components/eshop/ProductCard";
+import PortionPriceTable from "@/components/eshop/PortionPriceTable";
 import { getCatalog } from "@/lib/eshop/catalogServer";
 import { soupPortionRows } from "@/lib/eshop/portionPrices";
 import { CAFE_PATH } from "@/lib/eshop/cafePage";
@@ -34,11 +35,15 @@ const czk = (v: number) => `${Math.round(v).toLocaleString("cs-CZ")} Kč`;
 export default async function Page() {
   await applyFuelSurchargeFromDb();
   const catalog = await getCatalog().catch(() => null);
-  const soups = SOUP_TO_GO_SLUGS.map((slug) => catalog?.products.find((p) => p.slug === slug)).filter(
-    (p): p is NonNullable<typeof p> => !!p,
-  );
-  const [five] = soupPortionRows([5]);
-  const [one] = soupPortionRows([1]);
+  // 2. 12. 2026 (Lucie): ukázat všechny polévky (každá kavárna si může vybrat jinou), nejprodávanější první
+  const allSoups = (catalog?.products ?? []).filter((p) => p.category === "polevky" && !p.slug.startsWith("ochutnavka"));
+  const rank = (slug: string) => {
+    const i = (SOUP_TO_GO_SLUGS as readonly string[]).indexOf(slug);
+    return i === -1 ? SOUP_TO_GO_SLUGS.length : i;
+  };
+  const soups = [...allSoups].sort((a, b) => rank(a.slug) - rank(b.slug));
+  const priceRows = soupPortionRows([1, 3, 5]);
+  const five = priceRows[2];
   return (
     <>
       <header className="bg-[#FAF6EF] border-b border-[#EDE5D8]">
@@ -52,7 +57,7 @@ export default async function Page() {
               <span className="text-neutral-600">za porci 250 ml včetně chlazené dopravy</span>
             </p>
             <p className="mt-1 text-sm text-neutral-600">
-              Při objednávce {five.order} ({five.portions} porcí). Při {one.order} vyjde porce na {czk(one.perPortionKc)}.
+              Při objednávce {five.order} ({five.portions} porcí). Při {priceRows[1].order} vyjde porce na {czk(priceRows[1].perPortionKc)}, při {priceRows[0].order} na {czk(priceRows[0].perPortionKc)}.
             </p>
             <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
               <a href="#polevky" className="inline-flex items-center justify-center rounded-full bg-[#A51C1C] hover:bg-[#8A1616] px-6 py-3 text-base font-semibold text-white">
@@ -81,6 +86,13 @@ export default async function Page() {
           </ol>
         </section>
 
+        <section>
+          <h2 className="font-serif text-2xl sm:text-3xl text-[#2A2622] text-center">Kolik vás stojí porce</h2>
+          <p className="mt-2 mb-5 text-center text-neutral-600">Cena porce 250 ml včetně chlazené dopravy podle počtu begin v objednávce</p>
+          <PortionPriceTable rows={priceRows} />
+          <p className="mt-3 text-sm text-neutral-600 text-center">Begina 3 l = 12 porcí. Beginy můžete v objednávce libovolně kombinovat.</p>
+        </section>
+
         <section className="rounded-2xl border border-[#EDE5D8] bg-[#FAF6EF] p-5 sm:p-7">
           <h2 className="font-serif text-2xl text-[#2A2622]">Proč polévka z beginy</h2>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2 text-[#2A2622]">
@@ -97,17 +109,13 @@ export default async function Page() {
         </section>
 
         <section id="polevky" className="scroll-mt-28">
-          <h2 className="font-serif text-2xl sm:text-3xl text-[#2A2622] text-center">Polévky, které se prodávají nejvíc</h2>
+          <h2 className="font-serif text-2xl sm:text-3xl text-[#2A2622] text-center">Vyberte si polévky</h2>
+          <p className="mt-2 text-center text-neutral-600">Všechny jsou hladké, bez kousků – projdou kohoutkem i kelímkem. Nejprodávanější jsou první.</p>
           <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-4">
             {soups.map((product) => (
               <ProductCard key={product.slug} product={product} />
             ))}
           </div>
-          <p className="mt-4 text-center">
-            <ShopLink href="/kategorie/polevky" className="font-semibold text-[#A51C1C] underline underline-offset-4">
-              Všechny polévky →
-            </ShopLink>
-          </p>
         </section>
       </div>
     </>
