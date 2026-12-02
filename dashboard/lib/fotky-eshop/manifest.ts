@@ -72,7 +72,11 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
     "polevka-s-sebou-v11-s-hudbou-ig.mp4",
     "polevka-s-sebou-v11-bez-hudby-web.mp4",
     "z-lednice-na-stul-v4-s-hudbou-ig.mp4",
-    "z-lednice-na-stul-v4-bez-hudby-web.mp4"
+    "z-lednice-na-stul-v4-bez-hudby-web.mp4",
+    "saman-v8-s-hudbou-ig.mp4",
+    "saman-v8-bez-hudby-web.mp4",
+    "na-trhy-v3-s-hudbou-ig.mp4",
+    "na-trhy-v3-bez-hudby-web.mp4"
   ],
   "logo/reels/zdroje": [
     "z-lednice-zaber3-nalevani-do-misky.mp4",
