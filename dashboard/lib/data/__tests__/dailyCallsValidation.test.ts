@@ -566,8 +566,8 @@ describe("isRelevantActivityEntry / RELEVANT_ACTIVITY_KINDS (Security Phase 21)"
     expect(isRelevantActivityEntry({ kind: "call_logged", body: "   " })).toBe(false);
   });
 
-  it("RELEVANT_ACTIVITY_KINDS obsahuje přesně call_logged a created", () => {
-    expect(RELEVANT_ACTIVITY_KINDS).toEqual(["call_logged", "created"]);
+  it("RELEVANT_ACTIVITY_KINDS obsahuje přesně call_logged, created a email_sent", () => {
+    expect(RELEVANT_ACTIVITY_KINDS).toEqual(["call_logged", "created", "email_sent"]);
   });
 });
 

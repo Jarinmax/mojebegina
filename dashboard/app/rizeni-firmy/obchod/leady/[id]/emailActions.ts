@@ -17,3 +17,13 @@ export async function logEmailAction(leadId: string, kind: EmailTemplateKind): P
   if (!t) return;
   await addLeadNote(leadId, `E-mail: otevřen e-mail „${t.label}“ k odeslání zákazníkovi.`);
 }
+
+export async function sendLeadEmailAction(
+  leadId: string,
+  input: { subject: string; body: string; templateKind: string | null; key: string }
+): Promise<{ ok: true; to: string } | { ok: false; error: string }> {
+  const { sendLeadEmail } = await import("@/lib/obchod/leadEmailSend");
+  const res = await sendLeadEmail(leadId, input);
+  if (res.ok) revalidatePath(`/rizeni-firmy/obchod/leady/${leadId}`);
+  return res;
+}

@@ -3,7 +3,7 @@
 import { useActionState, useMemo, useState, useSyncExternalStore } from "react";
 import HeardFromField from "./HeardFromField";
 import DictateButton from "./DictateButton";
-import EmailButtons from "./EmailButtons";
+import LeadEmailComposer from "./LeadEmailComposer";
 import { heardFromText, isHeardFrom, type HeardFrom } from "@/lib/data/heardFrom";
 import {
   logCallOutcomeAction,
@@ -330,7 +330,7 @@ export default function CallLogForm({
           {contactEmail && !noAnswerState.stop && (
             <>
               <p className="text-xs text-neutral-600">{noAnswerState.suggestEmail ? "Teď pošli i krátký e-mail:" : "Nebo e-mail:"}</p>
-              <EmailButtons email={contactEmail} salesName={salesName} salesPhone={salesPhone} only="nedovolal" />
+              <LeadEmailComposer leadId={leadId} email={contactEmail} salesName={salesName} salesPhone={salesPhone} only="nedovolal" />
             </>
           )}
           <a
@@ -502,7 +502,7 @@ export default function CallLogForm({
       {state && "success" in state && contactEmail && (
         <div className="flex flex-col gap-1">
           <p className="text-xs text-neutral-600">Pošli klientovi shrnutí e-mailem:</p>
-          <EmailButtons email={contactEmail} salesName={salesName} salesPhone={salesPhone} only="po_hovoru" />
+          <LeadEmailComposer leadId={leadId} email={contactEmail} salesName={salesName} salesPhone={salesPhone} only="po_hovoru" />
         </div>
       )}
 

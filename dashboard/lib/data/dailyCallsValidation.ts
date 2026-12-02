@@ -241,7 +241,7 @@ export function interpretCallLogOutcome(insertedRowCount: number): { ok: true } 
 // converted, company_name_set, company_details_set, follow_up_removed) jsou administrativní
 // záznamy CRM, ne poznámky k přípravě na hovor — vyloučené i kdyby měly
 // `body` vyplněné.
-export const RELEVANT_ACTIVITY_KINDS = ["call_logged", "created"] as const;
+export const RELEVANT_ACTIVITY_KINDS = ["call_logged", "created", "email_sent"] as const;
 
 export function isRelevantActivityEntry(entry: { kind: string; body: string | null }): boolean {
   return (RELEVANT_ACTIVITY_KINDS as readonly string[]).includes(entry.kind) && !!entry.body && entry.body.trim() !== "";

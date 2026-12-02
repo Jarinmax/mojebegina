@@ -32,7 +32,14 @@ export default function ActivityList({ entries }: { entries: ActivityPreviewEntr
               </span>
               <span className="text-neutral-400 whitespace-nowrap">{formatCzechDateTime(entry.createdAt)}</span>
             </div>
-            {entry.body && <p className="text-neutral-700 whitespace-pre-wrap mt-0.5">{entry.body}</p>}
+            {entry.kind === "email_sent" ? (
+              <details className="mt-0.5">
+                <summary className="cursor-pointer text-neutral-700">✉️ Poslán e-mail „{String(meta.subject ?? "")}“ — zobrazit text</summary>
+                <p className="text-neutral-700 whitespace-pre-wrap mt-1 rounded bg-neutral-50 p-1.5">{entry.body}</p>
+              </details>
+            ) : (
+              entry.body && <p className="text-neutral-700 whitespace-pre-wrap mt-0.5">{entry.body}</p>
+            )}
           </li>
         );
       })}

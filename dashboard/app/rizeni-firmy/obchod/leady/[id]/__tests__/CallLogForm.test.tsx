@@ -14,6 +14,7 @@ import { describe, expect, it, afterEach, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import CallLogForm from "../CallLogForm";
 
+vi.mock("../emailActions", () => ({ sendLeadEmailAction: vi.fn(), saveLeadEmailAction: vi.fn(), logEmailAction: vi.fn() }));
 vi.mock("../../../actions", () => ({
   logCallOutcomeAction: async () => null,
   removeLeadFollowUpAction: async () => null,
