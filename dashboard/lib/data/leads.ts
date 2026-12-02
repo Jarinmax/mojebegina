@@ -41,6 +41,7 @@ import {
   leadDisplayName,
   compareLeadsForList,
   ACTIVE_LEAD_STAGES,
+  VENUE_TYPES,
   type CreateLeadInput,
   type CallLogInput,
   type NextStepInput,
@@ -851,6 +852,62 @@ export async function updateLeadCompanyDetails(
     }),
   ]);
 
+  return { ok: true };
+}
+
+// Doplnění kontaktu přes asistenta (Lucie + Jarin 2. 12. 2026): Jarin do
+// leadů nechodí, kontakty ze schůzek posílá asistentovi a ten je zapíše sem.
+// Mění jen vyplněná pole; změna se zapíše do historie jako poznámka.
+export type LeadContactInput = { contactName?: string | null; contactPhone?: string | null; contactEmail?: string | null; city?: string | null; venueType?: string | null };
+
+export async function updateLeadContact(leadId: string, input: LeadContactInput): Promise<LeadResult> {
+  const ctx = await requireCrmContext();
+  const clean = (v: string | null | undefined, max: number) => {
+    const t = (v ?? "").trim();
+    return t === "" ? null : t.slice(0, max);
+  };
+  const next = {
+    contactName: clean(input.contactName, 200),
+    contactPhone: clean(input.contactPhone, 50),
+    contactEmail: clean(input.contactEmail, 200),
+    city: clean(input.city, 200),
+    venueType: clean(input.venueType, 20),
+  };
+  if (next.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next.contactEmail)) {
+    return { ok: false, error: "Neplatný e-mail." };
+  }
+  if (next.venueType && !(VENUE_TYPES as readonly string[]).includes(next.venueType)) {
+    return { ok: false, error: `Typ podniku musí být jeden z: ${VENUE_TYPES.join(", ")}.` };
+  }
+  const [current] = await db
+    .select({ contactName: leads.contactName, contactPhone: leads.contactPhone, contactEmail: leads.contactEmail, city: leads.city, venueType: leads.venueType })
+    .from(leads)
+    .where(eq(leads.id, leadId))
+    .limit(1);
+  if (!current) return { ok: false, error: "Lead nebyl nalezen." };
+
+  const labels: Record<keyof typeof next, string> = { contactName: "jméno", contactPhone: "telefon", contactEmail: "e-mail", city: "obec", venueType: "typ podniku" };
+  const set: Partial<typeof leads.$inferInsert> = {};
+  const changes: string[] = [];
+  for (const key of Object.keys(next) as (keyof typeof next)[]) {
+    const value = next[key];
+    if (value !== null && value !== current[key]) {
+      (set as Record<string, unknown>)[key] = value;
+      changes.push(`${labels[key]}: ${value}${current[key] ? ` (dřív ${current[key]})` : ""}`);
+    }
+  }
+  if (changes.length === 0) return { ok: true };
+
+  await db.batch([
+    db.update(leads).set({ ...set, updatedAt: new Date() }).where(eq(leads.id, leadId)),
+    db.insert(leadActivity).values({
+      leadId,
+      authorUserId: ctx.userId,
+      authorName: ctx.name,
+      kind: "note_added",
+      body: `Kontakt doplněn – ${changes.join(", ")}`,
+    }),
+  ]);
   return { ok: true };
 }
 
