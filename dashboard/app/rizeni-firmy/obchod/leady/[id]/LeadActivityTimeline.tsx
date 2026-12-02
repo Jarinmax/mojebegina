@@ -36,6 +36,8 @@ function describeEntry(entry: LeadActivityEntry): string {
     }
     case "note_added":
       return "přidal(a) poznámku";
+    case "email_sent":
+      return `poslal(a) e-mail „${String(meta.subject ?? "")}“${meta.to ? ` na ${String(meta.to)}` : ""}`;
     case "next_step_set":
       return meta.nextFollowUpAt
         ? `nastavil(a) další krok (kontakt ${formatCzechDate(new Date(String(meta.nextFollowUpAt)))})`
@@ -63,6 +65,12 @@ export default function LeadActivityTimeline({ activity }: { activity: LeadActiv
             </p>
             <p className="text-xs text-neutral-400 whitespace-nowrap">{formatCzechDate(entry.createdAt)}</p>
           </div>
+          {entry.kind === "email_sent" && entry.body && (
+            <details className="mt-0.5">
+              <summary className="cursor-pointer text-sm text-begina-primary-900 underline underline-offset-2">✉️ Zobrazit text e-mailu</summary>
+              <p className="mt-1 whitespace-pre-wrap rounded-md bg-neutral-50 p-2 text-sm text-neutral-700">{entry.body}</p>
+            </details>
+          )}
           {BODY_KINDS.has(entry.kind) && entry.body && (
             <p className="text-sm text-neutral-600 whitespace-pre-wrap mt-0.5">{entry.body}</p>
           )}

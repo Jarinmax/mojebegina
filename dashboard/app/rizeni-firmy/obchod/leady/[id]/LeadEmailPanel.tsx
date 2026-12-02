@@ -2,8 +2,8 @@
 // E-mail zákazníkovi vždy viditelný v leadu (Lucie 2. 12. 2026) – dřív se tlačítko
 // ukázalo jen po uložení zpětné vazby a jen s vyplněným e-mailem.
 import { useState, useTransition } from "react";
-import { emailTemplates, mailtoHref } from "@/lib/obchod/emailTemplates";
-import { logEmailAction, saveLeadEmailAction } from "./emailActions";
+import { saveLeadEmailAction } from "./emailActions";
+import LeadEmailComposer from "./LeadEmailComposer";
 
 export default function LeadEmailPanel({ leadId, email, salesName, salesPhone }: { leadId: string; email: string | null; salesName: string | null; salesPhone: string | null }) {
   const [value, setValue] = useState(email ?? "");
@@ -47,19 +47,8 @@ export default function LeadEmailPanel({ leadId, email, salesName, salesPhone }:
   }
 
   return (
-    <div className="mt-1 flex flex-wrap gap-2">
-      {emailTemplates(salesName, salesPhone).map((t) => (
-        <a
-          key={t.kind}
-          href={mailtoHref(saved, t)}
-          onClick={() => {
-            void logEmailAction(leadId, t.kind).catch(() => undefined);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-begina-primary-900 bg-white px-3 py-2 text-sm font-medium text-begina-primary-900 hover:bg-begina-primary-50"
-        >
-          ✉️ {t.label}
-        </a>
-      ))}
+    <div className="mt-1">
+      <LeadEmailComposer leadId={leadId} email={saved} salesName={salesName} salesPhone={salesPhone} />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { getLeadDetail, listLeadSourceOrders, listStaffOptions } from "@/lib/dat
 import { SOURCE_LABELS, VENUE_TYPE_LABELS } from "../../leadLabels";
 import LeadStageBadge, { FollowUpBadge } from "../../LeadStageBadge";
 import CallLogForm from "./CallLogForm";
+import ReferralPanel from "./ReferralPanel";
 import { salesPhoneFor } from "@/lib/obchod/emailTemplates";
 import RewardAssignmentPanel from "./RewardAssignmentPanel";
 import { getLeadRewardAssignment } from "@/lib/data/jardaRewards";
@@ -223,6 +224,11 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
           />
         </div>
       )}
+
+      {/* Jarin 2. 12. 2026: u každého leadu se ptát na doporučení (nový lead zdarma). */}
+      <div className="mb-4">
+        <ReferralPanel leadId={lead.id} />
+      </div>
 
       {/* C. Administrativa — používá se řídce, proto pod hlavní prací. */}
       <div
