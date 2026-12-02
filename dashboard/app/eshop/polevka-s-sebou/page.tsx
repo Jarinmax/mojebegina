@@ -83,6 +83,9 @@ export default async function Page() {
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#A51C1C] font-semibold text-white">{i + 1}</span>
                 <h3 className="mt-3 font-serif text-xl text-[#2A2622]">{step.title}</h3>
                 <p className="mt-1 text-neutral-700 leading-relaxed">{step.text}</p>
+                {step.image && (
+                  <Image src={step.image.src} alt={step.image.alt} width={480} height={320} className="mt-3 w-full max-w-[16rem] rounded-xl object-cover" />
+                )}
               </li>
             ))}
           </ol>

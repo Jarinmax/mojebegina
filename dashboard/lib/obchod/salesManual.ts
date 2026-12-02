@@ -25,6 +25,7 @@ export const SALES_MANUAL_SECTIONS: ManualSection[] = [
         note: "Přesně to ukazuje video na úvodní stránce begina.cz – ukaž ho nebo pošli odkaz. Mikrovlnku zmiňuj jen jako odpověď na námitku.",
       },
       { text: "Postup pro kavárnu: natočit z beginy porci 250–300 ml do vlastní konvičky → ohřát párou z kávovaru → nalít do papírového kelímku 350 ml s víčkem → prodat." },
+      { text: "Když se kavárna ptá, jestli mléko nebude chutnat po polévce: trysku hned po ohřevu otřít vlhkým hadříkem a krátce odpustit, stejně jako po mléce. Ideálně mít jednu konvičku jen na polévku." },
       {
         get text() {
           return `Porce polévky vychází od ${Math.round(soupPortionRows([5])[0].perPortionKc)} Kč včetně chlazené dopravy (při objednávce 5 × 3 l, begina 3 l = 12 porcí). Ptej se: „Za kolik byste ji prodávali?“ – rozdíl je jejich zisk bez vaření.`;

@@ -12,11 +12,16 @@ export const SOUP_TO_GO_PHOTO = {
   src: "/eshop/polevky/polevka-s-sebou-kremova-v1.jpg",
   alt: "Begina 3 l Dýňové polévky s kohoutkem a polévka v kraft kelímku s víčkem",
 };
-export const SOUP_TO_GO_STEPS = [
-  { title: "Natočte", text: "Z beginy natočíte kohoutkem jen jednu porci, 250–300 ml. Zbytek počká v lednici." },
-  { title: "Ohřejte", text: "Ohřejete párou z kávovaru, v mikrovlnce nebo v hrnci. Polévka je hladká, bez kousků." },
+export type SoupToGoStep = { title: string; text: string; image?: { src: string; alt: string } };
+export const SOUP_TO_GO_STEPS: readonly SoupToGoStep[] = [
+  { title: "Natočte", text: "Z beginy natočíte kohoutkem jen jednu porci, 250–300 ml, do konvičky. Zbytek počká v lednici." },
+  {
+    title: "Ohřejte",
+    text: "Ohřejete párou z kávovaru, nejlépe v konvičce, kterou máte jen na polévku. Trysku pak otřete vlhkým hadříkem a krátce odpusťte, stejně jako po mléce. Jde to i v mikrovlnce nebo v hrnci.",
+    // 2. 12. 2026 (Lucie): sem patří fotka otření trysky (image: { src: "/eshop/polevky/polevka-s-sebou-otreni-trysky.jpg", alt: "Barista otírá parní trysku kávovaru vlhkým hadříkem" }) – až přijde soubor
+  },
   { title: "Prodejte", text: "Nalijete do kelímku, zavřete víčkem a podáte. Celé to zvládnete za minutu." },
-] as const;
+];
 // 2. 12. 2026 (Lucie): cílíme i na stánkaře na trzích — stánek většinou nemá kávovar s párou
 export const SOUP_TO_GO_STAND_TITLE = "Na stánku a na trhu";
 export const SOUP_TO_GO_STAND_POINTS = [
