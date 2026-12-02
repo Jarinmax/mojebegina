@@ -1,3 +1,4 @@
+import CafeHeaderButton from "@/components/eshop/CafeHeaderButton";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -118,6 +119,7 @@ export default async function EshopLayout({ children }: LayoutProps<"/eshop">) {
           </ShopLink>
           <MainNav entries={menu} variant="desktop" />
           <div className="flex items-center gap-1 shrink-0">
+            <CafeHeaderButton />
             <CartLink />
             {/* Mobil a tablet: menu pod ikonou ☰ (košík zůstává v záhlaví). */}
             <MainNav entries={menu} variant="mobile" />
