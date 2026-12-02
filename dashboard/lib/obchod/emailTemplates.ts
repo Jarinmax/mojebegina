@@ -20,7 +20,7 @@ export function salesPhoneFor(userId: string | null | undefined): string | null 
 
 function signature(salesName: string | null, salesPhone: string | null): string {
   const phone = salesPhone ? `\ntel. ${salesPhone}` : "";
-  return salesName ? `${salesName}${phone}\nBegina · begina.cz` : `Tým Begina${phone}\nbegina.cz`;
+  return salesName ? `${salesName}${phone}\nBegina · begina.cz · info@begina.cz` : `Tým Begina${phone}\nbegina.cz · info@begina.cz`;
 }
 
 export function emailTemplates(salesName: string | null, salesPhone: string | null = null): EmailTemplate[] {
@@ -32,8 +32,8 @@ export function emailTemplates(salesName: string | null, salesPhone: string | nu
       subject: "Begina – děkuji za hovor",
       body:
         "Dobrý den,\n\n" +
-        "děkuji za dnešní příjemný hovor. Posílám slíbené informace o Begině – hotové polévky a nápoje v balení 3 l s kohoutkem, které se v kavárnách a bistrech snadno podávají.\n\n" +
-        `Nabídku pro kavárny a ceník najdete tady: ${PRO_KAVARNY}\n\n` +
+        "děkuji za dnešní příjemný hovor. Posílám odkaz na nabídku a ceník Beginy – hotové polévky a nápoje v balení 3 l s kohoutkem, které se v kavárnách a bistrech snadno podávají.\n\n" +
+        `Nabídka pro kavárny a ceník: ${PRO_KAVARNY}\n\n` +
         "Kdybyste chtěli ochutnávku nebo cokoli doplnit, stačí odpovědět na tento e-mail.\n\n" +
         `S pozdravem\n${sig}`,
     },
@@ -51,5 +51,5 @@ export function emailTemplates(salesName: string | null, salesPhone: string | nu
 }
 
 export function mailtoHref(to: string, t: Pick<EmailTemplate, "subject" | "body">): string {
-  return `mailto:${encodeURIComponent(to).replace(/%40/g, "@")}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body)}`;
+  return `mailto:${encodeURIComponent(to).replace(/%40/g, "@")}?cc=info@begina.cz&subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body)}`;
 }
