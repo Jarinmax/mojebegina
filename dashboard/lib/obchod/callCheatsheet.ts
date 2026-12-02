@@ -24,7 +24,8 @@ export function callCheatsheetSections(): CheatsheetSection[] {
     {
       title: "Cíl hovoru",
       paragraphs: [
-        "Jediný cíl: první objednávka na begina.cz. Buď první begina 3 l – k ní si vyberou 2 vzorky polévek po 200 ml a 2 vzorky sirupů po 100 ml zdarma (jednou na zákazníka) –, nebo Ochutnávka polévek 3 × 450 ml (299 Kč při osobním odběru ve Viticích), nebo Ochutnávkový set sirupů 5 × 100 ml (189 Kč + Zásilkovna 89 Kč). Set i Ochutnávka polévek jsou pro kavárny i domácnosti.",
+        "Jediný cíl: první objednávka na begina.cz. Buď první begina 3 l – k ní si vyberou 2 vzorky polévek po 200 ml a 2 vzorky sirupů po 100 ml zdarma (jen jednou na zákazníka, e-shop hlídá e-mail, telefon i IČO) –, nebo Ochutnávka polévek 3 × 450 ml (299 Kč osobní odběr, 566 Kč s chlazenou dopravou), nebo Ochutnávkový set sirupů 5 × 100 ml (189 Kč, se Zásilkovnou 278 Kč). Set i Ochutnávku polévek si může koupit kdokoli a kolikrát chce.",
+        "Ceny včetně dopravy jsou na begina.cz/pro-kavarny – pošli zákazníkovi tenhle odkaz.",
         "Samotné vzorky (bez beginy) neprodáváme – vzorky jsou jen k begině 3 l.",
       ],
     },

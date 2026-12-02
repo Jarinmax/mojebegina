@@ -10,7 +10,7 @@
 //   - produkt ani kategorie nejsou vidět v kategoriích, v Nejoblíbenějších, v sitemapě
 //     ani ve feedu pro Google; stránka produktu přesměruje na Pro kavárny a bistra,
 //   - dárek (2 polévky + 2 sirupy zdarma) jen k begině 3 l zařazené do akce a jen jednou
-//     na zákazníka: kontrola podle e-mailu (cafeTastingServer.ts), storno ani nezaplacená
+//     na zákazníka: kontrola podle e-mailu, telefonu nebo IČO (cafeTastingServer.ts, 2. 12. 2026), storno ani nezaplacená
 //     platba kartou nárok nevyčerpá; dřívější nákup setu nebo malého balení nevadí,
 //   - kdo dárek čerpal, přidá si k begině vzorky jen po 49 Kč,
 //   - bez beginy jen vzorky polévek po 49 Kč a jen s osobním odběrem ve Viticích,
@@ -151,7 +151,7 @@ export function cafeTastingTotalKc(skus: readonly string[], giftEligible = true)
 export const CAFE_TASTING_GIFT_TEXT = "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma.";
 export const CAFE_TASTING_EXTRA_TEXT = "K objednávce třílitrové beginy si můžete přidat další vzorky za 49 Kč za kus.";
 export const CAFE_TASTING_ELIGIBLE_TEXT = "Nabídka platí k begině 3 l polévky, sirupu, Svařáku Deluxe nebo Lady Carneval.";
-export const CAFE_TASTING_ONCE_TEXT = "Dárek získáte jednou, i když v první objednávce koupíte víc begin. Nárok ověříme podle e-mailu v pokladně.";
+export const CAFE_TASTING_ONCE_TEXT = "Dárek získáte jednou, i když v první objednávce koupíte víc begin. Nárok ověříme v pokladně podle e-mailu, telefonu a IČO.";
 export const CAFE_TASTING_FOR_ALL_TEXT = "Pro kavárny, bistra i domácnosti.";
 export const CAFE_TASTING_SYRUPS_ONLY_HEADING = "Chcete ochutnat jen sirupy?";
 export const CAFE_TASTING_SYRUPS_ONLY_TEXT = "Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml za 189 Kč. Set můžete objednat i samostatně a poslat Zásilkovnou.";
@@ -174,10 +174,10 @@ export const CAFE_TASTING_DELIVERY = "Doprava chlazenou přepravou podle ceníku
 export const CAFE_TASTING_NEED_ITEM = "Vyberte prosím aspoň 1 vzorek.";
 export const CAFE_TASTING_ONE_EACH = "Z každé položky ochutnávky lze objednat nejvýš 1 kus.";
 export const CAFE_TASTING_NO_ZASILKOVNA = "Vzorky posíláme jen chlazenou přepravou, nebo si je vyzvednete osobně ve Viticích u Kolína.";
-export const CAFE_TASTING_CHECKOUT_NOTE = `${CAFE_TASTING_GIFT_TEXT} Dárek platí jednou na zákazníka (podle e-mailu), další vzorky po 49 Kč.`;
+export const CAFE_TASTING_CHECKOUT_NOTE = `${CAFE_TASTING_GIFT_TEXT} Dárek platí jednou na zákazníka (podle e-mailu, telefonu a IČO), další vzorky po 49 Kč.`;
 /** Dárek už čerpal — server přepočítá vzorky na 49 Kč a zákazník souhrn uvidí znovu. */
-export const CAFE_TASTING_GIFT_USED = "Vzorky zdarma k první begině už jste na tento e-mail dostali. Vzorky jsou teď po 49 Kč – zkontrolujte prosím souhrn objednávky a odešlete ji znovu.";
-export const CAFE_TASTING_GIFT_USED_NOTE = "Vzorky zdarma už jste na tento e-mail dostali, vzorky jsou po 49 Kč.";
+export const CAFE_TASTING_GIFT_USED = "Vzorky zdarma k první begině už jste dostali (shoda e-mailu, telefonu nebo IČO). Vzorky jsou teď po 49 Kč – zkontrolujte prosím souhrn objednávky a odešlete ji znovu.";
+export const CAFE_TASTING_GIFT_USED_NOTE = "Vzorky zdarma už jste dostali (podle e-mailu, telefonu nebo IČO), vzorky jsou po 49 Kč.";
 /** Dosavadní formulář zůstává jako druhá možnost (Lucie 20. 11. 2026). */
 // Dokument ChatGPT (Lucie 22. 11. 2026): krátká poptávka po telefonu.
 export const CAFE_TASTING_FORM_HEADING = "Domluvíme dodávky do Vaší kavárny";
