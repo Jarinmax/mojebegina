@@ -361,7 +361,7 @@ ${partyBlocksTable(blocks)}
 ${instructions.html}
 <p style="margin:0 0 16px;">${button(statusUrl, "Stav objednávky")}</p>
 ${termsHtml}<p style="margin:0 0 16px;color:#404040;font-size:13px;">Odstoupit od smlouvy můžete online: <a href="${escapeHtml(withdrawUrl)}" style="color:#404040;">${escapeHtml(withdrawUrl)}</a></p>
-<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail.<br>Begina</p>
+<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.<br>Begina · info@begina.cz · www.begina.cz</p>
 </td></tr>`
   );
   const text =
@@ -369,7 +369,7 @@ ${termsHtml}<p style="margin:0 0 16px;color:#404040;font-size:13px;">Odstoupit o
     `${greeting}\n\n${intro}\n\n${partnerText}${itemsText(order)}\n\n` +
     details.map(([l, v]) => `${l}: ${v}`).join("\n") +
     `\n\n${partyBlocksText(blocks)}` +
-    `\n\n${instructions.text}Stav objednávky: ${statusUrl}\n\n${termsText}Odstoupit od smlouvy můžete online: ${withdrawUrl}\n\nS dotazy nám stačí odpovědět na tento e-mail.\nBegina\n`;
+    `\n\n${instructions.text}Stav objednávky: ${statusUrl}\n\n${termsText}Odstoupit od smlouvy můžete online: ${withdrawUrl}\n\nS dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.\nBegina · info@begina.cz · www.begina.cz\n`;
   return { subject, html, text };
 }
 
@@ -455,14 +455,14 @@ ${detailsTable(details)}
 ${itemsTable(order)}
 <div style="height:16px"></div>
 ${statusUrl ? `<p style="margin:0 0 16px;">${button(statusUrl, "Stav objednávky")}</p>` : ""}
-<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail.<br>Begina</p>
+<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.<br>Begina · info@begina.cz · www.begina.cz</p>
 </td></tr>`
   );
   const text =
     testBannerText(ctx) +
     `${greeting}\n\n${intro}\n\n` +
     details.map(([l, v]) => `${l}: ${v}`).join("\n") +
-    `\n\n${itemsText(order)}\n\n${statusUrl ? `Stav objednávky: ${statusUrl}\n\n` : ""}S dotazy nám stačí odpovědět na tento e-mail.\nBegina\n`;
+    `\n\n${itemsText(order)}\n\n${statusUrl ? `Stav objednávky: ${statusUrl}\n\n` : ""}S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.\nBegina · info@begina.cz · www.begina.cz\n`;
   return { subject, html, text };
 }
 
@@ -503,14 +503,14 @@ ${detailsTable(details)}
 <div style="height:16px"></div>
 ${itemsTable(order)}
 <div style="height:16px"></div>
-<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail.<br>Begina</p>
+<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.<br>Begina · info@begina.cz · www.begina.cz</p>
 </td></tr>`
   );
   const text =
     testBannerText(ctx) +
     `${greeting}\n\n${intro}\n\n${payment}\n\n` +
     details.map(([l, v]) => `${l}: ${v}`).join("\n") +
-    `\n\n${itemsText(order)}\n\nS dotazy nám stačí odpovědět na tento e-mail.\nBegina\n`;
+    `\n\n${itemsText(order)}\n\nS dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.\nBegina · info@begina.cz · www.begina.cz\n`;
   return { subject, html, text };
 }
 
@@ -570,14 +570,14 @@ ${detailsTable(details)}
 <div style="height:16px"></div>
 ${instructions.html}
 <p style="margin:0 0 16px;">${button(statusUrl, "Stav objednávky")}</p>
-<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail.<br>Begina</p>
+<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.<br>Begina · info@begina.cz · www.begina.cz</p>
 </td></tr>`
   );
   const text =
     testBannerText(ctx) +
     `${greeting}\n\n${intro}\n\n${state}${invoice ? ` ${invoice}` : ""}\n\n${itemsText(order)}\n\n` +
     details.map(([l, v]) => `${l}: ${v}`).join("\n") +
-    `\n\n${instructions.text}Stav objednávky: ${statusUrl}\n\nS dotazy nám stačí odpovědět na tento e-mail.\nBegina\n`;
+    `\n\n${instructions.text}Stav objednávky: ${statusUrl}\n\nS dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.\nBegina · info@begina.cz · www.begina.cz\n`;
   return { subject, html, text };
 }
 
@@ -603,14 +603,14 @@ export function withdrawalAcknowledgementEmail(
 ${detailsTable(rows)}
 <div style="height:16px"></div>
 <p style="margin:0 0 16px;">${escapeHtml(next)}</p>
-<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail.<br>Begina</p>
+<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.<br>Begina · info@begina.cz · www.begina.cz</p>
 </td></tr>`
   );
   const text =
     testBannerText(ctx) +
     `Dobrý den,\n\n${intro}\n\n` +
     rows.map(([l, v]) => `${l}: ${v}`).join("\n") +
-    `\n\n${next}\n\nS dotazy nám stačí odpovědět na tento e-mail.\nBegina\n`;
+    `\n\n${next}\n\nS dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.\nBegina · info@begina.cz · www.begina.cz\n`;
   return { subject, html, text };
 }
 
@@ -683,13 +683,13 @@ ${detailsTable(details)}
 <p style="margin:0 0 16px;font-weight:600;">${escapeHtml(after)}</p>
 ${itemsTable(order)}
 <div style="height:16px"></div>
-<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail.<br>Begina</p>
+<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.<br>Begina · info@begina.cz · www.begina.cz</p>
 </td></tr>`
   );
   const text =
     testBannerText(ctx) +
     `${greeting}\n\n${intro}\n\n${how}\n\n` +
     details.map(([l, v]) => `${l}: ${v}`).join("\n") +
-    `\n\n${linkLabel}: ${COOLBALIK_SK_URL}\n\n${after}\n\n${itemsText(order)}\n\nS dotazy nám stačí odpovědět na tento e-mail.\nBegina\n`;
+    `\n\n${linkLabel}: ${COOLBALIK_SK_URL}\n\n${after}\n\n${itemsText(order)}\n\nS dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.\nBegina · info@begina.cz · www.begina.cz\n`;
   return { subject, html, text };
 }
