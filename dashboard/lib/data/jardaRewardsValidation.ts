@@ -86,7 +86,7 @@ export type RewardOrder = {
 
 // Faktury vystavené mimo e-shop dřív, než je MojeBegina evidovala jako
 // objednávky (zdroj: archiv Google Sheets „Příjmy 2026“, ověřeno 23. 11. 2026
-// s Lucií). Započítávají se do odměny stejně jako objednávky z e-shopu.
+// s Lucií; Kralupy: archiv iDokladu, 2. 12. 2026). Započítávají se do odměny stejně jako objednávky z e-shopu.
 export const LEGACY_REWARD_ORDERS: readonly RewardOrder[] = [
   {
     id: "legacy-20260194",
@@ -109,6 +109,22 @@ export const LEGACY_REWARD_ORDERS: readonly RewardOrder[] = [
     buyerOrganizationId: "62e8cddb-a7b1-4941-a052-2e98658917af",
     sourceLeadId: "59d3e1f5-efab-4771-a798-d4a63052abbb",
     subtotalKc: 1137,
+    discountKc: 0,
+    paymentStatus: "paid",
+    fulfillmentStatus: "delivered",
+    items: [],
+  },
+  // Logistic areal Kralupy EU, s.r.o. (Happy Grill Bar) — faktura z iDokladu,
+  // samé zboží bez dopravy (polévka 300 + sirupy 499 + 549 Kč), zaplaceno
+  // 16. 10. 2026. Jardův klient, započítání potvrdil Jaroslav Viner 2. 12. 2026.
+  {
+    id: "legacy-20260190",
+    orderNumber: "fakt. 20260190",
+    orderedAt: new Date("2026-10-16T10:00:00Z"),
+    paidAt: new Date("2026-10-16T10:00:00Z"),
+    buyerOrganizationId: null,
+    sourceLeadId: "8b0c8f55-dfd8-428e-8f1f-c40d723ab2bd",
+    subtotalKc: 1348,
     discountKc: 0,
     paymentStatus: "paid",
     fulfillmentStatus: "delivered",
