@@ -20,6 +20,7 @@ import {
   productVariants,
   products,
   sellerRewardAssignments,
+  sellerSales,
 } from "@/lib/db/schema";
 import { getAuthContext } from "./authContext";
 import { ForbiddenError, UnauthenticatedError } from "./errors";
@@ -42,6 +43,7 @@ import {
   type RewardOrder,
   type RewardType,
 } from "./jardaRewardsValidation";
+import { ownSaleLines, type OwnSale, type PaidTo } from "./sellerSalesValidation";
 import type { AuthContext } from "./types";
 
 export const JARDA_USER_ID = DAILY_CALL_LEAD_OWNER_USER_ID; // Jaroslav Blahout
@@ -76,6 +78,57 @@ const toAssignment = (a: typeof sellerRewardAssignments.$inferSelect): RewardAss
   upsellProductIds: a.upsellProductIds,
   note: a.note,
 });
+
+/** Postgres „undefined_table“ (i zabalený v DrizzleQueryError.cause) — tabulka ještě nevznikla. */
+function isMissingTable(error: unknown): boolean {
+  for (let e = error; e && typeof e === "object"; e = (e as { cause?: unknown }).cause) {
+    if ((e as { code?: unknown }).code === "42P01") return true;
+  }
+  return false;
+}
+
+/**
+ * Jardovy vlastní prodeje (seller_sales) včetně nepotvrzených a zrušených —
+ * odměna se z nich počítá v sellerSalesValidation.ts. Bez tabulky (prostředí
+ * před migrací 0080) prázdné.
+ */
+export async function loadJardaOwnSales(): Promise<(OwnSale & { leadId: string | null; note: string | null; stockDeducted: number; createdBy: string; createdAt: Date })[]> {
+  let rows;
+  try {
+    rows = await db
+      .select({
+        sale: sellerSales,
+        companyName: leads.companyName,
+        contactName: leads.contactName,
+        contactEmail: leads.contactEmail,
+        contactPhone: leads.contactPhone,
+      })
+      .from(sellerSales)
+      .leftJoin(leads, eq(leads.id, sellerSales.leadId))
+      .where(eq(sellerSales.sellerUserId, JARDA_USER_ID))
+      .orderBy(desc(sellerSales.soldOn), desc(sellerSales.createdAt));
+  } catch (error) {
+    if (isMissingTable(error)) return [];
+    throw error;
+  }
+  return rows.map(({ sale, ...lead }) => ({
+    id: sale.id,
+    soldOn: sale.soldOn,
+    itemName: sale.itemName,
+    quantity: sale.quantity,
+    unitPriceKc: sale.unitPriceKc,
+    totalKc: sale.totalKc,
+    paidTo: sale.paidTo as PaidTo,
+    customer: sale.leadId ? leadDisplayName(lead) : sale.customerNote,
+    confirmedAt: sale.confirmedAt,
+    rejectedAt: sale.rejectedAt,
+    leadId: sale.leadId,
+    note: sale.note,
+    stockDeducted: sale.stockDeducted,
+    createdBy: sale.createdBy,
+    createdAt: sale.createdAt,
+  }));
+}
 
 export async function getJardaRewardsView() {
   const { isManager } = await requireAccess();
@@ -160,7 +213,10 @@ export async function getJardaRewardsView() {
     .where(eq(collaboratorPayouts.cardId, JARDA_CARD_ID))
     .orderBy(desc(collaboratorPayouts.paidAt));
   const paidOutKc = payouts.reduce((sum, p) => sum + p.amountKc, 0);
-  const earnedKc = Math.round(customers.reduce((s, c) => s + c.totalKc, 0) * 100) / 100;
+  // Vlastní prodeje (10 % z potvrzených, rozhodnutí 2. 12. 2026).
+  const ownLines = ownSaleLines(await loadJardaOwnSales());
+  const ownSalesRewardKc = Math.round(ownLines.reduce((s, l) => s + l.amountKc, 0) * 100) / 100;
+  const earnedKc = Math.round((customers.reduce((s, c) => s + c.totalKc, 0) + ownSalesRewardKc) * 100) / 100;
 
   const nameOf = (leadId: string) => rewardLeads.find((l) => l.id === leadId)?.displayName ?? "—";
   // Potvrzení, kteří zatím nenakoupili (bez objednávek není co počítat ani vyřazovat).
@@ -196,12 +252,15 @@ export async function getJardaRewardsView() {
     proposals,
     // Kdo objednal, ale odměna mu nenáleží (s důvodem) — jen pro vedoucího.
     excluded: isManager ? excluded : [],
-    statements: monthlyStatements(customers),
+    statements: monthlyStatements(customers, ownLines),
     payouts,
     summary: {
       customerCount: customers.length,
       // Objem = zaplacené zboží jeho zákazníků (bez dopravy), ze kterého se odměna počítá.
       volumeKc: customers.reduce((s, c) => s + c.paidGoodsKc, 0),
+      // Vlastní prodeje: potvrzená tržba a odměna z ní (už zahrnutá v earnedKc).
+      ownSalesKc: ownLines.reduce((s, l) => s + l.baseKc, 0),
+      ownSalesRewardKc,
       earnedKc,
       paidOutKc,
       remainingKc: Math.round((earnedKc - paidOutKc) * 100) / 100,
@@ -375,7 +434,10 @@ export async function cancelRewardAssignment(leadId: string): Promise<RewardActi
   return { ok: true };
 }
 
-/** Počet Jardových návrhů typu zákazníka čekajících na potvrzení (pro odkaz na /prace). */
+/**
+ * Počet Jardových návrhů typu zákazníka a vlastních prodejů čekajících na
+ * potvrzení vedením (pro odkaz na /prace).
+ */
 export async function countPendingRewardProposals(): Promise<number> {
   const ctx = await getAuthContext();
   if (!canViewJardaRewards(ctx)) return 0;
@@ -383,7 +445,18 @@ export async function countPendingRewardProposals(): Promise<number> {
     .select({ id: sellerRewardAssignments.id })
     .from(sellerRewardAssignments)
     .where(and(eq(sellerRewardAssignments.sellerUserId, JARDA_USER_ID), isNull(sellerRewardAssignments.cancelledAt), isNull(sellerRewardAssignments.confirmedAt)));
-  return rows.length;
+  let pendingSales = 0;
+  try {
+    pendingSales = (
+      await db
+        .select({ id: sellerSales.id })
+        .from(sellerSales)
+        .where(and(eq(sellerSales.sellerUserId, JARDA_USER_ID), isNull(sellerSales.confirmedAt), isNull(sellerSales.rejectedAt)))
+    ).length;
+  } catch (error) {
+    if (!isMissingTable(error)) throw error;
+  }
+  return rows.length + pendingSales;
 }
 
 // --- Výplaty -------------------------------------------------------------------

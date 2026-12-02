@@ -122,7 +122,8 @@ export type RewardLine = {
   orderedAt: Date;
   /** Měsíc vyúčtování YYYY-MM (podle zaplacení). */
   month: string;
-  kind: "commission" | "bonus";
+  /** own_sale = vlastní prodej prodejce (sellerSalesValidation.ts). */
+  kind: "commission" | "bonus" | "own_sale";
   label: string;
   baseKc: number;
   percent: number | null;
@@ -325,16 +326,22 @@ export function computeJardaRewards(
   return { customers: customers.sort(byStart), excluded };
 }
 
-/** Měsíční vyúčtování (bod 4): součet řádků podle měsíce zaplacení, nejnovější nahoře. */
-export function monthlyStatements(customers: readonly RewardCustomer[]): { month: string; totalKc: number; lines: (RewardLine & { customer: string })[] }[] {
+/**
+ * Měsíční vyúčtování (bod 4): součet řádků podle měsíce zaplacení, nejnovější
+ * nahoře. `extra` = další řádky mimo zákazníky (vlastní prodeje).
+ */
+export function monthlyStatements(
+  customers: readonly RewardCustomer[],
+  extra: readonly (RewardLine & { customer: string })[] = []
+): { month: string; totalKc: number; lines: (RewardLine & { customer: string })[] }[] {
   const byMonth = new Map<string, (RewardLine & { customer: string })[]>();
-  for (const c of customers) {
-    for (const l of c.lines) {
-      const list = byMonth.get(l.month) ?? [];
-      list.push({ ...l, customer: c.displayName });
-      byMonth.set(l.month, list);
-    }
-  }
+  const add = (l: RewardLine & { customer: string }) => {
+    const list = byMonth.get(l.month) ?? [];
+    list.push(l);
+    byMonth.set(l.month, list);
+  };
+  for (const c of customers) for (const l of c.lines) add({ ...l, customer: c.displayName });
+  for (const l of extra) add(l);
   return [...byMonth.entries()]
     .sort(([a], [b]) => b.localeCompare(a))
     .map(([month, lines]) => ({ month, totalKc: round2(lines.reduce((s, l) => s + l.amountKc, 0)), lines }));

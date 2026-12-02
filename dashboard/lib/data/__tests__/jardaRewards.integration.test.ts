@@ -79,7 +79,8 @@ describe("Jardova karta nad DB", { timeout: 120_000 }, () => {
     expect(v.customers.every((c) => c.bonus.eligible && !c.bonus.reached)).toBe(true);
     expect(v.excluded).toEqual([]); // kontrolní seznam vidí jen vedoucí
     expect(v.statements.map((s) => [s.month, s.totalKc, s.lines.length])).toEqual([["2026-11", 85.75, 2]]);
-    expect(v.summary).toEqual({ customerCount: 2, volumeKc: 1715, earnedKc: 85.75, paidOutKc: 0, remainingKc: 85.75 });
+    // bez tabulky seller_sales (prostředí před migrací 0080) vlastní prodeje = 0
+    expect(v.summary).toEqual({ customerCount: 2, volumeKc: 1715, ownSalesKc: 0, ownSalesRewardKc: 0, earnedKc: 85.75, paidOutKc: 0, remainingKc: 85.75 });
   });
 
   it("vedoucí vidí i nezapočítané (Food Fest Crew: bez evidence, jen Vinerův hovor)", async () => {
