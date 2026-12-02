@@ -258,6 +258,8 @@ export function queryFromParams(params: Record<string, string | string[] | undef
 export function safeNextPath(raw: string | null | undefined): string {
   if (!raw) return "/";
   if (raw === DB_DIAGNOSTICS_PATH) return raw;
+  // Organizér (Mise) — po přihlášení zpět na stejnou nástěnku (ikona na ploše mobilu).
+  if (/^\/rizeni-firmy\/organizer(\?pro=(jarin|lucie))?$/.test(raw)) return raw;
   if (raw !== AUTHORIZE_PATH && !raw.startsWith(`${AUTHORIZE_PATH}?`)) return "/";
   if (/[\\\s]/.test(raw)) return "/";
   return raw;

@@ -9,8 +9,10 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   const ctx = await getAuthContext();
-  if (!ctx) redirect("/login?next=/rizeni-firmy/organizer");
-  const pro = new URL(req.url).searchParams.get("pro");
+  const url = new URL(req.url);
+  // Po přihlášení zpátky na stejnou nástěnku (?pro=jarin|lucie), ne na vlastní prázdnou.
+  if (!ctx) redirect(`/login?next=${encodeURIComponent(url.pathname + url.search)}`);
+  const pro = url.searchParams.get("pro");
   if (!resolveBoard(ctx, pro)) {
     return new Response("Organizér je zatím jen pro Jarina a Lucii.", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
