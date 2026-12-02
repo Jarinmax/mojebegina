@@ -75,6 +75,32 @@ export async function reopenTask(taskId: string) {
 /** Vedení upraví text úkolu a povinnou fotku (Jarin 1. 12. 2026 — dřív šlo jen smazat). */
 export async function updateTask(taskId: string, title: string, photo: boolean) {
   await db.update(helperTasks).set({ title, photoRequired: photo }).where(eq(helperTasks.id, taskId));
+  await syncRunCountFromTitle(taskId, title);
+}
+
+/** „🍲 Výroba: Kulajda – 7 begin“ → 7. Bez čísla s „begin/beginy/beginu“ null. */
+export function countFromTitle(title: string): number | null {
+  const m = title.match(/(\d{1,3})\s*begin(?:y|u)?\b/i);
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isInteger(n) && n >= 1 && n <= 200 ? n : null;
+}
+
+// Jarin 2. 12. 2026: „když to opravím, ať se to opraví i v jeho kartě.“ Úprava textu
+// úkolu Výroba přepíše i počet begin ve várce (karta brigádníka bere počet a množství
+// surovin z várky). Nehotový úkol = várka musí být otevřená, aby ji šlo odškrtávat.
+async function syncRunCountFromTitle(taskId: string, title: string) {
+  const [task] = await db
+    .select({ runId: helperTasks.productionRunId, doneAt: helperTasks.doneAt })
+    .from(helperTasks)
+    .where(eq(helperTasks.id, taskId))
+    .limit(1);
+  if (!task?.runId || task.doneAt) return;
+  const count = countFromTitle(title);
+  if (count === null) return;
+  await db.execute(sql`
+    UPDATE production_runs
+       SET batch_count = ${count}, cancelled_at = NULL, updated_at = now()
+     WHERE id = ${task.runId} AND finished_at IS NULL`);
 }
 
 // ---- Kontrola úkolů (0075) — kontrolní osoba potvrzuje odškrtnuté úkoly ----
