@@ -25,9 +25,9 @@ export function whatsappTemplates(salesName: string | null, salesPhone: string |
       kind: "polevka_s_sebou",
       label: "Polévka s sebou",
       text:
-        "Dobrý den, posílám, jak funguje polévka s sebou: natočíte z beginy, ohřejete párou z kávovaru a podáte v kelímku. " +
+        "Dobrý den, posílám krátké video, jak funguje polévka s sebou: natočíte z beginy, ohřejete párou z kávovaru a podáte v kelímku. " +
         "Bez kuchyně a bez vaření, porce od 36 Kč včetně chlazené dopravy.\n" +
-        "Postup a ceny: https://begina.cz/polevka-s-sebou\n" +
+        "Video, postup a ceny: https://begina.cz/polevka-s-sebou\n" +
         "K první třílitrové begině přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma.\n" +
         sig,
     },
