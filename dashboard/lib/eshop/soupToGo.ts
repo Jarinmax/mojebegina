@@ -14,7 +14,7 @@ export const SOUP_TO_GO_PHOTO = {
 };
 export const SOUP_TO_GO_STEPS = [
   { title: "Natočte", text: "Z beginy natočíte kohoutkem jen jednu porci, 250–300 ml. Zbytek počká v lednici." },
-  { title: "Ohřejte", text: "Polévku ohřejete v hrnci, v mikrovlnce nebo v ohřívači. Je hladká, bez kousků." },
+  { title: "Ohřejte", text: "Ohřejete párou z kávovaru, v mikrovlnce nebo v hrnci. Polévka je hladká, bez kousků." },
   { title: "Prodejte", text: "Nalijete do kelímku, zavřete víčkem a podáte. Celé to zvládnete za minutu." },
 ] as const;
 export const SOUP_TO_GO_CUP_TIP =
