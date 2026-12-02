@@ -72,7 +72,7 @@ export default async function Page() {
   );
   // Ochutnávka polévek 3 × 450 ml (24. 11. 2026): cena a chlazená doprava pro její hmotnost
   // a set sirupů (cena tak, jak ji vidí zákazník) – stejný výpočet jako na Nakupuji domů
-  const { soupPack: soupPackOffer, syrupSet } = startCardOffers(catalog?.products ?? []);
+  const { soupPack: soupPackOffer, syrupSet, begina: beginaOffer } = startCardOffers(catalog?.products ?? []);
   // 30. 11. 2026 (Jarin): kategorie bez zboží (zmrzliny) se nevypisuje vůbec — stejně jako v menu
   const categories = CAFE_CATEGORY_SLUGS.flatMap((slug) => HOME_CATEGORIES.filter((c) => c.slug === slug && present.has(slug) && stocked.has(slug)));
   return (
@@ -96,7 +96,7 @@ export default async function Page() {
           </header>
         }
       >
-        <CafeStartCards soupPack={soupPackOffer} syrupSet={syrupSet} compact className="" />
+        <CafeStartCards soupPack={soupPackOffer} syrupSet={syrupSet} begina={beginaOffer} compact className="" />
       </CafeVideos>
 
       {/* 29. 11. 2026 (nápad Lucie): stálé kavárny vzorky nepotřebují – rovnou k nákupu */}
