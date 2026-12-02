@@ -113,6 +113,25 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
           )}
           {locationLine && <p className="text-xs text-neutral-500">{locationLine}</p>}
           {showManual && (
+            // 2. 12. 2026 (Lucie): v každém leadu taháček i manuál ke stažení jako PDF – ať si obchodník otevře, co mu vyhovuje
+            <div className="mt-1 flex flex-wrap gap-2">
+              <a
+                href="/rizeni-firmy/obchod/manual/tahacek-pdf"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-begina-primary-900 px-3 py-2 text-sm font-medium text-white hover:bg-begina-primary-800"
+              >
+                ⬇ Taháček k hovoru (PDF)
+              </a>
+              <a
+                href="/rizeni-firmy/obchod/manual/pdf"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-begina-primary-200 bg-white px-3 py-2 text-sm font-medium text-begina-primary-900 hover:border-begina-primary-400"
+              >
+                ⬇ Manuál pro obchodníky (PDF)
+              </a>
+            </div>
+          )}
+          {showManual && (
             // Taháček přímo v kartě (nápad Jarina, 30. 11. 2026) – stejný text jako v Manuálu, oprava se projeví všude.
             <details className="mt-1 rounded-lg border border-begina-primary-200 bg-begina-primary-50/40">
               <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium text-begina-primary-900">📘 Taháček k hovoru</summary>
