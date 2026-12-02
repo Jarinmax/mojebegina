@@ -17,8 +17,8 @@ export const CAFE_VIDEOS: CafeVideo[] = [
   {
     title: "Dýňová polévka z lednice na stůl",
     text: "Když si host objedná polévku, natočíte z kohoutku jednu porci do konvičky, ohřejete ji párou z kávovaru a nalijete do misky. Trysku pak otřete a krátce odpusťte, mléko po polévce nechytne žádnou chuť.",
-    src: "/eshop/video/reel-z-lednice-v4.mp4",
-    poster: "/eshop/video/reel-z-lednice-v4-nahled.jpg",
+    src: "/eshop/video/reel-z-lednice-v5.mp4",
+    poster: "/eshop/video/reel-z-lednice-v5-nahled.jpg",
     button: { label: "Ochutnat 3 polévky", href: "/produkt/ochutnavka-polevek-3x450#vyber" },
   },
 ];

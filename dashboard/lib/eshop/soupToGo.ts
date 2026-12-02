@@ -3,7 +3,7 @@
 // kavárna je koupí u svého dodavatele obalů; leták do výlohy připravujeme (zatím ho neslibujeme).
 export const SOUP_TO_GO_PATH = "/polevka-s-sebou";
 // 2. 12. 2026 (Lucie): video z Runway, verze pro web bez zvuku
-export const SOUP_TO_GO_VIDEO = { src: "/eshop/video/polevka-s-sebou-v11.mp4", poster: "/eshop/video/polevka-s-sebou-v11-nahled.jpg" } as const;
+export const SOUP_TO_GO_VIDEO = { src: "/eshop/video/polevka-s-sebou-v12.mp4", poster: "/eshop/video/polevka-s-sebou-v12-nahled.jpg" } as const;
 export const SOUP_TO_GO_TITLE = "Polévka s sebou";
 export const SOUP_TO_GO_LEAD = "Polévka v kelímku do ruky – z beginy natočíte, ohřejete a prodáte za minutu";
 export const SOUP_TO_GO_DESCRIPTION =
