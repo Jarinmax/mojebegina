@@ -39,7 +39,7 @@ const input =
 
 // 22. 11. 2026 (Lucie): polopatě — vybrané vzorky zdarma zeleně se štítkem
 // „zdarma“, každý další vzorek má u sebe „+49 Kč“.
-function ItemList({ items, chosen, free, toggle }: { items: readonly CafeTastingItem[]; chosen: Set<string>; free: Set<string>; toggle: (sku: string) => void }) {
+export function ItemList({ items, chosen, free, toggle }: { items: readonly CafeTastingItem[]; chosen: Set<string>; free: Set<string>; toggle: (sku: string) => void }) {
   const kind = items[0] ? tastingFreeKind(items[0].sku) : null;
   const quota = kind ? CAFE_TASTING_FREE[kind] : 0;
   const usedFree = items.filter((item) => free.has(item.sku)).length;

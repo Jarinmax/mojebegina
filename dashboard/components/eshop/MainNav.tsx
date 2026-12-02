@@ -131,7 +131,7 @@ function DesktopGroup({ group }: { group: MenuGroup }) {
 
 function DesktopNav({ entries }: { entries: MenuEntry[] }) {
   return (
-    <div className="hidden xl:block min-w-0">
+    <div className="hidden lg:block min-w-0">
       <nav aria-label="Hlavní menu">
         <ul className="flex items-center gap-4 2xl:gap-9 text-[16px] 2xl:text-[18px]">
           {entries.map((entry) =>
@@ -207,7 +207,7 @@ function MobileNav({ entries }: { entries: MenuEntry[] }) {
   const row = "flex w-full items-center justify-between min-h-12 px-5 py-3 text-base text-begina-primary-900 active:bg-begina-primary-50";
 
   return (
-    <div className="xl:hidden">
+    <div className="lg:hidden">
       <button
         ref={buttonRef}
         type="button"
