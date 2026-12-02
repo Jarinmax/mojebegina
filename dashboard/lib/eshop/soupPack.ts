@@ -78,10 +78,10 @@ export const SOUP_PACK_TITLE = "Ochutnávka polévek 3 × 450 ml";
 export const SOUP_PACK_TEXT = "Vyberte si tři různé polévky. Z každého sáčku připravíte dvě menší porce po 225 ml.";
 export const SOUP_PACK_BUTTON = "Vybrat 3 polévky";
 export const SOUP_PACK_ADD = "Přidat ochutnávku do košíku";
-export const SOUP_PACK_PICKUP_LABEL = "Osobní odběr ve Viticích";
+export const SOUP_PACK_PICKUP_LABEL = "Osobní odběr ve Viticích u Kolína";
 export const SOUP_PACK_DELIVERY_LABEL = "Včetně chlazené dopravy";
 export const SOUP_PACK_NEEDS_CHOICE = "U ochutnávky polévek vyberte prosím tři různé polévky.";
-export const SOUP_PACK_NO_ZASILKOVNA = "Ochutnávku polévek posíláme jen chlazenou přepravou, nebo si ji vyzvednete osobně ve Viticích.";
+export const SOUP_PACK_NO_ZASILKOVNA = "Ochutnávku polévek posíláme jen chlazenou přepravou, nebo si ji vyzvednete osobně ve Viticích u Kolína.";
 export const SOUP_PACK_LINK_QUESTION = "Chcete nejdřív ochutnat?";
 
 // Opravy podle kontroly živého e-shopu (Lucie a ChatGPT 24. 11. 2026): balení

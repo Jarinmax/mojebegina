@@ -216,7 +216,7 @@ describe("cena dopravy na serveru — režim podle hmotnosti", DB_TEST, () => {
     expect(result.error).toContain("nad 400 kg nelze objednat automaticky");
     expect(result.error).toContain(OPERATOR.email);
     expect(result.error).toContain(OPERATOR.phone);
-    expect(result.error).toContain("osobní vyzvednutí ve Viticích");
+    expect(result.error).toContain("osobní vyzvednutí ve Viticích u Kolína");
   });
 
   it("položka bez hmotnosti → cenu nejde určit, chlazená přeprava se nenabídne (nic se nedopočítává)", () => {
@@ -233,7 +233,7 @@ describe("cena dopravy na serveru — režim podle hmotnosti", DB_TEST, () => {
     expect(result).toEqual({ ok: false, error: expect.stringMatching(/^U položky Kulajda – 3 l zatím neznáme hmotnost.*individuálně/) });
   });
 
-  it("osobní odběr ve Viticích zdarma vždy — i nad 400 kg a bez hmotnosti", () => {
+  it("osobní odběr ve Viticích u Kolína zdarma vždy — i nad 400 kg a bez hmotnosti", () => {
     for (const cart of [[{ sku: "kulajda", quantity: 1 }], [{ sku: "kulajda", quantity: 60 }]]) {
       expect(price(cart, "osobni-odber")).toMatchObject({ ok: true, value: { shippingKc: 0, weightGrams: null } });
     }

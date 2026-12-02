@@ -61,7 +61,7 @@ export default function CafeStartCards({ soupPack, syrupSet, begina = null, begi
         <div className={`${card} border border-[#EDE5D8]`}>
           <h2 className={title}>Ochutnávka 3 polévek</h2>
           <p className={text}>
-            Vyberte si tři různé polévky po 450 ml. Při odběru ve Viticích zaplatíte {formatPrice(soupPack.priceKc)}
+            Vyberte si tři různé polévky po 450 ml. Při odběru ve Viticích u Kolína zaplatíte {formatPrice(soupPack.priceKc)}
             {soupPack.coldShippingKc !== null ? `, s chlazenou dopravou ${formatPrice(soupPack.priceKc + soupPack.coldShippingKc)}` : ""}.
           </p>
           <ShopLink href={`/produkt/${SOUP_PACK_SLUG}#vyber`} className={`${button} border-2 border-[#A51C1C] text-[#A51C1C] hover:bg-[#FBF3E6]`}>

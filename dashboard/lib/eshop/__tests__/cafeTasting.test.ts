@@ -81,7 +81,7 @@ describe("Ochutnávka do provozu", () => {
     expect(price([{ sku: soups[2], quantity: 1 }])).toBe(428);
   });
 
-  it("bez beginy: vzorky sirupů ne; samostatné vzorky polévek jen osobně ve Viticích a po 49 Kč (24. 11. 2026)", () => {
+  it("bez beginy: vzorky sirupů ne; samostatné vzorky polévek jen osobně ve Viticích u Kolína a po 49 Kč (24. 11. 2026)", () => {
     expect(priceCart([{ sku: syrup, quantity: 1 }], "osobni-odber", index)).toEqual({ ok: false, error: CAFE_TASTING_NEEDS_BEGINA });
     expect(priceCart([{ sku: soup, quantity: 1 }], "rozvoz", index, { shippingMode: "weight" })).toEqual({ ok: false, error: CAFE_TASTING_PICKUP_ONLY });
     const pickup = priceCart([{ sku: soup, quantity: 1 }], "osobni-odber", index);

@@ -87,7 +87,7 @@ export default function EshopFooter({ cookieSettings = false }: { cookieSettings
               <span>{VAT_NOTE}</span>
             </address>
             <p className="mt-3 text-base text-neutral-700">
-              Sídlo a fakturační adresa. Osobní odběr probíhá v provozovně ve Viticích.
+              Sídlo a fakturační adresa. Osobní odběr probíhá v provozovně ve Viticích u Kolína.
             </p>
           </section>
         </div>

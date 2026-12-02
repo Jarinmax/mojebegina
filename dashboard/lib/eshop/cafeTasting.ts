@@ -86,11 +86,11 @@ export const CAFE_TASTING_MAX_PER_ITEM = 1;
 // Samostatná placená ochutnávka bez beginy už není.
 export const CAFE_TASTING_FREE = { polevka: 2, sirup: 2 } as const;
 export const CAFE_TASTING_NEEDS_BEGINA =
-  "Vzorky sirupů a koktejlů přidáváme jen k objednávce beginy 3 l. Bez beginy si můžete vzorky polévek po 49 Kč vyzvednout osobně ve Viticích. Přidejte si prosím beginu, nebo vzorky sirupů a koktejlů odeberte.";
-export const CAFE_TASTING_PICKUP_ONLY = "Samostatné vzorky polévek si můžete jen vyzvednout osobně ve Viticích. Zvolte prosím osobní odběr, nebo si přidejte beginu 3 l.";
+  "Vzorky sirupů a koktejlů přidáváme jen k objednávce beginy 3 l. Bez beginy si můžete vzorky polévek po 49 Kč vyzvednout osobně ve Viticích u Kolína. Přidejte si prosím beginu, nebo vzorky sirupů a koktejlů odeberte.";
+export const CAFE_TASTING_PICKUP_ONLY = "Samostatné vzorky polévek si můžete jen vyzvednout osobně ve Viticích u Kolína. Zvolte prosím osobní odběr, nebo si přidejte beginu 3 l.";
 /** Upozornění v košíku, když v něm jsou vzorky, ale už žádná begina zařazená do akce. */
 export const CAFE_TASTING_BEGINA_REMOVED =
-  "V košíku už není begina 3 l, ke které vzorky patří. Vzorky zdarma proto nejsou zdarma (49 Kč za kus). Bez beginy si můžete jen vzorky polévek vyzvednout osobně ve Viticích – vzorky sirupů a koktejlů odeberte, nebo si beginu přidejte zpět.";
+  "V košíku už není begina 3 l, ke které vzorky patří. Vzorky zdarma proto nejsou zdarma (49 Kč za kus). Bez beginy si můžete jen vzorky polévek vyzvednout osobně ve Viticích u Kolína – vzorky sirupů a koktejlů odeberte, nebo si beginu přidejte zpět.";
 /** Ke kterým beginám 3 l jdou vzorky: polévky, sirupy, koktejly (čaje a ovocné nápoje ne — nízká marže, Lucie 22. 11. 2026). */
 export const CAFE_TASTING_BEGINA_CATEGORIES: readonly string[] = ["polevky", "sirupy", "koktejly"];
 /** Z koktejlů jen Svařák Deluxe a Lady Carneval (Lucie 22. 11. 2026: Granátový Bond a Kosmopolitan ne). */
@@ -157,7 +157,7 @@ export const CAFE_TASTING_SYRUPS_ONLY_HEADING = "Chcete ochutnat jen sirupy?";
 export const CAFE_TASTING_SYRUPS_ONLY_TEXT = "Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml za 189 Kč. Set můžete objednat i samostatně a poslat Zásilkovnou.";
 export const CAFE_TASTING_SYRUPS_ONLY_LINK = "Vybrat 5 sirupů na ochutnání";
 export const CAFE_TASTING_SOUPS_ONLY_TEXT =
-  "Chcete nejdřív ochutnat polévky? Samostatné vzorky po 200 ml si můžete po domluvě vyzvednout v Zahradním bistru Begina ve Viticích. Jeden vzorek stojí 49 Kč.";
+  "Chcete nejdřív ochutnat polévky? Samostatné vzorky po 200 ml si můžete po domluvě vyzvednout v Zahradním bistru Begina ve Viticích u Kolína. Jeden vzorek stojí 49 Kč.";
 
 // Ochutnávka polévek 3 × 450 ml: lib/eshop/soupPack.ts (spuštěno 24. 11. 2026).
 export const CAFE_TASTING_CHOOSE_HEADING = "Jak chcete ochutnat?";
@@ -170,10 +170,10 @@ export const CAFE_TASTING_SYRUPS_HEADING = "3. Vzorky sirupů 100 ml – 2 zdarm
 export const CAFE_TASTING_MULLED_HEADING = "4. Vzorky koktejlů 200 ml – po 49 Kč (jen pro osoby starší 18 let)";
 /** Lucie 22. 11. 2026: vzorky ostatních nápojů jen po domluvě. */
 export const CAFE_TASTING_OTHER_SAMPLES = "Vzorky čajů, ovocných nápojů a dalších koktejlů po domluvě – napište nám na info@begina.cz nebo nám níže nechte telefon.";
-export const CAFE_TASTING_DELIVERY = "Doprava chlazenou přepravou podle ceníku dopravy, nebo osobní odběr ve Viticích.";
+export const CAFE_TASTING_DELIVERY = "Doprava chlazenou přepravou podle ceníku dopravy, nebo osobní odběr ve Viticích u Kolína.";
 export const CAFE_TASTING_NEED_ITEM = "Vyberte prosím aspoň 1 vzorek.";
 export const CAFE_TASTING_ONE_EACH = "Z každé položky ochutnávky lze objednat nejvýš 1 kus.";
-export const CAFE_TASTING_NO_ZASILKOVNA = "Vzorky posíláme jen chlazenou přepravou, nebo si je vyzvednete osobně ve Viticích.";
+export const CAFE_TASTING_NO_ZASILKOVNA = "Vzorky posíláme jen chlazenou přepravou, nebo si je vyzvednete osobně ve Viticích u Kolína.";
 export const CAFE_TASTING_CHECKOUT_NOTE = `${CAFE_TASTING_GIFT_TEXT} Dárek platí jednou na zákazníka (podle e-mailu), další vzorky po 49 Kč.`;
 /** Dárek už čerpal — server přepočítá vzorky na 49 Kč a zákazník souhrn uvidí znovu. */
 export const CAFE_TASTING_GIFT_USED = "Vzorky zdarma k první begině už jste na tento e-mail dostali. Vzorky jsou teď po 49 Kč – zkontrolujte prosím souhrn objednávky a odešlete ji znovu.";

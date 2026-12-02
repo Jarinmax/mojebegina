@@ -198,7 +198,7 @@ export function shippingPageFor(mode: ShippingMode, options: ShippingOptions = {
     path: "/doprava",
     footerLabel: "Doprava",
     title: "Doprava a platba",
-    lead: "Chlazeně po celé ČR, osobní odběr ve Viticích, platba převodem nebo kartou",
+    lead: "Chlazeně po celé ČR, osobní odběr ve Viticích u Kolína, platba převodem nebo kartou",
     brand: true,
     description: "Způsoby doručení a platby v e-shopu Begina.",
     // Lucie 22. 11. 2026: Česká republika a Slovensko jako záložky — každý vidí jen svoje.
@@ -273,7 +273,7 @@ export function shippingPageFor(mode: ShippingMode, options: ShippingOptions = {
             ),
             afterParagraphs: [
               "Platba za zboží: zákazníci ze Slovenska platí v e-shopu jen kartou online (platební karta, Apple Pay nebo Google Pay). Bankovní převod pro Slovensko nenabízíme.",
-              "Zásilkovna doručuje jen v České republice. Osobní odběr je možný v naší provozovně ve Viticích i pro zákazníky ze Slovenska.",
+              "Zásilkovna doručuje jen v České republice. Osobní odběr je možný v naší provozovně (Zahradní bistro Begina, Vitice 119, 281 06 Vitice (areál Zahradnictví Jandl, okres Kolín)) i pro zákazníky ze Slovenska.",
             ],
           },
           ]

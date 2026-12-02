@@ -44,7 +44,7 @@ export const HOME_BESTSELLERS = [
 export const HOME_ABOUT =
   "Begina vzniká v naší kuchyni. Recepty ladíme tak dlouho, dokud nechutnají tak, jak chceme my sami – z pečlivě vybraných surovin a čisté filtrované vody.";
 
-export const HOME_BISTRO = "Ochutnat nás můžete i v Zahradním bistru Begina ve Viticích (areál Zahradnictví Jandl).";
+export const HOME_BISTRO = "Ochutnat nás můžete i v Zahradním bistru Begina ve Viticích u Kolína (areál Zahradnictví Jandl).";
 
 export const HOME_STEPS_PHOTO = "/eshop/hero/polevka-kavarna-v14.webp"; // 28. 11. 2026: atmosférická (dřívější úvodní fotka, begina v lednici); dřív bílá /eshop/polevky/dynova-polevka-begina-v6.jpg
 

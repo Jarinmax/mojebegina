@@ -12,7 +12,7 @@ export type LiveFaqItem = { question: string; answer: string; lead?: string; res
 export const TASTING_QUESTION_PREFIX = "Jak ochutnat polévky a sirupy";
 
 export function soupPackFaqLead(offer: SoupPackOffer): string {
-  return `Chcete ochutnat jen polévky? Vyberte si tři různé druhy po 450 ml. Při osobním odběru ve Viticích stojí sada ${formatKc(offer.priceKc)}, s chlazenou dopravou po ČR celkem ${formatKc(offer.totalKc)}.`;
+  return `Chcete ochutnat jen polévky? Vyberte si tři různé druhy po 450 ml. Při osobním odběru ve Viticích u Kolína stojí sada ${formatKc(offer.priceKc)}, s chlazenou dopravou po ČR celkem ${formatKc(offer.totalKc)}.`;
 }
 
 /** Doplní ochutnávku polévek na začátek odpovědi o ochutnávce; bez nabídky (není v katalogu) beze změny. */

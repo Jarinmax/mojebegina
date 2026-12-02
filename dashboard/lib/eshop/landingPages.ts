@@ -28,12 +28,12 @@ export * from "./portionPrices";
 import { SOUP_PORTIONS, SOUP_PRICE_KC, SYRUP_PRICE_KC, kc, soupPortionRows, soupShippingFromKc, syrupDrinkRows, syrupExampleLine, syrupModelLine, type PortionPriceRow } from "./portionPrices";
 
 function syrupPriceNote(): string {
-  return `Počítáno s nejlevnější beginou sirupu 3 l za ${kc(SYRUP_PRICE_KC)} (zázvorový, ibiškový, šípkový), bez slevy. Nápoj = 20 ml sirupu doplněných vodou na 200 ml. Doprava podle hmotnosti zásilky. Osobní odběr ve Viticích je po domluvě zdarma.`;
+  return `Počítáno s nejlevnější beginou sirupu 3 l za ${kc(SYRUP_PRICE_KC)} (zázvorový, ibiškový, šípkový), bez slevy. Nápoj = 20 ml sirupu doplněných vodou na 200 ml. Doprava podle hmotnosti zásilky. Osobní odběr ve Viticích u Kolína je po domluvě zdarma.`;
 }
 
 /** Texty s cenou dopravy se skládají až při zobrazení (aktuální palivový příplatek). */
 function soupPriceNote(): string {
-  return `Tři litry polévky stojí ${kc(SOUP_PRICE_KC)} a vystačí na ${SOUP_PORTIONS} porcí po 250 ml. Doprava začíná na ${kc(soupShippingFromKc())} za celou zásilku a řídí se celkovou hmotností objednávky. Příklady platí bez slevy, v pásmu dopravy do 14,99 kg. Osobní odběr ve Viticích je po domluvě zdarma.`;
+  return `Tři litry polévky stojí ${kc(SOUP_PRICE_KC)} a vystačí na ${SOUP_PORTIONS} porcí po 250 ml. Doprava začíná na ${kc(soupShippingFromKc())} za celou zásilku a řídí se celkovou hmotností objednávky. Příklady platí bez slevy, v pásmu dopravy do 14,99 kg. Osobní odběr ve Viticích u Kolína je po domluvě zdarma.`;
 }
 function soupPortionAnswer(): string {
   return `Polévka v begině 3 l stojí ${kc(SOUP_PRICE_KC)} a vystačí na ${SOUP_PORTIONS} porcí po 250 ml – samotná porce vychází na 31,58 Kč. ${soupPortionRows().map((row) => `${row.order} (${row.portions} porcí) stojí s dopravou ${kc(row.totalKc)}, porce ${kc(row.perPortionKc)}`).join("; ")}.`;
@@ -44,11 +44,11 @@ const TASTING = { label: "Vyzkoušet Beginu v provozu", href: CAFE_PATH };
 export const LANDING_TASTING_LINK = TASTING;
 
 const DELIVERY_ANSWER =
-  "Ano. Doručujeme chlazenou přepravou po celé České republice, cena se řídí hmotností objednávky. Objednávku si můžete po domluvě vyzvednout i osobně v Zahradním bistru Begina ve Viticích.";
+  "Ano. Doručujeme chlazenou přepravou po celé České republice, cena se řídí hmotností objednávky. Objednávku si můžete po domluvě vyzvednout i osobně v Zahradním bistru Begina ve Viticích u Kolína.";
 const ORDER_ANSWER =
   "Objednáte přímo na e-shopu begina.cz, na firmu i s IČO. Ceny jsou stejné jako na e-shopu a při pravidelném odběru získáte slevu 3 až 7 % v partnerském programu.";
 const TASTING_ANSWER =
-  "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí k begině 3 l polévky, sirupu, Svařáku Deluxe nebo Lady Carneval, pro kavárny, bistra i domácnosti. Dárek získáte jednou, i když v první objednávce koupíte víc begin. K objednávce třílitrové beginy si můžete přidat další vzorky za 49 Kč za kus. Pošleme chlazenou přepravou, nebo si objednávku vyzvednete ve Viticích. Chcete ochutnat jen sirupy? Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml. Vzorky polévek po 200 ml za 49 Kč si můžete po domluvě vyzvednout v Zahradním bistru Begina ve Viticích.";
+  "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí k begině 3 l polévky, sirupu, Svařáku Deluxe nebo Lady Carneval, pro kavárny, bistra i domácnosti. Dárek získáte jednou, i když v první objednávce koupíte víc begin. K objednávce třílitrové beginy si můžete přidat další vzorky za 49 Kč za kus. Pošleme chlazenou přepravou, nebo si objednávku vyzvednete ve Viticích u Kolína. Chcete ochutnat jen sirupy? Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml. Vzorky polévek po 200 ml za 49 Kč si můžete po domluvě vyzvednout v Zahradním bistru Begina ve Viticích u Kolína.";
 
 const product = (label: string, slug: string): LandingLink => ({ label, href: `/produkt/${slug}` });
 
@@ -75,11 +75,11 @@ export const LANDING_PAGES: LandingPage[] = [
       { title: "Bez práce", text: "Polévku stačí ohřát a podávat." },
       { title: "Žádné zbytky", text: "Natočíte vždy jen objednanou porci, zbytek počká v lednici. Po otevření vydrží v lednici 14 dní." },
       { title: "Spočítané porce", text: "Begina 3 l za 379 Kč vystačí až na 12 porcí po 250 ml – porce za 31,58 Kč." },
-      { title: "Doprava po celé ČR", text: "Chlazená přeprava až k vám, nebo osobní odběr ve Viticích." },
+      { title: "Doprava po celé ČR", text: "Chlazená přeprava až k vám, nebo osobní odběr ve Viticích u Kolína." },
     ],
     faq: [
       // 22. 11. 2026 (Lucie): dvě podobné otázky o dopravě spojené do jedné
-      { question: "Jak posíláte polévky do kavárny?", answer: "Polévky posíláme chlazeně po celé ČR. Před doručením se Vám ozve dopravce. Cena závisí na hmotnosti zásilky. Po domluvě si můžete objednávku zdarma vyzvednout ve Viticích." },
+      { question: "Jak posíláte polévky do kavárny?", answer: "Polévky posíláme chlazeně po celé ČR. Před doručením se Vám ozve dopravce. Cena závisí na hmotnosti zásilky. Po domluvě si můžete objednávku zdarma vyzvednout ve Viticích u Kolína." },
       {
         question: PORTION_QUESTION,
         answer: "",
@@ -141,7 +141,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { title: "Až 150 nápojů z beginy", get text() { return `Begina 3 l vystačí až na 150 nápojů. ${syrupModelLine()}`; } },
       { title: "Jednoduché ředění", text: "Na sklenici stačí 20 ml sirupu doplnit vodou na 200 ml (zhruba 1 : 10) – studenou na limonádu, horkou na čaj." },
       { title: "Žádné zbytky", text: "Natočíte vždy jen objednanou porci. Po otevření vydrží v lednici 3 měsíce." },
-      { title: "Doprava po celé ČR", text: "Chlazená přeprava až k vám, nebo osobní odběr ve Viticích." },
+      { title: "Doprava po celé ČR", text: "Chlazená přeprava až k vám, nebo osobní odběr ve Viticích u Kolína." },
     ],
     faq: [
       { question: "Jak se sirup ředí?", answer: "Na sklenici stačí 20 ml sirupu doplnit vodou na 200 ml (zhruba 1 : 10) – studenou na limonádu, horkou na čaj. Hodí se i do koktejlů a do kuchyně." },
@@ -175,7 +175,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { title: "Bez práce", text: "Čaj natočíte z beginy a podáte ledový, nebo ohřátý na horký čaj." },
       { title: "Žádné zbytky", text: "Čaje po otevření vydrží v lednici 14 dní, ovocné nápoje spotřebujte do 5 dnů." },
       { title: "Limonády ze sirupu", text: "20 ml bylinkového sirupu doplníte studenou vodou na 200 ml." },
-      { title: "Doprava po celé ČR", text: "Chlazená přeprava až k vám, nebo osobní odběr ve Viticích." },
+      { title: "Doprava po celé ČR", text: "Chlazená přeprava až k vám, nebo osobní odběr ve Viticích u Kolína." },
     ],
     faq: [
       { question: "Jak se čaj z beginy podává?", answer: "Stačí natočit z beginy a podávat ledový, nebo ohřát na horký čaj." },

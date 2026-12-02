@@ -55,7 +55,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     group: "Doprava",
     question: "Jak posíláte objednávky po České republice?",
     answer:
-      `Chlazené objednávky posíláme po celé ČR chlazenou přepravou. Před doručením se Vám ozve přímo dopravce. Cena přepravy závisí na hmotnosti zásilky.${SLOVAKIA_DELIVERY_ALLOWED ? " Doručujeme i na Slovensko (kromě alkoholických nápojů)." : ""} Vybrané sirupy v kapsičkách a ochutnávkový set sirupů posíláme také Zásilkovnou. Objednávku si můžete po domluvě zdarma vyzvednout i v našem bistru ve Viticích.`,
+      `Chlazené objednávky posíláme po celé ČR chlazenou přepravou. Před doručením se Vám ozve přímo dopravce. Cena přepravy závisí na hmotnosti zásilky.${SLOVAKIA_DELIVERY_ALLOWED ? " Doručujeme i na Slovensko (kromě alkoholických nápojů)." : ""} Vybrané sirupy v kapsičkách a ochutnávkový set sirupů posíláme také Zásilkovnou. Objednávku si můžete po domluvě zdarma vyzvednout i v našem bistru ve Viticích u Kolína.`,
   },
   ...(!SLOVAKIA_DELIVERY_ALLOWED && SLOVAKIA_SELF_TRANSPORT
     ? [
@@ -108,13 +108,13 @@ export const FAQ_ITEMS: FaqItem[] = [
     group: "Ochutnávka",
     question: "Jak ochutnat polévky a sirupy?",
     answer:
-      "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí k begině 3 l polévky, sirupu, Svařáku Deluxe nebo Lady Carneval, pro kavárny, bistra i domácnosti. Dárek získáte jednou, i když v první objednávce koupíte víc begin. Další vzorky si k begině můžete přidat za 49 Kč za kus.\n\nChcete ochutnat jen sirupy? Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml.\n\nVzorky polévek po 200 ml za 49 Kč si můžete po domluvě vyzvednout v Zahradním bistru Begina ve Viticích.",
+      "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí k begině 3 l polévky, sirupu, Svařáku Deluxe nebo Lady Carneval, pro kavárny, bistra i domácnosti. Dárek získáte jednou, i když v první objednávce koupíte víc begin. Další vzorky si k begině můžete přidat za 49 Kč za kus.\n\nChcete ochutnat jen sirupy? Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml.\n\nVzorky polévek po 200 ml za 49 Kč si můžete po domluvě vyzvednout v Zahradním bistru Begina ve Viticích u Kolína.",
   },
   {
     group: "Ochutnávka",
     question: "Kde můžu Beginu ochutnat?",
     get answer() {
-      return `V Zahradním bistru Begina ve Viticích – Vitice 119, areál Zahradnictví Jandl. Beginu nalévají také tyto podniky: ${venuesLine()}.`;
+      return `V Zahradním bistru Begina – Vitice 119, 281 06 Vitice (areál Zahradnictví Jandl, okres Kolín). Beginu nalévají také tyto podniky: ${venuesLine()}.`;
     },
   },
   {

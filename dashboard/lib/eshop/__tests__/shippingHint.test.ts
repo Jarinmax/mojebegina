@@ -7,15 +7,15 @@ const nbsp = (s: string | null | undefined) => (s ?? "").replace(/\s/g, " ");
 
 describe("doprava vidět dřív", () => {
   it("věta na produktu podle ceníku", () => {
-    expect(nbsp(productShippingNote())).toBe("Chlazená doprava po celé ČR od 267 Kč (pod 15 kg, to jsou až 4 beginy 3 l). Osobní odběr ve Viticích zdarma.");
+    expect(nbsp(productShippingNote())).toBe("Chlazená doprava po celé ČR od 267 Kč (pod 15 kg, to jsou až 4 beginy 3 l). Osobní odběr ve Viticích u Kolína zdarma.");
   });
   it("košík: cena a kolik se vejde za stejnou dopravu", () => {
     const hint = cartShippingHint([soup(3)], opts)!;
     expect(nbsp(hint.main)).toBe("Chlazená doprava pro váš košík: 267 Kč.");
-    expect(nbsp(hint.extra)).toBe("Pod 15 kg platíte pořád 267 Kč — vejde se ještě 1 begina 3 l. Osobní odběr ve Viticích zdarma.");
+    expect(nbsp(hint.extra)).toBe("Pod 15 kg platíte pořád 267 Kč — vejde se ještě 1 begina 3 l. Osobní odběr ve Viticích u Kolína zdarma.");
     const four = cartShippingHint([soup(4)], opts)!;
     expect(nbsp(four.main)).toBe("Chlazená doprava pro váš košík: 267 Kč.");
-    expect(nbsp(four.extra)).toBe("Osobní odběr ve Viticích zdarma.");
+    expect(nbsp(four.extra)).toBe("Osobní odběr ve Viticích u Kolína zdarma.");
     const five = cartShippingHint([soup(5)], opts)!;
     expect(nbsp(five.main)).toBe("Chlazená doprava pro váš košík: 379 Kč.");
     expect(nbsp(five.extra)).toContain("Pod 20 kg platíte pořád 379 Kč — vejde se ještě 1 begina 3 l");
@@ -25,7 +25,7 @@ describe("doprava vidět dřív", () => {
     expect(nbsp(productShippingNote(3826))).toContain("(pod 15 kg, to jsou až 3 beginy 3 l)");
     const three = cartShippingHint([syrup(3)], opts)!;
     expect(nbsp(three.main)).toBe("Chlazená doprava pro váš košík: 267 Kč.");
-    expect(nbsp(three.extra)).toBe("Osobní odběr ve Viticích zdarma.");
+    expect(nbsp(three.extra)).toBe("Osobní odběr ve Viticích u Kolína zdarma.");
     const four = cartShippingHint([syrup(4)], opts)!;
     expect(nbsp(four.main)).toBe("Chlazená doprava pro váš košík: 379 Kč.");
     const mixed = cartShippingHint([syrup(1), soup(1)], opts)!;
@@ -46,7 +46,7 @@ describe("doprava vidět dřív", () => {
     expect(nbsp(four.extra)).toContain("vejde se ještě 1 begina 3 l");
     const five = cartShippingHint([real(5)], opts)!;
     expect(nbsp(five.main)).toBe("Chlazená doprava pro váš košík: 267 Kč.");
-    expect(nbsp(five.extra)).toBe("Osobní odběr ve Viticích zdarma.");
+    expect(nbsp(five.extra)).toBe("Osobní odběr ve Viticích u Kolína zdarma.");
     const six = cartShippingHint([real(6)], opts)!;
     expect(nbsp(six.main)).toBe("Chlazená doprava pro váš košík: 379 Kč.");
     // zpět na čtyři: zase 267 Kč a 1 další
