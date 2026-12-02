@@ -16,6 +16,8 @@ export type CheatsheetSection = {
 };
 
 const soupPortion = () => kc(soupPortionRows([3])[0].perPortionKc);
+// Polévka s sebou (Lucie 2. 12. 2026) – stejná cena jako na begina.cz/polevka-s-sebou (5 × 3 l)
+const toGoPortion = () => `${Math.round(soupPortionRows([5])[0].perPortionKc)} Kč`;
 
 export function callCheatsheetSections(): CheatsheetSection[] {
   return [
@@ -24,6 +26,15 @@ export function callCheatsheetSections(): CheatsheetSection[] {
       paragraphs: [
         "Jediný cíl: první objednávka na begina.cz. Buď první begina 3 l – k ní si vyberou 2 vzorky polévek po 200 ml a 2 vzorky sirupů po 100 ml zdarma (jednou na zákazníka) –, nebo Ochutnávka polévek 3 × 450 ml (299 Kč při osobním odběru ve Viticích), nebo Ochutnávkový set sirupů 5 × 100 ml (189 Kč + Zásilkovna 89 Kč). Set i Ochutnávka polévek jsou pro kavárny i domácnosti.",
         "Samotné vzorky (bez beginy) neprodáváme – vzorky jsou jen k begině 3 l.",
+      ],
+    },
+    {
+      // 2. 12. 2026 (Lucie): polévka s sebou v kelímku = hlavní chyták pro kavárny; hlavní zpráva je pára z kávovaru (video), mikrovlnka jen při námitce
+      title: "NOVINKA: Polévka s sebou – hlavní chyták",
+      paragraphs: [
+        "Hlavní věta: „Kávovar už máte. Polévku ohřejete párou za chvilku, bez kuchyně – a prodáte ji v kelímku s sebou.“",
+        `Jak to funguje: natočit z beginy porci 250–300 ml do konvičky → ohřát párou z kávovaru → nalít do papírové misky na polévku 350 ml s víčkem → prodat. Porce od ${toGoPortion()} včetně chlazené dopravy (při objednávce 5 × 3 l). Zeptej se: „Za kolik byste ji prodávali?“`,
+        "Ukaž video na begina.cz (úvodní stránka) a pošli odkaz begina.cz/polevka-s-sebou. Kelímky si kavárna kupuje u svého dodavatele obalů, k první objednávce přibalíme leták do výlohy.",
       ],
     },
     {
@@ -62,6 +73,8 @@ export function callCheatsheetSections(): CheatsheetSection[] {
       items: [
         `„Je to drahé.“ → „Porce 250 ml vychází od ${soupPortion()} i s dopravou. Za kolik prodáváte polévku?“`,
         "„Vaříme si sami.“ → „K první begině máte 2 vzorky polévek a 2 sirupů zdarma – porovnejte.“",
+        "„Tryskou polévku nechci, pak mi smrdí mléko.“ → „Trysku po polévce jen odpustíte a otřete jako po každém mléce. Polévka se ohřívá ve vlastní konvičce, ne v té na mléko. A kdo nechce, ohřeje ji v mikrovlnce.“",
+        "„Nemáme kuchyň / nevaříme.“ → „Právě proto – nic nevaříte, jen natočíte, ohřejete párou a prodáte.“",
         "„Teď ne.“ → „Kdy vám mám zavolat?“ – a zapiš přesný termín.",
         "„Pošlete e-mail.“ → Pošli odkaz begina.cz/pro-kavarny a domluv termín dalšího hovoru.",
       ],
