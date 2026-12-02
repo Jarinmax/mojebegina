@@ -122,6 +122,12 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: "Mají kavárny a bistra zvláštní ceník?",
     answer: "Ceny jsou stejné jako na e-shopu. Při pravidelném odběru získáte slevu 3 až 7 % v partnerském programu.",
   },
+  {
+    group: "Pro kavárny a bistra",
+    question: "Můžu polévku prodávat s sebou v kelímku?",
+    answer:
+      "Ano. Porci 250–300 ml natočíte z beginy, ohřejete a nalijete do papírové misky na polévku 350 ml s víčkem. Kelímky si objednáte u svého dodavatele obalů, k první objednávce přibalíme leták do výlohy. Celý postup najdete na stránce Polévka s sebou (begina.cz/polevka-s-sebou).",
+  },
 ];
 
 export const FAQ_PAGE: InfoPage = {

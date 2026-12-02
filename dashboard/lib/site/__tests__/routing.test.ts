@@ -86,6 +86,7 @@ describe("begina.cz — stránky e-shopu bez /eshop", () => {
     ["/pro-kavarny", "/eshop/pro-kavarny"],
     ["/caste-otazky", "/eshop/caste-otazky"],
     ["/nakupuji-domu", "/eshop/nakupuji-domu"],
+    ["/polevka-s-sebou", "/eshop/polevka-s-sebou"],
     ["/polevky-pro-kavarny", "/eshop/polevky-pro-kavarny"],
     ["/veganske-polevky", "/eshop/veganske-polevky"],
     ["/bylinne-sirupy-pro-kavarny", "/eshop/bylinne-sirupy-pro-kavarny"],

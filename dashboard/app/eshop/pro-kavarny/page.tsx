@@ -36,6 +36,7 @@ const CAFE_HEADER_POINTS = [
 import { CAFE_PRAISE_POINTS, CAFE_PRAISE_TITLE, CAFE_PRAISE_VENUES_TITLE, HOME_VENUES } from "@/lib/eshop/homeContent";
 import CafeTastingForm from "@/components/eshop/CafeTastingForm";
 import CafeStartCards from "@/components/eshop/CafeStartCards";
+import SoupToGoBanner from "@/components/eshop/SoupToGoBanner";
 import { startCardOffers } from "@/lib/eshop/startOffers";
 import { CAFE_CALLBACK_TEXT, CAFE_TASTING_FORM_HEADING, isCafeTasting, isCafeTastingSku } from "@/lib/eshop/cafeTasting";
 
@@ -72,6 +73,9 @@ export default async function Page() {
   return (
     <article className="max-w-5xl mx-auto px-4 pt-5 pb-8 sm:pt-6 sm:pb-12 flex flex-col gap-10 sm:gap-14 text-[#2A2622]">
 
+
+      {/* 2. 12. 2026 (Lucie): polévka s sebou = hlavní chyták pro kavárny, úplně nahoře */}
+      <SoupToGoBanner perPortionKc={soupPortionRows([5])[0].perPortionKc} />
 
       {/* 28. 11. 2026 22:33 (Lucie): video + karty (první begina, ochutnávky) vedle sebe, vše na první obrazovce */}
       <CafeVideos

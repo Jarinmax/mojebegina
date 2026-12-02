@@ -72,6 +72,8 @@ const ESHOP_PAGES = new Set([
   "/pro-kavarny",
   "/caste-otazky",
   "/nakupuji-domu",
+  // polévka s sebou v kelímku pro kavárny (Lucie 2. 12. 2026)
+  "/polevka-s-sebou",
   // stránky pro konkrétní dotazy ve vyhledávačích a AI (20. 11. 2026, lib/eshop/landingPages.ts)
   "/polevky-pro-kavarny",
   "/veganske-polevky",
