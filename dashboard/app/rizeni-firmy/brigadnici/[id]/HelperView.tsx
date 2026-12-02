@@ -11,7 +11,7 @@ const input = "rounded-lg border px-3 py-2 text-base";
 type Day = { id: string; day: string; amountKc: number; note: string | null };
 type Pay = { id: string; paidOn: string; amountKc: number; kind: string; forMonth: string; note: string | null };
 type Tpl = { id: string; name: string; tasks: { title: string; photo: boolean }[] };
-export type RunInfo = { id: string; items: number; doneItems: number; steps: number; doneSteps: number; finished: boolean };
+export type RunInfo = { id: string; items: number; doneItems: number; steps: number; doneSteps: number; finished: boolean; batchCount: number };
 type Supervision = { staff: { id: string; name: string }[]; defaultId: string | null; override: string | null | undefined } | null;
 
 export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs }: {
@@ -82,6 +82,15 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
                       🍲 várka: suroviny {runs[t.id].doneItems}/{runs[t.id].items} · postup {runs[t.id].doneSteps}/{runs[t.id].steps}
                       {runs[t.id].finished ? " · dokončeno" : ""} → otevřít
                     </Link>
+                  )}
+                  {runs[t.id] && !t.doneAt && !runs[t.id].finished && (
+                    <form action={A.setProductionCountAction} className="mt-2 flex flex-wrap items-center gap-2">
+                      {hid}
+                      <input type="hidden" name="taskId" value={t.id} />
+                      <label className="text-sm font-medium">Počet begin:</label>
+                      <input name="count" type="number" min={1} max={200} required defaultValue={runs[t.id].batchCount} className={`${input} w-20 text-center`} />
+                      <button className={`${btn} bg-amber-600 text-white`}>Změnit počet</button>
+                    </form>
                   )}
                   <details className="mt-1">
                     <summary className="cursor-pointer text-xs text-blue-700">upravit</summary>

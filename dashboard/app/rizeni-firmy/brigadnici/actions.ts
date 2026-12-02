@@ -129,6 +129,14 @@ export async function editTaskAction(f: FormData) {
   back(id);
 }
 
+export async function setProductionCountAction(f: FormData) {
+  await guard();
+  const taskId = str(f, "taskId");
+  const n = Math.round(Number(str(f, "count")));
+  if (/^[0-9a-f-]{36}$/i.test(taskId) && Number.isInteger(n) && n >= 1 && n <= 200) await B.setProductionCount(taskId, n);
+  back(str(f, "id"));
+}
+
 const userOrNull = (f: FormData, k: string) => {
   const v = str(f, k);
   return v && v !== "-" ? v.slice(0, 200) : null;

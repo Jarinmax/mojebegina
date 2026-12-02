@@ -29,7 +29,7 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const override = review ? await daySupervisorOverride(id, day) : undefined;
   const recipes = await recipeOptions().catch(() => []);
   const runMap = await runsForTasks(tasks).catch(() => new Map<string, ProductionRun>());
-  const runs = Object.fromEntries([...runMap].map(([taskId, r]) => [taskId, { id: r.id, items: r.items.length, doneItems: r.doneItems.length, steps: r.steps.length, doneSteps: r.doneSteps.length, finished: r.finishedAt !== null }]));
+  const runs = Object.fromEntries([...runMap].map(([taskId, r]) => [taskId, { id: r.id, items: r.items.length, doneItems: r.doneItems.length, steps: r.steps.length, doneSteps: r.doneSteps.length, finished: r.finishedAt !== null, batchCount: r.batchCount }]));
   const supervision = review ? { staff, defaultId: helper.supervisorUserId ?? null, override } : null;
   const e = earnings(
     days.map((d) => ({ day: d.day, amountKc: d.amountKc, note: d.note })),
