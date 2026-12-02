@@ -12,7 +12,7 @@ export default function CafeHeaderButton() {
   return (
     <ShopLink
       href="/pro-kavarny"
-      className="lg:hidden mr-1 inline-flex items-center rounded-full bg-[#A51C1C] px-3 h-9 text-sm font-semibold text-white whitespace-nowrap active:bg-[#8C1717]"
+      className="hidden min-[360px]:inline-flex lg:hidden items-center rounded-full bg-[#A51C1C] px-2.5 h-8 text-[13px] min-[400px]:px-3 min-[400px]:h-9 min-[400px]:text-sm font-semibold text-white whitespace-nowrap active:bg-[#8C1717]"
     >
       Pro kavárny
     </ShopLink>
