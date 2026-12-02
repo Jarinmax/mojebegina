@@ -20,9 +20,10 @@ import { useState } from "react";
 import { BOX_PRICE_KC, boxesFromSelection, isBoxEligible } from "@/lib/eshop/boxOption";
 import { SYRUP_BOX_INCLUDED_NOTE, isSyrup3l } from "@/lib/eshop/zasilkovna";
 import { useCartBoxes } from "./useCartBoxes";
+import CartSamplePicker from "./CartSamplePicker";
 
 export default function CartView({ weightShipping = false, zasilkovna = false }: { weightShipping?: boolean; zasilkovna?: boolean }) {
-  const { cart, setQuantity, clear } = useCart();
+  const { cart, add, setQuantity, clear } = useCart();
   const boxes = useCartBoxes();
   const [confirmClear, setConfirmClear] = useState(false);
   const catalog = useCatalog();
@@ -70,6 +71,17 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
       <div>
       {tastingWithoutBegina && (
         <p role="alert" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{CAFE_TASTING_BEGINA_REMOVED}</p>
+      )}
+      {cartHasTastingBegina(cart.map((line) => line.sku), (sku) => catalog.getVariant(sku)) && (
+        <CartSamplePicker
+          skus={cart.map((line) => line.sku)}
+          isAvailable={(sku) => {
+            const found = catalog.getVariant(sku);
+            return !!found && found.variant.soldOut !== true;
+          }}
+          add={(sku) => add(sku, 1)}
+          remove={(sku) => setQuantity(sku, 0)}
+        />
       )}
       <ul className="divide-y divide-neutral-200 border-y border-neutral-200">
         {lines.map((line) => (

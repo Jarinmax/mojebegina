@@ -375,9 +375,9 @@ export default async function ProductPage({ params }: PageProps<"/eshop/produkt/
               skus={product.variants.filter((variant) => variant.soldOut !== true && isTastingBegina(product, variant)).map((variant) => variant.sku)}
               defaultSku={(product.variants.find((variant) => variant.soldOut !== true) ?? product.variants[0]).sku}
             >
-              <p className="mt-3 text-sm text-neutral-700">
+              <p className="mt-3 rounded-xl bg-[#FBF3E6] border border-[#EDE5D8] px-3 py-2 text-base text-[#2A2622]">
                 {CAFE_PRODUCT_LINE.text}{" "}
-                <ShopLink href={`${CAFE_PATH}#ochutnavka`} className="font-medium text-[#2A2622] underline underline-offset-4">
+                <ShopLink href="/kosik#vzorky-zdarma" className="font-semibold text-[#A51C1C] underline underline-offset-4">
                   {CAFE_PRODUCT_LINE.link} →
                 </ShopLink>
               </p>

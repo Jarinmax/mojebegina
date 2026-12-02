@@ -23,7 +23,8 @@ export const CAFE_DELIVERY_LINE = "Kavárnám a bistrům posíláme hotové pol�
 
 /** Řádek pod tlačítkem Do košíku na stránce produktu (Lucie 20. 11. 2026). */
 // 22. 11. 2026: odkaz vede rovnou na výběr první beginy se 4 vzorky (/pro-kavarny#ochutnavka)
-export const CAFE_PRODUCT_LINE = { text: "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma.", link: "Vybrat vzorky" } as const;
+// 2. 12. 2026 (Lucie): vzorky se vybírají přímo v košíku — odkaz vede tam
+export const CAFE_PRODUCT_LINE = { text: "🎁 K první třílitrové begině čtyři vzorky zdarma (2 polévky a 2 sirupy) – vyberete si je v košíku.", link: "Do košíku" } as const;
 
 export type CafeIcon = "recycle" | "timer" | "calculator" | "leaf" | "droplets" | "truck";
 

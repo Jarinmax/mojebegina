@@ -74,9 +74,6 @@ export default async function Page() {
     <article className="max-w-5xl mx-auto px-4 pt-5 pb-8 sm:pt-6 sm:pb-12 flex flex-col gap-10 sm:gap-14 text-[#2A2622]">
 
 
-      {/* 2. 12. 2026 (Lucie): polévka s sebou = hlavní chyták pro kavárny, úplně nahoře */}
-      <SoupToGoBanner perPortionKc={soupPortionRows([5])[0].perPortionKc} />
-
       {/* 28. 11. 2026 22:33 (Lucie): video + karty (první begina, ochutnávky) vedle sebe, vše na první obrazovce */}
       <CafeVideos
         intro={
@@ -114,6 +111,9 @@ export default async function Page() {
           {CAFE_OFFER.callButton}
         </a>
       </section>
+
+      {/* 2. 12. 2026 (Lucie): polévka s sebou až pod video a možnosti objednávky, ne jako první */}
+      <div className="max-w-3xl mx-auto w-full"><SoupToGoBanner perPortionKc={soupPortionRows([5])[0].perPortionKc} /></div>
 
       <section aria-label="Výhody pro provoz">
         <CafeBenefits />
