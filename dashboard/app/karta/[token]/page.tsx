@@ -6,7 +6,7 @@ import { getHelperByToken, helpersTablesExist, listDays, listPayouts, tasksFor }
 import KartaView from "./KartaView";
 import ProductionRuns from "./ProductionRuns";
 import type { ProductionRun } from "@/lib/receptury/productionRuns";
-import { runsForTasks } from "@/lib/brigadnici/production";
+import { batchesForRuns, runsForTasks } from "@/lib/brigadnici/production";
 
 // Osobní karta brigádníka (Jarin 30. 11. 2026): bez přihlášení, jen přes
 // osobní odkaz. Dnešní úkoly k odškrtnutí, u některých povinná fotka,
@@ -28,6 +28,7 @@ export default async function KartaPage({ params }: { params: Promise<{ token: s
   );
   const months = monthSummaries(days, payouts, today);
   const runs = await runsForTasks(tasks).catch(() => new Map<string, ProductionRun>());
-  const production = <ProductionRuns token={token} runs={[...runs].map(([taskId, run]) => ({ taskId, run }))} />;
+  const batches = await batchesForRuns([...runs.values()].map((r) => r.id)).catch(() => new Map());
+  const production = <ProductionRuns token={token} runs={[...runs].map(([taskId, run]) => ({ taskId, run, batch: batches.get(run.id) ?? null }))} />;
   return <KartaView token={token} name={helper.name} today={today} tasks={tasks} days={days} payouts={payouts} months={months} e={e} production={production} />;
 }
