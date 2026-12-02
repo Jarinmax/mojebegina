@@ -135,6 +135,7 @@ export const SALES_MANUAL_SECTIONS: ManualSection[] = [
     items: [
       { text: "Hned po každém hovoru zapište do leadu v MojeBegina zpětnou vazbu: co zákazník chce, co jste domluvili nebo slíbili, námitky, ceny a další krok s datem." },
       { text: "Podle zápisu připravíme zákazníkovi e-mail. Bez zápisu e-mail nepřipravíme a zákazník nám uteče." },
+      { text: "WhatsApp posílejte jen se souhlasem. Během hovoru se zeptejte: „Můžu vám teď poslat krátké video na WhatsApp, na číslo, na které vám volám?“ Když řekne ano, klikněte v leadu na zelené tlačítko WhatsApp a zmáčkněte Odeslat. Když řekne ne, nic neposílejte a nabídněte e-mail." },
     ],
   },
   {
