@@ -305,14 +305,18 @@ export default function CheckoutForm({
   const hasTasting = cartHasCafeTasting(cart);
   const tastingEmail = values.email.trim().toLowerCase();
   const tastingEmailValid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(tastingEmail);
+  // 2. 12. 2026: kontrola i podle telefonu a IČO
+  const tastingPhone = values.phone.replace(/\D/g, "");
+  const tastingIco = values.billingIco.replace(/\s/g, "");
+  const tastingKey = `${tastingEmail}|${tastingPhone}|${tastingIco}`;
   const [giftCheck, setGiftCheck] = useState<{ email: string; eligible: boolean } | null>(null);
   useEffect(() => {
     if (!hasTasting || !tastingEmailValid) return;
     let cancelled = false;
     const timer = setTimeout(() => {
-      checkTastingGiftAction(tastingEmail)
+      checkTastingGiftAction(tastingEmail, tastingPhone, tastingIco)
         .then((eligible) => {
-          if (!cancelled) setGiftCheck({ email: tastingEmail, eligible });
+          if (!cancelled) setGiftCheck({ email: tastingKey, eligible });
         })
         .catch(() => undefined);
     }, 500);
@@ -320,10 +324,10 @@ export default function CheckoutForm({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [hasTasting, tastingEmail, tastingEmailValid]);
+  }, [hasTasting, tastingEmail, tastingEmailValid, tastingPhone, tastingIco, tastingKey]);
   // server odmítl vzorky zdarma (dárek už čerpal) → hned ukázat cenu 49 Kč
   const giftRefused = state !== null && state !== undefined && "error" in state && state.tastingGiftUsed === true;
-  const tastingGift = !giftRefused && !(tastingEmailValid && giftCheck?.email === tastingEmail && !giftCheck.eligible);
+  const tastingGift = !giftRefused && !(tastingEmailValid && giftCheck?.email === tastingKey && !giftCheck.eligible);
 
   function chooseLocation(id: string) {
     setLocationId(id);

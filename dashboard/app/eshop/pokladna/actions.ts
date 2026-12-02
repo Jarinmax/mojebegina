@@ -108,10 +108,10 @@ export async function submitCheckoutAction(
   }
   const catalogIndex = await getCatalogIndex();
   const now = new Date();
-  // Vzorky zdarma k první begině jednou na zákazníka podle e-mailu (24. 11. 2026).
+  // Vzorky zdarma k první begině jednou na zákazníka podle e-mailu, telefonu nebo IČO (2. 12. 2026).
   // Když kontrolu nejde provést (výpadek DB), dárek se nechá — Begina objednávku uvidí.
   const tastingInCart = cartHasCafeTasting(parseStoredCart(field("cart")));
-  const tastingGiftEligible = tastingInCart ? (await cafeTastingGiftAvailable(db, field("email"))) !== false : true;
+  const tastingGiftEligible = tastingInCart ? (await cafeTastingGiftAvailable(db, field("email"), { phone: field("phone"), ico: field("billingIco") })) !== false : true;
   // Partnerská sleva se odečte automaticky (Lucie 20. 11. 2026): zákazník nic
   // neuplatňuje. Pokud ji e-mail z pokladny nemá nebo nejde zkombinovat
   // s jiným kódem, objednávka projde bez ní (druhý pokus níže).

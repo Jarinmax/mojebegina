@@ -37,13 +37,26 @@ export async function cafeTastingVisible(): Promise<boolean> {
  * sirupů nebo malého balení nárok nevyčerpá. Shoda adresy se nekontroluje.
  * null = nepodařilo se zjistit (objednávka pak dárek dostane, Begina ji uvidí).
  */
-export async function cafeTastingGiftAvailable(db: Db, email: string): Promise<boolean | null> {
-  const key = email.trim().toLowerCase();
-  if (!key) return true;
+// 2. 12. 2026 (Lucie): dárek jednou na zákazníka podle e-mailu, telefonu NEBO IČO —
+// stačí shoda v jednom z nich (jiný e-mail stejné kavárny už vzorky zdarma nedostane).
+export async function cafeTastingGiftAvailable(
+  db: Db,
+  email: string,
+  extra: { phone?: string | null; ico?: string | null } = {}
+): Promise<boolean | null> {
+  const key = email.trim().toLowerCase() || null;
+  const phone = phoneMatchKey(extra.phone ?? null);
+  const icoRaw = (extra.ico ?? "").replace(/\s/g, "");
+  const ico = /^\d{8}$/.test(icoRaw) ? icoRaw : null;
+  if (!key && !phone && !ico) return true;
   try {
     const result = await db.execute(sql`
       SELECT 1 FROM orders o JOIN order_items oi ON oi.order_id = o.id
-      WHERE lower(trim(o.contact_email)) = ${key}
+      WHERE (
+          (${key}::text IS NOT NULL AND lower(trim(o.contact_email)) = ${key}::text)
+          OR (${phone}::text IS NOT NULL AND right(regexp_replace(coalesce(o.contact_phone, ''), '[^0-9]', '', 'g'), 9) = ${phone}::text)
+          OR (${ico}::text IS NOT NULL AND o.billing_ico = ${ico}::text)
+        )
         AND o.fulfillment_status <> 'cancelled'
         AND NOT (coalesce(o.payment_method_code, '') = 'karta' AND o.payment_status <> 'paid')
         AND oi.sku_snapshot LIKE ${`${CAFE_TASTING_SKU_PREFIX}%`}
@@ -51,7 +64,7 @@ export async function cafeTastingGiftAvailable(db: Db, email: string): Promise<b
       LIMIT 1`);
     return (result.rows?.length ?? 0) === 0;
   } catch (error) {
-    console.error("Vzorky: kontrolu dárku podle e-mailu se nepodařilo provést", String(error).slice(0, 200));
+    console.error("Vzorky: kontrolu dárku (e-mail, telefon, IČO) se nepodařilo provést", String(error).slice(0, 200));
     return null;
   }
 }

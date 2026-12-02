@@ -7,9 +7,9 @@ import { isEshopPublic } from "@/lib/eshop/storeMode";
 import { cafeTastingGiftAvailable } from "@/lib/eshop/cafeTastingServer";
 
 /** true = vzorky zdarma k první begině ještě nečerpal (nebo to nejde zjistit). */
-export async function checkTastingGiftAction(email: string): Promise<boolean> {
+export async function checkTastingGiftAction(email: string, phone = "", ico = ""): Promise<boolean> {
   if (!isEshopPublic()) return true;
   const trimmed = email.trim().slice(0, 254);
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(trimmed)) return true;
-  return (await cafeTastingGiftAvailable(db, trimmed)) !== false;
+  const validEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(trimmed) ? trimmed : "";
+  return (await cafeTastingGiftAvailable(db, validEmail, { phone: phone.slice(0, 40), ico: ico.slice(0, 20) })) !== false;
 }

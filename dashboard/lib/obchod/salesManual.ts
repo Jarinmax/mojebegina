@@ -111,9 +111,10 @@ export const SALES_MANUAL_SECTIONS: ManualSection[] = [
   {
     title: "Vzorky a ochutnávky",
     items: [
-      { text: "K první begině 3 l (polévka, sirup, Svařák Deluxe, Lady Carneval): 2 vzorky polévek a 2 vzorky sirupů zdarma. Bez IČO, jednou na zákazníka." },
+      { text: "K první begině 3 l (polévka, sirup, Svařák Deluxe, Lady Carneval): 2 vzorky polévek a 2 vzorky sirupů zdarma. Bez IČO, jen jednou na zákazníka – e-shop to hlídá podle e-mailu, telefonu a IČO (2. 12. 2026). Kdo je už dostal, má další vzorky po 49 Kč." },
+      { text: "Všechny ceny včetně dopravy jsou vypsané na begina.cz/pro-kavarny – pošlete zákazníkovi rovnou tenhle odkaz." },
       { text: "Další vzorky k begině po 49 Kč. Vybírají se na begina.cz na stránce Pro kavárny." },
-      { text: "Bez beginy: Ochutnávka polévek 3 × 450 ml (299 Kč při osobním odběru ve Viticích, s chlazenou dopravou podle aktuálního ceníku na e-shopu) a Ochutnávkový set sirupů 5 × 100 ml (189 Kč + Zásilkovna 89 Kč). Pro kavárny, bistra i domácnosti, kdykoli a opakovaně." },
+      { text: "Bez beginy: Ochutnávka polévek 3 × 450 ml (299 Kč osobní odběr ve Viticích, 566 Kč s chlazenou dopravou) a Ochutnávkový set sirupů 5 × 100 ml (189 Kč, se Zásilkovnou 278 Kč). Pro kavárny, bistra i domácnosti, kdykoli a opakovaně." },
       { text: "Samotné vzorky (bez beginy) neprodáváme – vzorky jsou jen k begině 3 l. Nikdy neříkat, že prodáváme jen vzorky po 49 Kč." },
     ],
   },
@@ -127,6 +128,13 @@ export const SALES_MANUAL_SECTIONS: ManualSection[] = [
         text: "Partnerský program podle zboží za minulý měsíc (bez dopravy): nad 5 000 Kč sleva 3 %, nad 8 000 Kč 5 %, nad 12 000 Kč 7 %, nad 20 000 Kč individuální dohoda.",
       },
       { text: "Odpovědi na časté dotazy jsou na webu v menu O nás → Časté otázky." },
+    ],
+  },
+  {
+    title: "Po každém hovoru – povinně zpětná vazba do leadu",
+    items: [
+      { text: "Hned po každém hovoru zapište do leadu v MojeBegina zpětnou vazbu: co zákazník chce, co jste domluvili nebo slíbili, námitky, ceny a další krok s datem." },
+      { text: "Podle zápisu připravíme zákazníkovi e-mail. Bez zápisu e-mail nepřipravíme a zákazník nám uteče." },
     ],
   },
   {
