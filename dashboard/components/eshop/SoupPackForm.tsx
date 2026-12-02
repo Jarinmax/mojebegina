@@ -12,6 +12,7 @@ import { trackMeta } from "@/lib/eshop/metaPixel";
 import QuantityStepper from "./QuantityStepper";
 import ShopLink from "./ShopLink";
 import { useCart } from "./useCart";
+import { notifyAddedToCart } from "./CartToast";
 
 // Údaje polévky se rozbalí přímo pod jejím názvem — výběr zůstává zachovaný (24. 11. 2026).
 export default function SoupPackForm({ name, sku, priceKc, facts = [] }: { name: string; sku: string; priceKc: number; facts?: SoupFactsData[] }) {
@@ -29,6 +30,7 @@ export default function SoupPackForm({ name, sku, priceKc, facts = [] }: { name:
     trackFunnel("add_to_cart");
     trackMeta("AddToCart", { content_type: "product", content_ids: [sku], content_name: name, contents: [{ id: sku, quantity, item_price: priceKc }], value: priceKc * quantity });
     setAdded(true);
+    notifyAddedToCart(name, quantity);
   }
 
   return (

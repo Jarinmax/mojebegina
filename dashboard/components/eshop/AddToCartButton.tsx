@@ -7,6 +7,7 @@ import type { Variant } from "@/lib/eshop/types";
 import { formatPrice } from "@/lib/format";
 import QuantityStepper from "./QuantityStepper";
 import { useCart } from "./useCart";
+import { notifyAddedToCart } from "./CartToast";
 import { trackMeta } from "@/lib/eshop/metaPixel";
 import { trackFunnel } from "@/lib/eshop/funnelClient";
 import { packagingKind } from "@/lib/eshop/packaging";
@@ -60,6 +61,7 @@ export default function AddToCartButton({ name, variants, compact = false }: Add
       value: priceKc * count,
     });
     setAdded(true);
+    notifyAddedToCart(name, count);
   }
 
   const button = (
