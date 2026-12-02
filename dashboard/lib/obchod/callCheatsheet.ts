@@ -93,6 +93,7 @@ export function callCheatsheetSections(): CheatsheetSection[] {
     {
       title: "5. Po hovoru – povinně do MojeBeginy",
       items: [
+        "Hned po KAŽDÉM hovoru zapiš do leadu zpětnou vazbu: co zákazník chce, co jsi slíbil, námitky, ceny. Podle toho mu připravíme e-mail – bez zápisu žádný e-mail nebude.",
         "Výsledek hovoru + odkud nás zná.",
         "Další krok a datum – žádný lead bez termínu.",
         "Hned SMS nebo e-mail s odkazem begina.cz/pro-kavarny.",

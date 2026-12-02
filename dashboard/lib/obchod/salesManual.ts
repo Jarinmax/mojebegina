@@ -131,6 +131,13 @@ export const SALES_MANUAL_SECTIONS: ManualSection[] = [
     ],
   },
   {
+    title: "Po každém hovoru – povinně zpětná vazba do leadu",
+    items: [
+      { text: "Hned po každém hovoru zapište do leadu v MojeBegina zpětnou vazbu: co zákazník chce, co jste domluvili nebo slíbili, námitky, ceny a další krok s datem." },
+      { text: "Podle zápisu připravíme zákazníkovi e-mail. Bez zápisu e-mail nepřipravíme a zákazník nám uteče." },
+    ],
+  },
+  {
     title: "Nikdy neříkat",
     tone: "warning",
     items: [
