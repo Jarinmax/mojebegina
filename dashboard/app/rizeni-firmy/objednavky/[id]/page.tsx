@@ -3,7 +3,7 @@ import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { db } from "@/lib/db/client";
 import { ownInvoiceDocuments } from "@/lib/db/schema";
 import { ownInvoicePdfPath } from "@/lib/eshop/invoicing/ownB2b";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import ItemQuantityEdit from "../ItemQuantityEdit";
 import { formatPragueDate } from "@/lib/eshop/bankTransfer";
@@ -75,7 +75,15 @@ export default async function OrderDetailPage(
       ? await db
           .select({ number: ownInvoiceDocuments.number, state: ownInvoiceDocuments.state, issueDate: ownInvoiceDocuments.issueDate, totalKc: ownInvoiceDocuments.totalKc, sentAt: ownInvoiceDocuments.sentAt, paidAt: ownInvoiceDocuments.paidAt })
           .from(ownInvoiceDocuments)
-          .where(and(eq(ownInvoiceDocuments.orderId, id), eq(ownInvoiceDocuments.kind, "invoice")))
+          // i faktura vystavená ručně předem s číslem této objednávky (např. přes asistenta, 70000029 → 20260223)
+          .where(
+            and(
+              eq(ownInvoiceDocuments.kind, "invoice"),
+              order.orderNumber !== null
+                ? or(eq(ownInvoiceDocuments.orderId, id), and(isNull(ownInvoiceDocuments.orderId), sql`${ownInvoiceDocuments.snapshot}->>'orderReference' = ${String(order.orderNumber)}`))
+                : eq(ownInvoiceDocuments.orderId, id)
+            )
+          )
           .orderBy(desc(ownInvoiceDocuments.createdAt))
       : null;
 
