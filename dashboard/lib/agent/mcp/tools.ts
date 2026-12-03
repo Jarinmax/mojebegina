@@ -38,6 +38,7 @@ import { SKLAD_TOOLS } from "./tools/sklad";
 import { RECIPE_TOOLS } from "./tools/recipes";
 import { MAIL_TOOLS } from "./tools/mail";
 import { BRIGADNICI_TOOLS } from "./tools/brigadnici";
+import { JARDA_UKOLY_TOOLS } from "./tools/jardaUkoly";
 import { ORDER_TOOLS } from "./tools/orders";
 import { LEAD_TOOLS } from "./tools/leads";
 import { LEAD_WRITE_TOOLS } from "./tools/leadsWrite";
@@ -494,6 +495,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   ...RECIPE_TOOLS,
   ...MAIL_TOOLS,
   ...BRIGADNICI_TOOLS,
+  ...JARDA_UKOLY_TOOLS,
   ...REQUEST_TOOLS,
   ...PRICE_LIST_TOOLS,
   ...SELLER_EMAIL_TOOLS,

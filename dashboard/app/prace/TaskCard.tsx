@@ -1,5 +1,6 @@
 "use client";
 
+import HoldSubmitButton from "./HoldSubmitButton";
 import Link from "next/link";
 import { useActionState } from "react";
 import { setWorkTaskDoneAction, type PraceActionState } from "./actions";
@@ -90,17 +91,15 @@ export default function TaskCard({ task, showAssignee }: { task: TaskCardData; s
         )}
         {(action === "done" || action === "submit" || action === "reopen") && (
           <form action={dispatch} className="shrink-0">
-            <button
-              type="submit"
-              disabled={pending}
-              className={
-                action === "reopen"
-                  ? "text-xs font-medium text-neutral-500 underline px-1 py-2"
-                  : `${primary} ${action === "submit" ? "bg-slate-700" : "bg-emerald-600"}`
-              }
-            >
-              {pending ? "Ukládám…" : eshopCheck && action === "reopen" ? "Zrušit schválení" : BUTTON_LABEL[action]}
-            </button>
+            {action === "reopen" ? (
+              <button type="submit" disabled={pending} className="text-xs font-medium text-neutral-500 underline px-1 py-2">
+                {pending ? "Ukládám…" : eshopCheck ? "Zrušit schválení" : BUTTON_LABEL[action]}
+              </button>
+            ) : pending ? (
+              <span className={`${primary} inline-flex items-center ${action === "submit" ? "bg-slate-700" : "bg-emerald-600"}`}>Ukládám…</span>
+            ) : (
+              <HoldSubmitButton label={BUTTON_LABEL[action]} className={`${primary} ${action === "submit" ? "bg-slate-700" : "bg-emerald-600"}`} />
+            )}
           </form>
         )}
       </div>
