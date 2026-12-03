@@ -1,11 +1,11 @@
 // GPT/MCP pilot — report denní fronty volání (pravidla v
-// dailyCallReportValidation.ts). Jen čtení; brána kurátora fronty
-// (requireDailyCallCuratorAccess), stejně jako kurátorský pohled v aplikaci.
+// dailyCallReportValidation.ts). Jen čtení; brána pracovníka fronty
+// (requireDailyCallWorkerAccess) — kurátor i obchodník Blahout.
 import "server-only";
 import { and, eq, gte, lt, lte } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { dailyCallQueue, leadActivity, leads } from "@/lib/db/schema";
-import { requireDailyCallCuratorContext } from "./dailyCalls";
+import { requireDailyCallWorkerContext } from "./dailyCalls";
 import { getUserProfiles } from "./userProfiles";
 import { leadDisplayName } from "./leadValidation";
 import type { CallActivityRange } from "./callActivityValidation";
@@ -59,7 +59,7 @@ function toItem(r: QueueRow): QueueItemRow {
 }
 
 export async function getDailyCallReport(range: CallActivityRange, personUserId: string | null) {
-  await requireDailyCallCuratorContext();
+  await requireDailyCallWorkerContext();
 
   const [plannedRows, doneRows] = await Promise.all([
     db

@@ -2,7 +2,7 @@
 // (definice v lib/data/dailyCallReportValidation.ts).
 import "server-only";
 import { getDailyCallReport } from "@/lib/data/dailyCallReport";
-import { isDailyCallCurator } from "@/lib/data/dailyCallsAuth";
+import { isDailyCallWorker } from "@/lib/data/dailyCallsAuth";
 import { MAX_CALL_ACTIVITY_DAYS, pragueToday, validatePragueDateRange } from "@/lib/data/callActivityValidation";
 import { ArgError, optionalString } from "../args";
 import { defineTool, type AgentTool } from "../define";
@@ -17,10 +17,9 @@ export const DAILY_CALL_TOOLS: AgentTool[] = [
       "naplánované kontakty a jejich stav (hotovo / čeká / odebráno), neodeslané koncepty, položky dokončené v období spárované se zaznamenaným hovorem, " +
       "nesoulady (hotovo bez zaznamenaného hovoru) a zaznamenané hovory mimo frontu. Volitelně jen pro jednoho obchodníka.",
     write: false,
-    // Jen kurátor fronty (jako v aplikaci). Obchodník své hovory čte přes
-    // get_salesperson_activity — nabízet mu nástroj, který ho odmítne, mátlo
-    // asistenta (Jarda 2. 12. 2026: „komu jsem dnes volal“ → „nemáte oprávnění“).
-    visible: isDailyCallCurator,
+    // Kurátor i pracovník fronty (Viner, Blahout). Jarin 3. 12. 2026: Jarda
+    // má denní report hovorů vidět. Brána dat je requireDailyCallWorkerContext.
+    visible: isDailyCallWorker,
     properties: {
       date_from: { type: "string", description: `První den ${DATE_DESCRIPTION} Výchozí dnes.` },
       date_to: { type: "string", description: `Poslední den (včetně) ${DATE_DESCRIPTION}` },

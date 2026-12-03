@@ -407,7 +407,7 @@ describe("rozšířené čtecí nástroje nad DB", { timeout: 120_000 }, () => {
       const jarda = await connect(BLAHOUT, "EXECUTIVE");
       const names = mcp.agentMcpServer(db, jarda, config).listTools().map((t) => t.name);
       expect(names).toEqual(expect.arrayContaining(["list_leads", "get_lead", "search_crm", "get_salesperson_activity", "my_overview"]));
-      expect(names).not.toContain("get_daily_call_report");
+      expect(names).toContain("get_daily_call_report"); // Jarin 3. 12. 2026: Jarda vidí denní report hovorů
       expect(names).toContain("list_requests"); // požadavky pro vedení (zadání submit_request jen se zápisem)
       expect(names).not.toContain("resolve_request");
       expect(names).toContain("prepare_email");
@@ -456,7 +456,7 @@ describe("rozšířené čtecí nástroje nad DB", { timeout: 120_000 }, () => {
       expect(data.source.period).toMatchObject({ dateFrom: "2026-10-14", dateTo: "2026-10-14" });
     });
 
-    it("jen Blahoutovy hovory; kolega bez práv kurátora fronty nic nevidí", async () => {
+    it("jen Blahoutovy hovory; kolega mimo frontu volání nic nevidí", async () => {
       const data = await ok("get_daily_call_report", { date_from: "2026-10-14", salesperson: "Blahout" });
       expect(data.totals).toMatchObject({ recordedCallsInPeriod: 6, recordedCallsOutsideQueue: 4, doneInPeriod: 2 });
       const denied = await call("get_daily_call_report", {}, kolega);
