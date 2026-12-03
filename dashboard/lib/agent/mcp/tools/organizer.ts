@@ -4,6 +4,7 @@ import { getAuthContext } from "@/lib/data/authContext";
 import { INVOICE_ISSUER_NAMES, isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { BOARDS, loadDoc, saveDoc } from "@/lib/organizer/store";
 import { ArgError, requiredString } from "../args";
+import { VIZITKA_KEY_RE, signVizitka } from "@/lib/organizer/vizitka";
 import { defineTool, type AgentTool } from "../define";
 
 const DENIED = `Organizér smí číst a zapisovat jen ${INVOICE_ISSUER_NAMES}.`;
@@ -62,6 +63,73 @@ export const ORGANIZER_TOOLS: AgentTool[] = [
       if (!ctx || !isInvoiceIssuer(ctx)) return { ok: false, error: DENIED };
       await saveDoc(BOARDS[board], `days/${day}`, data, ctx.userId);
       return { ok: true, data: { message: `Den ${day} uložen na nástěnku ${board}.`, url: `${URL_BASE}?pro=${board}` } };
+    },
+  }),
+  defineTool({
+    name: "organizer_read_money",
+    title: "Organizér — přečíst kasičku plateb",
+    description: "JEN ČTENÍ — Kasička povinných plateb (záložka Platby v Misích) pro Jarina nebo Lucii: {items:[{id,text,due,amount}], paid:{id:čas}, rule}. Vždy načti před zápisem, ať nepřepíšeš odškrtnuté platby.",
+    write: false,
+    visible: issuerOnly,
+    properties: { board: TARGET_PROPS.board },
+    required: ["board"],
+    parse: (args) => {
+      const board = requiredString(args, "board", 10);
+      if (!BOARDS[board]) throw new ArgError("board musí být jarin nebo lucie.");
+      return { board };
+    },
+    execute: async ({ board }) => {
+      const ctx = await getAuthContext();
+      if (!ctx || !isInvoiceIssuer(ctx)) return { ok: false, error: DENIED };
+      const data = await loadDoc(BOARDS[board], "money/plan");
+      return { ok: true, data: { board, exists: data !== null, money: data, url: `${URL_BASE}?pro=${board}` } };
+    },
+  }),
+  defineTool({
+    name: "organizer_write_money",
+    title: "Organizér — zapsat kasičku plateb",
+    description:
+      "ZÁPIS — uloží CELOU Kasičku povinných plateb (nahradí ji). money_json = {items:[{id,text,due,amount}], paid:{id:čas}, rule}. Zaplacené položky NEMAZAT – zůstávají odškrtnuté jako historie. Nejdřív organizer_read_money a zachovej paid.",
+    write: true,
+    visible: issuerOnly,
+    properties: { board: TARGET_PROPS.board, money_json: { type: "string", description: "Celá kasička jako JSON text (max 100 000 znaků)." } },
+    required: ["board", "money_json"],
+    parse: (args) => {
+      const board = requiredString(args, "board", 10);
+      if (!BOARDS[board]) throw new ArgError("board musí být jarin nebo lucie.");
+      const raw = requiredString(args, "money_json", 100_000);
+      let data: unknown;
+      try { data = JSON.parse(raw); } catch { throw new ArgError("money_json není platný JSON."); }
+      if (typeof data !== "object" || data === null || !Array.isArray((data as { items?: unknown }).items)) throw new ArgError("money_json musí mít pole items.");
+      return { board, data };
+    },
+    execute: async ({ board, data }) => {
+      const ctx = await getAuthContext();
+      if (!ctx || !isInvoiceIssuer(ctx)) return { ok: false, error: DENIED };
+      await saveDoc(BOARDS[board], "money/plan", data, ctx.userId);
+      return { ok: true, data: { message: `Kasička plateb uložena na nástěnku ${board}.`, url: `${URL_BASE}?pro=${board}` } };
+    },
+  }),
+  defineTool({
+    name: "organizer_vizitka_odkaz",
+    title: "Organizér — odkaz na fotku vizitky",
+    description: "JEN ČTENÍ — pro klíč vizitkaFoto z karty schůzky vrátí odkaz na fotku vizitky platný 10 minut (stáhni a přečti kontakt).",
+    write: false,
+    visible: issuerOnly,
+    properties: { key: { type: "string", description: "Hodnota vizitkaFoto z karty schůzky." } },
+    required: ["key"],
+    parse: (args) => {
+      const key = requiredString(args, "key", 200);
+      if (!VIZITKA_KEY_RE.test(key)) throw new ArgError("Neplatný klíč fotky vizitky.");
+      return { key };
+    },
+    execute: async ({ key }) => {
+      const ctx = await getAuthContext();
+      if (!ctx || !isInvoiceIssuer(ctx)) return { ok: false, error: DENIED };
+      const s = signVizitka(key);
+      if (!s) return { ok: false, error: "Podepisování odkazů není nastavené." };
+      const url = `https://moje.begina.cz/api/organizer/vizitka?key=${encodeURIComponent(key)}&exp=${s.exp}&sig=${s.sig}`;
+      return { ok: true, data: { url, validUntil: new Date(s.exp).toISOString() } };
     },
   }),
 ];
