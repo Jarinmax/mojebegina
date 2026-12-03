@@ -95,6 +95,29 @@ describe("Ceník přes konektor pro obchodníka", { timeout: 120_000 }, () => {
     expect(JSON.stringify(all.structuredContent)).not.toMatch(/nákupn|marž|receptur/i);
   });
 
+  it("Jarda má get_product_info: přehled bez filtru, detail (složení, alergeny, skladování) pro konkrétní produkt", async () => {
+    const jarda = await connect(BLAHOUT, "EXECUTIVE", false);
+    expect(mcp.agentMcpServer(db, jarda, config).listTools().map((t) => t.name)).toContain("get_product_info");
+
+    const all = (await mcp.callAgentTool(db, jarda, config, "get_product_info", {})) as Result;
+    expect(all.isError).toBeFalsy();
+    const overview = all.structuredContent.products as Array<Record<string, unknown>>;
+    expect(overview.length).toBeGreaterThan(5);
+    expect(overview[0]).not.toHaveProperty("ingredients");
+
+    const { rows } = await db.execute(sql.raw(`SELECT p.name, p.ingredients FROM products p JOIN product_variants v ON v.product_id = p.id AND v.is_active WHERE p.is_active AND p.ingredients IS NOT NULL ORDER BY p.name LIMIT 1`));
+    const target = rows[0] as { name: string; ingredients: string };
+    const one = (await mcp.callAgentTool(db, jarda, config, "get_product_info", { query: target.name })) as Result;
+    const hit = (one.structuredContent.products as Array<Record<string, unknown>>).find((p) => p.name === target.name)!;
+    expect(hit.ingredients).toBe(target.ingredients);
+    expect(hit).toHaveProperty("allergens");
+    expect(hit).toHaveProperty("storage");
+    expect(hit).toHaveProperty("shelfLife");
+    expect(hit).toHaveProperty("preparationAndServing");
+    // žádná data z receptur
+    expect(JSON.stringify(one.structuredContent)).not.toMatch(/recipe_|gramáž|nákupn|marž/i);
+  });
+
   it("požadavek přes asistenta nese jméno žadatele bez přípony asistenta", async () => {
     const jarda = await connect(BLAHOUT, "EXECUTIVE", true);
     const res = (await mcp.callAgentTool(db, jarda, config, "submit_request", { title: "Ceník v konektoru", idempotency_key: "req-test-0001" })) as Result;

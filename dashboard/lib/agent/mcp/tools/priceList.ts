@@ -69,4 +69,66 @@ export const PRICE_LIST_TOOLS: AgentTool[] = [
       };
     },
   }),
+  defineTool({
+    name: "get_product_info",
+    title: "Informace o produktech (popis, složení, alergeny)",
+    description:
+      "Informace o produktech Beginy tak, jak jsou na e-shopu begina.cz — pro hovory a nabídky: krátký popis, popis, chuť, hlavní přednosti, složení, alergeny, " +
+      "výživové údaje, příprava a podávání, skladování, trvanlivost, upozornění, obsah alkoholu, balení a odkaz na produkt. " +
+      "Volitelně filtr query (část názvu nebo kategorie, např. „dýňová“, „sirupy“). JEN ČTENÍ. Žádné receptury, gramáže ani výrobní postupy — ty nejsou dostupné.",
+    write: false,
+    properties: {
+      query: { type: "string", description: "Nepovinné: hledaný text (bez diakritiky stačí), např. „kulajda“, „lipový“, „polévky“." },
+    },
+    required: [],
+    parse: (args) => ({ query: optionalString(args, "query", 100) }),
+    execute: async ({ query }) => {
+      const catalog = await loadCatalog(db);
+      const categoryName = new Map(catalog.categories.map((c) => [c.slug, c.name]));
+      const words = query ? norm(query).split(/\s+/).filter(Boolean) : [];
+      const all = catalog.products.filter((p) => {
+        if (words.length === 0) return true;
+        return words.every((w) => norm(`${p.name} ${categoryName.get(p.category) ?? p.category}`).includes(w));
+      });
+      // bez filtru jen přehled (ať výstup nepřeteče); detail až pro konkrétní produkty
+      const detailed = words.length > 0 && all.length <= 8;
+      const products = all.map((p) => {
+        const base = {
+          name: p.name,
+          category: categoryName.get(p.category) ?? p.category,
+          url: `${PUBLIC_ORIGIN}/produkt/${p.slug}`,
+          shortDescription: p.shortDescription ?? null,
+          packages: p.variants.map((v) => v.label ?? "balení neuvedeno"),
+        };
+        if (!detailed) return base;
+        const f = p.foodInfo;
+        return {
+          ...base,
+          description: p.description ?? null,
+          taste: p.taste ?? null,
+          highlights: p.highlights ?? null,
+          ingredients: f.ingredients,
+          allergens: f.allergens === null ? "zatím neuvedeno" : f.allergens.length === 0 ? "bez alergenů" : f.allergens,
+          nutritionPer100g: f.nutritionPer100g,
+          preparationAndServing: f.preparation ?? null,
+          storage: f.storage,
+          shelfLife: f.shelfLife,
+          warnings: p.warnings ?? null,
+          alcoholPercent: p.alcoholPercent ?? null,
+          ageRestricted18: p.isAgeRestricted === true,
+        };
+      });
+      return {
+        ok: true,
+        summary: { products: products.length, detailed },
+        data: {
+          products,
+          note: detailed
+            ? "Texty z e-shopu begina.cz. Receptury a výrobní postupy nejsou dostupné (obchodní tajemství) — přírodní aroma neupřesňuj."
+            : "Přehled produktů. Pro složení, alergeny, přípravu a skladování zavolej znovu s query = název produktu (max. 8 výsledků).",
+          ...(products.length === 0 && query ? { hint: "Nic neodpovídá — zkus kratší slovo nebo bez filtru." } : {}),
+        },
+      };
+    },
+  }),
 ];
