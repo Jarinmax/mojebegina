@@ -136,3 +136,61 @@ export async function onProductionTaskDone(task: { productionRunId: string | nul
     console.error("onProductionTaskDone", err);
   }
 }
+
+// Jarin 3. 12. 2026: úkol „Výroba: Tomatová polévka – 8 begin“ zadaný přes asistenta
+// neměl várku (jen text), takže Jirka neviděl suroviny a postup. Výrobní úkol bez
+// várky se teď napojí na recept: automaticky při zadání přes asistenta, nebo
+// tlačítkem „Připojit recept“ ve správě brigádníka.
+const foldName = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+
+/** „🍲 Výroba: Tomatová polévka – 8 begin“ → { name: "Tomatová polévka", count: 8 }. */
+export function parseProductionTitle(title: string): { name: string; count: number } | null {
+  const first = title.split("\n")[0];
+  const m = first.match(/^\W*výroba\s*:\s*(.+?)\s*[–—-]\s*(\d{1,3})\s*begin(?:a|y|u)?\b/iu);
+  if (!m) return null;
+  const count = Number(m[2]);
+  return count >= 1 && count <= 200 ? { name: m[1].trim(), count } : null;
+}
+
+/** Recept podle názvu z úkolu (bez ohledu na diakritiku a velikost písmen). */
+export function matchRecipe<T extends { slug: string; name: string }>(recipes: T[], name: string): T | null {
+  const n = foldName(name);
+  return recipes.find((r) => foldName(r.name) === n) ?? null;
+}
+
+/** Napojí nehotový výrobní úkol bez várky na recept (slug, jinak podle názvu v úkolu). */
+export async function attachRunToTask(input: { taskId: string; slug?: string | null; byUserId: string; byName: string | null }): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!(await productionRunsTableExists())) return { ok: false, error: "Várky v databázi nejsou." };
+  const [task] = await db
+    .select({ id: helperTasks.id, title: helperTasks.title, runId: helperTasks.productionRunId, doneAt: helperTasks.doneAt, helperId: helperTasks.helperId })
+    .from(helperTasks)
+    .where(eq(helperTasks.id, input.taskId))
+    .limit(1);
+  if (!task) return { ok: false, error: "Úkol nenalezen." };
+  if (task.runId) return { ok: false, error: "Úkol už recept má." };
+  if (task.doneAt) return { ok: false, error: "Úkol je už hotový." };
+  const parsed = parseProductionTitle(task.title);
+  const { recipes } = await loadRecipes();
+  const active = recipes.filter((r) => !r.archived);
+  const recipe = input.slug ? active.find((r) => r.slug === input.slug) : parsed ? matchRecipe(active, parsed.name) : null;
+  if (!recipe) return { ok: false, error: "Recept se nepodařilo najít – vyber ho ze seznamu." };
+  const count = parsed?.count ?? 1;
+  const helperName = (await db.execute(sql`SELECT name FROM helpers WHERE id = ${task.helperId}`)).rows[0] as { name?: string } | undefined;
+  const runId = await createRun({
+    recipeSlug: recipe.slug,
+    recipeName: recipe.name,
+    category: recipe.category,
+    batchCount: count,
+    batchMl: recipe.batchMl,
+    items: recipe.items.map((i) => ({ name: i.ingredient.name, quantity: i.quantity, unit: i.unit })),
+    steps: recipe.procedureSteps ?? [],
+    checks: recipe.procedureChecks ?? [],
+    userId: input.byUserId,
+    userName: `${helperName?.name ?? "brigádník"} (zadal ${input.byName ?? "vedoucí"})`,
+  });
+  await db
+    .update(helperTasks)
+    .set({ productionRunId: runId, title: `🍲 Výroba: ${recipe.name} – ${beginLabel(count)}${task.title.includes("\n") ? task.title.slice(task.title.indexOf("\n")) : ""}` })
+    .where(and(eq(helperTasks.id, task.id), sql`${helperTasks.productionRunId} IS NULL`));
+  return { ok: true };
+}
