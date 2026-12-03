@@ -38,4 +38,13 @@ describe("příjemci PDF faktury z iDokladu", () => {
     });
     expect(checkInvoiceRecipients(["lucie.konigsbergova@gmail.com"], team)).toMatchObject({ ok: false, error: expect.stringMatching(/to_me=true/) });
   });
+  it("jiná adresa projde jen s external_confirmed (Lucie 3. 12. 2026)", () => {
+    const base = { partnerEmail: "odberatel@firma.example", userEmail: null, extra: [] as string[] };
+    expect(checkInvoiceRecipients(["ucetni@seznam.example"], base)).toMatchObject({ ok: false, error: expect.stringMatching(/external_confirmed/) });
+    expect(checkInvoiceRecipients(["ucetni@seznam.example", "odberatel@firma.example"], { ...base, externalConfirmed: true })).toEqual({
+      ok: true,
+      to: ["ucetni@seznam.example", "odberatel@firma.example"],
+      reasons: { "ucetni@seznam.example": "confirmed", "odberatel@firma.example": "customer" },
+    });
+  });
 });
