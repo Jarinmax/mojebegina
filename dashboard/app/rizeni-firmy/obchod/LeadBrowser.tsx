@@ -5,7 +5,7 @@
 // a obchodníka, řazení podle naléhavosti a kompaktní řádky místo velkých
 // karet. Vše v prohlížeči — filtruje se hned při psaní.
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { LeadCardData } from "@/lib/data/leads";
 import type { LeadStage } from "@/lib/data/leadValidation";
 import LeadCard from "./LeadCard";
@@ -102,6 +102,12 @@ export default function LeadBrowser({ leads, showOwnerFilter }: { leads: LeadCar
     return [...m.entries()].sort((a, b) => b[1].count - a[1].count);
   }, [leads]);
 
+  // Z Misí „🔍 Najít lead“ (#hledat): rovnou kurzor do hledání (Lucie 3. 12. 2026).
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (window.location.hash === "#hledat") searchRef.current?.focus();
+  }, []);
+
   const filtered = useMemo(() => {
     const terms = norm(q.trim()).split(" ").filter(Boolean);
     const qDigits = digits(q);
@@ -128,6 +134,7 @@ export default function LeadBrowser({ leads, showOwnerFilter }: { leads: LeadCar
         <div className="relative">
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">🔍</span>
           <input
+            ref={searchRef}
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
