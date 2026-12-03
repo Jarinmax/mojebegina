@@ -233,6 +233,40 @@ export async function createWorkTask(input: CreateWorkTaskInput): Promise<WorkTa
   return { ok: true };
 }
 
+/**
+ * Úkol pro Jardu zapsaný asistentem (Jarin 1. a 3. 12. 2026: jedna karta Moje práce,
+ * úkoly pod voláním). Smí jen Jaroslav nebo Lucie (kontrola v nástroji); úkol jde vždy
+ * na Jaroslava Blahouta. Volitelně povinná fotka a schválení vedoucím.
+ */
+export async function createWorkTaskForJarda(
+  actor: { userId: string; name: string },
+  input: { title: string; description: string; dueDate: string; priority: string; photoRequired: boolean; requiresApproval: boolean }
+): Promise<WorkTasksResult> {
+  const jarda = WORK_ASSIGNEES[0].userId;
+  const validated = validateCreateWorkTask(
+    { title: input.title, description: input.description, dueDate: input.dueDate, priority: input.priority, assigneeUserId: jarda },
+    [jarda]
+  );
+  if (!validated.ok) return validated;
+  const v = validated.value;
+  const id = randomUUID();
+  await db.batch([
+    db.insert(workTasks).values({
+      id,
+      title: v.title,
+      description: v.description,
+      assigneeUserId: jarda,
+      createdBy: actor.userId,
+      dueDate: v.dueDate,
+      priority: v.priority,
+      photoRequirement: input.photoRequired ? "required" : "none",
+      requiresApproval: input.requiresApproval,
+    }),
+    db.insert(workTaskActivity).values({ taskId: id, actorUserId: actor.userId, actorName: actor.name, kind: "created" }),
+  ]);
+  return { ok: true };
+}
+
 const managersArray = () => sql`ARRAY[${sql.join(WORK_MANAGER_USER_IDS.map((m) => sql`${m}`), sql`, `)}]::text[]`;
 
 /**
@@ -320,7 +354,26 @@ export async function setWorkTaskDone(taskId: string, done: boolean): Promise<Wo
       ? { ok: false, error: "Přiložte alespoň jednu fotografii — u tohoto úkolu je povinná." }
       : { ok: false, error: "Úkol je už splněný nebo k němu nemáte přístup." };
   }
+  await pushManagersTaskDone(taskId, actorName, result.rows[0].requires_approval);
   return { ok: true };
+}
+
+/** Push do mobilu vedení, když zaměstnanec úkol splní / odešle ke kontrole (Jarin 3. 12. 2026). Chyba nikdy nezastaví uložení. */
+async function pushManagersTaskDone(taskId: string, actorName: string, submitted: boolean): Promise<void> {
+  try {
+    const [{ getSubscriptionsForOwners, deleteSubscriptionByEndpoint }, { sendPushNotification }] = await Promise.all([
+      import("@/lib/data/pushSubscriptions"),
+      import("@/lib/data/pushSend"),
+    ]);
+    const [t] = await db.select({ title: workTasks.title }).from(workTasks).where(eq(workTasks.id, taskId)).limit(1);
+    const title = submitted ? `🔍 Ke kontrole – ${actorName}` : `✅ Splněno – ${actorName}`;
+    for (const sub of await getSubscriptionsForOwners([...WORK_MANAGER_USER_IDS])) {
+      const r = await sendPushNotification(sub, { title, body: (t?.title ?? "").slice(0, 120), url: `/prace/ukol/${taskId}` });
+      if (!r.ok && r.gone) await deleteSubscriptionByEndpoint(sub.endpoint);
+    }
+  } catch (error) {
+    console.error("Práce: push vedení selhal", error);
+  }
 }
 
 /**
