@@ -1,12 +1,13 @@
 // BRIGÁDNÍCI — nástroje asistenta pro karty brigádníků (Jarin 1. 12. 2026:
 // „doplnit, abys to zvládl sám“). Jen pro Jaroslava a Lucii (isInvoiceIssuer).
-// Asistent smí karty číst a PŘIDÁVAT úkoly na den; nic nemaže, nemění sazby,
+// Asistent smí karty číst, PŘIDÁVAT úkoly na den a (Jarin 3. 12. 2026) zapsat
+// odpracovaný den s částkou; nic nemaže, už zapsaný den nepřepisuje, nemění
 // výplaty ani odkazy (tokeny) brigádníků.
 import "server-only";
 import { getAuthContext } from "@/lib/data/authContext";
 import { INVOICE_ISSUER_NAMES, isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { isValidDay } from "@/lib/brigadnici/money";
-import { addTasks, getHelper, helpersTablesExist, listHelpers, tasksFor } from "@/lib/brigadnici/server";
+import { addTasks, getHelper, helpersTablesExist, listDays, listHelpers, setDay, tasksFor } from "@/lib/brigadnici/server";
 import { ArgError, idempotencyKey, requiredUuid } from "../args";
 import { defineTool, type AgentTool } from "../define";
 
@@ -119,6 +120,39 @@ export const BRIGADNICI_TOOLS: AgentTool[] = [
           url: `${BASE_URL}/${helperId}`,
         },
       };
+    },
+  }),
+  defineTool({
+    name: "helper_record_day",
+    title: "Brigádníci — zapsat odpracovaný den",
+    description:
+      "ZÁPIS — zapíše brigádníkovi odpracovaný den s částkou v Kč (započítá se do jeho výdělku a výplaty). Už zapsaný den NEPŘEPISUJE — vrátí, co tam je (opravu udělá vedení v MojeBegina). Před zápisem uživateli řekni komu, za který den a kolik, a zapiš až po jeho souhlasu.",
+    write: true,
+    visible: issuerOnly,
+    properties: {
+      helper_id: { type: "string", description: "id brigádníka z helpers_list (UUID)." },
+      day: { type: "string", description: "Odpracovaný den RRRR-MM-DD (výchozí dnes)." },
+      amount_kc: { type: "number", description: "Částka za den v Kč (kladná, nejvýš 20 000)." },
+      note: { type: "string", description: "Poznámka (nepovinné), např. „jídlo + pití“." },
+    },
+    required: ["helper_id", "amount_kc"],
+    parse: (args) => {
+      const helperId = requiredUuid(args, "helper_id");
+      const day = parseDay(args);
+      const amount = typeof args.amount_kc === "number" ? args.amount_kc : Number.NaN;
+      if (!Number.isFinite(amount) || amount <= 0 || amount > 20_000) throw new ArgError("Argument amount_kc musí být kladná částka do 20 000 Kč.");
+      const note = typeof args.note === "string" && args.note.trim() ? args.note.trim().slice(0, 200) : null;
+      return { helperId, day, amountKc: Math.round(amount), note, key: idempotencyKey(args) };
+    },
+    execute: async ({ helperId, day, amountKc, note }) => {
+      const denied = await guard();
+      if (denied) return { ok: false, error: denied };
+      const helper = await getHelper(helperId);
+      if (!helper) return { ok: false, error: "Brigádník s tímto id neexistuje." };
+      const existing = (await listDays(helperId)).find((d) => d.day === day);
+      if (existing) return { ok: false, error: `${helper.name} už má za ${day} zapsáno ${existing.amountKc} Kč${existing.note ? ` (${existing.note})` : ""}. Nepřepisuji — opravu udělej v MojeBegina.` };
+      await setDay(helperId, day, amountKc, note);
+      return { ok: true, summary: { recorded: 1 }, data: { helper: helper.name, day, amountKc, note, url: `${BASE_URL}/${helperId}` } };
     },
   }),
 ];

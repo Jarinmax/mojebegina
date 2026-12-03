@@ -72,7 +72,8 @@ export const MAIN_TILES: Tile[] = [
     title: "Bistro",
     icon: "🧾",
     main: { href: "/rizeni-firmy/pokladna", label: "Pokladna bistra", icon: "🧾", show: (f) => f.sklad },
-    more: [],
+    // Jarin 2. 12. 2026: zápisník bistra (myšlenky, údaje, hlas, fotky, dokumenty) — jen Jaroslav a Lucie.
+    more: [{ href: "/rizeni-firmy/bistro/zapisnik", label: "Zápisník bistra", icon: "📒", show: eko }],
   },
 ];
 

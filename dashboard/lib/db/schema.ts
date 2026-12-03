@@ -2984,3 +2984,32 @@ export const weeklyMenuItems = pgTable(
   },
   (table) => [index("weekly_menu_items_menu_idx").on(table.menuId)]
 );
+
+// Zápisník bistra (0084, Jarin 2. 12. 2026) — poznámky, údaje, úkoly, hlas, fotky, dokumenty.
+export const bistroNotes = pgTable("bistro_notes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  kind: text("kind").notNull(),
+  title: text("title"),
+  body: text("body"),
+  pinned: boolean("pinned").notNull().default(false),
+  doneAt: timestamp("done_at", { withTimezone: true }),
+  authorName: text("author_name"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }),
+  updatedByName: text("updated_by_name"),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+});
+
+export const bistroNoteFiles = pgTable(
+  "bistro_note_files",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    noteId: uuid("note_id").notNull().references(() => bistroNotes.id, { onDelete: "cascade" }),
+    storageKey: text("storage_key").notNull(),
+    filename: text("filename").notNull(),
+    mimeType: text("mime_type").notNull(),
+    bytes: integer("bytes").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("bistro_note_files_note_idx").on(table.noteId)]
+);
