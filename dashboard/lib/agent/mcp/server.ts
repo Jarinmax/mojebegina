@@ -20,6 +20,7 @@ import { ArgError, idempotencyKey } from "./args";
 import { claimWrite, finishWrite, logCall, readsInLastHour, writesInLastHour, type AuditBase } from "./audit";
 import { toolError, toolSuccess, type CallToolResult, type McpServer } from "./protocol";
 import { AGENT_TOOLS, SERVER_INSTRUCTIONS, type AgentTool, type ToolOutcome } from "./tools";
+import { AKCE_DEFINITION, AKCE_LIST, AKCE_TOOL_NAME, listAkce, parseAkce } from "./akce";
 
 type Db = NeonHttpDatabase<typeof schema>;
 
@@ -70,6 +71,13 @@ export async function callAgentTool(
   args: Record<string, unknown>
 ): Promise<CallToolResult | null> {
   const issuer = config.issuer;
+  if (name === AKCE_TOOL_NAME) {
+    const call = parseAkce(args);
+    if ("error" in call) return toolError(call.error);
+    if (call.akce === AKCE_LIST) return toolSuccess(listAkce(availableDefinitions(session, config), call.parametry.hledat));
+    const inner = await callAgentTool(db, session, config, call.akce, call.parametry);
+    return inner ?? toolError(`Akce „${call.akce}“ neexistuje. Zavolej begina_akce s akce="seznam".`);
+  }
   const tool = AGENT_TOOLS.find((t) => t.definition.name === name);
   if (!tool) return null;
 
@@ -144,11 +152,16 @@ export async function callAgentTool(
   return toResult(outcome);
 }
 
+function availableDefinitions(session: AgentSession, config: AgentConfig) {
+  return AGENT_TOOLS.filter((t) => visibleTo(t, session) && (!t.write || writeAllowed(t, config, session.scope))).map((t) => t.definition);
+}
+
 export function agentMcpServer(db: Db, session: AgentSession, config: AgentConfig): McpServer {
   return {
     instructions: SERVER_INSTRUCTIONS,
-    listTools: () =>
-      AGENT_TOOLS.filter((t) => visibleTo(t, session) && (!t.write || writeAllowed(t, config, session.scope))).map((t) => t.definition),
+    // begina_akce vždy první a stálá: nové nástroje jdou použít hned, bez
+    // nového připojení konektoru (Jarin 3. 12. 2026).
+    listTools: () => [AKCE_DEFINITION, ...availableDefinitions(session, config)],
     callTool: (name, args) => callAgentTool(db, session, config, name, args),
   };
 }
