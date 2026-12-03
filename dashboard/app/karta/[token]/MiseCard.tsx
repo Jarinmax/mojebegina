@@ -6,8 +6,9 @@ import { compressPhoto } from "@/lib/brigadnici/client/compressPhoto";
 import { daysLabel, points } from "@/lib/brigadnici/mise";
 import { personalAddAction, personalDeleteAction, personalToggleAction, toggleTaskAction } from "../actions";
 import { burst, chime, undoSound, unlockAudio } from "./fx";
+import TaskFiles, { type TaskFileView } from "./TaskFiles";
 
-export type MiseTask = { id: string; title: string; photoRequired: boolean; doneAt: string | null; hasPhoto: boolean; kind: Kind };
+export type MiseTask = { id: string; title: string; photoRequired: boolean; doneAt: string | null; hasPhoto: boolean; kind: Kind; files?: TaskFileView[] };
 export type MisePersonal = { id: string; title: string; done: boolean };
 type Kind = "vyroba" | "recept" | "menu" | "expedice" | "foto" | "ostatni";
 
@@ -335,6 +336,7 @@ function WorkTask({ token, t, onToggle, onPhotoDone }: { token: string; t: MiseT
           )}
           {error && <div className="err">{error}</div>}
         </div>
+        <TaskFiles token={token} taskId={t.id} files={t.files ?? []} />
       </div>
     );
 
@@ -370,6 +372,7 @@ function WorkTask({ token, t, onToggle, onPhotoDone }: { token: string; t: MiseT
         <TitleBlock title={t.title} />
         {!t.done && <div className="hint">👆 Hotovo? Podrž prst, dokud se nezaplní.</div>}
       </div>
+      <TaskFiles token={token} taskId={t.id} files={t.files ?? []} />
     </Holdable>
   );
 }

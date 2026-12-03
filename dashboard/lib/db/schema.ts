@@ -3013,3 +3013,20 @@ export const bistroNoteFiles = pgTable(
   },
   (table) => [index("bistro_note_files_note_idx").on(table.noteId)]
 );
+
+// Soubory k úkolu brigádníka (0085, Jarin 3. 12. 2026) — videa a fotky v plném rozlišení, po částech v Blobu.
+export const helperTaskFiles = pgTable(
+  "helper_task_files",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    taskId: uuid("task_id").notNull().references(() => helperTasks.id),
+    helperId: uuid("helper_id").notNull().references(() => helpers.id),
+    fileKey: text("file_key").notNull(),
+    parts: integer("parts").notNull(),
+    filename: text("filename").notNull(),
+    mimeType: text("mime_type").notNull(),
+    bytes: bigint("bytes", { mode: "number" }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("helper_task_files_task_idx").on(table.taskId)]
+);
