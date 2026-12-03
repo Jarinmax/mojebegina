@@ -1,8 +1,9 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { orderActivity, orders } from "@/lib/db/schema";
-import { DISPATCHED_STATUSES } from "@/lib/eshop/invoicing/afterPaid";
+import { DISPATCHED_STATUSES, sendInvoiceOnDispatch } from "@/lib/eshop/invoicing/afterPaid";
 import { requireOrderContext, updateFulfillmentStatus } from "./orders";
+import { getAppOrigin } from "@/lib/appOrigin";
 
 // „Odesláno“ a „Faktura poslána“ (Lucie 18. 11. 2026). Odesláno je svázané
 // se stavem „Předáno přepravci“ (jedno klepnutí, faktura odejde sama);
@@ -78,6 +79,12 @@ export async function markOrderShipped(
   if (order.fulfillmentStatus !== target) {
     const changed = await updateFulfillmentStatus(orderId, target, order.fulfillmentStatus);
     if (!changed.ok) return { ok: false, error: changed.error };
+  } else {
+    // Stav už byl „Doručená“ / „Předáno přepravci“ dřív (např. ruční objednávka
+    // založená rovnou jako předaná) — změna stavu neproběhne, takže fakturu
+    // spustíme tady (Lucie 3. 12. 2026, objednávka 70000029 Kavárna Náves).
+    // sendInvoiceOnDispatch je idempotentní: už odeslanou fakturu nepošle znovu.
+    await sendInvoiceOnDispatch(db, orderId, await getAppOrigin());
   }
   return { ok: true };
 }
