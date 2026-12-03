@@ -420,6 +420,16 @@ ${reminder ? `<p style="margin:0 0 16px;color:#404040;">${escapeHtml(reminder)}<
   return { subject, html, text };
 }
 
+/** Úvod e-mailu s fakturou při expedici — podle způsobu dopravy. */
+export function lateInvoiceIntro(order: Pick<EmailOrder, "shippingMethodCode" | "shippingMethodLabel" | "externalWooCommerceId">): string {
+  if (order.externalWooCommerceId) return "Posíláme vám fakturu k vaší objednávce.";
+  const code = order.shippingMethodCode ?? "";
+  const label = (order.shippingMethodLabel ?? "").toLowerCase();
+  if (code === "osobni-odber" || /osobn/.test(label)) return "Vaši objednávku jsme vám předali. Děkujeme a dobrou chuť!";
+  if (code === "zasilkovna") return "Vaši objednávku jsme předali Zásilkovně a je na cestě k vám.";
+  return "Vaši objednávku jsme předali dopravci a je na cestě k vám.";
+}
+
 // ---------- zákazník: platba přijata (ruční označení v MojeBegina) ----------
 
 export function customerPaymentReceivedEmail(
@@ -431,16 +441,19 @@ export function customerPaymentReceivedEmail(
   const subject = ctx.late
     ? `${subjectPrefix(ctx)}Faktura k objednávce ${reference}`
     : `${subjectPrefix(ctx)}Platbu za objednávku ${reference} jsme přijali`;
+  // Faktura odchází až s expedicí (Lucie 3. 12. 2026: „má tam být, že jsme
+  // objednávku předali dopravci, ne že jsme ji přijali“).
   const intro =
     (ctx.late
-      ? "Platbu za vaši objednávku jsme přijali."
+      ? lateInvoiceIntro(order)
       : "Děkujeme, platbu za vaši objednávku jsme přijali. Objednávku připravujeme.") +
-    (ctx.invoiceNumber ? ` ${invoiceSentence(ctx.invoiceNumber)}` : "");
+    (ctx.invoiceNumber ? ` ${invoiceSentence(ctx.invoiceNumber)}` : "") +
+    (ctx.late && ctx.invoiceNumber ? " Faktura je už uhrazená, nic dalšího neplaťte." : "");
   // import z WooCommerce: stránka stavu objednávky v novém e-shopu neexistuje
   const statusUrl = order.externalWooCommerceId ? null : eshopAbsoluteUrl(ctx.baseUrl, orderStatusPath(order.id));
   const details: [string, string][] = [
     ["Objednávka", reference],
-    ["Přijatá částka", formatKc(order.totalKc)],
+    [ctx.late ? "Zaplaceno" : "Přijatá částka", formatKc(order.totalKc)],
     ["Doprava", deliveryText(order)],
     ["Doručení", deliveryAddressText(order)],
   ];
