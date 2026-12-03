@@ -276,6 +276,8 @@ describe("rozšířené čtecí nástroje nad DB", { timeout: 120_000 }, () => {
       "list_requests",
       // Ceník e-shopu begina.cz (jen čtení)
       "get_price_list",
+      // Informace o produktech z e-shopu (jen čtení, bez receptur)
+      "get_product_info",
     ]);
     for (const tool of tools) expect(tool.annotations, tool.name).toMatchObject({ readOnlyHint: true, destructiveHint: false });
     const colleague = mcp.agentMcpServer(db, kolega, config).listTools().map((t) => t.name);
@@ -411,6 +413,7 @@ describe("rozšířené čtecí nástroje nad DB", { timeout: 120_000 }, () => {
       expect(names).toContain("list_requests"); // požadavky pro vedení (zadání submit_request jen se zápisem)
       expect(names).not.toContain("resolve_request");
       expect(names).toContain("prepare_email");
+      expect(names).toContain("get_product_info");
       expect(names).toContain("get_price_list"); // ceník e-shopu (požadavek Jardy 2. 12. 2026) // e-mail: náhled s kontrolou (odeslání send_email jen se zápisem)
       expect(names).not.toContain("send_email_from_info");
       const mine = await ok("get_salesperson_activity", {}, jarda);

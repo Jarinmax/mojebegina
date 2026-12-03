@@ -18,6 +18,7 @@ import { loadTeamOverdueLeads } from "@/lib/obchod/overdueLeadsServer";
 import { isJardaCardManager } from "@/lib/data/jardaRewards";
 import { helpersTablesExist, pendingReviewCount, reviewTablesExist } from "@/lib/brigadnici/server";
 import Link from "next/link";
+import { isRequestHandler, listTeamRequests } from "@/lib/data/teamRequests";
 
 // Security Phase 8 — obsahová stránka "Řízení firmy". Autorizace (ADMIN
 // nebo EXECUTIVE) řeší výhradně app/rizeni-firmy/layout.tsx nad touhle
@@ -92,6 +93,11 @@ export default async function CompanyOverviewPage() {
     }
   })();
 
+  // Otevřené požadavky týmu (Lucie 3. 12. 2026: „v Řízení firmy na mě nic nevyskočilo“).
+  const openTeamRequests = ctx && isRequestHandler(ctx)
+    ? await listTeamRequests({ status: "open", limit: 5 }).then((r) => r.requests).catch(() => [])
+    : [];
+
   return (
     <div>
       <CompanyOverviewIntro lastUpdated={content.lastUpdated} />
@@ -104,6 +110,17 @@ export default async function CompanyOverviewPage() {
         myOverdueLeads={teamOverdue.length > 0 ? 0 : crmCounts.overdue}
         shippedNoBatch={shippedNoBatch}
       />
+
+      {openTeamRequests.length > 0 && (
+        <Link href="/prace/pozadavky" className="mb-4 block rounded-2xl bg-amber-50 p-4 text-amber-900 ring-1 ring-amber-300">
+          <span className="font-semibold">📨 Požadavky týmu: {openTeamRequests.length} čeká → otevřít</span>
+          <ul className="mt-1 space-y-0.5 text-sm">
+            {openTeamRequests.map((r) => (
+              <li key={r.id}>{r.requesterName.replace(/\s*\(přes .*\)$/, "")} žádá: {r.title}</li>
+            ))}
+          </ul>
+        </Link>
+      )}
 
       <OverdueLeadsBanner leads={teamOverdue} />
 
