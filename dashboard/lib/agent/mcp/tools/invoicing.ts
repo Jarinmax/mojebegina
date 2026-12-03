@@ -403,8 +403,10 @@ const SEND_IDOKLAD_TOOLS: AgentTool[] = [
       const toMe = args.to_me === true;
       if (to.length === 0 && !toMe) throw new ArgError("Zadejte příjemce (to), nebo to_me=true pro e-mail účtu uživatele.");
       if (args.confirm !== true) throw new ArgError("Fakturu lze poslat jen s confirm=true na výslovnou žádost uživatele.");
-      if (args.external_confirmed !== undefined && typeof args.external_confirmed !== "boolean") throw new ArgError("Argument external_confirmed musí být true/false.");
-      return { number, id, to: to as string[], toMe, externalConfirmed: args.external_confirmed === true, message: optionalString(args, "message", 1000) };
+      // Klient se starým schématem nástroje pošle hodnotu jako text „true“.
+      const ext = args.external_confirmed;
+      if (ext !== undefined && ext !== null && typeof ext !== "boolean" && ext !== "true" && ext !== "false") throw new ArgError("Argument external_confirmed musí být true/false.");
+      return { number, id, to: to as string[], toMe, externalConfirmed: ext === true || ext === "true", message: optionalString(args, "message", 1000) };
     },
     execute: async ({ number, id, to: requested, toMe, externalConfirmed, message }) => {
       const ctx = await getAuthContext();
