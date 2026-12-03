@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { bigSize } from "@/lib/brigadnici/taskFilesShared";
 import { addDays, monthName, type Earnings, type MonthSummary } from "@/lib/brigadnici/money";
 import { dayLabel, dayShort, kc, timeLabel } from "@/lib/brigadnici/format";
 import type { Helper, HelperTask } from "@/lib/brigadnici/server";
@@ -15,11 +16,12 @@ export type DraftInfo = { id: string; ingredients: number; steps: number; notes:
 export type RunInfo = { id: string; items: number; doneItems: number; steps: number; doneSteps: number; finished: boolean; batchCount: number };
 type Supervision = { staff: { id: string; name: string }[]; defaultId: string | null; override: string | null | undefined } | null;
 
-export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs, drafts, draftsReady, menus, menuReady, menuWeeks }: {
+export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs, drafts, draftsReady, menus, menuReady, menuWeeks, taskFiles = {} }: {
   helper: Helper; day: string; today: string; tasks: HelperTask[]; days: Day[]; payouts: Pay[]; templates: Tpl[]; months: MonthSummary[]; e: Earnings; link: string; supervision: Supervision;
   recipes: { slug: string; name: string }[]; runs: Record<string, RunInfo>;
   drafts: Record<string, DraftInfo>; draftsReady: boolean;
   menus: Record<string, { id: string; items: number; photos: number; status: string; submitted: boolean }>; menuReady: boolean; menuWeeks: { value: string; label: string; next: boolean }[];
+  taskFiles?: Record<string, { id: string; filename: string; bytes: number }[]>;
 }) {
   const nameOf = (uid: string | null | undefined) => (uid ? supervision?.staff.find((s) => s.id === uid)?.name ?? "neznámý uživatel" : "nikdo");
   const effective = supervision ? (supervision.override !== undefined ? supervision.override : supervision.defaultId) : null;
@@ -80,6 +82,16 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
                     {t.reviewedAt && <span className="text-emerald-700"> · 🔍 zkontroloval {t.reviewedByName} v {timeLabel(t.reviewedAt)}</span>}
                     {t.doneAt && !t.reviewedAt && supervision && effective && <span className="text-amber-700"> · čeká na kontrolu ({nameOf(effective)})</span>}
                   </div>
+                  {(taskFiles[t.id] ?? []).length > 0 && (
+                    <div className="mt-1 grid gap-1">
+                      {taskFiles[t.id].map((f) => (
+                        <a key={f.id} href={`/api/karta/soubor/${f.id}`} className="flex items-center justify-between gap-2 rounded-lg bg-sky-50 px-2 py-1.5 text-sm text-sky-900 ring-1 ring-sky-200">
+                          <span className="min-w-0 truncate">🎬 {f.filename}</span>
+                          <span className="shrink-0 text-xs">{bigSize(f.bytes)} · ⬇️ stáhnout</span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
                   {menus[t.id] && (
                     <Link href={`/rizeni-firmy/brigadnici/menu/${menus[t.id].id}`} className="mt-1 block text-xs text-teal-800 underline">
                       🍽 menu: fotky {menus[t.id].photos} · jídla {menus[t.id].items}

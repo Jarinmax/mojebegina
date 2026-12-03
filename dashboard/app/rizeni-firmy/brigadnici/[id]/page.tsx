@@ -8,6 +8,7 @@ import { daySupervisorOverride, getHelper, helpersTablesExist, listDays, listPay
 import { listInternalStaff } from "@/lib/data/orders";
 import { draftsForTasks, draftsTablesExist, type Draft } from "@/lib/brigadnici/drafts";
 import { menusForTasks, menuTablesExist, type WeeklyMenu } from "@/lib/brigadnici/menu";
+import { filesForTasks } from "@/lib/brigadnici/taskFiles";
 import { nextMonday, weekLabel } from "@/lib/brigadnici/menuShared";
 import HelperView from "./HelperView";
 import type { ProductionRun } from "@/lib/receptury/productionRuns";
@@ -39,6 +40,8 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const menuMap = await menusForTasks(tasks.map((t) => t.id)).catch(() => new Map<string, WeeklyMenu>());
   const menus = Object.fromEntries([...menuMap].map(([taskId, m]) => [taskId, { id: m.id, items: m.items.length, photos: m.photos.length, status: m.status, submitted: m.submittedAt !== null }]));
   const menuReady = await menuTablesExist().catch(() => false);
+  const fileMap = await filesForTasks(tasks.map((t) => t.id)).catch(() => new Map());
+  const taskFiles = Object.fromEntries([...fileMap].map(([taskId, list]) => [taskId, (list as { id: string; filename: string; bytes: number }[]).map((f) => ({ id: f.id, filename: f.filename, bytes: f.bytes }))]));
   const nm = nextMonday(today);
   const menuWeeks = [0, 7, 14].map((n) => { const t = new Date(`${nm}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + n - 7); const w = t.toISOString().slice(0, 10); return { value: w, label: weekLabel(w), next: w === nm }; });
   const supervision = review ? { staff, defaultId: helper.supervisorUserId ?? null, override } : null;
@@ -51,5 +54,5 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "moje.begina.cz";
   const proto = host.startsWith("localhost") ? "http" : "https";
   const link = `${proto}://${host}/karta/${helper.token}`;
-  return <HelperView helper={helper} day={day} today={today} tasks={tasks} days={days} payouts={payouts} templates={templates} months={monthSummaries(days, payouts, today)} e={e} link={link} supervision={supervision} recipes={recipes} runs={runs} drafts={drafts} draftsReady={draftsReady} menus={menus} menuReady={menuReady} menuWeeks={menuWeeks} />;
+  return <HelperView helper={helper} day={day} today={today} tasks={tasks} days={days} payouts={payouts} templates={templates} months={monthSummaries(days, payouts, today)} e={e} link={link} supervision={supervision} recipes={recipes} runs={runs} drafts={drafts} draftsReady={draftsReady} menus={menus} menuReady={menuReady} menuWeeks={menuWeeks} taskFiles={taskFiles} />;
 }

@@ -125,3 +125,12 @@
 .mise .mform .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mise .mform select,.mise .mform input{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 17px Nunito,system-ui,sans-serif;padding:8px 10px}
 .mise .reading{margin-top:8px;padding:10px 12px;border-radius:12px;background:light-dark(#e6f6f4,#12302d);font-weight:800;font-size:16px}
+/* Soubory k úkolu (videa v plném rozlišení) */
+.mise .tfiles{display:grid;gap:6px}
+.mise .tfile{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-size:16px;font-weight:700}
+.mise .tfile span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mise .tfile small{flex:none;color:var(--mut);font-size:13px}
+.mise .fbtn{justify-self:start;min-height:44px;padding:0 14px;border-radius:12px;border:2px dashed var(--line);background:transparent;color:var(--mut);font:800 15px Nunito,system-ui,sans-serif}
+.mise .tprog{position:relative;height:30px;border-radius:10px;background:var(--line);overflow:hidden}
+.mise .tprog i{position:absolute;inset:0 auto 0 0;background:var(--ok);transition:width .3s}
+.mise .tprog span{position:relative;display:block;padding:4px 10px;font:800 13px Nunito,system-ui,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

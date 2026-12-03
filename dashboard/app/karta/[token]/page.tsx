@@ -13,6 +13,7 @@ import { menusForHelperWeeks, menusForTasks, type WeeklyMenu } from "@/lib/briga
 import { mondayOf, nextMonday } from "@/lib/brigadnici/menuShared";
 import { draftsForTasks, type Draft } from "@/lib/brigadnici/drafts";
 import { timeLabel } from "@/lib/brigadnici/format";
+import { filesForTasks } from "@/lib/brigadnici/taskFiles";
 import type { ProductionRun } from "@/lib/receptury/productionRuns";
 import { batchesForRuns, runsForTasks } from "@/lib/brigadnici/production";
 
@@ -49,6 +50,7 @@ export default async function KartaPage({ params, searchParams }: { params: Prom
     today,
   );
   const months = monthSummaries(days, payouts, today);
+  const files = await filesForTasks(tasks.map((t) => t.id)).catch(() => new Map());
   const runs = await runsForTasks(tasks).catch(() => new Map<string, ProductionRun>());
   const batches = await batchesForRuns([...runs.values()].map((r) => r.id)).catch(() => new Map());
   const drafts = await draftsForTasks(tasks.map((t) => t.id)).catch(() => new Map<string, Draft>());
@@ -97,7 +99,7 @@ export default async function KartaPage({ params, searchParams }: { params: Prom
       day={day}
       mode={mode}
       hrefs={{ prace: q(day, "prace"), osobni: q(day, "osobni"), prev: day > min ? q(shiftDay(day, -1), mode) : null, next: day < max ? q(shiftDay(day, 1), mode) : null }}
-      tasks={tasks.map((t) => ({ id: t.id, title: t.title, photoRequired: t.photoRequired, doneAt: t.doneAt ? timeLabel(t.doneAt) : null, hasPhoto: !!t.photoKey, kind: taskKind(t) }))}
+      tasks={tasks.map((t) => ({ id: t.id, title: t.title, photoRequired: t.photoRequired, doneAt: t.doneAt ? timeLabel(t.doneAt) : null, hasPhoto: !!t.photoKey, kind: taskKind(t), files: (files.get(t.id) ?? []).map((f: { id: string; filename: string; bytes: number }) => ({ id: f.id, filename: f.filename, bytes: f.bytes })) }))}
       personal={personal.map((t) => ({ id: t.id, title: t.title, done: !!t.doneAt }))}
       streak={streakDays(counts, today)}
       days={days}
