@@ -102,12 +102,6 @@ export default function LeadBrowser({ leads, showOwnerFilter }: { leads: LeadCar
     return [...m.entries()].sort((a, b) => b[1].count - a[1].count);
   }, [leads]);
 
-  // Z Misí „🔍 Najít lead“ (#hledat): rovnou kurzor do hledání (Lucie 3. 12. 2026).
-  const searchRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (window.location.hash === "#hledat") searchRef.current?.focus();
-  }, []);
-
   const filtered = useMemo(() => {
     const terms = norm(q.trim()).split(" ").filter(Boolean);
     const qDigits = digits(q);
@@ -134,7 +128,6 @@ export default function LeadBrowser({ leads, showOwnerFilter }: { leads: LeadCar
         <div className="relative">
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">🔍</span>
           <input
-            ref={searchRef}
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -212,6 +205,53 @@ export default function LeadBrowser({ leads, showOwnerFilter }: { leads: LeadCar
               )}
             </details>
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Lucie 3. 12. 2026: „furt nevidíme vyhledávání“ — hledání bylo hluboko pod
+// novými leady a dlaždicemi. Tohle pole je hned nahoře pod přepínačem pohledů
+// a výsledky ukáže okamžitě pod sebou (jméno, podnik, telefon, e-mail, město).
+export function LeadQuickSearch({ leads }: { leads: LeadCardData[] }) {
+  const [q, setQ] = useState("");
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (window.location.hash === "#hledat") ref.current?.focus();
+  }, []);
+  const index = useMemo(() => leads.map((l) => ({ l, h: haystack(l), d: digits(l.contactPhone ?? "") })), [leads]);
+  const hits = useMemo(() => {
+    const terms = norm(q.trim()).split(" ").filter(Boolean);
+    if (q.trim().length < 2) return [];
+    const qDigits = digits(q);
+    return index
+      .filter(({ h, d }) => (qDigits.length >= 3 && d.includes(qDigits)) || terms.every((t) => h.includes(t)))
+      .map(({ l }) => l)
+      .slice(0, 20);
+  }, [index, q]);
+  return (
+    <div className="mt-3">
+      <div className="relative">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg">🔍</span>
+        <input
+          ref={ref}
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Najít lead: jméno, podnik, telefon, e-mail…"
+          className="w-full rounded-xl border-2 border-begina-primary-300 bg-white py-3.5 pl-11 pr-3 text-lg outline-none focus:border-begina-primary-600"
+          autoComplete="off"
+          enterKeyHint="search"
+        />
+      </div>
+      {q.trim().length >= 2 && (
+        <div className="mt-2 overflow-hidden rounded-xl border border-neutral-200 bg-white">
+          {hits.length === 0 ? (
+            <p className="px-3 py-3 text-sm text-neutral-500">Nic nenalezeno. Zkus jen část jména nebo poslední číslice telefonu.</p>
+          ) : (
+            hits.map((l) => <LeadRow key={l.id} lead={l} />)
+          )}
         </div>
       )}
     </div>
