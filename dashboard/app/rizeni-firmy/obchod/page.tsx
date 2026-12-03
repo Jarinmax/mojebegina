@@ -10,7 +10,7 @@ import CockpitTiles from "./CockpitTiles";
 import OverdueLeadsBanner from "./OverdueLeadsBanner";
 import { loadTeamOverdueLeads } from "@/lib/obchod/overdueLeadsServer";
 import LeadCard from "./LeadCard";
-import LeadBrowser from "./LeadBrowser";
+import LeadBrowser, { LeadQuickSearch } from "./LeadBrowser";
 import CustomerBrowser from "./CustomerBrowser";
 
 // Security Phase 16 (Obchod/CRM 1.0) — prodejní kokpit. Autorizace (ADMIN
@@ -110,6 +110,8 @@ export default async function ObchodPage(props: PageProps<"/rizeni-firmy/obchod"
           </Link>
         ))}
       </div>
+
+      {isLeadsView && <LeadQuickSearch leads={allLeadCards ?? []} />}
 
       {ctx && isInvoiceIssuer(ctx) && (
         <Link
