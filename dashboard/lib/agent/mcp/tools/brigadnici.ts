@@ -8,6 +8,7 @@ import { getAuthContext } from "@/lib/data/authContext";
 import { INVOICE_ISSUER_NAMES, isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { isValidDay } from "@/lib/brigadnici/money";
 import { addTasks, getHelper, helpersTablesExist, listDays, listHelpers, setDay, tasksFor } from "@/lib/brigadnici/server";
+import { attachRunToTask, parseProductionTitle } from "@/lib/brigadnici/production";
 import { ArgError, idempotencyKey, requiredUuid } from "../args";
 import { defineTool, type AgentTool } from "../define";
 
@@ -68,7 +69,7 @@ export const BRIGADNICI_TOOLS: AgentTool[] = [
     name: "helper_add_tasks",
     title: "Brigádníci — přidat úkoly na kartu",
     description:
-      "ZÁPIS — přidá úkoly na kartu brigádníka na zvolený den (výchozí dnes). Každý úkol: title (max. 2000 znaků, víc řádků povoleno) a photo (true = brigádník musí úkol potvrdit fotkou). Před zápisem ukaž uživateli náhled a zapiš až po jeho souhlasu. Úkol se stejným názvem, který už na ten den na kartě je, se znovu nepřidá.",
+      "ZÁPIS — přidá úkoly na kartu brigádníka na zvolený den (výchozí dnes). Každý úkol: title (max. 2000 znaků, víc řádků povoleno) a photo (true = brigádník musí úkol potvrdit fotkou). Výrobu piš přesně „🍲 Výroba: <název receptu> – <N> begin“ — appka k ní sama založí várku podle receptu (suroviny a postup v kartě). Před zápisem ukaž uživateli náhled a zapiš až po jeho souhlasu. Úkol se stejným názvem, který už na ten den na kartě je, se znovu nepřidá.",
     write: true,
     visible: issuerOnly,
     properties: {
@@ -109,6 +110,18 @@ export const BRIGADNICI_TOOLS: AgentTool[] = [
       const existing = new Set((await tasksFor(helperId, day)).map((t) => t.title.trim()));
       const fresh = tasks.filter((t) => !existing.has(t.title));
       await addTasks(helperId, day, fresh);
+      // Jarin 3. 12. 2026: „Výroba: <recept> – N begin“ dostane rovnou várku (suroviny a postup v kartě).
+      const linked: string[] = [];
+      const notLinked: string[] = [];
+      if (fresh.some((t) => parseProductionTitle(t.title))) {
+        const ctx = await getAuthContext();
+        const added = new Set(fresh.map((t) => t.title));
+        for (const t of await tasksFor(helperId, day)) {
+          if (!added.has(t.title.trim()) || t.productionRunId || !parseProductionTitle(t.title)) continue;
+          const r = await attachRunToTask({ taskId: t.id, byUserId: ctx?.userId ?? "asistent", byName: ctx?.name ?? null }).catch(() => ({ ok: false as const, error: "chyba" }));
+          (r.ok ? linked : notLinked).push(t.title.split("\n")[0]);
+        }
+      }
       return {
         ok: true,
         summary: { added: fresh.length, skipped: tasks.length - fresh.length },
@@ -117,6 +130,8 @@ export const BRIGADNICI_TOOLS: AgentTool[] = [
           day,
           added: fresh.map((t) => t.title),
           skippedAsDuplicate: tasks.filter((t) => existing.has(t.title)).map((t) => t.title),
+          productionLinkedToRecipe: linked,
+          productionWithoutRecipe: notLinked.length ? { tasks: notLinked, hint: "Recept podle názvu nenalezen – ve správě brigádníka klikni „Připojit recept“." } : undefined,
           url: `${BASE_URL}/${helperId}`,
         },
       };

@@ -98,6 +98,20 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
                       {runs[t.id].finished ? " · dokončeno" : ""} → otevřít
                     </Link>
                   )}
+                  {!runs[t.id] && !t.doneAt && /^\W*výroba\s*:/iu.test(t.title) && recipes.length > 0 && (
+                    <form action={A.attachRecipeAction} className="mt-2 grid max-w-full gap-2 rounded-lg bg-amber-50 p-2 ring-1 ring-amber-200">
+                      {hid}
+                      <input type="hidden" name="taskId" value={t.id} />
+                      <span className="text-xs text-amber-900">⚠️ Tenhle výrobní úkol nemá recept – brigádník nevidí suroviny ani postup.</span>
+                      <select name="slug" defaultValue={guessRecipe(recipes, t.title)} className={`${input} w-full min-w-0`}>
+                        <option value="">— vyber recept —</option>
+                        {recipes.map((r) => (
+                          <option key={r.slug} value={r.slug}>{r.name}</option>
+                        ))}
+                      </select>
+                      <button className={`${btn} bg-amber-600 text-white`}>📋 Připojit recept</button>
+                    </form>
+                  )}
                   {runs[t.id] && !t.doneAt && !runs[t.id].finished && (
                     <form action={A.setProductionCountAction} className="mt-2 flex flex-wrap items-center gap-2">
                       {hid}
@@ -390,4 +404,13 @@ function Stat({ label, value, strong }: { label: string; value: string; strong?:
       <div className={`tabular-nums ${strong ? "font-bold text-amber-900" : "font-semibold"}`}>{value}</div>
     </div>
   );
+}
+
+/** Předvybraný recept podle názvu v úkolu („Výroba: Tomatová polévka – 8 begin“). */
+function guessRecipe(recipes: { slug: string; name: string }[], title: string): string {
+  const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const m = title.split("\n")[0].match(/^\W*výroba\s*:\s*(.+?)\s*(?:[–—-]\s*\d|$)/iu);
+  if (!m) return "";
+  const n = fold(m[1]);
+  return recipes.find((r) => fold(r.name) === n)?.slug ?? "";
 }

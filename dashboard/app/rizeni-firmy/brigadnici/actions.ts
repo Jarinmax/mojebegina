@@ -6,7 +6,7 @@ import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { isValidDay, isValidMonth } from "@/lib/brigadnici/money";
 import * as B from "@/lib/brigadnici/server";
-import { addProductionTask } from "@/lib/brigadnici/production";
+import { addProductionTask, attachRunToTask } from "@/lib/brigadnici/production";
 import { parseBatchCount } from "@/lib/receptury/recipes";
 import * as D from "@/lib/brigadnici/drafts";
 import * as M from "@/lib/brigadnici/menu";
@@ -170,6 +170,15 @@ export async function addProductionTaskAction(f: FormData) {
   if (!helper) throw new Error("Brigádník nenalezen.");
   const count = Math.min(parseBatchCount(str(f, "beginy")), 100);
   await addProductionTask({ helperId: id, day: day(f), slug: str(f, "slug"), count, photo: f.get("photo") === "on", byUserId: ctx.userId, byName: ctx.name, helperName: helper.name });
+  back(id);
+}
+
+/** Jarin 3. 12. 2026: výrobní úkol bez várky (zadaný textem) napojit na recept. */
+export async function attachRecipeAction(f: FormData) {
+  const ctx = await guard();
+  const id = str(f, "id");
+  const r = await attachRunToTask({ taskId: str(f, "taskId"), slug: str(f, "slug") || null, byUserId: ctx.userId, byName: ctx.name });
+  if (!r.ok) throw new Error(r.error);
   back(id);
 }
 
