@@ -14,6 +14,7 @@ import { WORK_ASSIGNEES } from "@/lib/data/workTasksAuth";
 import { pragueToday } from "@/lib/data/workTasksValidation";
 import TaskCard from "./TaskCard";
 import BrigadniciKontrola from "./BrigadniciKontrola";
+import BrigadniciBanner from "./BrigadniciBanner";
 import CreateTaskForm from "./CreateTaskForm";
 import NotificationsPanel from "./NotificationsPanel";
 import { toCard } from "./taskCardData";
@@ -89,6 +90,8 @@ export default async function PracePage() {
           <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-lime-300 transition-all" style={{ width: `${pct}%` }} />
         </div>
       </div>
+
+      {authCtx && <BrigadniciBanner userId={authCtx.userId} today={today} />}
 
       <nav className="sticky top-0 z-20 -mx-1 flex gap-2 overflow-x-auto bg-white/90 px-1 py-2 backdrop-blur">
         {calls && <a href="#volani" className="shrink-0 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-800 min-h-11 inline-flex items-center">📞 Volání</a>}
