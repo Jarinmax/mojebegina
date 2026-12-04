@@ -4,7 +4,7 @@
 // Nahrát smí jen brigádník svým odkazem do svého úkolu; stáhnout on a vedení.
 import "server-only";
 import { get, head } from "@vercel/blob";
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, ne } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { helperTaskFiles, helperTasks } from "@/lib/db/schema";
 import { getHelperByToken } from "./server";
@@ -59,7 +59,7 @@ export async function registerTaskFile(input: { token: string; taskId: string; f
     .insert(helperTaskFiles)
     .values({ taskId: input.taskId, helperId: own.helper.id, fileKey: `karta-soubory/${input.taskId}/${input.fileId}`, parts, filename, mimeType: input.mimeType || "application/octet-stream", bytes: input.bytes })
     .returning({ id: helperTaskFiles.id });
-  await announceTaskFile({ fileId: saved.id, helperName: own.helper.name, taskTitle: own.task.title, filename, bytes: input.bytes, mimeType: input.mimeType }).catch((e) => console.error("Karta: oznámení souboru selhalo", e));
+  await announceTaskFile({ fileId: saved.id, taskId: input.taskId, helperName: own.helper.name, taskTitle: own.task.title, filename, bytes: input.bytes, mimeType: input.mimeType }).catch((e) => console.error("Karta: oznámení souboru selhalo", e));
   // Úkol s povinnou fotkou splní i nahrané video / fotka.
   if (own.task.photoRequired && !own.task.doneAt && /^(video|image)\//i.test(input.mimeType)) {
     await db.update(helperTasks).set({ doneAt: new Date() }).where(and(eq(helperTasks.id, input.taskId), isNull(helperTasks.doneAt)));
@@ -106,7 +106,7 @@ export async function openTaskFile(fileId: string, access: { token?: string; man
 
 // Jarin 3. 12. 2026: nahrané video se samo zapíše do Projektu → Obrázky a fotky
 // a Lucie dostane e-mail na info@begina.cz s odkazem ke stažení originálu.
-async function announceTaskFile(f: { fileId: string; helperName: string; taskTitle: string; filename: string; bytes: number; mimeType: string }) {
+async function announceTaskFile(f: { fileId: string; taskId: string; helperName: string; taskTitle: string; filename: string; bytes: number; mimeType: string }) {
   const url = `https://moje.begina.cz/api/karta/soubor/${f.fileId}`;
   const what = f.mimeType.startsWith("video/") ? "video" : f.mimeType.startsWith("image/") ? "fotku" : "soubor";
   const icon = f.mimeType.startsWith("video/") ? "🎬" : f.mimeType.startsWith("image/") ? "📷" : "📎";
@@ -116,6 +116,14 @@ async function announceTaskFile(f: { fileId: string; helperName: string; taskTit
     { area: "obrazky", kind: "output", title: `${icon} ${f.filename} (${bigSize(f.bytes)}) – od ${f.helperName}`, body: `Nahráno z karty brigádníka ${when} k úkolu „${task}“. Originál v plném rozlišení – stáhneš po přihlášení do MojeBegina.`, url },
     { userId: "karta-brigadnika", name: f.helperName, source: "agent", sourceRef: `task-file:${f.fileId}` },
   ).catch((e) => console.error("Karta: zápis do Projektu selhal", e));
+  // Lucie 4. 12. 2026: 8 videí = 8 e-mailů je spam. E-mail jen za první soubor
+  // k úkolu v rámci 30 minut; další soubory se jen zapíšou do Projektu.
+  const recent = await db
+    .select({ id: helperTaskFiles.id })
+    .from(helperTaskFiles)
+    .where(and(eq(helperTaskFiles.taskId, f.taskId), ne(helperTaskFiles.id, f.fileId), gt(helperTaskFiles.createdAt, new Date(Date.now() - 30 * 60_000))))
+    .limit(1);
+  if (recent.length) return;
   const config = emailConfig();
   if (!config) return;
   const sender = invoiceEmailSender(config);
@@ -133,6 +141,8 @@ async function announceTaskFile(f: { fileId: string; helperName: string; taskTit
     ``,
     `Stáhnout originál (po přihlášení do MojeBegina): ${url}`,
     `Uloženo i v MojeBegina → Projekt → Obrázky a fotky.`,
+    ``,
+    `Když nahraje další soubory k tomuto úkolu, e-mail už nepřijde – najdeš je všechny v Projektu → Obrázky a fotky a u úkolu brigádníka.`,
   ].join("\n");
   const mail = buildInfoMail(body, "jaroslav");
   await resendTransport(config.apiKey)(
