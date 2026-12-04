@@ -73,7 +73,13 @@ export const MAIN_TILES: Tile[] = [
     icon: "🧾",
     main: { href: "/rizeni-firmy/pokladna", label: "Pokladna bistra", icon: "🧾", show: (f) => f.sklad },
     // Jarin 2. 12. 2026: zápisník bistra (myšlenky, údaje, hlas, fotky, dokumenty) — jen Jaroslav a Lucie.
-    more: [{ href: "/rizeni-firmy/bistro/zapisnik", label: "Zápisník bistra", icon: "📒", show: eko }],
+    // Lucie 4. 12. 2026: lidé z bistra patří do Bistra, ne do „Další“ (jen přesun, odkazy i práva stejné).
+    more: [
+      { href: "/rizeni-firmy/bistro/zapisnik", label: "Zápisník bistra", icon: "📒", show: eko },
+      { href: "/rizeni-firmy/brigadnici", label: "Brigádníci", icon: "👷", show: eko },
+      { href: "/rizeni-firmy/kontrola-brigadniku", label: "Kontrola úkolů brigádníků", icon: "🔍" },
+      { href: "/rizeni-firmy/brigadnici/menu", label: "Týdenní menu", icon: "🍽", show: eko },
+    ],
   },
 ];
 
@@ -81,8 +87,6 @@ export const MORE_ITEMS: Item[] = [
   { href: "/rizeni-firmy/fotky-eshop", label: "Fotky na e-shop", icon: "📷" },
   { href: "/rizeni-firmy/mereni-eshopu", label: "Měření e-shopu", icon: "📈" },
   { href: "/rizeni-firmy/doprava-kalkulacka", label: "Doprava CoolBalík", icon: "🚚" },
-  { href: "/rizeni-firmy/brigadnici", label: "Brigádníci", icon: "👷", show: eko },
-  { href: "/rizeni-firmy/kontrola-brigadniku", label: "Kontrola úkolů brigádníků", icon: "🔍" },
   { href: "/rizeni-firmy/projekt", label: "Projekt Begina (všechna vlákna)", icon: "🗂️", show: eko },
   { href: "/rizeni-firmy/organizer", label: "Organizér (mise dne)", icon: "✅", show: eko },
   { href: "/rizeni-firmy/legislativni-audit", label: "Legislativní audit", icon: "⚖️", show: eko },
@@ -97,7 +101,14 @@ export const MORE_ITEMS: Item[] = [
 const visible = (item: Item, flags: SectionMenuFlags) => !item.show || item.show(flags);
 
 export function visibleTiles(flags: SectionMenuFlags): Array<{ title: string; icon: string; main: Item; more: Item[] }> {
-  return MAIN_TILES.filter((t) => visible(t.main, flags)).map((t) => ({ ...t, more: t.more.filter((i) => visible(i, flags)) }));
+  // Když hlavní odkaz dlaždice uživatel nevidí, ale některý pododkaz ano (např. Kontrola
+  // úkolů brigádníků v Bistru), dlaždice zůstane a hlavním tlačítkem se stane první viditelný pododkaz.
+  return MAIN_TILES.flatMap((t) => {
+    const more = t.more.filter((i) => visible(i, flags));
+    if (visible(t.main, flags)) return [{ ...t, more }];
+    if (more.length === 0) return [];
+    return [{ ...t, main: more[0], more: more.slice(1) }];
+  });
 }
 
 export function visibleMore(flags: SectionMenuFlags): Item[] {
