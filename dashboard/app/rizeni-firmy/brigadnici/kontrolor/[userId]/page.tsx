@@ -4,7 +4,7 @@ import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { pragueToday } from "@/lib/data/callActivityValidation";
 import { WORK_ASSIGNEES } from "@/lib/data/workTasksAuth";
-import { listWorkTasks } from "@/lib/data/workTasks";
+import { listOpenTasksForAssignee } from "@/lib/data/workTasks";
 import { helpersTablesExist, listHelpers, reviewTablesExist } from "@/lib/brigadnici/server";
 import BrigadniciKontrola from "@/app/prace/BrigadniciKontrola";
 import { setSupervisedHelpersAction } from "../../actions";
@@ -25,8 +25,7 @@ export default async function KontrolorPage({ params }: { params: Promise<{ user
   if (!person) notFound();
   const today = pragueToday(new Date());
   const helpers = (await listHelpers()).filter((h) => h.active);
-  const work = await listWorkTasks().catch(() => null);
-  const mine = (work?.tasks ?? []).filter((t) => t.assigneeUserId === userId && (t.status === "open" || t.status === "returned" || t.status === "submitted"));
+  const mine = await listOpenTasksForAssignee(userId).catch(() => []);
 
   return (
     <div className="max-w-3xl space-y-5">

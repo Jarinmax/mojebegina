@@ -16,7 +16,7 @@ import { getPhotoStorage, isPhotoStorageConfigured } from "@/lib/prace/photoStor
 import { sanitizeJpeg } from "@/lib/prace/jpeg";
 import { getAuthContext } from "./authContext";
 import { getUserProfiles } from "./userProfiles";
-import { WORK_ASSIGNEES, WORK_MANAGER_USER_IDS, isWorkManager, requireWorkAccess, requireWorkManager } from "./workTasksAuth";
+import { LUCIE_USER_ID, WORK_ASSIGNEES, WORK_MANAGER_USER_IDS, isWorkManager, requireWorkAccess, requireWorkManager } from "./workTasksAuth";
 import {
   MAX_PHOTOS_PER_TASK,
   diffWorkTask,
@@ -182,6 +182,21 @@ export async function listWorkTasks(): Promise<{
   const today = pragueToday();
   const [tasks, cancelled] = await Promise.all([toViews(rows, ctx.userId), toViews(cancelledRows, ctx.userId)]);
   return { isManager: manager, today, tasks: sortWorkTasks(tasks, today), cancelled, photosEnabled: isPhotoStorageConfigured() };
+}
+
+/**
+ * Otevřené úkoly jednoho člověka z týmu — jen ke čtení pro vedení (Jarin i Lucie,
+ * rozhodnutí 21. 11. 2026 „stejná práva“). Lucie 4. 12. 2026: na kartě Jardy v Brigádnících
+ * jí ukazovalo „Žádné otevřené úkoly“, protože listWorkTasks() vrací cizí úkoly jen Jarinovi.
+ */
+export async function listOpenTasksForAssignee(assigneeUserId: string): Promise<WorkTaskView[]> {
+  const ctx = await getAuthContext();
+  if (!ctx || !(isWorkManager(ctx) || ctx.userId === LUCIE_USER_ID)) return [];
+  const rows = await db
+    .select()
+    .from(workTasks)
+    .where(and(eq(workTasks.assigneeUserId, assigneeUserId), inArray(workTasks.status, ["open", "returned", "submitted"])));
+  return sortWorkTasks(await toViews(rows, ctx.userId), pragueToday());
 }
 
 /** Detail úkolu. Pracovník jen svůj; cizí nebo neexistující = null (stránka 404). */
