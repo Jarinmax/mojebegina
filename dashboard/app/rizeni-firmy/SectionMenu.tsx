@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+const JARDA_USER_ID = "06240ac4-c050-47ea-998c-6c81389edf9f"; // Jaroslav Blahout (= DAILY_CALL_LEAD_OWNER_USER_ID)
+
 // Rozcestník Řízení firmy. 29. 11. 2026 (Lucie, audit TOP 5, bod 5): místo
 // 25 malých odkazů 6 velkých dlaždic (Obchod, Objednávky, Výroba, Sklad,
 // Finance, Bistro) s pododkazy uvnitř a malý řádek „Další“.
@@ -40,6 +42,7 @@ export const MAIN_TILES: Tile[] = [
       { href: "/rizeni-firmy/objednavky-po-terminu", label: "Objednávky po termínu", icon: "⏰" },
       { href: "/rizeni-firmy/partnersky-program", label: "Partnerský program", icon: "🤝" },
       { href: "/rizeni-firmy/kampan-set", label: "Kampaň set", icon: "🎁", show: eko },
+      { href: "/rizeni-firmy/doprava-kalkulacka", label: "Doprava CoolBalík", icon: "🚚" },
     ],
   },
   {
@@ -76,27 +79,50 @@ export const MAIN_TILES: Tile[] = [
     // Lucie 4. 12. 2026: lidé z bistra patří do Bistra, ne do „Další“ (jen přesun, odkazy i práva stejné).
     more: [
       { href: "/rizeni-firmy/bistro/zapisnik", label: "Zápisník bistra", icon: "📒", show: eko },
-      { href: "/rizeni-firmy/brigadnici", label: "Brigádníci", icon: "👷", show: eko },
-      { href: "/rizeni-firmy/kontrola-brigadniku", label: "Kontrola úkolů brigádníků", icon: "🔍" },
       { href: "/rizeni-firmy/brigadnici/menu", label: "Týdenní menu", icon: "🍽", show: eko },
     ],
   },
 ];
 
-export const MORE_ITEMS: Item[] = [
-  { href: "/rizeni-firmy/fotky-eshop", label: "Fotky na e-shop", icon: "📷" },
-  { href: "/rizeni-firmy/mereni-eshopu", label: "Měření e-shopu", icon: "📈" },
-  { href: "/rizeni-firmy/doprava-kalkulacka", label: "Doprava CoolBalík", icon: "🚚" },
-  { href: "/rizeni-firmy/projekt", label: "Projekt Begina (všechna vlákna)", icon: "🗂️", show: eko },
-  { href: "/rizeni-firmy/organizer", label: "Organizér (mise dne)", icon: "✅", show: eko },
-  { href: "/rizeni-firmy/legislativni-audit", label: "Legislativní audit", icon: "⚖️", show: eko },
-  { href: "/rizeni-firmy/asistent", label: "Asistent ChatGPT", icon: "🤖", show: (f) => f.agent },
-  { href: "/rizeni-firmy/ceo", label: "CEO přehled", icon: "🎯", show: (f) => f.ceoFocus },
-  { href: "/rizeni-firmy/mapa", label: "Mapa firmy a zápisy", icon: "🧭" },
-  // Lucie 29. 11. 2026: stránky týmu zůstávají (smlouva o spolupráci, Petr chodí do výroby)
-  { href: "/spoluprace/lucie", label: "Lucie — spolupráce", icon: "🐝", show: (f) => f.admin },
-  { href: "/vyroba/petr", label: "Petr — výroba", icon: "👨‍🍳", show: (f) => f.admin },
-];
+// Lucie 4. 12. 2026: místo řádku „Další“ dvě nové dlaždice E-shop a Kancelář
+// (jen přeskupení – odkazy i práva stejné). MORE_ITEMS zůstává prázdné.
+MAIN_TILES.push(
+  {
+    // Lucie 4. 12. 2026: lidé mají vlastní dlaždici – brigádníci i Jarda Blahout.
+    title: "Tým",
+    icon: "👥",
+    main: { href: "/rizeni-firmy/brigadnici", label: "Brigádníci", icon: "👷", show: eko },
+    more: [
+      { href: "/rizeni-firmy/kontrola-brigadniku", label: "Kontrola úkolů brigádníků", icon: "🔍" },
+      { href: `/rizeni-firmy/brigadnici/kontrolor/${JARDA_USER_ID}`, label: "Jarda Blahout – karta a úkoly", icon: "🧑‍💼", show: eko },
+      { href: "/prace/odmeny", label: "Jarda Blahout – zákazníci a odměny", icon: "💼", show: eko },
+      { href: "/prace/pozadavky", label: "Požadavky týmu", icon: "📨", show: eko },
+    ],
+  },
+  {
+    title: "E-shop",
+    icon: "🛒",
+    main: { href: "/rizeni-firmy/mereni-eshopu", label: "Měření e-shopu", icon: "📈" },
+    more: [{ href: "/rizeni-firmy/fotky-eshop", label: "Fotky na e-shop", icon: "📷" }],
+  },
+  {
+    title: "Kancelář",
+    icon: "🗂️",
+    main: { href: "/rizeni-firmy/organizer", label: "Organizér (mise dne)", icon: "✅", show: eko },
+    more: [
+      { href: "/rizeni-firmy/projekt", label: "Projekt Begina (všechna vlákna)", icon: "🗂️", show: eko },
+      { href: "/rizeni-firmy/legislativni-audit", label: "Legislativní audit", icon: "⚖️", show: eko },
+      { href: "/rizeni-firmy/asistent", label: "Asistent ChatGPT", icon: "🤖", show: (f) => f.agent },
+      { href: "/rizeni-firmy/mapa", label: "Mapa firmy a zápisy", icon: "🧭" },
+      { href: "/rizeni-firmy/ceo", label: "CEO přehled", icon: "🎯", show: (f) => f.ceoFocus },
+      // Lucie 29. 11. 2026: stránky týmu zůstávají (smlouva o spolupráci, Petr chodí do výroby)
+      { href: "/spoluprace/lucie", label: "Lucie — spolupráce", icon: "🐝", show: (f) => f.admin },
+      { href: "/vyroba/petr", label: "Petr — výroba", icon: "👨‍🍳", show: (f) => f.admin },
+    ],
+  },
+);
+
+export const MORE_ITEMS: Item[] = [];
 
 const visible = (item: Item, flags: SectionMenuFlags) => !item.show || item.show(flags);
 
@@ -123,32 +149,26 @@ export default function SectionMenu({ flags }: { flags: SectionMenuFlags }) {
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
         {tiles.map((tile) => (
           <section key={tile.title} className="bg-white border border-neutral-200 rounded-2xl p-3 sm:p-4 min-w-0 hover:border-begina-primary-300 transition-colors">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
-              <span aria-hidden className="mr-1">{tile.icon}</span>
+            {/* Lucie 4. 12. 2026: název sekce velký a výrazný, ať je hned vidět, co kde je. */}
+            <h2 className="-mx-3 -mt-3 sm:-mx-4 sm:-mt-4 mb-1 flex items-center gap-2 rounded-t-2xl border-b border-[#A8DCD6] bg-[#E3F4F2] px-3 py-2.5 sm:px-4 sm:py-3 text-lg sm:text-xl font-bold text-[#0F5E5A]">
+              <span aria-hidden>{tile.icon}</span>
               {tile.title}
             </h2>
-            <Link
-              href={tile.main.href}
-              className="mt-1.5 flex items-center gap-2 rounded-xl border border-[#A8DCD6] bg-[#E3F4F2] px-3 py-2.5 text-sm sm:text-base font-medium text-[#0F5E5A] hover:bg-[#CDEBE7] active:bg-[#CDEBE7]"
-            >
-              <span aria-hidden>{tile.main.icon}</span>
-              <span className="min-w-0 leading-tight">{tile.main.label}</span>
-            </Link>
-            {tile.more.length > 0 && (
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {tile.more.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="inline-flex items-center gap-1 rounded-full bg-begina-primary-50 px-2.5 py-1.5 text-sm font-medium text-begina-primary-900 hover:bg-begina-primary-100"
-                    >
-                      <span aria-hidden>{item.icon}</span>
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {/* Lucie 4. 12. 2026: všechny odkazy v dlaždici stejně (žádné „hlavní zelené“ a „vedlejší“). */}
+            <ul className="mt-1.5 divide-y divide-neutral-100">
+              {[tile.main, ...tile.more].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="flex items-center gap-2 rounded-lg px-2 py-2.5 text-sm sm:text-[15px] font-medium text-begina-primary-900 hover:bg-[#E3F4F2] active:bg-[#CDEBE7]"
+                  >
+                    <span aria-hidden className="w-5 shrink-0 text-center">{item.icon}</span>
+                    <span className="min-w-0 flex-1 leading-tight">{item.label}</span>
+                    <span aria-hidden className="text-neutral-300">›</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         ))}
       </div>
