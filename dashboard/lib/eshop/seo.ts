@@ -8,14 +8,15 @@ import type { Category, Product } from "./types";
 import { OPERATOR, PICKUP_PLACE } from "./operator";
 import { SLOVAKIA_DELIVERY_ALLOWED } from "./shipping";
 
-export const HOME_TITLE = "Begina – bylinkové sirupy, polévky, čaje a nápoje";
+// GEO / AI viditelnost (Lucie 4. 12. 2026): výrobce a dodavatel pro gastro, ne „dovážíme“.
+export const HOME_TITLE = "Begina – výrobce a dodavatel polévek a nápojů pro kavárny a bistra";
 // Od 20. 11. 2026 (Lucie): primárně kavárny a bistra, jasně „dovážíme po celé ČR chlazenou přepravou“.
 export const HOME_DESCRIPTION =
-  "Hotové polévky a nápoje pro kavárny a bistra posíláme chlazeně po celé ČR. Polévky, bylinkové sirupy a čaje v begině s kohoutkem – i domů.";
+  "Český výrobce čerstvých polévek, bylinkových sirupů a čajů pro kavárny, bistra a gastro. Dodáváme chlazeně po celé ČR v begině 3 l s kohoutkem – i domů.";
 
 /** Popis firmy ve strukturovaných datech (Organization, LocalBusiness). */
 export const ORGANIZATION_DESCRIPTION =
-  "Begina dováží hotové polévky a nápoje pro kavárny a bistra po celé ČR chlazenou přepravou: čerstvé polévky, bylinkové sirupy, čaje a ovocné nápoje v begině, 3l sáčku s kohoutkem. Objednat si můžete i domů.";
+  "Begina je český výrobce a dodavatel hotových polévek a nápojů pro kavárny, bistra a gastroprovozy. Vyrábíme sami a dodáváme chlazenou přepravou po celé ČR: čerstvé polévky, bylinkové sirupy, čaje a ovocné nápoje v begině, třílitrovém sáčku s kohoutkem (bag-in-box). Objednat si můžete i domů.";
 
 /** Markdown z popisů (**tučně**, ## nadpisy, - odrážky) → prostý text. */
 export function plainText(text: string): string {

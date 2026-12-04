@@ -55,7 +55,7 @@ const product = (label: string, slug: string): LandingLink => ({ label, href: `/
 export const LANDING_PAGES: LandingPage[] = [
   {
     path: "/polevky-pro-kavarny",
-    title: "Hotové polévky pro kavárny a bistra s dovozem po celé ČR",
+    title: "Dodavatel polévek pro kavárny a bistra – velkoobchod po celé ČR",
     // Texty podle dokumentu ChatGPT „SEO pro kavárny“ (Lucie 22. 11. 2026): „doručíme“, ne „dovážíme“.
     description: "Hotové polévky do kaváren a bister. Z jednoho balení připravíte 12 porcí po 250 ml. Posíláme chlazeně po celé ČR. K první begině 2 vzorky polévek a 2 vzorky sirupů na ochutnání zdarma.",
     intro: [
@@ -100,7 +100,7 @@ export const LANDING_PAGES: LandingPage[] = [
   },
   {
     path: "/veganske-polevky",
-    title: "Veganské polévky pro kavárny a bistra",
+    title: "Veganské polévky pro gastro – český výrobce",
     description: "Polévky Begina jsou z rostlinných surovin, bez masa a mléčných výrobků – vhodné pro vegany i vegetariány. V begině 3 l s kohoutkem, doprava po celé ČR.",
     intro: [
       "Všechny polévky Begina jsou z rostlinných surovin, bez masa a mléčných výrobků, vhodné pro vegany i vegetariány.",
@@ -125,6 +125,46 @@ export const LANDING_PAGES: LandingPage[] = [
       product("Kulajda", "kulajda"),
       product("Gulášová polévka z hlívy ústřičné", "gulasova-polevka-z-hlivy-ustricne"),
       product("Špenátová polévka", "spenatova-polevka"),
+    ],
+  },
+  {
+    // Nová stránka pro dotaz „polévky bag-in-box / v třílitrovém balení“ (Lucie 4. 12. 2026, GEO).
+    path: "/polevky-bag-in-box",
+    title: "Polévky v bag-in-boxu 3 l pro gastro",
+    description: "Hotové polévky v bag-in-boxu 3 l s kohoutkem od českého výrobce. 12 porcí po 250 ml, porce 31,58 Kč, po otevření 14 dní v lednici. Chlazená doprava po celé ČR, bez minimální objednávky.",
+    intro: [
+      "Begina je český výrobce hotových polévek pro kavárny, bistra a gastroprovozy. Polévky vyrábíme sami a plníme je do beginy – třílitrového sáčku s kohoutkem (bag-in-box).",
+      "Beginu uložíte do lednice, při objednávce natočíte jednu porci, ohřejete ji a podáváte. Zbytek zůstává uzavřený v sáčku. Objednat můžete i jednu beginu, minimální objednávka není.",
+    ],
+    ctas: [
+      { label: "Objednat první beginu + 4 vzorky zdarma", href: `${CAFE_PATH}#ochutnavka` },
+      { label: "Domluvit dodávky polévek", href: `${CAFE_PATH}#napiste-nam` },
+    ],
+    priceTable: {
+      title: "Kolik stojí porce včetně dopravy?",
+      rows: [],
+      note: "",
+    },
+    benefits: [
+      { title: "3 l = 12 porcí", text: "Begina 3 l za 379 Kč vystačí až na 12 porcí po 250 ml – porce za 31,58 Kč." },
+      { title: "Natočíte jen porci", text: "Kohoutek pustí jen tolik, kolik potřebujete. Zbytek zůstává v sáčku." },
+      { title: "14 dní po otevření", text: "Otevřenou beginu skladujte v lednici do 4 °C a spotřebujte do 14 dnů." },
+      { title: "Bez minimální objednávky", text: "Objednáte i jednu beginu, na firmu s IČO. Chlazená doprava po celé ČR." },
+    ],
+    faq: [
+      { question: "Co je bag-in-box Begina?", answer: "Begina je měkký třílitrový sáček s kohoutkem. Polévku z něj natočíte po porcích přímo z lednice, bez otevírání a přelévání celého balení." },
+      { question: PORTION_QUESTION, answer: "" },
+      { question: "Jak dlouho vydrží polévka po otevření?", answer: "Polévku skladujte v lednici do 4 °C před otevřením i po něm. Beginu 3 l s kohoutkem spotřebujte po otevření do 14 dnů. Vždy rozhoduje datum „Spotřebujte do“ na obalu." },
+      { question: "Je nějaká minimální objednávka?", answer: "Ne. Objednat můžete i jednu beginu přímo na e-shopu begina.cz, na firmu i s IČO." },
+      { question: "Dovezete polévky po celé ČR?", answer: DELIVERY_ANSWER },
+      { question: "Jak ochutnat polévky a sirupy do provozu?", answer: TASTING_ANSWER },
+    ],
+    links: [
+      { label: "Čerstvé polévky – celá nabídka", href: "/kategorie/polevky" },
+      product("Dýňová polévka", "dynova-polevka"),
+      product("Kulajda", "kulajda"),
+      product("Tomatová polévka", "rajcatova-polevka"),
+      product("Gulášová polévka z hlívy ústřičné", "gulasova-polevka-z-hlivy-ustricne"),
     ],
   },
   {
