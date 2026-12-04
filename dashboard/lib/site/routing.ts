@@ -77,6 +77,7 @@ const ESHOP_PAGES = new Set([
   // stránky pro konkrétní dotazy ve vyhledávačích a AI (20. 11. 2026, lib/eshop/landingPages.ts)
   "/polevky-pro-kavarny",
   "/veganske-polevky",
+  "/polevky-bag-in-box",
   "/bylinne-sirupy-pro-kavarny",
   "/caje-a-limonady-pro-gastro",
   "/obchodni-podminky",

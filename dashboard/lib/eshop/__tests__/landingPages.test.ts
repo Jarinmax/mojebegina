@@ -9,10 +9,11 @@ const allText = (page: (typeof LANDING_PAGES)[number]) =>
   [page.title, page.description, ...page.intro, ...page.benefits.flatMap((b) => [b.title, b.text]), ...page.faq.flatMap((f) => [f.question, f.answer])].join(" ");
 
 describe("stránky pro gastro", () => {
-  it("čtyři stránky ze zadání s nadpisy", () => {
+  it("stránky ze zadání s nadpisy", () => {
     expect(LANDING_PAGES.map((p) => [p.path, p.title])).toEqual([
-      ["/polevky-pro-kavarny", "Hotové polévky pro kavárny a bistra s dovozem po celé ČR"],
-      ["/veganske-polevky", "Veganské polévky pro kavárny a bistra"],
+      ["/polevky-pro-kavarny", "Dodavatel polévek pro kavárny a bistra – velkoobchod po celé ČR"],
+      ["/veganske-polevky", "Veganské polévky pro gastro – český výrobce"],
+      ["/polevky-bag-in-box", "Polévky v bag-in-boxu 3 l pro gastro"],
       ["/bylinne-sirupy-pro-kavarny", "Bylinkové sirupy pro kavárny a bary"],
       ["/caje-a-limonady-pro-gastro", "Čaje a nápoje z kohoutku pro gastro"],
     ]);
