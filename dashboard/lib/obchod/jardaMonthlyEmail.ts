@@ -38,7 +38,7 @@ export type StatementLine = {
 };
 
 export function describeLine(l: StatementLine): string {
-  const ref = [l.date ? czDay(l.date) : null, l.orderNumber ? `obj. ${l.orderNumber}` : null, l.invoiceNumber ? `fakt. ${l.invoiceNumber}` : null].filter(Boolean).join(", ");
+  const ref = [l.date ? czDay(l.date) : null, l.orderNumber ? `objednávka ${l.orderNumber}` : null, l.invoiceNumber ? `faktura ${l.invoiceNumber}` : null].filter(Boolean).join(", ");
   const what = l.kind === "bonus" ? l.label : l.percent !== null ? `${l.percent} % z ${kc(l.baseKc)}` : l.label;
   return `${l.customer}${ref ? ` (${ref})` : ""} – ${what} = ${kc(l.amountKc)}`;
 }
