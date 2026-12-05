@@ -2824,6 +2824,8 @@ export const helpers = pgTable("helpers", {
   name: text("name").notNull(),
   token: text("token").notNull().unique(),
   dailyRateKc: integer("daily_rate_kc").notNull().default(500),
+  /** Odměna za hotovou beginu místo denní sazby (0090, Lucie + Jarin 5. 12. 2026); null = denní sazba. */
+  payPerBeginaKc: integer("pay_per_begina_kc"),
   active: boolean("active").notNull().default(true),
   /** Výchozí kontrolní osoba (0075) — uživatel MojeBegina, který odškrtnuté úkoly kontroluje. */
   supervisorUserId: text("supervisor_user_id"),
