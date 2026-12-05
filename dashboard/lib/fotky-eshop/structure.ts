@@ -151,7 +151,7 @@ export function webPhotoKind(url: string, sortOrder: number): string {
 }
 
 /** Letáky a plakáty: složka v public/letaky → název. */
-export const LETAKY_LABELS: Record<string, string> = { "fenster-cafe": "Fenster Café" };
+export const LETAKY_LABELS: Record<string, string> = { "fenster-cafe": "Fenster Café", hospody: "Pro hospody – Poctivá polévka bez vaření" };
 
 const EXTRA_NAMES: Record<string, string> = {
   "uvodni-fotka": "Úvodní fotka",

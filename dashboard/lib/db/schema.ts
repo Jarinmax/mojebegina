@@ -3032,3 +3032,26 @@ export const helperTaskFiles = pgTable(
   },
   (table) => [index("helper_task_files_task_idx").on(table.taskId)]
 );
+
+// Smlouvy a dohody (Lucie 5. 12. 2026, migrace 0089). Jen Jaroslav a Lucie.
+export const contracts = pgTable("contracts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  folder: text("folder").notNull(),
+  title: text("title").notNull(),
+  party: text("party"),
+  status: text("status").notNull().default("signed"),
+  validFrom: date("valid_from", { mode: "string" }),
+  validTo: date("valid_to", { mode: "string" }),
+  payment: text("payment"),
+  noticePeriod: text("notice_period"),
+  note: text("note"),
+  storageKey: text("storage_key"),
+  filename: text("filename"),
+  mimeType: text("mime_type"),
+  externalUrl: text("external_url"),
+  projectEntryId: uuid("project_entry_id"),
+  remindedAt: timestamp("reminded_at", { withTimezone: true }),
+  createdByName: text("created_by_name"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
