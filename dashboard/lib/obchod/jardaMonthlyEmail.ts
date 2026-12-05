@@ -1,6 +1,6 @@
 // Měsíční přehled provizí Jardy Blahouta (Lucie 5. 12. 2026): chodí na info@begina.cz
-// a Jardovi (ať si to ověří sám), 1. pracovní den od 2. dne v 11:13. PDF započtených
-// faktur v příloze. Od ledna 2027 Jarda na provizi vystavuje doklad. Čistá logika bez DB.
+// a Jardovi (ať si to ověří sám), 1. pracovní den od 2. dne v 11:13. Faktury bez příloh —
+// Jarda je otevře na své kartě (jen ty své). Od ledna 2027 Jarda na provizi vystavuje doklad. Čistá logika bez DB.
 import { isWorkingDay } from "@/lib/eshop/overdueOrders";
 
 const MONTHS = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
@@ -66,7 +66,7 @@ export function jardaMonthlyEmail(input: {
   const text = [
     "Dobrý den, Jardo,",
     "",
-    `posíláme přehled vašich provizí za ${name}. Počítá se jen zaplacené zboží po slevách, bez dopravy. Faktury k ověření jsou v příloze.`,
+    `posíláme přehled vašich provizí za ${name}. Počítá se jen zaplacené zboží po slevách, bez dopravy. Faktury k ověření najdete na své kartě v MojeBegina (Moje práce → Odměny).`,
     "",
     ...(rows.length ? rows.map((r) => `• ${r}`) : ["• Za tento měsíc žádná provize."]),
     `Za ${name}: ${kc(monthTotal)}`,
@@ -75,14 +75,14 @@ export function jardaMonthlyEmail(input: {
     `Celkem k výplatě do ${dueDay}: ${kc(payTotal)}`,
     ...(invoiceNote ? [invoiceNote] : []),
     ...(input.pendingProposals > 0 ? [`Čeká na potvrzení typu zákazníka: ${input.pendingProposals} (bez potvrzení se nepočítají)`] : []),
-    `Vaše karta s odměnami: ${JARDA_CARD_URL}`,
+    `Faktury a odměny na vaší kartě: ${JARDA_CARD_URL}`,
     "",
     ...footer,
   ].join("\n");
   const li = (r: string) => `<li style="margin:2px 0">${esc(r)}</li>`;
   const html = `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:15px;color:#222;line-height:1.5">
 <p style="margin:0 0 10px">Dobrý den, Jardo,</p>
-<p style="margin:0 0 12px">posíláme přehled vašich provizí za ${esc(name)}. Počítá se jen zaplacené zboží po slevách, bez dopravy. Faktury k ověření jsou v příloze.</p>
+<p style="margin:0 0 12px">posíláme přehled vašich provizí za ${esc(name)}. Počítá se jen zaplacené zboží po slevách, bez dopravy. Faktury k ověření najdete na své kartě v MojeBegina (Moje práce → Odměny).</p>
 <h3 style="margin:0 0 4px;font-size:16px">Provize za ${esc(name)}</h3>
 <ul style="margin:0 0 6px;padding-left:20px">${rows.length ? rows.map(li).join("") : "<li>Za tento měsíc žádná provize.</li>"}</ul>
 <p style="margin:0 0 12px">Za ${esc(name)}: ${esc(kc(monthTotal))}</p>
@@ -90,7 +90,7 @@ ${older.length ? `<h3 style="margin:0 0 4px;font-size:16px">Z dřívějška zat�
 <p style="margin:0 0 6px"><b>Celkem k výplatě do ${dueDay}: ${esc(kc(payTotal))}</b></p>
 ${invoiceNote ? `<p style="margin:0 0 6px"><b>${esc(invoiceNote)}</b></p>` : ""}
 ${input.pendingProposals > 0 ? `<p style="margin:0 0 6px">Čeká na potvrzení typu zákazníka: ${input.pendingProposals} (bez potvrzení se nepočítají)</p>` : ""}
-<p style="margin:0 0 16px"><a href="${JARDA_CARD_URL}">Vaše karta s odměnami v MojeBegina</a></p>
+<p style="margin:0 0 16px"><a href="${JARDA_CARD_URL}">Faktury a odměny na vaší kartě v MojeBegina</a></p>
 <p style="margin:0;color:#555;font-size:13px">${footer.map(esc).join("<br>")}</p>
 </div>`;
   return { subject, text, html };
