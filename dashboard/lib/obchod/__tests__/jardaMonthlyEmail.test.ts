@@ -16,14 +16,25 @@ describe("provize Jardy – měsíční e-mail", () => {
     const e = jardaMonthlyEmail({
       year: 2026, month: 12,
       lines: [
-        { customer: "Café Cats", kind: "commission", label: "Nový zákazník", baseKc: 4380, percent: 5, amountKc: 219 },
+        { customer: "Café Cats", kind: "commission", label: "Nový zákazník", baseKc: 4380, percent: 5, amountKc: 219, orderNumber: "70000011", invoiceNumber: "20260211", date: "2026-12-10" },
         { customer: "Café Cats", kind: "bonus", label: "Bonus 15 000 Kč", baseKc: 0, percent: null, amountKc: 1000 },
       ],
-      pendingProposals: 2, remainingKc: 1219,
+      olderUnpaid: [{ month: "2026-10", openKc: 162.15 }],
+      pendingProposals: 2,
     });
     expect(e.subject).toContain("prosinec 2026");
     expect(e.subject).toContain("1 219,00 Kč");
-    expect(e.text).toContain("do 15. 1.");
+    expect(e.text).toContain("říjen 2026: 162,15 Kč");
+    expect(e.text).toContain("Celkem k výplatě do 15. 1.: 1 381,15 Kč");
+    expect(e.text).toContain("vystavte doklad");
     expect(e.text).toContain("+420 774 199 975");
+  });
+});
+
+import { describeLine } from "../jardaMonthlyEmail";
+describe("řádek", () => {
+  it("datum, objednávka, faktura", () => {
+    expect(describeLine({ customer: "Tatiana Lisichkina", kind: "commission", label: "5 % ze zboží", baseKc: 1516, percent: 5, amountKc: 75.8, orderNumber: "70000011", invoiceNumber: "20260211", date: "2026-11-10" }))
+      .toBe("Tatiana Lisichkina (10. 11., obj. 70000011, fakt. 20260211) – 5 % z 1 516,00 Kč = 75,80 Kč");
   });
 });
