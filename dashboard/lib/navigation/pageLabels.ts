@@ -12,7 +12,7 @@ const STATIC: Record<string, string> = {
   "/rizeni-firmy/ekonomika": "Finance",
   "/rizeni-firmy/etikety": "Etikety",
   "/rizeni-firmy/faktury": "Příjmy – faktury",
-  "/rizeni-firmy/fotky-eshop": "Fotky na e-shop",
+  "/rizeni-firmy/fotky-eshop": "Fotky, videa a letáky",
   "/rizeni-firmy/haccp": "HACCP",
   "/rizeni-firmy/kampan-set": "Kampaň set",
   "/rizeni-firmy/legislativni-audit": "Legislativní audit",

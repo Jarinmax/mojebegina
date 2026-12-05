@@ -19,6 +19,7 @@ export const FOTKY_CATEGORIES: FotkyCategory[] = [
       { slug: "facebook-uvodni", label: "Úvodní fotka Facebooku" },
       { slug: "povedene", label: "Povedené fotky pro sociální sítě" },
       { slug: "reels", label: "Schválené Reels a videa (s hudbou na IG/FB, bez hudby na web)" },
+      { slug: "reels/zdroje", label: "Podklady k videím" },
       { slug: "vzor-beginy", label: "Skutečná begina – vzor obalu a kohoutku (pro AI obrázky)" },
     ],
   },
@@ -34,7 +35,19 @@ export const FOTKY_CATEGORIES: FotkyCategory[] = [
   },
   { slug: "o-nas", label: "O nás", groups: [{ slug: "fotka", label: "Fotka Jarina a Lucie (stránka O nás)" }] },
   { slug: "ikonky", label: "Ikonky", groups: [{ slug: "kategorie", label: "Ikonky kategorií na úvodní stránce" }] },
-  { slug: "polevky", label: "Polévky", groups: [HLAVNI, BEGINA, { slug: "utulna", label: "Atmosférická fotka (3. fotka)" }, { slug: "nalevani", label: "Nalévání z beginy v kavárně" }, { slug: "ochutnavka", label: "Ochutnávka polévek 3 × 450 ml" }] },
+  {
+    slug: "polevky",
+    label: "Polévky",
+    groups: [
+      HLAVNI,
+      BEGINA,
+      { slug: "utulna", label: "Atmosférická fotka (3. fotka)" },
+      { slug: "nalevani", label: "Nalévání z beginy v kavárně" },
+      { slug: "ochutnavka", label: "Ochutnávka polévek 3 × 450 ml" },
+      { slug: "s-sebou", label: "Polévka s sebou" },
+      { slug: "vzory", label: "Vzory pro AI fotky" },
+    ],
+  },
   {
     slug: "sirupy",
     label: "Sirupy",
@@ -58,6 +71,87 @@ export const FOTKY_CATEGORIES: FotkyCategory[] = [
 export function fotkyFolderKeys(): string[] {
   return FOTKY_CATEGORIES.flatMap((c) => c.groups.map((g) => `${c.slug}/${g.slug}`));
 }
+
+function groupLabel(key: string): string {
+  const [cat, ...rest] = key.split("/");
+  const slug = rest.join("/");
+  const c = FOTKY_CATEGORIES.find((x) => x.slug === cat);
+  const g = c?.groups.find((x) => x.slug === slug);
+  return g ? `${c!.label} – ${g.label}` : key;
+}
+
+// Stránka „Fotky, videa a letáky“ (Lucie 5. 12. 2026): přeskupeno podle toho, k čemu
+// fotky slouží. Nic se nemaže – staré produktové fotky (web už má novější na krémovém
+// pozadí, ty se berou rovnou z e-shopu) a starší verze videí jsou v Archivu.
+export type MediaGroup = { key: string; label: string; files?: string[]; exclude?: string[] };
+export type MediaSection = { slug: string; label: string; icon: string; intro?: string; groups: MediaGroup[] };
+
+/** Starší verze, které nahradily novější (zůstávají v Archivu). */
+export const ARCHIVED_FILES: Record<string, string[]> = {
+  "logo/reels": ["z-lednice-na-stul-v3-tmave-napisy.mp4"],
+};
+
+export const MEDIA_SECTIONS: MediaSection[] = [
+  {
+    slug: "znacka",
+    label: "Logo a značka",
+    icon: "🅱️",
+    groups: [
+      { key: "logo/logo", label: "Logo Begina (originál 5906 × 5906 px) – používat vždy přesně takhle" },
+      { key: "logo/profilovka", label: "Profilovka Facebook / Instagram" },
+      { key: "logo/facebook-uvodni", label: "Úvodní fotka Facebooku" },
+      { key: "logo/vzor-beginy", label: "Skutečná begina – vzor obalu a kohoutku (pro AI obrázky)" },
+    ],
+  },
+  {
+    slug: "socialni-site",
+    label: "Sociální sítě",
+    icon: "📱",
+    groups: [{ key: "logo/povedene", label: "Povedené fotky pro příspěvky a stories" }],
+  },
+  {
+    slug: "videa",
+    label: "Videa a Reels",
+    icon: "🎬",
+    intro: "S hudbou na Instagram a Facebook, bez hudby na web.",
+    groups: [{ key: "logo/reels", label: "Schválená videa", exclude: ARCHIVED_FILES["logo/reels"] }],
+  },
+  {
+    slug: "web",
+    label: "Úvodní stránka a O nás",
+    icon: "🏠",
+    groups: [
+      { key: "uvodni-fotka/aktualni", label: "Aktuální úvodní fotka webu" },
+      { key: "uvodni-fotka/atmosfera", label: "Atmosférické fotky" },
+      { key: "uvodni-fotka/od-kavaren", label: "Fotky od kaváren (se souhlasem)" },
+      { key: "o-nas/fotka", label: "Jarin a Lucie (stránka O nás)" },
+      { key: "ikonky/kategorie", label: "Ikonky kategorií" },
+    ],
+  },
+];
+
+/** Archiv: všechny složky, které nejsou v sekcích výše, a starší verze souborů. */
+export function archiveGroups(): MediaGroup[] {
+  const used = new Set(MEDIA_SECTIONS.flatMap((s) => s.groups.map((g) => g.key)));
+  const folders: MediaGroup[] = fotkyFolderKeys()
+    .filter((key) => !used.has(key))
+    .map((key) => ({ key, label: groupLabel(key) }));
+  const files: MediaGroup[] = Object.entries(ARCHIVED_FILES).map(([key, list]) => ({ key, label: `${groupLabel(key)} – starší verze`, files: list }));
+  return [...files, ...folders];
+}
+
+/** Druh fotky produktu na webu podle názvu souboru. */
+export function webPhotoKind(url: string, sortOrder: number): string {
+  if (/-begina-/.test(url)) return "S beginou 3 l";
+  if (/-doypack-/.test(url)) return "Sáček 500 ml";
+  if (/-sacek-/.test(url)) return "Sáček 650 ml";
+  if (/-nalevani-/.test(url)) return "Nalévání";
+  if (/7-druhu/.test(url)) return "Všechny druhy";
+  return sortOrder === 0 ? "Hlavní" : "Další";
+}
+
+/** Letáky a plakáty: složka v public/letaky → název. */
+export const LETAKY_LABELS: Record<string, string> = { "fenster-cafe": "Fenster Café" };
 
 const EXTRA_NAMES: Record<string, string> = {
   "uvodni-fotka": "Úvodní fotka",
