@@ -658,7 +658,8 @@ ${detailsTable(rows)}
 
 export type SkTransportEmailInfo = { grams: number | null };
 
-const SK_HANDOVER = "na depo CoolBalíku (zásilku tam dovezeme my)";
+// 5. 12. 2026 (Lucie): ne „dovezeme na depo“ – předání zajistíme my (vyzvednutí u nás, nebo odvoz na depo)
+const SK_HANDOVER = "zajistíme my";
 const SK_PICKUP_PHONE = "+420 774 199 975";
 const COOLBALIK_SK_URL = "https://orders.coolbalik.cz/"; // objednávkový formulář CoolBalíku (odkaz z coolbalik.sk/kontakt, jednorázová přeprava)
 
@@ -675,13 +676,13 @@ export function customerSkTransportEmail(order: EmailOrder, ctx: Context & { skT
   const weight = skWeightText(ctx.skTransport.grams);
   const subject = `${subjectPrefix(ctx)}Objednávka ${reference} je připravená – objednejte si prosím dopravu`;
   const intro = `Vaše objednávka ${reference} je připravená k odeslání.`;
-  const how = "Na Slovensko posíláme jen chlazenou přepravou CoolBalík. Objednejte si ji prosím – zásilku jim předáme na jejich depu:";
+  const how = "Na Slovensko posíláme jen chlazenou přepravou CoolBalík. Objednejte si ji prosím, předání zásilky CoolBalíku zajistíme my:";
   const details: [string, string][] = [
     ["Předání zásilky", SK_HANDOVER],
     ["Telefon Begina", SK_PICKUP_PHONE],
     ...(weight ? ([["Hmotnost zásilky", weight]] as [string, string][]) : []),
   ];
-  const after = "Dopravu platíte přímo CoolBalíku. Až ji objednáte, odpovězte nám prosím na tento e-mail a napište den doručení. Zásilku na depo dovezeme den předem.";
+  const after = "Dopravu platíte přímo CoolBalíku. Až ji objednáte, odpovězte nám prosím na tento e-mail a napište den doručení. Předání zásilky CoolBalíku pak zajistíme včas.";
   const linkLabel = "Objednat přepravu u CoolBalíku";
   const greeting = customerGreeting(order.contactName);
   const html = layout(

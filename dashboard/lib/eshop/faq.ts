@@ -63,7 +63,7 @@ export const FAQ_ITEMS: FaqItem[] = [
           group: "Doprava" as FaqGroup,
           question: "Prodáváte i na Slovensko?",
           answer:
-            "Polévky, bylinkové sirupy, čaje a ovocné nápoje prodáváme i zákazníkům ze Slovenska, alkoholické nápoje ne. Doprava není v ceně: chlazenou přepravu CoolBalík si objednáte a zaplatíte sami. Až bude objednávka připravená, pošleme Vám e-mail s hmotností zásilky a zásilku dovezeme na depo CoolBalíku. Zákazníci ze Slovenska platí v e-shopu jen kartou online.",
+            "Polévky, bylinkové sirupy, čaje a ovocné nápoje prodáváme i zákazníkům ze Slovenska, alkoholické nápoje ne. Doprava není v ceně: chlazenou přepravu CoolBalík si objednáte a zaplatíte sami. Až bude objednávka připravená, pošleme Vám e-mail s hmotností zásilky a předání zásilky CoolBalíku zajistíme my. Zákazníci ze Slovenska platí v e-shopu jen kartou online.",
         },
       ]
     : []),
