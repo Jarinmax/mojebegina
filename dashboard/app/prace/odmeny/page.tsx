@@ -73,7 +73,7 @@ export default async function JardaOdmenyPage() {
                   <span className="min-w-0">
                     {l.kind === "own_sale"
                       ? l.customer
-                      : `${l.customer} · ${l.orderNumber ? (l.orderNumber.startsWith("fakt.") ? l.orderNumber : `obj. ${l.orderNumber}`) : "objednávka"}`}
+                      : `${l.customer} · ${l.orderNumber ? (l.orderNumber.startsWith("fakt.") ? l.orderNumber.replace(/^fakt\.\s*/, "faktura ") : `objednávka ${l.orderNumber}`) : "objednávka"}`}
                     <span className="block text-xs text-neutral-500">
                       {l.label}
                       {l.kind !== "bonus" ? ` ze ${kc(l.baseKc)}` : ""}

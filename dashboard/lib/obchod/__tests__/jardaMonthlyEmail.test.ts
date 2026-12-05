@@ -35,6 +35,6 @@ import { describeLine } from "../jardaMonthlyEmail";
 describe("řádek", () => {
   it("datum, objednávka, faktura", () => {
     expect(describeLine({ customer: "Tatiana Lisichkina", kind: "commission", label: "5 % ze zboží", baseKc: 1516, percent: 5, amountKc: 75.8, orderNumber: "70000011", invoiceNumber: "20260211", date: "2026-11-10" }))
-      .toBe("Tatiana Lisichkina (10. 11., obj. 70000011, fakt. 20260211) – 5 % z 1 516,00 Kč = 75,80 Kč");
+      .toBe("Tatiana Lisichkina (10. 11., objednávka 70000011, faktura 20260211) – 5 % z 1 516,00 Kč = 75,80 Kč");
   });
 });
