@@ -26,7 +26,7 @@ export async function GET(request: Request) {
   const content = jardaMonthlyEmail({
     year: target.year,
     month: target.month,
-    lines: (statement?.lines ?? []).map((l) => ({ customer: l.customer, kind: l.kind, label: l.label, baseKc: l.baseKc, percent: l.percent, amountKc: l.amountKc })),
+    lines: (statement?.lines ?? []).map((l) => ({ orderNumber: l.orderNumber, customer: l.customer, kind: l.kind, label: l.label, baseKc: l.baseKc, percent: l.percent, amountKc: l.amountKc })),
     pendingProposals: data.proposals.length,
     remainingKc: data.summary.remainingKc,
   });

@@ -23,7 +23,7 @@ export function previousMonth(today: { year: number; month: number }): { year: n
   return { year, month, key: `${year}-${String(month).padStart(2, "0")}` };
 }
 
-export type StatementLine = { customer: string; kind: "commission" | "bonus" | "own_sale"; label: string; baseKc: number; percent: number | null; amountKc: number };
+export type StatementLine = { orderNumber?: string | null; customer: string; kind: "commission" | "bonus" | "own_sale"; label: string; baseKc: number; percent: number | null; amountKc: number };
 
 export function jardaMonthlyEmail(input: {
   year: number;
@@ -37,7 +37,7 @@ export function jardaMonthlyEmail(input: {
   const describe = (l: StatementLine) =>
     l.kind === "bonus"
       ? `${l.customer} – ${l.label} = ${kc(l.amountKc)}`
-      : `${l.customer} – ${l.label}${l.percent !== null ? ` – ${l.percent} % z ${kc(l.baseKc)}` : ""} = ${kc(l.amountKc)}`;
+      : `${l.customer}${l.orderNumber ? ` – obj. ${l.orderNumber}` : ""} – ${l.percent !== null ? `${l.percent} % z ${kc(l.baseKc)}` : l.label} = ${kc(l.amountKc)}`;
   const rows = input.lines.map(describe);
   const subject = `Provize Jardy Blahouta – ${name}: ${kc(total)}`;
   const footer = ["Tým Begina", "+420 774 199 975", "info@begina.cz"];
