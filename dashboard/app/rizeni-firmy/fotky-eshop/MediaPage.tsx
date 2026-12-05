@@ -9,6 +9,7 @@ import { FOTKY_MANIFEST, LETAKY_MANIFEST } from "@/lib/fotky-eshop/manifest";
 import { LETAKY_LABELS, MEDIA_SECTIONS, archiveGroups, fotkyDisplayName, type MediaGroup } from "@/lib/fotky-eshop/structure";
 import type { WebCategory, WebProduct } from "@/lib/fotky-eshop/webPhotos";
 import type { ProjectLeaflet } from "@/lib/fotky-eshop/projectLeaflets";
+import type { MediaUploadItem } from "@/lib/fotky-eshop/uploads";
 
 type Sub = { id: string; label: string; count: number; render: () => React.ReactNode };
 type Tab = { id: string; label: string; intro?: string; subs: Sub[] };
@@ -41,9 +42,13 @@ function FileTile({ href, name, file }: { href: string; name: string; file: stri
   );
 }
 
-function FileGrid({ group, base, manifest }: { group: MediaGroup; base: string; manifest: Record<string, string[]> }) {
+// Nahrané asistentem (Lucie 5. 12. 2026) jdou na začátek své složky.
+function FileGrid({ group, base, manifest, extra = [] }: { group: MediaGroup; base: string; manifest: Record<string, string[]>; extra?: MediaUploadItem[] }) {
   return (
     <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
+      {extra.map((u) => (
+        <FileTile key={u.id} file={u.filename} href={u.href} name={fotkyDisplayName(u.filename)} />
+      ))}
       {groupFiles(group, manifest).map((file) => (
         <FileTile key={file} file={file} href={`${base}/${group.key}/${encodeURIComponent(file)}`} name={fotkyDisplayName(file)} />
       ))}
@@ -133,7 +138,9 @@ function Chips({ items, active, onPick, size }: { items: { id: string; label: st
   );
 }
 
-export default function MediaPage({ web, leaflets = [] }: { web: WebCategory[] | null; leaflets?: ProjectLeaflet[] }) {
+export default function MediaPage({ web, leaflets = [], uploads = [] }: { web: WebCategory[] | null; leaflets?: ProjectLeaflet[]; uploads?: MediaUploadItem[] }) {
+  const active = (key: string) => uploads.filter((u) => u.groupKey === key && !u.archived);
+  const archivedUploads = uploads.filter((u) => u.archived);
   const tabs: Tab[] = [
     {
       id: "na-webu",
@@ -146,9 +153,9 @@ export default function MediaPage({ web, leaflets = [] }: { web: WebCategory[] |
       label: s.label,
       intro: s.intro,
       subs: s.groups
-        .map((g) => ({ g, n: groupFiles(g, FOTKY_MANIFEST).length }))
+        .map((g) => ({ g, n: groupFiles(g, FOTKY_MANIFEST).length + active(g.key).length }))
         .filter((x) => x.n > 0)
-        .map(({ g, n }) => ({ id: g.key, label: g.label, count: n, render: () => <FileGrid group={g} base="/fotky-eshop" manifest={FOTKY_MANIFEST} /> })),
+        .map(({ g, n }) => ({ id: g.key, label: g.label, count: n, render: () => <FileGrid group={g} base="/fotky-eshop" manifest={FOTKY_MANIFEST} extra={active(g.key)} /> })),
     })),
     {
       id: "letaky",
@@ -190,10 +197,22 @@ export default function MediaPage({ web, leaflets = [] }: { web: WebCategory[] |
       id: "archiv",
       label: "Archiv",
       intro: "Starší fotky a verze, které už nepoužíváme. Zůstávají tu, kdyby byly potřeba.",
-      subs: archiveGroups()
-        .map((g) => ({ g, n: groupFiles(g, FOTKY_MANIFEST).length }))
-        .filter((x) => x.n > 0)
-        .map(({ g, n }) => ({ id: `${g.key}-${g.files ? "f" : "d"}`, label: g.label, count: n, render: () => <FileGrid group={g} base="/fotky-eshop" manifest={FOTKY_MANIFEST} /> })),
+      subs: [
+        ...(archivedUploads.length > 0
+          ? [
+              {
+                id: "nahrane-starsi",
+                label: "Starší verze nahraných souborů",
+                count: archivedUploads.length,
+                render: () => <FileGrid group={{ key: "__nahrane", label: "" }} base="" manifest={{}} extra={archivedUploads} />,
+              },
+            ]
+          : []),
+        ...archiveGroups()
+          .map((g) => ({ g, n: groupFiles(g, FOTKY_MANIFEST).length + (g.files ? 0 : active(g.key).length) }))
+          .filter((x) => x.n > 0)
+          .map(({ g, n }) => ({ id: `${g.key}-${g.files ? "f" : "d"}`, label: g.label, count: n, render: () => <FileGrid group={g} base="/fotky-eshop" manifest={FOTKY_MANIFEST} extra={g.files ? [] : active(g.key)} /> })),
+      ],
     },
   ].filter((t) => t.subs.length > 0 || t.id === "na-webu");
 
