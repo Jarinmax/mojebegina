@@ -479,6 +479,47 @@ ${statusUrl ? `<p style="margin:0 0 16px;">${button(statusUrl, "Stav objednávky
   return { subject, html, text };
 }
 
+// ---------- zákazník: poděkování za zaplacenou fakturu (Lucie 5. 12. 2026) ----------
+
+export type InvoicePaidThanksInfo = {
+  invoiceNumber: string;
+  amountKc: number;
+  paidDate: string; // YYYY-MM-DD
+  customerName: string | null;
+};
+
+/** Zboží už zákazník má, faktura mu odešla dřív – teď přišla platba (často po upomínce). */
+export function customerInvoicePaidThanksEmail(info: InvoicePaidThanksInfo, ctx: Context): RenderedEmail {
+  const subject = `${subjectPrefix(ctx)}Děkujeme za platbu – faktura ${info.invoiceNumber}`;
+  const greeting = customerGreeting(info.customerName);
+  const day = (iso: string) => iso.split("-").reverse().map(Number).join(". ");
+  const intro = `Vaši platbu ${formatKc(info.amountKc)} za fakturu ${info.invoiceNumber} jsme přijali, děkujeme. Faktura je tím uhrazená.`;
+  const details: [string, string][] = [
+    ["Faktura", info.invoiceNumber],
+    ["Uhrazeno", formatKc(info.amountKc)],
+    ["Platba přišla", day(info.paidDate)],
+  ];
+  const outro = "Těšíme se na další objednávku.";
+  const contact = "S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.";
+  const html = layout(
+    ctx,
+    `<tr><td style="font-size:14px;color:#1A1A1A;">
+<p style="margin:0 0 12px;">${escapeHtml(greeting)}</p>
+<p style="margin:0 0 16px;">${escapeHtml(intro)}</p>
+${detailsTable(details)}
+<div style="height:16px"></div>
+<p style="margin:0 0 16px;">${escapeHtml(outro)}</p>
+<p style="margin:0;color:#404040;font-size:13px;">${escapeHtml(contact)}<br>Tým Begina · +420 774 199 975 · info@begina.cz · www.begina.cz</p>
+</td></tr>`
+  );
+  const text =
+    testBannerText(ctx) +
+    `${greeting}\n\n${intro}\n\n` +
+    details.map(([l, v]) => `${l}: ${v}`).join("\n") +
+    `\n\n${outro}\n\n${contact}\nTým Begina · +420 774 199 975 · info@begina.cz · www.begina.cz\n`;
+  return { subject, html, text };
+}
+
 // ---------- zákazník: objednávka zrušena (storno v MojeBegina) ----------
 
 /** Haléře → „379 Kč“ / „379,50 Kč“. */

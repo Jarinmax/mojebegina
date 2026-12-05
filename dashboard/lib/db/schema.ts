@@ -2675,6 +2675,8 @@ export const ownInvoiceDocuments = pgTable("own_invoice_documents", {
   version: integer("version").notNull().default(1),
   sentAt: timestamp("sent_at", { withTimezone: true }),
   paidAt: date("paid_on"),
+  /** poděkování zákazníkovi za platbu odeslané (Lucie 5. 12. 2026, migrace 0087) */
+  thanksSentAt: timestamp("thanks_sent_at", { withTimezone: true }),
   cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
   cancelReason: text("cancel_reason"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
