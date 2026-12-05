@@ -27,6 +27,8 @@ export default function KartaView(props: {
   payouts: Pay[];
   months: MonthSummary[];
   e: Earnings;
+  /** Placený za hotovou beginu (Lucie + Jarin 5. 12. 2026) */
+  perBeginaKc?: number | null;
   production?: React.ReactNode;
   initialTab?: "ted" | "vyroba" | "vyplata" | "hotovo";
 }) {
@@ -40,6 +42,7 @@ export default function KartaView(props: {
       <section className="panel" style={{ marginTop: 0 }}>
         <h2>💰 Moje výplata</h2>
         <p className="msub">Výplata za měsíc chodí do 15. dalšího měsíce. Zálohy se z ní odečtou.</p>
+        {props.perBeginaKc ? <p className="msub"><b>Dostáváš {props.perBeginaKc} Kč za každou hotovou beginu</b> (teplé jídlo je v ceně). Za den bez hotových begin se nic nepřipisuje.</p> : null}
         <div className="mrow"><span>Dnes</span><span>{e.todayKc === null ? "—" : kc(e.todayKc)}</span></div>
         <div className="mrow"><span>Tento týden</span><span>{kc(e.weekKc)}</span></div>
         <div className="mline" />
@@ -94,7 +97,7 @@ export default function KartaView(props: {
             </div>
           </>
         )}
-        <p className="foot">Den se připíše, až ho Jarin potvrdí jako odpracovaný.</p>
+        <p className="foot">{props.perBeginaKc ? "Hotové beginy se připíšou, až je Jarin potvrdí." : "Den se připíše, až ho Jarin potvrdí jako odpracovaný."}</p>
       </section>
     </>
   );

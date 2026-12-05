@@ -18,7 +18,7 @@ function ContractCard({ c, today, onEdit }: { c: Contract; today: string; onEdit
     <li className={`rounded-xl border bg-white p-3 ${soon ? "border-red-300" : "border-neutral-200"}`}>
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 text-[15px] font-semibold leading-snug text-begina-primary-900">{c.title}</p>
-        <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[c.status]}`}>{STATUS_LABEL[c.status]}</span>
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${c.superseded ? "bg-neutral-100 text-neutral-600" : STATUS_STYLE[c.status]}`}>{c.superseded ? "Starší verze" : STATUS_LABEL[c.status]}</span>
       </div>
       {c.party && <p className="mt-0.5 text-sm text-neutral-600">{c.party}</p>}
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
@@ -64,8 +64,9 @@ function ContractCard({ c, today, onEdit }: { c: Contract; today: string; onEdit
 }
 
 export default function ContractsView({ contracts, today }: { contracts: Contract[]; today: string }) {
-  const active = contracts.filter((c) => c.status !== "ended");
-  const archived = contracts.filter((c) => c.status === "ended");
+  // Starší verze z Projektu patří do Archivu (Lucie 5. 12. 2026).
+  const active = contracts.filter((c) => c.status !== "ended" && !c.superseded);
+  const archived = contracts.filter((c) => c.status === "ended" || c.superseded);
   const folders = [
     ...CONTRACT_FOLDERS.map((f) => ({ ...f, items: active.filter((c) => c.folder === f.slug) })),
     { slug: "archiv", label: "Archiv", icon: "🗄️", items: archived },
