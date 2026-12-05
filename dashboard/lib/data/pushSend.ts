@@ -8,14 +8,14 @@ import "server-only";
 // tiše dovolí), ale spadne na produkčním Turbopack buildu ("Export default
 // doesn't exist in target module"), což se projevilo až na Vercelu.
 import { setVapidDetails, sendNotification } from "web-push";
-import { pushConfig } from "./pushConfig";
+import { getPushConfig } from "./pushKeys";
 
 export type PushTarget = { endpoint: string; p256dh: string; auth: string };
-export type PushPayload = { title: string; body: string; url: string };
+export type PushPayload = { title: string; body: string; url: string; tag?: string };
 export type PushSendResult = { ok: true } | { ok: false; gone: boolean; error: string };
 
 export async function sendPushNotification(target: PushTarget, payload: PushPayload): Promise<PushSendResult> {
-  const config = pushConfig();
+  const config = await getPushConfig();
   if (!config) {
     return { ok: false, gone: false, error: "Push notifikace nejsou nastavené (chybí VAPID klíče)." };
   }

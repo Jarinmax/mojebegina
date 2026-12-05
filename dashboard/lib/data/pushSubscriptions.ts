@@ -16,10 +16,20 @@ import { db } from "@/lib/db/client";
 import { pushSubscriptions } from "@/lib/db/schema";
 import { getAuthContext } from "./authContext";
 import { requireDailyCallWorkerAccess } from "./dailyCallsAuth";
+import { BOARDS } from "@/lib/organizer/store";
+import { UnauthenticatedError } from "./errors";
+import type { AuthContext } from "./types";
+
+// Lucie 5. 12. 2026: upozornění z Misí si zapínají i Jarin a Lucie (vlastníci nástěnek).
+function requirePushAccess(ctx: AuthContext): NonNullable<AuthContext> {
+  if (!ctx) throw new UnauthenticatedError();
+  if (Object.values(BOARDS).includes(ctx.userId)) return ctx;
+  return requireDailyCallWorkerAccess(ctx);
+}
 import { pushSubscriptionInputSchema, pushUnsubscribeInputSchema, type PushSubscriptionInput } from "./pushSubscriptionsValidation";
 
 export async function saveSubscription(rawInput: unknown, userAgent: string | null): Promise<{ ok: true } | { ok: false; error: string }> {
-  const ctx = requireDailyCallWorkerAccess(await getAuthContext());
+  const ctx = requirePushAccess(await getAuthContext());
 
   const parsed = pushSubscriptionInputSchema.safeParse(rawInput);
   if (!parsed.success) {
@@ -45,7 +55,7 @@ export async function saveSubscription(rawInput: unknown, userAgent: string | nu
 }
 
 export async function removeSubscription(rawInput: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
-  const ctx = requireDailyCallWorkerAccess(await getAuthContext());
+  const ctx = requirePushAccess(await getAuthContext());
 
   const parsed = pushUnsubscribeInputSchema.safeParse(rawInput);
   if (!parsed.success) {
