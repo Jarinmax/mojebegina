@@ -15,6 +15,7 @@ import { PUBLIC_ORIGIN } from "@/lib/site/hosts";
 import PreviewBanner from "@/components/eshop/PreviewBanner";
 import ShippingNoticeBanner from "@/components/eshop/ShippingNoticeBanner";
 import EshopFooter from "@/components/eshop/EshopFooter";
+import FooterSwitch from "@/components/eshop/FooterSwitch";
 import { isEshopPublic, storeMode } from "@/lib/eshop/storeMode";
 import { MOJE_BEGINA_LINK, availableHomeCategories, mainMenu } from "@/lib/eshop/homeNav";
 import MainNav from "@/components/eshop/MainNav";
@@ -129,7 +130,7 @@ export default async function EshopLayout({ children }: LayoutProps<"/eshop">) {
 
       <main className="flex-1">{catalog ? children : <CatalogUnavailable />}</main>
 
-      <EshopFooter cookieSettings={marketing !== null} />
+      <FooterSwitch full={<EshopFooter cookieSettings={marketing !== null} />} compact={<EshopFooter compact cookieSettings={marketing !== null} />} />
       {marketing && <Marketing config={marketing} />}
       <FunnelBeacon />
       <CzechTypography />
