@@ -72,17 +72,6 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
       {tastingWithoutBegina && (
         <p role="alert" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{CAFE_TASTING_BEGINA_REMOVED}</p>
       )}
-      {cartHasTastingBegina(cart.map((line) => line.sku), (sku) => catalog.getVariant(sku)) && (
-        <CartSamplePicker
-          skus={cart.map((line) => line.sku)}
-          isAvailable={(sku) => {
-            const found = catalog.getVariant(sku);
-            return !!found && found.variant.soldOut !== true;
-          }}
-          add={(sku) => add(sku, 1)}
-          remove={(sku) => setQuantity(sku, 0)}
-        />
-      )}
       <ul className="divide-y divide-neutral-200 border-y border-neutral-200">
         {lines.map((line) => (
           <li key={line.sku} className="py-4 flex gap-3 sm:gap-4">
@@ -166,6 +155,17 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
           </li>
         ))}
       </ul>
+      {cartHasTastingBegina(cart.map((line) => line.sku), (sku) => catalog.getVariant(sku)) && (
+        <CartSamplePicker
+          skus={cart.map((line) => line.sku)}
+          isAvailable={(sku) => {
+            const found = catalog.getVariant(sku);
+            return !!found && found.variant.soldOut !== true;
+          }}
+          add={(sku) => add(sku, 1)}
+          remove={(sku) => setQuantity(sku, 0)}
+        />
+      )}
       {tastingInCart && !tastingWithoutBegina && <p className="mt-2 text-xs text-neutral-600">{CAFE_TASTING_ONCE_TEXT}</p>}
       {/* 22. 11. 2026 (Lucie): vysypat košík a začít znovu */}
       <div className="mt-3 flex items-center gap-3 text-sm">
@@ -240,7 +240,7 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
             Doprava se vybírá v dalším kroku{coupons.preview.freeShipping ? " — slevový kód vám dává dopravu zdarma" : ""}.
           </p>
         )}
-        <CouponBox coupons={coupons} partnerHint className="mt-4 pt-4 border-t border-neutral-200" />
+        <CouponBox coupons={coupons} partnerHint codeEntry="link" className="mt-4 pt-4 border-t border-neutral-200" />
         {blocked ? (
           <p className="mt-5 text-sm text-begina-accent-900 bg-begina-accent-100 rounded-lg px-3 py-2">
             Košík obsahuje produkt, který zatím nelze objednat. Odeberte ho prosím.
