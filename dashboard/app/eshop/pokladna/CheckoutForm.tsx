@@ -6,7 +6,7 @@ import { REMEMBER_KEY, parseRemembered, pickRemembered } from "@/lib/eshop/remem
 import { checkoutAresAction } from "./aresAction";
 import ShopLink from "@/components/eshop/ShopLink";
 import { useEshopHref } from "@/components/eshop/EshopBase";
-import { ChevronLeft, CircleCheck } from "lucide-react";
+import { ChevronLeft, CircleCheck, Coffee, House } from "lucide-react";
 import { AGE_RESTRICTION_NOTICE, isOrderable, NOT_ORDERABLE_NOTICE } from "@/lib/eshop/productRules";
 import { resolveCartLines } from "@/lib/eshop/cart";
 import { saveCheckoutDraftAction } from "./draftAction";
@@ -71,8 +71,9 @@ import {
 const initialState: CheckoutState = null;
 
 const inputClass =
-  "w-full px-3 py-2.5 border border-neutral-200 rounded-lg text-base sm:text-sm text-begina-primary-900 bg-white focus:outline-none focus:border-begina-primary-700";
-const labelClass = "text-xs text-neutral-500 mb-1 block";
+  "w-full px-3 py-3 border border-neutral-300 rounded-lg text-base text-begina-primary-900 bg-white focus:outline-none focus:border-begina-primary-700";
+// 5. 12. 2026 (Lucie): popisky a políčka čitelně – ne menší než patička webu
+const labelClass = "text-sm font-medium text-neutral-700 mb-1 block";
 
 // Pole jsou řízená (controlled) — React 19 po dokončení form action
 // resetuje neřízené inputy, a zákazník by po chybové hlášce přišel
@@ -792,12 +793,12 @@ export default function CheckoutForm({
             </div>
           ) : (
             <fieldset>
-              <legend className="font-medium mb-2">Pro koho nakupujete?</legend>
+              <legend className="text-lg font-semibold mb-3">Pro koho nakupujete?</legend>
               <div className="grid grid-cols-2 gap-2">
                 {([
-                  [true, "Pro kavárnu / firmu", "Stačí IČO, zbytek doplníme"],
-                  [false, "Domů", "Nakupuji jako osoba"],
-                ] as const).map(([company, title, hint]) => {
+                  [true, "Pro kavárnu / firmu", "Stačí IČO, zbytek doplníme", Coffee],
+                  [false, "Domů", "Nakupuji jako osoba", House],
+                ] as const).map(([company, title, hint, Icon]) => {
                   const active = buyerKnown && values.companyPurchase === company;
                   return (
                     <button
@@ -805,10 +806,12 @@ export default function CheckoutForm({
                       type="button"
                       aria-pressed={active}
                       onClick={() => chooseBuyer(company)}
-                      className={`rounded-xl border-2 px-3 py-3 text-left ${active ? "border-[#A51C1C] bg-[#FBF3E6]" : "border-neutral-200 bg-white"}`}
+                      className={`flex flex-col items-center text-center gap-1.5 rounded-2xl border-2 px-3 py-4 ${active ? "border-[#A51C1C] bg-[#FBF3E6]" : "border-neutral-300 bg-white"}`}
                     >
-                      <span className="block text-[15px] font-semibold text-[#2A2622]">{title}</span>
-                      <span className="block text-xs text-neutral-500 mt-0.5">{hint}</span>
+                      <Icon className={`w-8 h-8 ${active ? "text-[#A51C1C]" : "text-neutral-500"}`} aria-hidden="true" />
+                      <span className="block text-lg font-semibold leading-tight text-[#2A2622]">{title}</span>
+                      <span className="block text-sm text-neutral-600 leading-snug">{hint}</span>
+                      {active && <CircleCheck className="w-5 h-5 text-[#A51C1C]" aria-label="vybráno" />}
                     </button>
                   );
                 })}
@@ -834,7 +837,8 @@ export default function CheckoutForm({
           <div hidden={!buyerKnown || showDetailsCard} className="flex flex-col gap-3">
             {values.companyPurchase && (
               <>
-                {billingCountryField}
+                {/* IČO první; ARES jen pro české firmy, slovenská firma se přepne odkazem (5. 12. 2026) */}
+                <input type="hidden" name="billingCountry" value={values.billingCountry} />
                 <div className="grid grid-cols-[1fr_7.5rem] gap-3">
                   <div>
                     <label htmlFor="billingIco" className={labelClass}>IČO {values.billingCountry === "Česká republika" && <span className="font-normal">– firmu doplníme z ARES</span>}</label>
@@ -845,7 +849,14 @@ export default function CheckoutForm({
                     <input id="billingDic" name="billingDic" placeholder="CZ…" value={values.billingDic} onChange={(e) => set("billingDic", e.target.value)} className={inputClass} />
                   </div>
                 </div>
-                {aresNote && <p className="text-xs text-begina-primary-900" role="status">{aresNote}</p>}
+                {aresNote && values.billingCountry === "Česká republika" && <p className="text-sm text-begina-primary-900" role="status">{aresNote}</p>}
+                <button
+                  type="button"
+                  onClick={() => { setAresNote(null); set("billingCountry", values.billingCountry === "Česká republika" ? "Slovensko" : "Česká republika"); }}
+                  className="self-start -mt-1 text-sm text-neutral-600 underline underline-offset-2"
+                >
+                  {values.billingCountry === "Česká republika" ? "Firma ze Slovenska? Vyplníte údaje sami" : "Firma z Česka?"}
+                </button>
                 <div>
                   <label htmlFor="billingCompany" className={labelClass}>Název firmy</label>
                   <input id="billingCompany" name="billingCompany" autoComplete="billing organization" required value={values.billingCompany} onChange={(e) => set("billingCompany", e.target.value)} className={inputClass} />
