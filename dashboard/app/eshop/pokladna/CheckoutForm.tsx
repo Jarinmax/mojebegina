@@ -681,6 +681,12 @@ export default function CheckoutForm({
   function chooseBuyer(company: boolean) {
     setBuyerChosen(true);
     set("companyPurchase", company);
+    // hned na první políčko (IČO / jméno), ať je jasné, co vyplnit dál
+    window.setTimeout(() => {
+      const el = document.getElementById(company ? "billingIco" : "name") as HTMLInputElement | null;
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
+    }, 50);
   }
   function goToStep(next: 1 | 2) {
     setStepError(null);
@@ -796,7 +802,7 @@ export default function CheckoutForm({
               <legend className="text-lg font-semibold mb-3">Pro koho nakupujete?</legend>
               <div className="grid grid-cols-2 gap-2">
                 {([
-                  [true, "Pro kavárnu / firmu", "Stačí IČO, zbytek doplníme", Coffee],
+                  [true, "Pro firmu", "Kavárna, bistro – stačí IČO", Coffee],
                   [false, "Domů", "Nakupuji jako osoba", House],
                 ] as const).map(([company, title, hint, Icon]) => {
                   const active = buyerKnown && values.companyPurchase === company;
@@ -806,12 +812,14 @@ export default function CheckoutForm({
                       type="button"
                       aria-pressed={active}
                       onClick={() => chooseBuyer(company)}
-                      className={`flex flex-col items-center text-center gap-1.5 rounded-2xl border-2 px-3 py-4 ${active ? "border-[#A51C1C] bg-[#FBF3E6]" : "border-neutral-300 bg-white"}`}
+                      className={`flex items-center gap-2.5 text-left rounded-xl border-2 px-3 py-2.5 ${active ? "border-[#A51C1C] bg-[#FBF3E6]" : "border-neutral-300 bg-white"}`}
                     >
-                      <Icon className={`w-8 h-8 ${active ? "text-[#A51C1C]" : "text-neutral-500"}`} aria-hidden="true" />
-                      <span className="block text-lg font-semibold leading-tight text-[#2A2622]">{title}</span>
-                      <span className="block text-sm text-neutral-600 leading-snug">{hint}</span>
-                      {active && <CircleCheck className="w-5 h-5 text-[#A51C1C]" aria-label="vybráno" />}
+                      {/* 5. 12. 2026 (Lucie): menší dlaždice, ať jsou pod nimi hned vidět políčka */}
+                      <Icon className={`w-6 h-6 shrink-0 ${active ? "text-[#A51C1C]" : "text-neutral-500"}`} aria-hidden="true" />
+                      <span className="min-w-0">
+                        <span className="block text-base font-semibold leading-tight text-[#2A2622]">{title}</span>
+                        <span className="block text-xs text-neutral-600 leading-snug">{hint}</span>
+                      </span>
                     </button>
                   );
                 })}
