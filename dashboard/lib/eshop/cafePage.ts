@@ -144,9 +144,9 @@ export function describeCafeInquiry(inquiry: CafeInquiry, submittedLabel: string
 }
 
 /** Neplátce DPH (Lucie 22. 11. 2026): patička, pokladna, Pro kavárny a bistra. */
-// 5. 12. 2026 (Lucie): firmy musí vědět, že si DPH neodečtou.
-export const VAT_NOTE = "Ceny jsou konečné. Nejsme plátci DPH – DPH nepřičítáme ani neuvádíme na faktuře, firma si ho proto nemůže odečíst.";
-export const VAT_NOTE_SHORT = "Konečné ceny · nejsme plátci DPH";
+// 5. 12. 2026 (Lucie): krátce, bez souvětí.
+export const VAT_NOTE = "Nejsme plátci DPH, ceny jsou konečné.";
+export const VAT_NOTE_SHORT = VAT_NOTE;
 
 /**
  * „Zeptat se na vzorky“ (Lucie 22. 11. 2026): u čajů, ovocných nápojů a koktejlů, ke kterým
