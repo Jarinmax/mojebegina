@@ -242,6 +242,8 @@ export default function CheckoutForm({
   function onIcoChange(raw: string) {
     setValues((prev) => ({ ...prev, billingIco: raw }));
     const ico = raw.replace(/\s+/g, "");
+    // ARES jen pro české firmy – slovenské IČO by v ARES našlo cizí českou firmu (5. 12. 2026, Kreativ gang)
+    if (values.billingCountry !== "Česká republika") return;
     if (!/^\d{8}$/.test(ico) || aresAsked.current === ico) return;
     aresAsked.current = ico;
     setAresNote("Hledám firmu v ARES…");
@@ -706,6 +708,16 @@ export default function CheckoutForm({
     fillMetaSignals(event);
   }
 
+  const billingCountryField = (
+      <div>
+        <label htmlFor="billingCountry" className={labelClass}>{values.companyPurchase ? "Sídlo firmy" : "Země"}</label>
+        <select id="billingCountry" name="billingCountry" autoComplete="billing country-name" value={values.billingCountry} onChange={(e) => set("billingCountry", e.target.value)} className={inputClass}>
+          {BILLING_COUNTRIES.map((country) => (
+            <option key={country} value={country}>{country}</option>
+          ))}
+        </select>
+      </div>
+  );
   const billingAddressFields = (
     <>
       <div>
@@ -722,14 +734,7 @@ export default function CheckoutForm({
           <input id="billingZip" name="billingZip" autoComplete="billing postal-code" inputMode="numeric" required value={values.billingZip} onChange={(e) => set("billingZip", e.target.value)} className={inputClass} />
         </div>
       </div>
-      <div>
-        <label htmlFor="billingCountry" className={labelClass}>Země</label>
-        <select id="billingCountry" name="billingCountry" autoComplete="billing country-name" value={values.billingCountry} onChange={(e) => set("billingCountry", e.target.value)} className={inputClass}>
-          {BILLING_COUNTRIES.map((country) => (
-            <option key={country} value={country}>{country}</option>
-          ))}
-        </select>
-      </div>
+      {!values.companyPurchase && billingCountryField}
     </>
   );
 
@@ -829,9 +834,10 @@ export default function CheckoutForm({
           <div hidden={!buyerKnown || showDetailsCard} className="flex flex-col gap-3">
             {values.companyPurchase && (
               <>
+                {billingCountryField}
                 <div className="grid grid-cols-[1fr_7.5rem] gap-3">
                   <div>
-                    <label htmlFor="billingIco" className={labelClass}>IČO <span className="font-normal">– firmu doplníme z ARES</span></label>
+                    <label htmlFor="billingIco" className={labelClass}>IČO {values.billingCountry === "Česká republika" && <span className="font-normal">– firmu doplníme z ARES</span>}</label>
                     <input id="billingIco" name="billingIco" inputMode="numeric" autoComplete="off" required value={values.billingIco} onChange={(e) => onIcoChange(e.target.value)} className={inputClass} />
                   </div>
                   <div>
