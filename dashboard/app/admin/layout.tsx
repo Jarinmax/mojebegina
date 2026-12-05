@@ -4,6 +4,7 @@
 // lib/data/admin.ts si navíc při každém dotazu ověřuje ADMIN znovu
 // (requireAdminContext) — tenhle guard je první vrstva, ne jediná.
 import { redirect } from "next/navigation";
+import { loginUrlForCurrentPath } from "@/lib/site/loginRedirect";
 import { getAuthContext } from "@/lib/data/authContext";
 import { isAdmin } from "@/lib/data/adminAuth";
 import AdminHeader from "@/components/admin/AdminHeader";
@@ -18,7 +19,7 @@ export default async function AdminLayout({
 }) {
   const ctx = await getAuthContext();
   if (!ctx) {
-    redirect("/login");
+    redirect(await loginUrlForCurrentPath());
   }
   // Security Phase 9 — uživatel s víc rolemi a bez platné volby aktivní
   // role musí nejdřív zvolit (viz ctx.roleSelectionRequired), dřív než se

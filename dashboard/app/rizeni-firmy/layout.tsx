@@ -5,6 +5,7 @@
 // se tu nepoužívají, aby nedošlo k omylu a nezúžení jen na jednu roli.
 // /admin a /executive zůstávají beze změny přísně oddělené.
 import { redirect } from "next/navigation";
+import { loginUrlForCurrentPath } from "@/lib/site/loginRedirect";
 import { headers } from "next/headers";
 import { PATH_HEADER } from "@/lib/site/hosts";
 import { isSalesOnly, salesOnlyPathAllowed, SALES_ONLY_HOME } from "@/lib/data/salesOnlyAuth";
@@ -22,7 +23,7 @@ export default async function CompanyOverviewLayout({
 }) {
   const ctx = await getAuthContext();
   if (!ctx) {
-    redirect("/login");
+    redirect(await loginUrlForCurrentPath());
   }
   // Security Phase 9 — viz app/admin/layout.tsx, stejný princip.
   if (ctx.roleSelectionRequired) {

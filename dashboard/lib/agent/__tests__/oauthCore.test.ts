@@ -198,7 +198,7 @@ describe("ověření klienta", () => {
   });
 });
 
-describe("návrat po přihlášení (?next=) — jen souhlasová stránka a diagnostika DB", () => {
+describe("návrat po přihlášení (?next=) — souhlasová stránka, diagnostika DB a interní karty", () => {
   it.each([
     ["/oauth/authorize?client_id=x&state=1", "/oauth/authorize?client_id=x&state=1"],
     ["/oauth/authorize", "/oauth/authorize"],
@@ -206,7 +206,14 @@ describe("návrat po přihlášení (?next=) — jen souhlasová stránka a diag
     ["https://evil.example/oauth/authorize", "/"],
     ["//evil.example/oauth/authorize", "/"],
     ["/\\evil.example", "/"],
-    ["/admin", "/"],
+    ["/admin", "/admin"],
+    ["/rizeni-firmy/obchod/leady/c597e867-e257-42cc-bd48-7a1613e04fea", "/rizeni-firmy/obchod/leady/c597e867-e257-42cc-bd48-7a1613e04fea"],
+    ["/prace", "/prace"],
+    ["/rizeni-firmy/../eshop", "/"],
+    ["/rizeni-firmy/obchod?x=1", "/"],
+    ["/rizeni-firmyX", "/"],
+    ["//rizeni-firmy", "/"],
+    ["/eshop/pokladna", "/"],
     ["/oauth/authorizeX", "/"],
     ["/oauth/authorize?x=1\\@evil", "/"],
     ["/diagnostika-db", "/diagnostika-db"],
@@ -214,7 +221,7 @@ describe("návrat po přihlášení (?next=) — jen souhlasová stránka a diag
     ["/diagnostika-dbX", "/"],
     ["/diagnostika-db/../admin", "/"],
     ["//diagnostika-db", "/"],
-    ["/admin/diagnostika-db", "/"],
+    ["/admin/diagnostika-db", "/admin/diagnostika-db"],
   ])("%s → %s", (raw, expected) => {
     expect(safeNextPath(raw)).toBe(expected);
   });

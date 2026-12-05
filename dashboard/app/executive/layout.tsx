@@ -5,6 +5,7 @@
 // ověřuje ADMIN-nebo-EXECUTIVE znovu (requireAdminOrExecutiveContext) —
 // tenhle guard je první vrstva, ne jediná.
 import { redirect } from "next/navigation";
+import { loginUrlForCurrentPath } from "@/lib/site/loginRedirect";
 import { getAuthContext } from "@/lib/data/authContext";
 import { isExecutive } from "@/lib/data/adminAuth";
 import { isSalesOnly, SALES_ONLY_HOME } from "@/lib/data/salesOnlyAuth";
@@ -20,7 +21,7 @@ export default async function ExecutiveLayout({
 }) {
   const ctx = await getAuthContext();
   if (!ctx) {
-    redirect("/login");
+    redirect(await loginUrlForCurrentPath());
   }
   // Security Phase 9 — viz app/admin/layout.tsx, stejný princip.
   if (ctx.roleSelectionRequired) {
