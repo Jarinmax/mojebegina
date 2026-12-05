@@ -207,5 +207,9 @@ export const LETAKY_MANIFEST: Record<string, string[]> = {
     "fenster-plakat-A3.pdf",
     "fenster-plakat-nahled.png",
     "fenster-vymenne-prouzky-A4.pdf"
+  ],
+  "hospody": [
+    "poctiva-polevka-bez-vareni.jpg",
+    "poctiva-polevka-bez-vareni.pdf"
   ]
 };

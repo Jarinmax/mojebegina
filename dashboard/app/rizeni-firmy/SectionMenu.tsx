@@ -110,6 +110,8 @@ MAIN_TILES.push(
     icon: "🗂️",
     main: { href: "/rizeni-firmy/organizer", label: "Organizér (mise dne)", icon: "✅", show: eko },
     more: [
+      // Lucie 5. 12. 2026: všechny smlouvy a dohody na jednom místě (jen Jaroslav a Lucie).
+      { href: "/rizeni-firmy/smlouvy", label: "Smlouvy a dohody", icon: "✍️", show: eko },
       { href: "/rizeni-firmy/projekt", label: "Projekt Begina (všechna vlákna)", icon: "🗂️", show: eko },
       { href: "/rizeni-firmy/legislativni-audit", label: "Legislativní audit", icon: "⚖️", show: eko },
       { href: "/rizeni-firmy/asistent", label: "Asistent ChatGPT", icon: "🤖", show: (f) => f.agent },
