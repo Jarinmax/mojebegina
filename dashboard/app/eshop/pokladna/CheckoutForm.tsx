@@ -6,7 +6,7 @@ import { REMEMBER_KEY, parseRemembered, pickRemembered } from "@/lib/eshop/remem
 import { checkoutAresAction } from "./aresAction";
 import ShopLink from "@/components/eshop/ShopLink";
 import { useEshopHref } from "@/components/eshop/EshopBase";
-import { CircleCheck } from "lucide-react";
+import { ChevronLeft, CircleCheck } from "lucide-react";
 import { AGE_RESTRICTION_NOTICE, isOrderable, NOT_ORDERABLE_NOTICE } from "@/lib/eshop/productRules";
 import { resolveCartLines } from "@/lib/eshop/cart";
 import { saveCheckoutDraftAction } from "./draftAction";
@@ -753,6 +753,16 @@ export default function CheckoutForm({
 
       <div className="flex flex-col gap-6 min-w-0">
         <div>
+          {/* 5. 12. 2026 (Lucie): krok zpět vždy nahoře – do košíku, nebo k údajům */}
+          {step === 1 ? (
+            <ShopLink href="/kosik" className="mb-2 inline-flex items-center gap-1 h-9 text-sm text-neutral-600 hover:text-[#2A2622]">
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" /> Zpět do košíku
+            </ShopLink>
+          ) : (
+            <button type="button" onClick={() => goToStep(1)} className="mb-2 inline-flex items-center gap-1 h-9 text-sm text-neutral-600 hover:text-[#2A2622]">
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" /> Zpět k údajům
+            </button>
+          )}
           <h1 className="text-2xl font-semibold tracking-tight">Objednávka</h1>
           <CheckoutSteps step={step} onGo={goToStep} />
         </div>
