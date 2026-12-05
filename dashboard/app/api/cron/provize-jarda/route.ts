@@ -19,6 +19,8 @@ export async function GET(request: Request) {
   const today = pragueYearMonth(new Date());
   if (!manual && !isSendDay(today)) return Response.json({ skipped: "dnes se neposílá" });
   const target = manual ? { year: Number(manual[1]), month: Number(manual[2]), key: `${manual[1]}-${manual[2]}` } : previousMonth(today);
+  // Lucie 5. 12. 2026: přehled za prosinec 2026 nejdřív ukázat jí (náhled v MojeBegina), poslat až po „ano“ (?mesic=2026-12).
+  if (!manual && !preview && target.key === "2026-12") return Response.json({ skipped: "prosinec 2026 čeká na schválení Lucií" });
   const data = await loadJardaRewardsData(true);
   const statement = data.statements.find((s) => s.month === target.key);
   const content = jardaMonthlyEmail({
