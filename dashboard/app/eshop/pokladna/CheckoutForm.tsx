@@ -4,6 +4,7 @@ import { couponDisplayName } from "@/lib/eshop/coupons";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { REMEMBER_KEY, parseRemembered, pickRemembered } from "@/lib/eshop/rememberedDetails";
 import { checkoutAresAction } from "./aresAction";
+import ContactInput from "./ContactInput";
 import ShopLink from "@/components/eshop/ShopLink";
 import { useEshopHref } from "@/components/eshop/EshopBase";
 import { ChevronLeft, CircleCheck, Coffee, House } from "lucide-react";
@@ -877,14 +878,8 @@ export default function CheckoutForm({
               <input id="name" name="name" autoComplete="name" required value={values.name} onChange={(e) => set("name", e.target.value)} className={inputClass} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="email" className={labelClass}>E-mail</label>
-                <input id="email" name="email" type="email" autoComplete="email" required value={values.email} onChange={(e) => set("email", e.target.value)} className={inputClass} />
-              </div>
-              <div>
-                <label htmlFor="phone" className={labelClass}>Telefon</label>
-                <input id="phone" name="phone" type="tel" autoComplete="tel" required value={values.phone} onChange={(e) => set("phone", e.target.value)} className={inputClass} />
-              </div>
+              <ContactInput kind="email" id="email" name="email" label="E-mail" autoComplete="email" value={values.email} onChange={(v) => set("email", v)} inputClass={inputClass} labelClass={labelClass} />
+              <ContactInput kind="phone" id="phone" name="phone" label="Telefon" autoComplete="tel" value={values.phone} onChange={(v) => set("phone", v)} inputClass={inputClass} labelClass={labelClass} />
             </div>
             {!values.companyPurchase && billingAddressFields}
           </div>
@@ -1051,10 +1046,7 @@ export default function CheckoutForm({
                     <label htmlFor="deliveryCountry" className={labelClass}>Země</label>
                     <input id="deliveryCountry" value={deliveryCountryLabel} readOnly className={`${inputClass} bg-neutral-50 text-neutral-500`} />
                   </div>
-                  <div>
-                    <label htmlFor="recipientPhone" className={labelClass}>Telefon pro doručení</label>
-                    <input id="recipientPhone" name="recipientPhone" type="tel" autoComplete="shipping tel" required value={values.recipientPhone} onChange={(e) => set("recipientPhone", e.target.value)} className={inputClass} />
-                  </div>
+                  <ContactInput kind="phone" id="recipientPhone" name="recipientPhone" label="Telefon pro doručení" autoComplete="shipping tel" value={values.recipientPhone} onChange={(v) => set("recipientPhone", v)} inputClass={inputClass} labelClass={labelClass} />
                 </>
               )}
               {slovakia && destination === "sk" && !slovakiaSelfTransport(destination) ? (
