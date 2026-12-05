@@ -1,6 +1,7 @@
 // Práce 1.0 — pracovní obrazovka. Vlastní brána podle konkrétních osob
 // (workTasksAuth.ts), ne jen podle role: vedoucí Viner a pracovník Blahout.
 import { redirect } from "next/navigation";
+import { loginUrlForCurrentPath } from "@/lib/site/loginRedirect";
 import { getAuthContext } from "@/lib/data/authContext";
 import { isWorkAssignee, isWorkManager } from "@/lib/data/workTasksAuth";
 import CompanyOverviewHeader from "@/components/company-overview/CompanyOverviewHeader";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PraceLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getAuthContext();
-  if (!ctx) redirect("/login");
+  if (!ctx) redirect(await loginUrlForCurrentPath());
   if (ctx.roleSelectionRequired) redirect("/vyber-roli");
   if (!isWorkManager(ctx) && !isWorkAssignee(ctx)) redirect("/");
 

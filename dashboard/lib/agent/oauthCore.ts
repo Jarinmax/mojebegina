@@ -260,6 +260,9 @@ export function safeNextPath(raw: string | null | undefined): string {
   if (raw === DB_DIAGNOSTICS_PATH) return raw;
   // Organizér (Mise) — po přihlášení zpět na stejnou nástěnku (ikona na ploše mobilu).
   if (/^\/rizeni-firmy\/organizer(\?pro=(jarin|lucie))?$/.test(raw)) return raw;
+  // Jarin 5. 12. 2026: po přihlášení zpět na kartu, ze které přišel odkaz
+  // (lead, zákazník, objednávka…). Jen interní sekce, jen cesta bez dotazu.
+  if (/^\/(rizeni-firmy|prace|admin|executive)(\/[A-Za-z0-9._~%-]+)*\/?$/.test(raw) && !raw.includes("..")) return raw;
   if (raw !== AUTHORIZE_PATH && !raw.startsWith(`${AUTHORIZE_PATH}?`)) return "/";
   if (/[\\\s]/.test(raw)) return "/";
   return raw;
