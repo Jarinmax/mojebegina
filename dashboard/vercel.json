@@ -115,6 +115,10 @@
     {
       "path": "/api/cron/smlouvy",
       "schedule": "13 10 * * *"
+    },
+    {
+      "path": "/api/cron/provize-jarda",
+      "schedule": "13 10 1-5 * *"
     }
   ]
 }

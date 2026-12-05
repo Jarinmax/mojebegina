@@ -132,6 +132,14 @@ export async function loadJardaOwnSales(): Promise<(OwnSale & { leadId: string |
 
 export async function getJardaRewardsView() {
   const { isManager } = await requireAccess();
+  return loadJardaRewardsData(isManager);
+}
+
+/**
+ * Výpočet bez přihlášení — jen pro serverové úlohy (měsíční přehled provizí na
+ * info@begina.cz, Lucie 5. 12. 2026). Stránky volají getJardaRewardsView.
+ */
+export async function loadJardaRewardsData(isManager: boolean) {
 
   const leadRows = await db
     .select({
@@ -268,7 +276,7 @@ export async function getJardaRewardsView() {
   };
 }
 
-export type JardaRewardsView = Awaited<ReturnType<typeof getJardaRewardsView>>;
+export type JardaRewardsView = Awaited<ReturnType<typeof loadJardaRewardsData>>;
 
 // --- Evidence typu odměňování (bod 4 dohody) ---------------------------------
 

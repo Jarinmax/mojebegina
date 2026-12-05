@@ -51,7 +51,7 @@ export default function KartaView(props: {
             </p>
             {/* Lucie 5. 12. 2026 */}
             <p className="msub">
-              <b>V ceně máš 1 teplé jídlo denně a 4 nealko nápoje denně z produktů Beginy</b> – čaj, sirup nebo limonádu, jeden z nich může být káva. Plechovky a jiné nápoje ne.
+              <b>V den, kdy pracuješ, máš v ceně 1 teplé jídlo a 4 nealko nápoje z produktů Beginy</b> – čaj, sirup nebo limonádu, jeden z nich může být káva. Plechovky a jiné nápoje ne. V den, kdy nepracuješ, na jídlo ani nápoje nárok nemáš.
             </p>
           </>
         ) : null}
