@@ -42,14 +42,14 @@ function FileTile({ href, name, file }: { href: string; name: string; file: stri
   );
 }
 
-// Nahrané asistentem (Lucie 5. 12. 2026) jdou na začátek své složky.
+// Nahrané asistentem (Lucie 5. 12. 2026) jdou na začátek své složky; stejný název = novější verze nahradí stálý soubor.
 function FileGrid({ group, base, manifest, extra = [] }: { group: MediaGroup; base: string; manifest: Record<string, string[]>; extra?: MediaUploadItem[] }) {
   return (
     <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
       {extra.map((u) => (
         <FileTile key={u.id} file={u.filename} href={u.href} name={fotkyDisplayName(u.filename)} />
       ))}
-      {groupFiles(group, manifest).map((file) => (
+      {groupFiles(group, manifest).filter((file) => !extra.some((u) => u.filename === file)).map((file) => (
         <FileTile key={file} file={file} href={`${base}/${group.key}/${encodeURIComponent(file)}`} name={fotkyDisplayName(file)} />
       ))}
     </div>
