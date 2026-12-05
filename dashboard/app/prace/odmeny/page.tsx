@@ -12,6 +12,7 @@ import { OWN_SALE_PERCENT, PAID_TO_LABEL } from "@/lib/data/sellerSalesValidatio
 import { canViewJardaTrust, getJardaTrustView } from "@/lib/data/jardaTrust";
 import { addMonths } from "@/lib/data/trustValidation";
 import { RecurringForm, TrustEntryForm } from "./TrustForms";
+import { invoiceNumbersForOrders, jardaInvoicePath } from "@/lib/obchod/jardaInvoices";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,8 @@ export default async function JardaOdmenyPage() {
   const trust = canViewJardaTrust(ctx) ? await getJardaTrustView() : null;
   const [view, ownSales] = await Promise.all([getJardaRewardsView(), getOwnSalesView()]);
   const { summary } = view;
+  // Faktury k provizím (Lucie 5. 12. 2026): jen ty, ze kterých se počítá provize.
+  const invoiceOf = await invoiceNumbersForOrders(view.statements.flatMap((m) => m.lines.filter((l) => l.kind !== "own_sale").map((l) => l.orderId)));
 
   return (
     <div className="flex flex-col gap-5">
@@ -75,6 +78,11 @@ export default async function JardaOdmenyPage() {
                       {l.label}
                       {l.kind !== "bonus" ? ` ze ${kc(l.baseKc)}` : ""}
                     </span>
+                    {l.kind === "commission" && invoiceOf.get(l.orderId) && (
+                      <a href={jardaInvoicePath(invoiceOf.get(l.orderId)!)} target="_blank" rel="noopener" className="inline-block py-1 text-xs font-medium text-begina-primary-900 underline underline-offset-2">
+                        📄 Faktura {invoiceOf.get(l.orderId)} (PDF)
+                      </a>
+                    )}
                   </span>
                   <span className="shrink-0 tabular-nums">{kc(l.amountKc)}</span>
                 </li>

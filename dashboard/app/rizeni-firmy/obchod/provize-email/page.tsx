@@ -20,7 +20,7 @@ export default async function ProvizeEmailPage({ searchParams }: { searchParams:
     <div className="mt-3 max-w-xl">
       <p className="mb-1 text-sm text-neutral-500">Komu: {JARDA_EMAIL}, info@begina.cz · chodí 1. pracovní den od 2. v měsíci v 11:13</p>
       <p className="mb-1 text-sm font-semibold">Předmět: {content.subject}</p>
-      <p className="mb-3 text-sm text-neutral-600">Přílohy: {invoiceNumbers.length ? invoiceNumbers.map((n) => `faktura ${n}.pdf`).join(", ") : "žádné"}</p>
+      <p className="mb-3 text-sm text-neutral-600">Bez příloh – faktury {invoiceNumbers.join(", ") || "—"} Jarda otevře na své kartě.</p>
       <div className="rounded-xl bg-white p-4 ring-1 ring-neutral-200" dangerouslySetInnerHTML={{ __html: content.html }} />
     </div>
   );
