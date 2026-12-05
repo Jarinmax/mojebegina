@@ -4,10 +4,11 @@
 // Fotky produktů na webu se berou rovnou z e-shopu (product_images).
 import MediaPage from "./MediaPage";
 import { listWebPhotos } from "@/lib/fotky-eshop/webPhotos";
+import { listProjectLeaflets } from "@/lib/fotky-eshop/projectLeaflets";
 
 export const metadata = { title: "Fotky, videa a letáky — Řízení firmy" };
 
 export default async function FotkyEshopPage() {
-  const web = await listWebPhotos().catch(() => null);
-  return <MediaPage web={web} />;
+  const [web, leaflets] = await Promise.all([listWebPhotos().catch(() => null), listProjectLeaflets().catch(() => [])]);
+  return <MediaPage web={web} leaflets={leaflets} />;
 }

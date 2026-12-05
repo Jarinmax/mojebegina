@@ -2,6 +2,7 @@
 import { FOTKY_MANIFEST, LETAKY_MANIFEST } from "@/lib/fotky-eshop/manifest";
 import { LETAKY_LABELS, MEDIA_SECTIONS, archiveGroups, fotkyDisplayName, type MediaGroup } from "@/lib/fotky-eshop/structure";
 import type { WebCategory } from "@/lib/fotky-eshop/webPhotos";
+import type { ProjectLeaflet } from "@/lib/fotky-eshop/projectLeaflets";
 
 function FileCard({ href, name, file }: { href: string; name: string; file: string }) {
   const isVideo = /\.mp4$/i.test(file);
@@ -53,7 +54,7 @@ function SectionHead({ id, icon, label, intro }: { id: string; icon: string; lab
   );
 }
 
-export default function MediaPage({ web }: { web: WebCategory[] | null }) {
+export default function MediaPage({ web, leaflets = [] }: { web: WebCategory[] | null; leaflets?: ProjectLeaflet[] }) {
   const archive = archiveGroups();
   const letaky = Object.keys(LETAKY_MANIFEST);
   const nav = [
@@ -128,8 +129,27 @@ export default function MediaPage({ web }: { web: WebCategory[] | null }) {
         ))}
 
         <section>
-          <SectionHead id="letaky" icon="📰" label="Letáky a plakáty" />
+          <SectionHead id="letaky" icon="📰" label="Letáky a plakáty" intro="Cedule na stánky, letáky a plakáty. Co vlákna uloží do Projektu, se tu objeví samo." />
           <div className="flex flex-col gap-5">
+            {leaflets.length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-neutral-700 mb-2">Z Projektu (Google Disk) <span className="font-normal text-neutral-500">({leaflets.length})</span></h3>
+                <ul className="flex flex-col gap-2">
+                  {leaflets.map((l) => (
+                    <li key={l.url}>
+                      <a href={l.url} target="_blank" rel="noopener" className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-white p-3">
+                        <span aria-hidden="true" className="text-2xl">{/drive\/folders/.test(l.url) ? "📁" : "📄"}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium text-begina-primary-900">{l.title}</span>
+                          <span className="block text-xs text-neutral-500">{l.date.split("-").reverse().map(Number).join(". ")} · otevřít a stáhnout</span>
+                        </span>
+                        <span aria-hidden="true" className="text-neutral-400">›</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {letaky.map((key) => (
               <Group key={key} group={{ key, label: LETAKY_LABELS[key] ?? key }} base="/letaky" manifest={LETAKY_MANIFEST} />
             ))}
