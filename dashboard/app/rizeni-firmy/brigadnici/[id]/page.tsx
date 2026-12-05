@@ -11,6 +11,7 @@ import { menusForTasks, menuTablesExist, type WeeklyMenu } from "@/lib/brigadnic
 import { filesForTasks } from "@/lib/brigadnici/taskFiles";
 import { nextMonday, weekLabel } from "@/lib/brigadnici/menuShared";
 import HelperView from "./HelperView";
+import { BOARDS } from "@/lib/organizer/store";
 import type { ProductionRun } from "@/lib/receptury/productionRuns";
 import { recipeOptions, runsForTasks } from "@/lib/brigadnici/production";
 
@@ -54,5 +55,7 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "moje.begina.cz";
   const proto = host.startsWith("localhost") ? "http" : "https";
   const link = `${proto}://${host}/karta/${helper.token}`;
-  return <HelperView helper={helper} day={day} today={today} tasks={tasks} days={days} payouts={payouts} templates={templates} months={monthSummaries(days, payouts, today)} e={e} link={link} supervision={supervision} recipes={recipes} runs={runs} drafts={drafts} draftsReady={draftsReady} menus={menus} menuReady={menuReady} menuWeeks={menuWeeks} taskFiles={taskFiles} />;
+  const mine = Object.entries(BOARDS).find(([, uid]) => uid === ctx.userId)?.[0];
+  const miseHref = mine ? `/rizeni-firmy/organizer?pro=${mine}` : "/rizeni-firmy/organizer";
+  return <HelperView helper={helper} day={day} today={today} tasks={tasks} days={days} payouts={payouts} templates={templates} months={monthSummaries(days, payouts, today)} e={e} link={link} supervision={supervision} recipes={recipes} runs={runs} drafts={drafts} draftsReady={draftsReady} menus={menus} menuReady={menuReady} menuWeeks={menuWeeks} taskFiles={taskFiles} miseHref={miseHref} />;
 }
