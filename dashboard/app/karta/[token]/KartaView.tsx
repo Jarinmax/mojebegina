@@ -29,6 +29,8 @@ export default function KartaView(props: {
   e: Earnings;
   /** Placený za hotovou beginu (Lucie + Jarin 5. 12. 2026) */
   perBeginaKc?: number | null;
+  /** Kč za hotový sáček 500 ml (Lucie 5. 12. 2026) */
+  perSacekKc?: number | null;
   production?: React.ReactNode;
   initialTab?: "ted" | "vyroba" | "vyplata" | "hotovo";
 }) {
@@ -42,7 +44,17 @@ export default function KartaView(props: {
       <section className="panel" style={{ marginTop: 0 }}>
         <h2>💰 Moje výplata</h2>
         <p className="msub">Výplata za měsíc chodí do 15. dalšího měsíce. Zálohy se z ní odečtou.</p>
-        {props.perBeginaKc ? <p className="msub"><b>Dostáváš {props.perBeginaKc} Kč za každou hotovou beginu</b> (teplé jídlo je v ceně). Za den bez hotových begin se nic nepřipisuje.</p> : null}
+        {props.perBeginaKc ? (
+          <>
+            <p className="msub">
+              <b>Dostáváš {props.perBeginaKc} Kč za každou hotovou beginu 3 l{props.perSacekKc ? ` a ${props.perSacekKc} Kč za každý hotový sáček 500 ml` : ""}.</b> Za den bez hotových kusů se nic nepřipisuje.
+            </p>
+            {/* Lucie 5. 12. 2026 */}
+            <p className="msub">
+              <b>V ceně máš 1 teplé jídlo denně a 4 nealko nápoje denně z produktů Beginy</b> – čaj, sirup nebo limonádu, jeden z nich může být káva. Plechovky a jiné nápoje ne.
+            </p>
+          </>
+        ) : null}
         <div className="mrow"><span>Dnes</span><span>{e.todayKc === null ? "—" : kc(e.todayKc)}</span></div>
         <div className="mrow"><span>Tento týden</span><span>{kc(e.weekKc)}</span></div>
         <div className="mline" />
@@ -97,7 +109,7 @@ export default function KartaView(props: {
             </div>
           </>
         )}
-        <p className="foot">{props.perBeginaKc ? "Hotové beginy se připíšou, až je Jarin potvrdí." : "Den se připíše, až ho Jarin potvrdí jako odpracovaný."}</p>
+        <p className="foot">{props.perBeginaKc ? "Hotové beginy a sáčky se připíšou, až je Jarin potvrdí." : "Den se připíše, až ho Jarin potvrdí jako odpracovaný."}</p>
       </section>
     </>
   );

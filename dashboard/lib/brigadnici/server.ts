@@ -40,7 +40,7 @@ export async function createHelper(name: string, dailyRateKc: number): Promise<s
   return row.id;
 }
 
-export async function updateHelper(id: string, patch: { name?: string; dailyRateKc?: number; payPerBeginaKc?: number | null; active?: boolean }) {
+export async function updateHelper(id: string, patch: { name?: string; dailyRateKc?: number; payPerBeginaKc?: number | null; payPerSacekKc?: number | null; active?: boolean }) {
   await db.update(helpers).set(patch).where(eq(helpers.id, id));
 }
 

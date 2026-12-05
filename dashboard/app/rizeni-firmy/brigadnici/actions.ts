@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { piecePay } from "@/lib/brigadnici/pay";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
@@ -28,7 +29,6 @@ const day = (f: FormData) => {
   if (!isValidDay(d)) throw new Error("Neplatné datum.");
   return d;
 };
-const beginyWord = (n: number) => (n === 1 ? "begina" : n >= 2 && n <= 4 ? "beginy" : "begin");
 const back = (id: string) => revalidatePath(`/rizeni-firmy/brigadnici/${id}`);
 
 export async function createHelperAction(f: FormData) {
@@ -45,7 +45,14 @@ export async function updateHelperAction(f: FormData) {
   const name = str(f, "name").slice(0, 80);
   // Lucie + Jarin 5. 12. 2026: odměna buď za den, nebo za hotovou beginu (Jirka 40 Kč).
   const perBegina = f.get("payMode") === "begina" ? kc(f, "perBegina") : null;
-  await B.updateHelper(id, { ...(name ? { name } : {}), dailyRateKc: kc(f, "rate") ?? 500, payPerBeginaKc: perBegina && perBegina > 0 ? perBegina : null, active: f.get("active") === "on" });
+  const perSacek = f.get("payMode") === "begina" ? kc(f, "perSacek") : null;
+  await B.updateHelper(id, {
+    ...(name ? { name } : {}),
+    dailyRateKc: kc(f, "rate") ?? 500,
+    payPerBeginaKc: perBegina && perBegina > 0 ? perBegina : null,
+    payPerSacekKc: perSacek && perSacek > 0 ? perSacek : null,
+    active: f.get("active") === "on",
+  });
   back(id);
 }
 
@@ -96,15 +103,15 @@ export async function saveTemplateAction(f: FormData) {
 export async function setDayAction(f: FormData) {
   await guard();
   const id = str(f, "id");
-  // Placený za beginu: částka = počet hotových begin × sazba (Lucie + Jarin 5. 12. 2026).
+  // Placený za kusy: hotové beginy × sazba + hotové sáčky 500 ml × sazba (Lucie + Jarin 5. 12. 2026).
   const helper = await B.getHelper(id);
   if (helper?.payPerBeginaKc) {
-    const count = kc(f, "beginy");
-    if (count === null || count > 500) throw new Error("Neplatný počet begin.");
-    const extra = str(f, "note").slice(0, 120);
-    const note = `${count} ${beginyWord(count)} × ${helper.payPerBeginaKc} Kč${extra ? ` – ${extra}` : ""}`;
-    if (count === 0) await B.clearDay(id, day(f));
-    else await B.setDay(id, day(f), count * helper.payPerBeginaKc, note);
+    const beginy = kc(f, "beginy") ?? 0;
+    const sacky = helper.payPerSacekKc ? kc(f, "sacky") ?? 0 : 0;
+    if (beginy > 500 || sacky > 2000) throw new Error("Neplatný počet kusů.");
+    const pay = piecePay({ beginy, sacky }, { perBeginaKc: helper.payPerBeginaKc, perSacekKc: helper.payPerSacekKc }, str(f, "note").slice(0, 120));
+    if (pay.amountKc === 0) await B.clearDay(id, day(f));
+    else await B.setDay(id, day(f), pay.amountKc, pay.note);
     back(id);
     return;
   }

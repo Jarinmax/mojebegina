@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { bigSize } from "@/lib/brigadnici/taskFilesShared";
+import { countsFromNote } from "@/lib/brigadnici/pay";
 import { addDays, monthName, type Earnings, type MonthSummary } from "@/lib/brigadnici/money";
 import { dayLabel, dayShort, kc, timeLabel } from "@/lib/brigadnici/format";
 import type { Helper, HelperTask } from "@/lib/brigadnici/server";
@@ -285,12 +286,19 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
             {hid}
             {hday}
             <p className="w-full text-sm text-neutral-700">
-              Placeno jen za hotové beginy: <b>{helper.payPerBeginaKc} Kč za beginu</b> (vč. teplého jídla). Z dokončených várek dne: <b>{beginyDone}</b>.
+              Placeno jen za hotové kusy: <b>{helper.payPerBeginaKc} Kč za beginu 3 l</b>
+              {helper.payPerSacekKc ? <> a <b>{helper.payPerSacekKc} Kč za sáček 500 ml</b></> : null} (vč. teplého jídla a 4 nápojů). Z dokončených várek dne: <b>{beginyDone}</b> begin.
             </p>
             <label className="flex flex-col text-sm">
               Hotových begin
-              <input name="beginy" type="number" min={0} max={500} required defaultValue={worked ? Math.round(worked.amountKc / helper.payPerBeginaKc) : beginyDone} className={`${input} w-24 text-center`} />
+              <input name="beginy" type="number" min={0} max={500} required defaultValue={worked ? countsFromNote(worked.note)?.beginy ?? Math.round(worked.amountKc / helper.payPerBeginaKc) : beginyDone} className={`${input} w-24 text-center`} />
             </label>
+            {helper.payPerSacekKc ? (
+              <label className="flex flex-col text-sm">
+                Hotových sáčků 500 ml
+                <input name="sacky" type="number" min={0} max={2000} defaultValue={worked ? countsFromNote(worked.note)?.sacky ?? 0 : 0} className={`${input} w-24 text-center`} />
+              </label>
+            ) : null}
             <label className="flex flex-1 flex-col text-sm">
               Poznámka (nepovinná)
               <input name="note" placeholder="např. Dýňová polévka" className={input} />
@@ -411,7 +419,7 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
             Odměna
             <select name="payMode" defaultValue={helper.payPerBeginaKc ? "begina" : "day"} className={input}>
               <option value="day">za den</option>
-              <option value="begina">za hotovou beginu</option>
+              <option value="begina">za hotové kusy (beginy, sáčky)</option>
             </select>
           </label>
           <label className="flex flex-col text-sm">
@@ -421,6 +429,10 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
           <label className="flex flex-col text-sm">
             Kč za beginu
             <input name="perBegina" type="number" min={0} defaultValue={helper.payPerBeginaKc ?? 40} className={`${input} w-28`} />
+          </label>
+          <label className="flex flex-col text-sm">
+            Kč za sáček 500 ml
+            <input name="perSacek" type="number" min={0} defaultValue={helper.payPerSacekKc ?? 7} className={`${input} w-28`} />
           </label>
           <label className="flex items-center gap-1 text-sm">
             <input type="checkbox" name="active" defaultChecked={helper.active} /> aktivní (odkaz funguje)
