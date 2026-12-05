@@ -103,7 +103,7 @@ MAIN_TILES.push(
     title: "E-shop",
     icon: "🛒",
     main: { href: "/rizeni-firmy/mereni-eshopu", label: "Měření e-shopu", icon: "📈" },
-    more: [{ href: "/rizeni-firmy/fotky-eshop", label: "Fotky na e-shop", icon: "📷" }],
+    more: [{ href: "/rizeni-firmy/fotky-eshop", label: "Fotky, videa a letáky", icon: "📷" }],
   },
   {
     title: "Kancelář",

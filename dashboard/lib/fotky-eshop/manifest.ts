@@ -67,16 +67,16 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
   "logo/reels": [
     "dynova-z-lednice-na-stul-za-minutu-hudba-check-this-out.mp4",
     "hotove-polevky-do-kavarny-i-domu-hudba-runway.mp4",
+    "na-trhy-v3-bez-hudby-web.mp4",
+    "na-trhy-v3-s-hudbou-ig.mp4",
+    "polevka-s-sebou-v12-bez-hudby-web.mp4",
+    "polevka-s-sebou-v12-s-hudbou-ig.mp4",
+    "saman-v8-bez-hudby-web.mp4",
+    "saman-v8-s-hudbou-ig.mp4",
     "svarak-deluxe-adventni-reel-hudba-life-is-beautiful.mp4",
     "z-lednice-na-stul-v3-tmave-napisy.mp4",
-    "polevka-s-sebou-v12-s-hudbou-ig.mp4",
-    "polevka-s-sebou-v12-bez-hudby-web.mp4",
-    "z-lednice-na-stul-v5-s-hudbou-ig.mp4",
     "z-lednice-na-stul-v5-bez-hudby-web.mp4",
-    "saman-v8-s-hudbou-ig.mp4",
-    "saman-v8-bez-hudby-web.mp4",
-    "na-trhy-v3-s-hudbou-ig.mp4",
-    "na-trhy-v3-bez-hudby-web.mp4"
+    "z-lednice-na-stul-v5-s-hudbou-ig.mp4"
   ],
   "logo/reels/zdroje": [
     "z-lednice-zaber3-nalevani-do-misky.mp4",
@@ -198,5 +198,14 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
   ],
   "uvodni-fotka/tisk": [
     "uvodni-fotka-tisk.jpg"
+  ]
+};
+export const LETAKY_MANIFEST: Record<string, string[]> = {
+  "fenster-cafe": [
+    "begina-navrh-reklamy-A3.pdf",
+    "begina-navrh-reklamy.jpg",
+    "fenster-plakat-A3.pdf",
+    "fenster-plakat-nahled.png",
+    "fenster-vymenne-prouzky-A4.pdf"
   ]
 };
