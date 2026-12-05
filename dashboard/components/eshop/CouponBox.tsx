@@ -14,13 +14,17 @@ export default function CouponBox({
   coupons,
   className = "",
   partnerHint = false,
+  codeEntry = "open",
 }: {
   coupons: Coupons;
   className?: string;
   /** v košíku: upozornění, že partnerská sleva se odečte automaticky podle e-mailu v pokladně */
   partnerHint?: boolean;
+  /** 5. 12. 2026 (Lucie): kolonka na kód jen pod odkazem („link“), v pokladně vůbec („none“) – sleva se načte sama */
+  codeEntry?: "open" | "link" | "none";
 }) {
   const [value, setValue] = useState("");
+  const [entryOpen, setEntryOpen] = useState(codeEntry === "open");
   const { codes, preview, pending, inputError, apply, remove, offer } = coupons;
   const discountOf = (code: string) => preview.applied.find((a) => a.code === code);
   const errorOf = (code: string) => preview.rejected.find((r) => r.code === code)?.error;
@@ -42,8 +46,15 @@ export default function CouponBox({
           </p>
         </div>
       )}
+      {codeEntry === "link" && !entryOpen && (
+        <button type="button" onClick={() => setEntryOpen(true)} className="text-xs text-neutral-500 underline underline-offset-2">
+          Máte slevový kód z e-mailu?
+        </button>
+      )}
+      {codeEntry !== "none" && entryOpen && (
+      <>
       <label htmlFor="coupon-code" className="text-sm font-semibold block mb-1.5">
-        Uplatnit slevový kupon
+        Slevový kód z e-mailu
       </label>
       <div className="flex gap-2">
         <input
@@ -75,6 +86,8 @@ export default function CouponBox({
           Uplatnit
         </button>
       </div>
+      </>
+      )}
       {inputError && (
         <p id="coupon-error" role="alert" className="mt-2 text-xs text-begina-accent-900 bg-begina-accent-100 rounded-lg px-2.5 py-1.5">
           {inputError}
@@ -82,10 +95,12 @@ export default function CouponBox({
       )}
 
       {codes.length > 0 && (
-        <ul className="mt-3 flex flex-col gap-2" aria-live="polite">
+        <ul className={`${codeEntry === "none" ? "" : "mt-3 "}flex flex-col gap-2`} aria-live="polite">
           {codes.map((code) => {
             const ok = discountOf(code);
             const error = errorOf(code);
+            // v pokladně (codeEntry none) jen kódy s problémem – slevu ukazuje souhrn
+            if (codeEntry === "none" && !error) return null;
             return (
               <li key={code} className="text-sm">
                 <div className="flex items-center justify-between gap-2">

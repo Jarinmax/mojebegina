@@ -190,6 +190,14 @@ export default function CheckoutForm({
   // Zapamatované údaje (29. 11. 2026, Lucie): stálý zákazník nic znovu nevyplňuje.
   const [rememberMe, setRememberMe] = useState(true);
   const [loadedFromMemory, setLoadedFromMemory] = useState(false);
+  // Pokladna krok za krokem (5. 12. 2026, Lucie): 1 údaje → 2 doprava, platba a Objednat (co nejmíň kroků).
+  const [step, setStep] = useState<1 | 2>(1);
+  const [buyerChosen, setBuyerChosen] = useState(false);
+  const [editDetails, setEditDetails] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [stepError, setStepError] = useState<string | null>(null);
+  const step1Ref = useRef<HTMLDivElement>(null);
+  const step2Ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (handoff) return; // pas z MojeBegina má přednost
     let saved = null;
@@ -623,6 +631,7 @@ export default function CheckoutForm({
           const point = pointFromWidget(raw);
           if (point) {
             setPickupPoint(point);
+            setStepError(null);
             setResolvedError(state && "error" in state ? state.error : null);
           }
           else setWidgetError("Toto výdejní místo nejde použít — vyberte prosím jiné v České republice.");
@@ -657,10 +666,77 @@ export default function CheckoutForm({
     setValues((prev) => ({ ...prev, [key]: value }));
   }
 
+  const totalKc = subtotalKc - discountKc + shippingKc + boxesKc;
+  const buyerKnown = buyerChosen || loadedFromMemory || prefill !== null;
+  const detailsComplete =
+    [values.name, values.email, values.phone, values.billingStreet, values.billingCity, values.billingZip].every((v) => v.trim() !== "") &&
+    (!values.companyPurchase || (values.billingIco.trim() !== "" && values.billingCompany.trim() !== ""));
+  // stálý zákazník: místo 10 políček jen kartička s údaji a „Upravit“
+  const showDetailsCard = (loadedFromMemory || prefill !== null) && !editDetails && detailsComplete;
+  const nextButtonClass = "w-full h-12 rounded-lg bg-[#A51C1C] hover:bg-[#8A1616] text-white text-base font-semibold shadow-md shadow-[#A51C1C]/20";
+
+  function chooseBuyer(company: boolean) {
+    setBuyerChosen(true);
+    set("companyPurchase", company);
+  }
+  function goToStep(next: 1 | 2) {
+    setStepError(null);
+    setStep(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  // Další krok až po kontrole viditelných povinných polí kroku 1.
+  function goNext() {
+    const fields = step1Ref.current ? Array.from(step1Ref.current.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea")) : [];
+    for (const field of fields) {
+      if (field.type === "hidden" || field.closest("[hidden]")) continue;
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        return;
+      }
+    }
+    goToStep(2);
+  }
+  // Zásilkovna bez výdejního místa: upozornit hned, ne až chybou ze serveru
+  function checkBeforeSubmit(event: React.FormEvent<HTMLFormElement>) {
+    if (shipping.requiresPickupPoint && !pickupPoint) {
+      event.preventDefault();
+      setStepError("Vyberte prosím výdejní místo Zásilkovny.");
+      return;
+    }
+    fillMetaSignals(event);
+  }
+
+  const billingAddressFields = (
+    <>
+      <div>
+        <label htmlFor="billingStreet" className={labelClass}>{values.companyPurchase ? "Sídlo – ulice a číslo domu" : "Ulice a číslo domu"}</label>
+        <input id="billingStreet" name="billingStreet" autoComplete="billing street-address" required value={values.billingStreet} onChange={(e) => set("billingStreet", e.target.value)} className={inputClass} />
+      </div>
+      <div className="grid grid-cols-[1fr_8rem] gap-3">
+        <div>
+          <label htmlFor="billingCity" className={labelClass}>Město</label>
+          <input id="billingCity" name="billingCity" autoComplete="billing address-level2" required value={values.billingCity} onChange={(e) => set("billingCity", e.target.value)} className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="billingZip" className={labelClass}>PSČ</label>
+          <input id="billingZip" name="billingZip" autoComplete="billing postal-code" inputMode="numeric" required value={values.billingZip} onChange={(e) => set("billingZip", e.target.value)} className={inputClass} />
+        </div>
+      </div>
+      <div>
+        <label htmlFor="billingCountry" className={labelClass}>Země</label>
+        <select id="billingCountry" name="billingCountry" autoComplete="billing country-name" value={values.billingCountry} onChange={(e) => set("billingCountry", e.target.value)} className={inputClass}>
+          {BILLING_COUNTRIES.map((country) => (
+            <option key={country} value={country}>{country}</option>
+          ))}
+        </select>
+      </div>
+    </>
+  );
+
   return (
     <>
     <PendingOrderNotice />
-    <form action={formAction} onSubmitCapture={fillMetaSignals} className="grid grid-cols-1 lg:grid-cols-[1fr_20rem] gap-8 lg:gap-10 items-start">
+    <form action={formAction} onSubmitCapture={checkBeforeSubmit} className="grid grid-cols-1 lg:grid-cols-[1fr_20rem] gap-8 lg:gap-10 items-start">
       <input type="hidden" name="cart" value={JSON.stringify(cart)} />
       <input type="hidden" name="tastingGiftShown" value={tastingGiftShown ? "1" : "0"} />
       <input type="hidden" name="couponCodes" value={JSON.stringify(appliedCodes)} />
@@ -675,105 +751,129 @@ export default function CheckoutForm({
         <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
 
-      <div className="flex flex-col gap-8">
-        <h1 className="text-2xl font-semibold tracking-tight">Objednávka</h1>
+      <div className="flex flex-col gap-6 min-w-0">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Objednávka</h1>
+          <CheckoutSteps step={step} onGo={goToStep} />
+        </div>
+        {step === 1 && (
+          <p className="lg:hidden -mt-2 flex justify-between gap-3 rounded-lg border border-[#E3D9C9] bg-[#FAF6EF] px-3 py-2.5 text-sm">
+            <span className="text-neutral-600">Celkem k úhradě</span>
+            <span className="font-semibold tabular-nums">{formatKc(totalKc)}</span>
+          </p>
+        )}
 
-        <fieldset className="flex flex-col gap-3">
-          <legend className="font-medium mb-3">Kontaktní údaje</legend>
-          {loadedFromMemory && (
-            <p className="text-sm text-begina-primary-900 bg-begina-primary-50 rounded-lg px-3 py-2">
-              Vyplnili jsme Vaše údaje z minulé objednávky.{" "}
-              <button type="button" onClick={forgetMe} className="underline underline-offset-2">Smazat je</button>
-            </p>
-          )}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="email" className={labelClass}>E-mail</label>
-              <input id="email" name="email" type="email" autoComplete="email" required value={values.email} onChange={(e) => set("email", e.target.value)} className={inputClass} />
-            </div>
-            <div>
-              <label htmlFor="phone" className={labelClass}>Telefon</label>
-              <input id="phone" name="phone" type="tel" autoComplete="tel" required value={values.phone} onChange={(e) => set("phone", e.target.value)} className={inputClass} />
-            </div>
-          </div>
-        </fieldset>
-
-        <fieldset className="flex flex-col gap-3">
-          <legend className="font-medium mb-1">Fakturační údaje</legend>
-          <p className="text-xs text-neutral-500 -mt-1">Na tyto údaje vystavíme fakturu.</p>
-          {prefill && (
+        {/* KROK 1 – kdo nakupuje (5. 12. 2026, Lucie: pokladna krok za krokem) */}
+        <div ref={step1Ref} hidden={step !== 1} className="flex flex-col gap-5">
+          {prefill ? (
             <div className="rounded-lg border border-begina-primary-700/30 bg-begina-primary-50 px-3 py-2 text-sm">
               <p className="text-begina-primary-900">
                 Nakupujete za <strong>{prefill.company.name}</strong> (IČO {prefill.company.ico}) — údaje z MojeBegina.
               </p>
               <p className="text-xs text-neutral-600 mt-0.5">
-                Údaje jsme předvyplnili z vaší karty — pokud je něco jinak, opravte to přímo zde, faktura se vystaví podle formuláře.{" "}
+                Pokud je něco jinak, opravte to — faktura se vystaví podle formuláře.{" "}
                 <button type="button" onClick={leaveHandoff} className="underline">Nakupovat bez údajů firmy</button>
               </p>
             </div>
+          ) : (
+            <fieldset>
+              <legend className="font-medium mb-2">Pro koho nakupujete?</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {([
+                  [true, "Pro kavárnu / firmu", "Stačí IČO, zbytek doplníme"],
+                  [false, "Domů", "Nakupuji jako osoba"],
+                ] as const).map(([company, title, hint]) => {
+                  const active = buyerKnown && values.companyPurchase === company;
+                  return (
+                    <button
+                      key={title}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => chooseBuyer(company)}
+                      className={`rounded-xl border-2 px-3 py-3 text-left ${active ? "border-[#A51C1C] bg-[#FBF3E6]" : "border-neutral-200 bg-white"}`}
+                    >
+                      <span className="block text-[15px] font-semibold text-[#2A2622]">{title}</span>
+                      <span className="block text-xs text-neutral-500 mt-0.5">{hint}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
           )}
-          <div>
-            <label htmlFor="name" className={labelClass}>Jméno a příjmení</label>
-            <input id="name" name="name" autoComplete="billing name" required value={values.name} onChange={(e) => set("name", e.target.value)} className={inputClass} />
+          {values.companyPurchase && <input type="hidden" name="companyPurchase" value="on" />}
+
+          {buyerKnown && showDetailsCard && (
+            <div className="rounded-xl border border-begina-primary-700/30 bg-begina-primary-50 p-4 text-sm">
+              <p className="font-medium text-begina-primary-900 mb-1">Vaše údaje z minulé objednávky</p>
+              {values.companyPurchase && <p className="text-[#2A2622]">{values.billingCompany} · IČO {values.billingIco}</p>}
+              <p className="text-[#2A2622]">{values.name}</p>
+              <p className="text-neutral-600">{values.billingStreet}, {values.billingZip} {values.billingCity}</p>
+              <p className="text-neutral-600">{values.email} · {values.phone}</p>
+              <div className="mt-2 flex gap-4">
+                <button type="button" onClick={() => setEditDetails(true)} className="underline underline-offset-2 text-begina-primary-900">Upravit údaje</button>
+                {loadedFromMemory && <button type="button" onClick={forgetMe} className="underline underline-offset-2 text-neutral-600">Smazat je</button>}
+              </div>
+            </div>
+          )}
+
+          <div hidden={!buyerKnown || showDetailsCard} className="flex flex-col gap-3">
+            {values.companyPurchase && (
+              <>
+                <div className="grid grid-cols-[1fr_7.5rem] gap-3">
+                  <div>
+                    <label htmlFor="billingIco" className={labelClass}>IČO <span className="font-normal">– firmu doplníme z ARES</span></label>
+                    <input id="billingIco" name="billingIco" inputMode="numeric" autoComplete="off" required value={values.billingIco} onChange={(e) => onIcoChange(e.target.value)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label htmlFor="billingDic" className={labelClass}>DIČ (nepovinné)</label>
+                    <input id="billingDic" name="billingDic" placeholder="CZ…" value={values.billingDic} onChange={(e) => set("billingDic", e.target.value)} className={inputClass} />
+                  </div>
+                </div>
+                {aresNote && <p className="text-xs text-begina-primary-900" role="status">{aresNote}</p>}
+                <div>
+                  <label htmlFor="billingCompany" className={labelClass}>Název firmy</label>
+                  <input id="billingCompany" name="billingCompany" autoComplete="billing organization" required value={values.billingCompany} onChange={(e) => set("billingCompany", e.target.value)} className={inputClass} />
+                </div>
+                {billingAddressFields}
+              </>
+            )}
+            <div>
+              <label htmlFor="name" className={labelClass}>{values.companyPurchase ? "Vaše jméno a příjmení" : "Jméno a příjmení"}</label>
+              <input id="name" name="name" autoComplete="name" required value={values.name} onChange={(e) => set("name", e.target.value)} className={inputClass} />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="email" className={labelClass}>E-mail</label>
+                <input id="email" name="email" type="email" autoComplete="email" required value={values.email} onChange={(e) => set("email", e.target.value)} className={inputClass} />
+              </div>
+              <div>
+                <label htmlFor="phone" className={labelClass}>Telefon</label>
+                <input id="phone" name="phone" type="tel" autoComplete="tel" required value={values.phone} onChange={(e) => set("phone", e.target.value)} className={inputClass} />
+              </div>
+            </div>
+            {!values.companyPurchase && billingAddressFields}
           </div>
-          {hasTasting && (
+          {hasTasting && buyerKnown && (
             <p className="rounded-lg border border-begina-primary-700/30 bg-begina-primary-50 px-3 py-2 text-sm text-begina-primary-900">
               {tastingGift ? CAFE_TASTING_CHECKOUT_NOTE : CAFE_TASTING_GIFT_USED_NOTE}
             </p>
           )}
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="companyPurchase"
-              checked={values.companyPurchase}
-              onChange={(e) => set("companyPurchase", e.target.checked)}
-              className="accent-begina-primary-900"
-            />
-            Nakupuji na firmu
-          </label>
-          {values.companyPurchase && (
-            <div className="flex flex-col gap-3">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="billingIco" className={labelClass}>IČO <span className="text-neutral-500 font-normal">(firmu doplníme sami)</span></label>
-                  <input id="billingIco" name="billingIco" inputMode="numeric" required value={values.billingIco} onChange={(e) => onIcoChange(e.target.value)} className={inputClass} />
-                </div>
-                <div>
-                  <label htmlFor="billingDic" className={labelClass}>DIČ (nepovinné)</label>
-                  <input id="billingDic" name="billingDic" placeholder="CZ12345678" value={values.billingDic} onChange={(e) => set("billingDic", e.target.value)} className={inputClass} />
-                </div>
-              </div>
-              {aresNote && <p className="text-xs text-neutral-600" role="status">{aresNote}</p>}
-              <div>
-                <label htmlFor="billingCompany" className={labelClass}>Název firmy</label>
-                <input id="billingCompany" name="billingCompany" autoComplete="billing organization" required value={values.billingCompany} onChange={(e) => set("billingCompany", e.target.value)} className={inputClass} />
-              </div>
-            </div>
+          {buyerKnown && (
+            <button type="button" onClick={goNext} className={nextButtonClass}>
+              Pokračovat na dopravu a platbu
+            </button>
           )}
-          <div>
-            <label htmlFor="billingStreet" className={labelClass}>Ulice a číslo domu</label>
-            <input id="billingStreet" name="billingStreet" autoComplete="billing street-address" required value={values.billingStreet} onChange={(e) => set("billingStreet", e.target.value)} className={inputClass} />
-          </div>
-          <div className="grid grid-cols-[1fr_8rem] gap-3">
-            <div>
-              <label htmlFor="billingCity" className={labelClass}>Město</label>
-              <input id="billingCity" name="billingCity" autoComplete="billing address-level2" required value={values.billingCity} onChange={(e) => set("billingCity", e.target.value)} className={inputClass} />
-            </div>
-            <div>
-              <label htmlFor="billingZip" className={labelClass}>PSČ</label>
-              <input id="billingZip" name="billingZip" autoComplete="billing postal-code" inputMode="numeric" required value={values.billingZip} onChange={(e) => set("billingZip", e.target.value)} className={inputClass} />
-            </div>
-          </div>
-          <div>
-            <label htmlFor="billingCountry" className={labelClass}>Země</label>
-            <select id="billingCountry" name="billingCountry" autoComplete="billing country-name" value={values.billingCountry} onChange={(e) => set("billingCountry", e.target.value)} className={inputClass}>
-              {BILLING_COUNTRIES.map((country) => (
-                <option key={country} value={country}>{country}</option>
-              ))}
-            </select>
-          </div>
-        </fieldset>
+        </div>
 
+        {/* KROK 2 – doprava, platba a souhrn s tlačítkem Objednat */}
+        <div ref={step2Ref} hidden={step !== 2} className="flex flex-col gap-6">
+          {step === 2 && (
+            <RecapRow title="Vaše údaje" onChange={() => { setEditDetails(true); goToStep(1); }}>
+              {values.companyPurchase && <p>{values.billingCompany} · IČO {values.billingIco}</p>}
+              <p>{values.name} · {values.phone}</p>
+              <p className="text-neutral-600">{values.email} · {values.billingStreet}, {values.billingZip} {values.billingCity}</p>
+            </RecapRow>
+          )}
         <fieldset>
           <legend className="font-medium mb-3">Doručení</legend>
           <div className="flex flex-col gap-2">
@@ -998,15 +1098,22 @@ export default function CheckoutForm({
         {/* Krabice: vybrané v košíku (22. 11. 2026, Lucie) */}
         <input type="hidden" name="boxes" value={boxes} />
 
-        <div>
-          <label htmlFor="note" className={labelClass}>Poznámka k objednávce (nepovinné)</label>
-          <textarea id="note" name="note" rows={3} value={values.note} onChange={(e) => set("note", e.target.value)} className={inputClass} />
+        {noteOpen || values.note ? (
+          <div>
+            <label htmlFor="note" className={labelClass}>Poznámka k objednávce (nepovinné)</label>
+            <textarea id="note" name="note" rows={3} value={values.note} onChange={(e) => set("note", e.target.value)} className={inputClass} />
+          </div>
+        ) : (
+          <button type="button" onClick={() => setNoteOpen(true)} className="self-start text-sm text-neutral-600 underline underline-offset-2">
+            + Přidat poznámku k objednávce
+          </button>
+        )}
         </div>
       </div>
 
       {/* 22. 11. 2026 (Lucie): souhrn hezčí — bílá karta, vzorky čitelně, krabice zaškrtnutím přímo tady
           (formulář pro kavárny jde rovnou do pokladny a košík přeskočí). */}
-      <aside className="bg-[#FAF6EF] border-2 border-[#E3D9C9] rounded-2xl shadow-[0_4px_16px_rgba(60,40,20,0.08)] lg:sticky lg:top-20 overflow-hidden">
+      <aside className={`bg-[#FAF6EF] border-2 border-[#E3D9C9] rounded-2xl shadow-[0_4px_16px_rgba(60,40,20,0.08)] lg:sticky lg:top-20 overflow-hidden ${step === 1 ? "hidden lg:block" : ""}`}>
         <h2 className="font-serif text-xl text-[#2A2622] px-5 py-3.5 bg-[#F4EEE2] border-b border-[#E3D9C9]">Vaše objednávka</h2>
         <div className="p-5">
         {tastingWithoutBegina && (
@@ -1085,7 +1192,11 @@ export default function CheckoutForm({
         </ul>
         <p className="mt-2 text-xs text-neutral-600">{VAT_NOTE}</p>
 
-        <CouponBox coupons={coupons} className="mt-4 pt-4 border-t border-[#E3D9C9]" />
+        {/* 5. 12. 2026 (Lucie): kolonka na kupon v pokladně není – partnerská sleva se odečte sama podle e-mailu */}
+        <CouponBox coupons={coupons} codeEntry="none" className="mt-4" />
+
+        {step === 1 && <p className="mt-4 text-xs text-neutral-500">Dopravu, platbu a objednání vyberete v dalším kroku.</p>}
+        <div hidden={step !== 2}>
 
         {containsAgeRestricted && (
           <label className="mt-5 flex items-start gap-2 text-xs text-neutral-600">
@@ -1125,12 +1236,15 @@ export default function CheckoutForm({
           </span>
         </label>
 
-        <label className="mt-2 flex items-start gap-2 text-xs text-neutral-600">
+        <label className="mt-3 flex items-start gap-2 text-xs text-neutral-600">
           <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="mt-0.5 accent-begina-primary-900" />
           <span>Zapamatovat moje údaje v tomto prohlížeči pro příští objednávku (platba se neukládá).</span>
         </label>
 
-        {/* Možnost odmítnout obchodní sdělení už při objednávce (zákon č. 480/2004 Sb., § 7 odst. 3). */}
+        {/* Možnost odmítnout obchodní sdělení už při objednávce (zákon č. 480/2004 Sb., § 7 odst. 3).
+            5. 12. 2026 (Lucie): schované pod „Nastavení e-mailů“, ať pokladna není plná zaškrtávátek. */}
+        <details className="mt-3 text-xs text-neutral-600">
+          <summary className="cursor-pointer underline underline-offset-2 select-none">Nastavení e-mailů od Beginy</summary>
         <label className="mt-2 flex items-start gap-2 text-xs text-neutral-600">
           <input type="checkbox" name="noMarketingEmails" className="mt-0.5 accent-begina-primary-900" />
           <span>Nepřeji si dostávat nabídky a novinky Beginy ani žádosti o hodnocení nákupu.</span>
@@ -1139,11 +1253,16 @@ export default function CheckoutForm({
           <input type="checkbox" name="noPartnerEmails" className="mt-0.5 accent-begina-primary-900" />
           <span>Nepřeji si e-mail o své partnerské slevě (přijde nejvýš jednou měsíčně, jen když na slevu dosáhnu).</span>
         </label>
+        </details>
 
         {blockedLines.length > 0 && (
           <p className="mt-4 text-sm text-begina-accent-900 bg-begina-accent-100 rounded-lg px-3 py-2" role="alert">
             {blockedLines.map((line) => line.product.name).join(", ")}: {NOT_ORDERABLE_NOTICE} Upravte prosím košík.
           </p>
+        )}
+
+        {stepError && (
+          <p className="mt-4 text-sm text-begina-accent-900 bg-begina-accent-100 rounded-lg px-3 py-2" role="alert">{stepError}</p>
         )}
 
         {state && "error" in state && state.error !== resolvedError && (
@@ -1159,6 +1278,10 @@ export default function CheckoutForm({
         >
           {pending ? "Odesílám…" : "Objednat s povinností platby"}
         </button>
+        <button type="button" onClick={() => goToStep(1)} className="mt-3 block w-full text-center text-sm text-neutral-600 underline underline-offset-2">
+          Zpět k údajům
+        </button>
+        </div>
         <ShopLink href="/kosik" className="mt-3 block text-center text-sm text-neutral-600 hover:underline">
           Upravit košík
         </ShopLink>
@@ -1217,4 +1340,47 @@ function locationValues(location: HandoffPrefill["locations"][number], prefill: 
     zip: location.zip,
     recipientPhone: location.contactPhone ?? prefill.contact.phone ?? "",
   };
+}
+
+/** Kroky pokladny nahoře: hotové kroky jdou rozkliknout zpět. */
+function CheckoutSteps({ step, onGo }: { step: 1 | 2; onGo: (step: 1 | 2) => void }) {
+  const items = [
+    [1, "Údaje"],
+    [2, "Doprava, platba a objednat"],
+  ] as const;
+  return (
+    <ol className="mt-3 grid grid-cols-2 gap-1.5 text-xs">
+      {items.map(([n, label]) => {
+        const done = n < step;
+        const current = n === step;
+        return (
+          <li key={n}>
+            <button
+              type="button"
+              disabled={!done}
+              onClick={() => onGo(n)}
+              aria-current={current ? "step" : undefined}
+              className={`w-full flex flex-col items-start gap-1 border-t-4 pt-1.5 text-left ${current ? "border-[#A51C1C] text-[#2A2622] font-semibold" : done ? "border-begina-primary-900 text-begina-primary-900 underline-offset-2 hover:underline" : "border-neutral-200 text-neutral-400"}`}
+            >
+              <span>{done ? "✓ " : `${n}. `}{label}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function RecapRow({ title, onChange, children }: { title: string; onChange: () => void; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-neutral-200 bg-white p-3.5 flex gap-3">
+      <div className="flex-1 min-w-0 text-[#2A2622]">
+        <p className="text-xs font-medium uppercase tracking-wide text-neutral-500 mb-1">{title}</p>
+        {children}
+      </div>
+      <button type="button" onClick={onChange} className="self-start text-sm text-begina-primary-900 underline underline-offset-2">
+        Změnit
+      </button>
+    </div>
+  );
 }
