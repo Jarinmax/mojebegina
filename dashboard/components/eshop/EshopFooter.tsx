@@ -14,7 +14,34 @@ import { WITHDRAWAL_PAGE_PATH } from "@/lib/eshop/content/withdrawalForm";
 // cookieSettings = cookie lišta zapnutá: tlačítko otevře nastavení CookieYes
 // (třída cky-banner-element) — souhlas jde kdykoli změnit nebo odvolat.
 
-export default function EshopFooter({ cookieSettings = false }: { cookieSettings?: boolean }) {
+export default function EshopFooter({ cookieSettings = false, compact = false }: { cookieSettings?: boolean; compact?: boolean }) {
+  // 5. 12. 2026 (Lucie): v košíku a pokladně malá patička – nic nerozptyluje a není větší než formulář.
+  if (compact) {
+    const small = "hover:underline underline-offset-2";
+    return (
+      <footer className="border-t border-neutral-200 bg-begina-primary-50 print:hidden">
+        <div className="max-w-6xl mx-auto px-4 py-5 text-sm leading-relaxed text-neutral-600 flex flex-col gap-2">
+          <p>
+            <a href={OPERATOR.phoneHref} className={`text-begina-primary-900 whitespace-nowrap ${small}`}>{OPERATOR.phone}</a>
+            {" · "}
+            <a href={`mailto:${OPERATOR.email}`} className={`text-begina-primary-900 ${small}`}>{OPERATOR.email}</a>
+          </p>
+          <p>{OPERATOR.name}, {OPERATOR.address}, IČO {OPERATOR.ico} · {VAT_NOTE}</p>
+          <nav aria-label="Informace">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1">
+              {FOOTER_LINKS.map((page) => (
+                <li key={page.path}><ShopLink href={page.path} className={small}>{page.footerLabel}</ShopLink></li>
+              ))}
+              <li><ShopLink href={WITHDRAWAL_PAGE_PATH} className={small}>Odstoupit od smlouvy</ShopLink></li>
+              {cookieSettings && (
+                <li><button type="button" className={`cky-banner-element ${small}`}>Nastavení cookies</button></li>
+              )}
+            </ul>
+          </nav>
+        </div>
+      </footer>
+    );
+  }
   // Čitelnost (9. 11. 2026): nadpisy bloků 18 px výraznějším řezem, texty
   // a odkazy 16 px, řádkování 1,5, tmavší šedá pro kontrast.
   const heading = "text-[17px] sm:text-lg font-semibold text-begina-primary-900 mb-2";
