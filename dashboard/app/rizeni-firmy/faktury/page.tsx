@@ -63,12 +63,23 @@ export default async function FakturyPage(props: PageProps<"/rizeni-firmy/faktur
   const maxM = year === nowY ? nowM : 12;
   const month = Math.min(Math.max(Number(first(sp.mesic)) || maxM, 1), maxM);
   const ym = `${year}-${String(month).padStart(2, "0")}`;
+  // Hledání podniku (Lucie 5. 12. 2026: „zadat jméno podniku a vyjedou všechny faktury v měsíci nebo v roce“).
+  const q = (first(sp.hledat) ?? "").trim().slice(0, 60);
+  const wholeYear = q !== "" && first(sp.obdobi) === "rok";
+  const from = wholeYear ? `${year}-01-01` : `${ym}-01`;
+  const to = wholeYear ? (year === nowY ? today : `${year}-12-31`) : `${ym}-${lastDay(year, month)}`;
+  const like = `%${q.toLowerCase()}%`;
 
   const [ownRes, read, lastRes, economy] = await Promise.all([
-    db.execute(sql`
+    q
+      ? db.execute(sql`
+      SELECT id, number, state, version, issue_date::text AS issue_date, total_kc, customer_name, sent_at, order_id, cancel_reason, snapshot
+      FROM own_invoice_documents WHERE issue_date BETWEEN ${from}::date AND ${to}::date
+        AND (lower(customer_name) LIKE ${like} OR lower(snapshot::text) LIKE ${like}) ORDER BY number DESC`)
+      : db.execute(sql`
       SELECT id, number, state, version, issue_date::text AS issue_date, total_kc, customer_name, sent_at, order_id, cancel_reason, snapshot
       FROM own_invoice_documents WHERE to_char(issue_date, 'YYYY-MM') = ${ym} ORDER BY number DESC`),
-    runIdokladRead("idoklad_search_invoices", { date_from: `${ym}-01`, date_to: `${ym}-${lastDay(year, month)}`, limit: 100 }, "ui"),
+    runIdokladRead("idoklad_search_invoices", { date_from: from, date_to: to, limit: 100, ...(q ? { customer: q } : {}) }, "ui"),
     db.execute(sql`SELECT max(number) AS last FROM own_invoice_documents`),
     loadEconomyYear(year),
   ]);
@@ -245,7 +256,39 @@ export default async function FakturyPage(props: PageProps<"/rizeni-firmy/faktur
     <div className="max-w-5xl">
       <PenizeTabs active="faktury" />
       <p className="text-sm text-neutral-600 mb-3">Všechny příjmy po měsících, rozdělené na Beginu a bistro (a jiné příjmy, když v měsíci nějaké jsou). Novou ruční fakturu připraví asistent (stačí mu napsat komu a co).</p>
-      <MonthPicker year={year} month={month} nowYear={nowY} nowMonth={nowM} minYear={2020} href={(y, m) => `${BASE}?rok=${y}&mesic=${m}`} />
+      <MonthPicker year={year} month={month} nowYear={nowY} nowMonth={nowM} minYear={2020} href={(y, m) => `${BASE}?rok=${y}&mesic=${m}${q ? `&hledat=${encodeURIComponent(q)}${wholeYear ? "&obdobi=rok" : ""}` : ""}`} />
+      <form action={BASE} method="get" className="mb-4 flex flex-wrap items-end gap-2 rounded-xl border border-neutral-200 bg-white p-3">
+        <input type="hidden" name="rok" value={year} />
+        <input type="hidden" name="mesic" value={month} />
+        <label className="flex min-w-0 flex-1 flex-col text-sm">
+          Hledat podnik nebo jméno
+          <input name="hledat" defaultValue={q} placeholder="např. VIP Dogs" className="h-11 rounded-lg border border-neutral-300 px-3 text-base" />
+        </label>
+        <label className="flex flex-col text-sm">
+          Kde hledat
+          <select name="obdobi" defaultValue={wholeYear ? "rok" : "mesic"} className="h-11 rounded-lg border border-neutral-300 px-2 text-base">
+            <option value="mesic">{monthLabel}</option>
+            <option value="rok">celý rok {year}</option>
+          </select>
+        </label>
+        <button className="h-11 rounded-lg bg-begina-primary-900 px-4 text-sm font-medium text-white">Hledat</button>
+        {q && <Link href={`${BASE}?rok=${year}&mesic=${month}`} className="h-11 px-2 text-sm leading-[2.75rem] underline">Zrušit</Link>}
+      </form>
+      {q ? (
+        <>
+          {!read.ok && <p className="text-sm text-red-700 mb-2">Starší faktury se nepodařilo načíst: {read.error}</p>}
+          {group(
+            "hledani",
+            `„${q}“ – ${wholeYear ? `celý rok ${year}` : monthLabel}`,
+            `${items.length} ${fakturWord(items.length)} · nové z MojeBegina i starší z iDokladu`,
+            "border-l-begina-primary-900",
+            items.reduce((sum, it) => sum + itemKc(it), 0),
+            items.map(invoiceRow),
+            "Nic jsme nenašli. Zkuste kratší část názvu (např. jen „VIP“) nebo celý rok."
+          )}
+        </>
+      ) : (
+      <>
       <div className={`grid grid-cols-2 ${["sm:grid-cols-2", "sm:grid-cols-3", "sm:grid-cols-4"][Number(hasOther) + Number(showBistro)]} gap-2 mb-4`}>
         <div className="col-span-2 sm:col-span-1 bg-begina-primary-900 text-white rounded-xl p-3">
           <p className="text-xs opacity-80">Příjmy celkem – {monthLabel}</p>
@@ -282,6 +325,8 @@ export default async function FakturyPage(props: PageProps<"/rizeni-firmy/faktur
       {hasOther && group("jine", "Jiné příjmy", "nesouvisí s Beginou ani s bistrem", "border-l-sky-500", workKc, [...work.map(invoiceRow), ...otherEntries.map(entryRow)], "")}
       {showBistro && group("bistro", "Zahradní bistro Begina", "tržby za celý měsíc (hotově, QR, kartou)", "border-l-amber-500", bistroKc, bistro.map(entryRow), "Zatím nezapsáno — tržby bistra se zapisují za celý měsíc, vždy začátkem dalšího měsíce.")}
       <p className="text-xs text-neutral-500">Součet skupin se může od „Příjmy celkem“ lišit o poplatky za platby kartou — Přehled počítá skutečně přijaté peníze.</p>
+      </>
+      )}
     </div>
   );
 }
