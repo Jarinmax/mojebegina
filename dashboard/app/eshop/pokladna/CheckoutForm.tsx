@@ -877,13 +877,6 @@ export default function CheckoutForm({
 
         {/* KROK 2 – doprava, platba a souhrn s tlačítkem Objednat */}
         <div ref={step2Ref} hidden={step !== 2} className="flex flex-col gap-6">
-          {step === 2 && (
-            <RecapRow title="Vaše údaje" onChange={() => { setEditDetails(true); goToStep(1); }}>
-              {values.companyPurchase && <p>{values.billingCompany} · IČO {values.billingIco}</p>}
-              <p>{values.name} · {values.phone}</p>
-              <p className="text-neutral-600">{values.email} · {values.billingStreet}, {values.billingZip} {values.billingCity}</p>
-            </RecapRow>
-          )}
         <fieldset>
           <legend className="font-medium mb-3">Doručení</legend>
           <div className="flex flex-col gap-2">
@@ -998,11 +991,13 @@ export default function CheckoutForm({
                   </select>
                 </div>
               )}
+              {/* 5. 12. 2026 (Lucie): bez vysvětlujících odstavců – jen upozornění, když je potřeba */}
               {values.deliverySameAsBilling ? (
-                <p className="text-xs text-neutral-500">
-                  Zásilku doručíme na jméno a adresu z fakturačních údajů, telefon pro doručení je váš kontaktní telefon.
-                  {values.billingCountry !== deliveryCountryLabel && ` Doručujeme ale jen v České republice — zadejte prosím jinou doručovací adresu. ${SLOVAKIA_ORDER_NOTE}`}
-                </p>
+                values.billingCountry !== deliveryCountryLabel ? (
+                  <p className="text-xs text-begina-accent-900">
+                    Doručujeme jen v České republice — zadejte prosím jinou doručovací adresu. {SLOVAKIA_ORDER_NOTE}
+                  </p>
+                ) : null
               ) : (
                 <>
                   <div>
@@ -1037,7 +1032,7 @@ export default function CheckoutForm({
                   </div>
                 </>
               )}
-              {slovakia && !(destination === "sk" && slovakiaSelfTransport(destination)) ? (
+              {slovakia && destination === "sk" && !slovakiaSelfTransport(destination) ? (
                 <p className="text-xs text-neutral-500">
                   {SLOVAKIA_SELF_TRANSPORT
                     ? "Doručujeme v České republice. Zákazníci ze Slovenska si chlazenou přepravu objednají sami, alkoholické nápoje na Slovensko neprodáváme; zemi určíme podle PSČ."
@@ -1059,10 +1054,7 @@ export default function CheckoutForm({
                   </div>
                 )
               ) : null}
-              {slovakia ? null : (
-              
-                <p className="text-xs text-neutral-500">Doručujeme jen v České republice. {SLOVAKIA_ORDER_NOTE}</p>
-              )}
+
             </div>
           )}
         </fieldset>
@@ -1288,9 +1280,6 @@ export default function CheckoutForm({
         >
           {pending ? "Odesílám…" : "Objednat s povinností platby"}
         </button>
-        <button type="button" onClick={() => goToStep(1)} className="mt-3 block w-full text-center text-sm text-neutral-600 underline underline-offset-2">
-          Zpět k údajům
-        </button>
         </div>
         <ShopLink href="/kosik" className="mt-3 block text-center text-sm text-neutral-600 hover:underline">
           Upravit košík
@@ -1378,19 +1367,5 @@ function CheckoutSteps({ step, onGo }: { step: 1 | 2; onGo: (step: 1 | 2) => voi
         );
       })}
     </ol>
-  );
-}
-
-function RecapRow({ title, onChange, children }: { title: string; onChange: () => void; children: React.ReactNode }) {
-  return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-3.5 flex gap-3">
-      <div className="flex-1 min-w-0 text-[#2A2622]">
-        <p className="text-xs font-medium uppercase tracking-wide text-neutral-500 mb-1">{title}</p>
-        {children}
-      </div>
-      <button type="button" onClick={onChange} className="self-start text-sm text-begina-primary-900 underline underline-offset-2">
-        Změnit
-      </button>
-    </div>
   );
 }
