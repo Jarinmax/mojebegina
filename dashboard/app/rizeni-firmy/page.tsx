@@ -11,9 +11,7 @@ import CompanyOverviewIntro from "./CompanyOverviewIntro";
 import SectionMenu from "./SectionMenu";
 import HotToday from "./HotToday";
 import { batchesTableExists, expiringLines, listBatches, todayPrague } from "@/lib/vyroba/batchesServer";
-import { shippedWithoutBatch } from "@/lib/vyroba/batchAllocation";
 import { canReadSalesManual } from "@/lib/data/salesManualAuth";
-import OverdueLeadsBanner from "./obchod/OverdueLeadsBanner";
 import { loadTeamOverdueLeads } from "@/lib/obchod/overdueLeadsServer";
 import { isJardaCardManager } from "@/lib/data/jardaRewards";
 import { helpersTablesExist, pendingReviewCount, reviewTablesExist } from "@/lib/brigadnici/server";
@@ -37,10 +35,6 @@ import { isRequestHandler, listTeamRequests } from "@/lib/data/teamRequests";
 // změny, schváleno explicitně ("zachovej stávající /rizeni-firmy,
 // company_notes a existující obsah").
 export const dynamic = "force-dynamic";
-
-function isoDaysAgo(days: number): string {
-  return new Date(Date.now() - days * 86_400_000).toISOString();
-}
 
 export default async function CompanyOverviewPage() {
   const content = companyOverview;
@@ -79,10 +73,6 @@ export default async function CompanyOverviewPage() {
     }
   })();
 
-  const shippedNoBatch = await shippedWithoutBatch(isoDaysAgo(7))
-    .then((rows) => rows.reduce((sum, r) => sum + r.quantity, 0))
-    .catch(() => null);
-
   // Kontrola úkolů brigádníků (Jarin 1. 12. 2026) — upozornění pro kontrolní osobu.
   const pendingReview = await (async () => {
     try {
@@ -108,7 +98,7 @@ export default async function CompanyOverviewPage() {
         overdueOrders={overdueCount}
         expiringBatches={expiringBatches}
         myOverdueLeads={teamOverdue.length > 0 ? 0 : crmCounts.overdue}
-        shippedNoBatch={shippedNoBatch}
+        teamOverdueLeads={teamOverdue}
       />
 
       {openTeamRequests.length > 0 && (
@@ -121,8 +111,6 @@ export default async function CompanyOverviewPage() {
           </ul>
         </Link>
       )}
-
-      <OverdueLeadsBanner leads={teamOverdue} />
 
       {pendingReview > 0 && (
         <Link href={isInvoiceIssuer(ctx) ? "/rizeni-firmy/kontrola-brigadniku" : "/prace#brigadnici"} className="mb-4 block rounded-2xl bg-amber-50 p-4 font-semibold text-amber-900 ring-1 ring-amber-300">
