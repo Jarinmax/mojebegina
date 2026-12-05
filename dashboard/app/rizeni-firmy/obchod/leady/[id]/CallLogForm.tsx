@@ -131,6 +131,7 @@ export default function CallLogForm({
   salesPhone = null,
 }: Props) {
   const knownHeardFrom = heardFrom !== null && isHeardFrom(heardFrom);
+  const heardFromMissing = !knownHeardFrom && !suggestedHeardFrom;
   // null = obchodník na formuláři zatím nic nezměnil (pak platí uložený rozepsaný zápis).
   const [draft, setDraft] = useState<Draft | null>(null);
   const [timeMissing, setTimeMissing] = useState(false);
@@ -265,7 +266,8 @@ export default function CallLogForm({
       {mode === "none" && !(noAnswerState && "success" in noAnswerState) && (
         <div className="flex flex-col gap-2">
           <p className="text-sm text-neutral-600">Jak hovor dopadl?</p>
-          <div className="grid grid-cols-2 gap-2">
+          {/* Lucie 5. 12. 2026: tři velká tlačítka pod sebou, nic dalšího. */}
+          <div className="flex flex-col gap-2">
             <button
               type="submit"
               formAction={noAnswerFormAction}
@@ -291,7 +293,7 @@ export default function CallLogForm({
             }}
             className="rounded-xl border-2 border-red-300 bg-red-50 px-3 py-3 text-base font-semibold text-red-800"
           >
-            🚫 Nemá zájem – už nekontaktovat
+            🚫 Nemá zájem
           </button>
           {unowned && <p className="text-xs text-neutral-500">Kontakt zatím nikomu nepatří — kdo se dovolá, tomu se přiřadí.</p>}
           <button type="button" onClick={() => setNoteMode(true)} className="self-start text-xs text-neutral-500 underline underline-offset-2">
@@ -361,15 +363,16 @@ export default function CallLogForm({
             value={current.note}
             onChange={(e) => update({ note: e.target.value })}
             rows={3}
-            placeholder="Co bylo domluveno…"
+            placeholder="Co jste domluvili…"
             className="w-full px-3 py-2.5 border border-neutral-200 rounded-lg text-sm text-begina-primary-900"
           />
           <DictateButton onText={appendNote} />
 
-          {current.reached && (
+          {/* Povinné „Odkud nás zná“ (Lucie 20. 11.) zůstává vidět jen, když není co předvyplnit. */}
+          {current.reached && heardFromMissing && (
             <HeardFromField
               idPrefix={`lead-${leadId}`}
-              required={!knownHeardFrom && current.nextStage !== "not_interested"}
+              required={heardFromMissing && current.nextStage !== "not_interested"}
               known={knownHeardFrom}
               knownText={knownHeardFrom ? heardFromText(heardFrom, heardFromDetail) : null}
               submit
@@ -384,27 +387,19 @@ export default function CallLogForm({
             />
           )}
 
-          {current.nextStage === "not_interested" ? (
+          {current.nextStage === "not_interested" && (
             <div className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
               <span className="font-medium">🚫 Nemá zájem – už nekontaktovat</span>
               <button type="button" onClick={() => update({ nextStage: "" })} className="text-xs underline underline-offset-2">
                 zrušit
               </button>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => update({ nextStage: "not_interested", date: "" })}
-              className="self-start rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-medium text-red-800"
-            >
-              🚫 Nemá zájem – už nekontaktovat
-            </button>
           )}
 
           {current.nextStage !== "not_interested" && (
           <div>
-            <label htmlFor="nextFollowUpAtDate" className="text-xs text-neutral-500 mb-1 block">
-              Kdy zavolat znovu (povinné, pokud lead zůstává aktivní; nedovolali jste se → „Nezvedá“)
+            <label htmlFor="nextFollowUpAtDate" className="text-sm font-medium text-begina-primary-900 mb-1 block">
+              Kdy zavolat znovu?
             </label>
             <div className="flex gap-2">
               <input
@@ -457,8 +452,35 @@ export default function CallLogForm({
           )}
 
           <details className="rounded-lg border border-neutral-200 px-3 py-2">
-            <summary className="cursor-pointer text-xs text-neutral-600">Více možností (fáze, další krok)</summary>
+            <summary className="cursor-pointer text-sm text-neutral-600">Další ▸ (odkud nás zná, další krok, nemá zájem)</summary>
             <div className="mt-2 flex flex-col gap-3">
+          {current.reached && !heardFromMissing && (
+            <HeardFromField
+              idPrefix={`lead-${leadId}`}
+              required={heardFromMissing && current.nextStage !== "not_interested"}
+              known={knownHeardFrom}
+              knownText={knownHeardFrom ? heardFromText(heardFrom, heardFromDetail) : null}
+              submit
+              value={current.heardFrom ?? (knownHeardFrom ? "" : (suggestedHeardFrom ?? ""))}
+              detail={current.heardFromDetail}
+              onChange={(next) =>
+                update({
+                  ...(next.value !== undefined ? { heardFrom: next.value } : {}),
+                  ...(next.detail !== undefined ? { heardFromDetail: next.detail } : {}),
+                })
+              }
+            />
+          )}
+
+              {current.nextStage !== "not_interested" && (
+                <button
+                  type="button"
+                  onClick={() => update({ nextStage: "not_interested", date: "" })}
+                  className="self-start rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-medium text-red-800"
+                >
+                  🚫 Nemá zájem – už nekontaktovat
+                </button>
+              )}
               <div>
                 <label htmlFor="nextStage" className="text-xs text-neutral-500 mb-1 block">
                   Posunout fázi na

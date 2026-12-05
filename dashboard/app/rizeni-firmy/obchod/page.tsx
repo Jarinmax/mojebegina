@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCockpitCounts, listLeads, listCustomers, listFreshLeads, getHeardFromSummary } from "@/lib/data/leads";
+import { getCockpitCounts, listLeads, listInactiveLeads, listCustomers, listFreshLeads, getHeardFromSummary } from "@/lib/data/leads";
 import { HEARD_FROM_SHORT, isHeardFrom } from "@/lib/data/heardFrom";
 import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
@@ -55,11 +55,12 @@ export default async function ObchodPage(props: PageProps<"/rizeni-firmy/obchod"
   const leadFilter = activeView === "moje-leady" ? "mine" : "all";
   const customerFilter = activeView === "moji-zakaznici" ? "mine" : "all";
 
-  const [leadCards, customerCards, newLeads, heardSummary] = await Promise.all([
+  const [leadCards, customerCards, newLeads, heardSummary, inactiveLeads] = await Promise.all([
     isLeadsView ? listLeads(leadFilter) : Promise.resolve(null),
     !isLeadsView ? listCustomers(customerFilter) : Promise.resolve(null),
     listFreshLeads(),
     getHeardFromSummary(),
+    isLeadsView ? listInactiveLeads().catch(() => []) : Promise.resolve([]),
   ]);
   const allLeadCards = leadCards;
 
@@ -111,7 +112,7 @@ export default async function ObchodPage(props: PageProps<"/rizeni-firmy/obchod"
         ))}
       </div>
 
-      {isLeadsView && <LeadQuickSearch leads={allLeadCards ?? []} />}
+      {isLeadsView && <LeadQuickSearch leads={[...(allLeadCards ?? []), ...inactiveLeads]} />}
 
       {ctx && isInvoiceIssuer(ctx) && (
         <Link

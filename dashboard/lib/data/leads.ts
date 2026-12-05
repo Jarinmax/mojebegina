@@ -12,7 +12,7 @@
 import "server-only";
 import { planCustomerCardChange } from "./customerCard";
 import { randomUUID } from "crypto";
-import { and, asc, desc, eq, gte, ilike, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, notInArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { leads, leadActivity, leadCalendarSync, organizations, organizationActivity, orders, userRoles } from "@/lib/db/schema";
 import { getAuthContext } from "./authContext";
@@ -210,6 +210,15 @@ export async function listLeads(filter: LeadListFilter): Promise<LeadCardData[]>
   );
 
   return buildLeadCards(sortedRows);
+}
+
+// Lucie 5. 12. 2026: rychlé hledání nenašlo Anastázii Budajovou, protože
+// byla ve fázi Nezájem. Pro hledání se proto načítají i neaktivní leady
+// (Nezájem, Newsletter, Zákazník); seznam pod hledáním zůstává jen aktivní.
+export async function listInactiveLeads(): Promise<LeadCardData[]> {
+  await requireCrmContext();
+  const rows = await db.select().from(leads).where(notInArray(leads.stage, ACTIVE_LEAD_STAGES));
+  return buildLeadCards(rows);
 }
 
 // Souhrn pro marketing (20. 11. 2026): odkud nás zákazníci znají.
