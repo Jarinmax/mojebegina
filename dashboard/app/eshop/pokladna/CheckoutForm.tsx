@@ -40,7 +40,7 @@ import {
 import { choiceLine, isTastingSet } from "@/lib/eshop/tastingSet";
 import { isCafeTasting, isCafeTastingAlcohol, CAFE_TASTING_BEGINA_REMOVED, CAFE_TASTING_CHECKOUT_NOTE, CAFE_TASTING_GIFT_USED_NOTE, cartHasCafeTasting, cartHasTastingBegina } from "@/lib/eshop/cafeTasting";
 import { checkTastingGiftAction } from "@/app/eshop/pro-kavarny/tastingActions";
-import { VAT_NOTE } from "@/lib/eshop/cafePage";
+import { VAT_NOTE, VAT_NOTE_SHORT } from "@/lib/eshop/cafePage";
 import { SYRUP_BOX_INCLUDED_NOTE, isSyrup3l, zasilkovnaCartNote } from "@/lib/eshop/zasilkovna";
 import { BOX_NAME, BOX_PRICE_KC, boxCount, boxesFromSelection, boxWeightLines, clampBoxes, isBoxEligible } from "@/lib/eshop/boxOption";
 import { useCartBoxes } from "@/components/eshop/useCartBoxes";
@@ -758,7 +758,7 @@ export default function CheckoutForm({
         </div>
         {step === 1 && (
           <p className="lg:hidden -mt-2 flex justify-between gap-3 rounded-lg border border-[#E3D9C9] bg-[#FAF6EF] px-3 py-2.5 text-sm">
-            <span className="text-neutral-600">Celkem k úhradě</span>
+            <span className="text-neutral-600">Celkem k úhradě <span className="block text-xs">{VAT_NOTE_SHORT}</span></span>
             <span className="font-semibold tabular-nums">{formatKc(totalKc)}</span>
           </p>
         )}

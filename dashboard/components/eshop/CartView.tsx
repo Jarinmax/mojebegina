@@ -1,6 +1,7 @@
 "use client";
 
 import { couponDisplayName } from "@/lib/eshop/coupons";
+import { VAT_NOTE } from "@/lib/eshop/cafePage";
 import ShopLink from "./ShopLink";
 import { Trash } from "lucide-react";
 import { resolveCartLines } from "@/lib/eshop/cart";
@@ -240,6 +241,8 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
             Doprava se vybírá v dalším kroku{coupons.preview.freeShipping ? " — slevový kód vám dává dopravu zdarma" : ""}.
           </p>
         )}
+        {/* 5. 12. 2026 (Lucie): DPH i v košíku */}
+        <p className="mt-3 text-xs text-neutral-600">{VAT_NOTE}</p>
         <CouponBox coupons={coupons} partnerHint codeEntry="link" className="mt-4 pt-4 border-t border-neutral-200" />
         {blocked ? (
           <p className="mt-5 text-sm text-begina-accent-900 bg-begina-accent-100 rounded-lg px-3 py-2">
