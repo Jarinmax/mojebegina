@@ -18,7 +18,7 @@ self.addEventListener("push", (event) => {
     badge: "/logo-begina-mark.png",
     vibrate: [300, 150, 300, 150, 300, 150, 600],
     requireInteraction: true,
-    tag: "jarda-call-reminder",
+    tag: data.tag || "jarda-call-reminder",
     data: { url: data.url || "/prace" },
   };
 
