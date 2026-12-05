@@ -50,6 +50,8 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
     "facebook-uvodni-fotka.jpg"
   ],
   "logo/logo": [
+    "logo-begina-napis-slogan.png",
+    "logo-begina-znacka.png",
     "logo-begina.png"
   ],
   "logo/povedene": [
@@ -211,5 +213,12 @@ export const LETAKY_MANIFEST: Record<string, string[]> = {
   "hospody": [
     "poctiva-polevka-bez-vareni.jpg",
     "poctiva-polevka-bez-vareni.pdf"
+  ],
+  "kavarny": [
+    "dynova-polevka-plakat-A4.pdf",
+    "dynova-polevka-plakat.jpg",
+    "plakaty-nahled.jpg",
+    "zazvorovy-caj-plakat-A4.pdf",
+    "zazvorovy-caj-plakat.jpg"
   ]
 };

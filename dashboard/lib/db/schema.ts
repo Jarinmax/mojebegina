@@ -3057,3 +3057,26 @@ export const contracts = pgTable("contracts", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// Fotky na e-shop nahrané asistentem (Lucie 5. 12. 2026) — drizzle/0091.
+export const mediaUploads = pgTable(
+  "media_uploads",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    groupKey: text("group_key").notNull(),
+    filename: text("filename").notNull(),
+    storageKey: text("storage_key").notNull(),
+    mimeType: text("mime_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    sha256: text("sha256").notNull(),
+    uploadedByUserId: text("uploaded_by_user_id"),
+    uploadedByName: text("uploaded_by_name"),
+    uploadedAt: timestamp("uploaded_at", { withTimezone: true }).notNull().defaultNow(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+  },
+  (table) => [
+    unique("media_uploads_storage_key_key").on(table.storageKey),
+    index("media_uploads_group_idx").on(table.groupKey),
+    uniqueIndex("media_uploads_group_sha_key").on(table.groupKey, table.sha256),
+  ]
+);
