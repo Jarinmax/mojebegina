@@ -109,7 +109,7 @@ describe("CallLogForm — nic se neztratí (22. 11. 2026)", () => {
 
   it("tlačítko Nemá zájem je hned vidět a skryje termín", () => {
     const { container } = render(<CallLogForm leadId="lead-nz" nextFollowUpAt={null} nextStepNote={null} calendarSync={null} />);
-    fireEvent.click(screen.getByText("🚫 Nemá zájem – už nekontaktovat"));
+    fireEvent.click(screen.getByText("🚫 Nemá zájem"));
     expect((container.querySelector('select[name="nextStage"]') as HTMLSelectElement).value).toBe("not_interested");
     expect(container.querySelector("#nextFollowUpAtDate")).toBeNull();
     expect(screen.getByText("Uložit zápis")).toBeTruthy();

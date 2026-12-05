@@ -7,6 +7,8 @@ import { getLeadDetail, listLeadSourceOrders, listStaffOptions } from "@/lib/dat
 import { SOURCE_LABELS, VENUE_TYPE_LABELS } from "../../leadLabels";
 import LeadStageBadge, { FollowUpBadge } from "../../LeadStageBadge";
 import CallLogForm from "./CallLogForm";
+import LeadStageSelect from "./LeadStageSelect";
+import type { LeadStage } from "@/lib/data/leadValidation";
 import ReferralPanel from "./ReferralPanel";
 import { salesPhoneFor } from "@/lib/obchod/emailTemplates";
 import RewardAssignmentPanel from "./RewardAssignmentPanel";
@@ -103,20 +105,28 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
           <p className="text-sm text-neutral-600 mt-0.5">{lead.contactName}</p>
         )}
 
-        <div className="flex items-center gap-2 flex-wrap mt-2 mb-3">
-          <LeadStageBadge stage={lead.stage} />
+        {/* Lucie 5. 12. 2026: Zavolat a Fáze vedle sebe nahoře; fáze = 1 klik. */}
+        <div className="flex items-end gap-2 flex-wrap mt-3 mb-2">
+          {lead.contactPhone && (
+            <a
+              href={`tel:${lead.contactPhone.replace(/\s+/g, "")}`}
+              className="flex-1 min-w-[10rem] inline-flex items-center justify-center gap-2 text-base font-semibold text-begina-primary-50 bg-begina-primary-900 rounded-xl px-4 py-3"
+            >
+              📞 Zavolat
+            </a>
+          )}
+          {lead.stage === "converted" ? (
+            <LeadStageBadge stage={lead.stage} />
+          ) : (
+            <LeadStageSelect leadId={lead.id} stage={lead.stage as LeadStage} />
+          )}
+        </div>
+        <div className="flex items-center gap-2 flex-wrap mb-3">
+          {lead.contactPhone && <span className="text-sm text-neutral-600">{lead.contactPhone}</span>}
           <FollowUpBadge overdue={lead.followUpOverdue} dueAt={lead.nextFollowUpAt} />
         </div>
 
         <div className="flex flex-col gap-2">
-          {lead.contactPhone && (
-            <a
-              href={`tel:${lead.contactPhone.replace(/\s+/g, "")}`}
-              className="inline-flex items-center justify-center gap-2 text-sm font-medium text-begina-primary-50 bg-begina-primary-900 rounded-lg px-4 py-2.5 self-start"
-            >
-              📞 Zavolat · {lead.contactPhone}
-            </a>
-          )}
           {lead.contactEmail && (
             <a
               href={`mailto:${lead.contactEmail}`}
@@ -154,55 +164,6 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
               </div>
             )}
           </div>
-          {showManual && (
-            // 2. 12. 2026 (Lucie): v každém leadu taháček i manuál ke stažení jako PDF – ať si obchodník otevře, co mu vyhovuje
-            <div className="mt-1 flex flex-wrap gap-2">
-              <a
-                href="/rizeni-firmy/obchod/manual/tahacek-pdf"
-                target="_blank"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-begina-primary-900 px-3 py-2 text-sm font-medium text-white hover:bg-begina-primary-800"
-              >
-                ⬇ Taháček k hovoru (PDF)
-              </a>
-              <a
-                href="/rizeni-firmy/obchod/manual/pdf"
-                target="_blank"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-begina-primary-200 bg-white px-3 py-2 text-sm font-medium text-begina-primary-900 hover:border-begina-primary-400"
-              >
-                ⬇ Manuál pro obchodníky (PDF)
-              </a>
-            </div>
-          )}
-          {showManual && (
-            <WhatsAppButtons leadId={lead.id} phone={lead.contactPhone} salesName={ctx?.name ?? null} salesPhone={salesPhoneFor(ctx?.userId)} />
-          )}
-          {showManual && (
-            <LeadEmailPanel leadId={lead.id} email={lead.contactEmail} pendingRequest={pendingEmail ? { text: pendingEmail.text, at: pendingEmail.createdAt.toLocaleString("cs-CZ", { timeZone: "Europe/Prague", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) } : null} />
-          )}
-          {showManual && (
-            // Taháček přímo v kartě (nápad Jarina, 30. 11. 2026) – stejný text jako v Manuálu, oprava se projeví všude.
-            <details className="mt-1 rounded-lg border border-begina-primary-200 bg-begina-primary-50/40">
-              <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium text-begina-primary-900">📘 Taháček k hovoru</summary>
-              <div className="flex flex-col gap-3 px-3 pb-3 text-sm text-neutral-800">
-                {callCheatsheetSections().map((section) => (
-                  <div key={section.title} className={section.tone === "warning" ? "rounded-md bg-amber-50 p-2" : ""}>
-                    <p className="font-semibold">{section.title}</p>
-                    {(section.paragraphs ?? []).map((t) => (
-                      <p key={t} className="mt-1">{t}</p>
-                    ))}
-                    {section.items && (
-                      <ul className="mt-1 list-disc pl-5">
-                        {section.items.map((t) => (
-                          <li key={t}>{t}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
-                <Link href="/rizeni-firmy/obchod/manual" target="_blank" className="self-start text-xs text-begina-primary-900 underline">Celý manuál pro obchodníky</Link>
-              </div>
-            </details>
-          )}
         </div>
       </div>
 
@@ -226,48 +187,6 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
           />
         </div>
       )}
-
-      {/* Jarin 2. 12. 2026: u každého leadu se ptát na doporučení (nový lead zdarma). */}
-      <div className="mb-4">
-        <ReferralPanel leadId={lead.id} />
-      </div>
-
-      {/* C. Administrativa — používá se řídce, proto pod hlavní prací. */}
-      <div
-        className={`rounded-xl p-3 mb-4 border ${
-          lead.companyName ? "bg-white border-neutral-200" : "bg-amber-50 border-amber-200"
-        }`}
-      >
-        <p className={`text-xs mb-2 ${lead.companyName ? "text-neutral-500" : "text-amber-800"}`}>
-          {lead.companyName
-            ? "Firma / provozovna"
-            : "Firma/provozovna zatím neznámá — doplň ji (stačí IČO nebo název, zbytek se doplní z ARES)."}
-        </p>
-        <CompanyDetailsForm leadId={lead.id} companyName={lead.companyName} ico={lead.ico} address={lead.address} />
-      </div>
-
-      {/* 22. 11. 2026: přiřazení obchodníka je zabalené, ať pod zápisem
-          po hovoru nesvítí další tlačítka k uložení. */}
-      <details className="bg-white border border-neutral-200 rounded-xl p-4 mb-4 group">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm">
-          <span>
-            <span className="text-neutral-500">Obchodník: </span>
-            <span className="font-medium text-begina-primary-900">{lead.ownerName ?? "nikdo"}</span>
-          </span>
-          <span className="font-medium text-begina-primary-900 underline underline-offset-2 group-open:hidden">Upravit</span>
-          <span className="hidden text-neutral-500 group-open:inline">Zavřít</span>
-        </summary>
-        <div className="mt-3">
-        <LeadOwnerForm
-          leadId={lead.id}
-          ownerUserId={lead.ownerUserId}
-          ownerName={lead.ownerName}
-          acquiredByUserId={lead.acquiredByUserId}
-          acquiredByName={lead.acquiredByName}
-          staff={staff}
-        />
-        </div>
-      </details>
 
       {reward.visible && (
         <RewardAssignmentPanel
@@ -318,6 +237,105 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
         )
       )}
 
+      {/* Lucie 5. 12. 2026: všechno, co se při hovoru nepotřebuje, je pod jedním „Další“. */}
+      <details className="bg-white border border-neutral-200 rounded-xl px-4 py-3 mb-4">
+        <summary className="cursor-pointer select-none text-base font-medium text-begina-primary-900">
+          Další ▸ <span className="text-sm font-normal text-neutral-500">tahák, e-mail, WhatsApp, doporučení, firma, obchodník, nákupy</span>
+        </summary>
+        <div className="mt-3 flex flex-col gap-2">
+          {showManual && (
+            // 2. 12. 2026 (Lucie): v každém leadu taháček i manuál ke stažení jako PDF – ať si obchodník otevře, co mu vyhovuje
+            <div className="mt-1 flex flex-wrap gap-2">
+              <a
+                href="/rizeni-firmy/obchod/manual/tahacek-pdf"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-begina-primary-900 px-3 py-2 text-sm font-medium text-white hover:bg-begina-primary-800"
+              >
+                ⬇ Taháček k hovoru (PDF)
+              </a>
+              <a
+                href="/rizeni-firmy/obchod/manual/pdf"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-begina-primary-200 bg-white px-3 py-2 text-sm font-medium text-begina-primary-900 hover:border-begina-primary-400"
+              >
+                ⬇ Manuál pro obchodníky (PDF)
+              </a>
+            </div>
+          )}
+          {showManual && (
+            <WhatsAppButtons leadId={lead.id} phone={lead.contactPhone} salesName={ctx?.name ?? null} salesPhone={salesPhoneFor(ctx?.userId)} />
+          )}
+          {showManual && (
+            <LeadEmailPanel leadId={lead.id} email={lead.contactEmail} pendingRequest={pendingEmail ? { text: pendingEmail.text, at: pendingEmail.createdAt.toLocaleString("cs-CZ", { timeZone: "Europe/Prague", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) } : null} />
+          )}
+          {showManual && (
+            // Taháček přímo v kartě (nápad Jarina, 30. 11. 2026) – stejný text jako v Manuálu, oprava se projeví všude.
+            <details className="mt-1 rounded-lg border border-begina-primary-200 bg-begina-primary-50/40">
+              <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium text-begina-primary-900">📘 Taháček k hovoru</summary>
+              <div className="flex flex-col gap-3 px-3 pb-3 text-sm text-neutral-800">
+                {callCheatsheetSections().map((section) => (
+                  <div key={section.title} className={section.tone === "warning" ? "rounded-md bg-amber-50 p-2" : ""}>
+                    <p className="font-semibold">{section.title}</p>
+                    {(section.paragraphs ?? []).map((t) => (
+                      <p key={t} className="mt-1">{t}</p>
+                    ))}
+                    {section.items && (
+                      <ul className="mt-1 list-disc pl-5">
+                        {section.items.map((t) => (
+                          <li key={t}>{t}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+                <Link href="/rizeni-firmy/obchod/manual" target="_blank" className="self-start text-xs text-begina-primary-900 underline">Celý manuál pro obchodníky</Link>
+              </div>
+            </details>
+          )}
+        </div>
+        <div className="mt-4">
+      {/* Jarin 2. 12. 2026: u každého leadu se ptát na doporučení (nový lead zdarma). */}
+      <div className="mb-4">
+        <ReferralPanel leadId={lead.id} />
+      </div>
+
+      {/* C. Administrativa — používá se řídce, proto pod hlavní prací. */}
+      <div
+        className={`rounded-xl p-3 mb-4 border ${
+          lead.companyName ? "bg-white border-neutral-200" : "bg-amber-50 border-amber-200"
+        }`}
+      >
+        <p className={`text-xs mb-2 ${lead.companyName ? "text-neutral-500" : "text-amber-800"}`}>
+          {lead.companyName
+            ? "Firma / provozovna"
+            : "Firma/provozovna zatím neznámá — doplň ji (stačí IČO nebo název, zbytek se doplní z ARES)."}
+        </p>
+        <CompanyDetailsForm leadId={lead.id} companyName={lead.companyName} ico={lead.ico} address={lead.address} />
+      </div>
+
+      {/* 22. 11. 2026: přiřazení obchodníka je zabalené, ať pod zápisem
+          po hovoru nesvítí další tlačítka k uložení. */}
+      <details className="bg-white border border-neutral-200 rounded-xl p-4 mb-4 group">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm">
+          <span>
+            <span className="text-neutral-500">Obchodník: </span>
+            <span className="font-medium text-begina-primary-900">{lead.ownerName ?? "nikdo"}</span>
+          </span>
+          <span className="font-medium text-begina-primary-900 underline underline-offset-2 group-open:hidden">Upravit</span>
+          <span className="hidden text-neutral-500 group-open:inline">Zavřít</span>
+        </summary>
+        <div className="mt-3">
+        <LeadOwnerForm
+          leadId={lead.id}
+          ownerUserId={lead.ownerUserId}
+          ownerName={lead.ownerName}
+          acquiredByUserId={lead.acquiredByUserId}
+          acquiredByName={lead.acquiredByName}
+          staff={staff}
+        />
+        </div>
+      </details>
+
       <PurchaseHistoryCard history={purchases.history} lastSync={purchases.lastSync} />
 
       <details className="bg-white border border-neutral-200 rounded-xl px-4 py-3 mb-4">
@@ -329,6 +347,9 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
             <p className="text-sm text-begina-primary-900">{SOURCE_LABELS[lead.source as LeadSource] ?? lead.source}</p>
           </div>
         </div>
+        </div>
+      </details>
+
         </div>
       </details>
 
