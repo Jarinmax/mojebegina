@@ -106,6 +106,7 @@ export default async function KartaPage({ params, searchParams }: { params: Prom
       payouts={payouts}
       months={months}
       e={e}
+      perBeginaKc={helper.payPerBeginaKc ?? null}
       production={production}
     />
   );

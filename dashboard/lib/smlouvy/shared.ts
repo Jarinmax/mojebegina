@@ -30,6 +30,8 @@ export type Contract = {
   /** id řádku v contracts (null = zatím jen v Projektu) */
   rowId: string | null;
   projectEntryId: string | null;
+  /** Starší verze dokumentu z Projektu – zobrazí se jen v Archivu. */
+  superseded?: boolean;
 };
 
 export function czDate(iso: string | null): string {
@@ -59,8 +61,54 @@ export function guessFolder(title: string): ContractFolder {
   return "ostatni";
 }
 
+// Lucie 5. 12. 2026: „FINÁLNÍ k podpisu“ ještě není podepsaná smlouva.
 export function guessStatus(title: string): ContractStatus {
-  return /návrh|navrh/i.test(title) ? "draft" : "signed";
+  const t = title.toLowerCase();
+  if (/nepodepsan/.test(t)) return "draft";
+  if (/podepsan|\bsken\b/.test(t)) return "signed";
+  if (/návrh|navrh|finální|finalni|k podpisu|k tisku|verze|\bv\d+\b/.test(t)) return "draft";
+  return "signed";
+}
+
+/** Bez diakritiky, malými písmeny. */
+function plain(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/**
+ * Jedna karta za dokument (Lucie 5. 12. 2026: „chaos, nevyznám se“): vlákno ukládá do
+ * Projektu každou verzi zvlášť. Verze stejného dokumentu mají stejný klíč – na kartě
+ * zůstane nejnovější, starší jdou do Archivu (nic se nemaže).
+ */
+export function documentKey(title: string): string {
+  const t = plain(title);
+  if (/podnajem/.test(t)) {
+    if (/marek/.test(t)) return "podnajem-marek";
+    if (/jard|blahout/.test(t)) return "podnajem-jarda";
+  }
+  if (/dodatek c\. ?1/.test(t) && /bistro/.test(t)) return "jandl-dodatek-1-bistro";
+  if (/sklad/.test(t) && /(najem|najm|navrhy smluv)/.test(t) && !/srovnani/.test(t)) return "jandl-najem-sklady";
+  if (/najemni smlouva/.test(t) && /bistro/.test(t)) return "jandl-najem-bistro";
+  if (/smlouva o spolupraci/.test(t) && /jard|blahout/.test(t)) return "spoluprace-jarda";
+  // Nepodepsaný dodatek k dohodě o odměňování nahradila smlouva o spolupráci (5. 12. 2026).
+  if (/dodatek/.test(t) && /dohod/.test(t) && /odmen/.test(t) && /jard|blahout/.test(t)) return "spoluprace-jarda";
+  return t
+    .replace(/\(.*?\)/g, " ")
+    .replace(/\b(finalni|navrh|k podpisu|k tisku|opravena|upravena|citelna|verze|v\d+)\b/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** Označí starší verze téhož dokumentu (vstup od nejnovějšího). Vrací ids starších verzí. */
+export function supersededIds(items: { id: string; title: string }[]): Set<string> {
+  const seen = new Set<string>();
+  const old = new Set<string>();
+  for (const it of items) {
+    const key = documentKey(it.title);
+    if (seen.has(key)) old.add(it.id);
+    else seen.add(key);
+  }
+  return old;
 }
 
 export const FOLDER_SLUGS = CONTRACT_FOLDERS.map((f) => f.slug) as readonly string[];

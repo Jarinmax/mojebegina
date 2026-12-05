@@ -14,6 +14,7 @@ import {
   FOLDER_SLUGS,
   guessFolder,
   guessStatus,
+  supersededIds,
   type Contract,
   type ContractFolder,
   type ContractStatus,
@@ -80,8 +81,9 @@ export async function listContracts(): Promise<Contract[]> {
     fileUrl: r.storage_key ? fileHref(r.id) : r.external_url,
     source: r.project_entry_id ? "project" : "upload",
   }));
-  const fromProject: Contract[] = project
-    .filter((p) => !linked.has(p.id))
+  const unlinked = project.filter((p) => !linked.has(p.id));
+  const older = supersededIds(unlinked.map((p) => ({ id: p.id, title: p.title })));
+  const fromProject: Contract[] = unlinked
     .map((p) => {
       const title = p.title.replace(/\s*\((PDF|pdf)\)\s*$/, "");
       return {
@@ -99,6 +101,7 @@ export async function listContracts(): Promise<Contract[]> {
         note: null,
         fileUrl: p.url,
         source: "project" as const,
+        superseded: older.has(p.id),
       };
     });
   return [...fromRows, ...fromProject];
