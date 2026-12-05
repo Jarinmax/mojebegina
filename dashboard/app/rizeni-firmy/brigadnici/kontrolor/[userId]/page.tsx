@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BOARDS } from "@/lib/organizer/store";
 import { notFound } from "next/navigation";
 import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
@@ -30,6 +31,10 @@ export default async function KontrolorPage({ params }: { params: Promise<{ user
   return (
     <div className="max-w-3xl space-y-5">
       <div>
+        {/* Zpět do vlastních Misí (Lucie 5. 12. 2026) */}
+        <a href={(() => { const m = Object.entries(BOARDS).find(([, uid]) => uid === ctx.userId)?.[0]; return m ? `/rizeni-firmy/organizer?pro=${m}` : "/rizeni-firmy/organizer"; })()} className="mb-2 inline-flex min-h-[44px] items-center rounded-xl bg-neutral-900 px-4 font-semibold text-white">
+          ← Zpět do Misí
+        </a>
         <Link href="/rizeni-firmy/brigadnici" className="text-sm text-neutral-600">
           ← Brigádníci
         </Link>

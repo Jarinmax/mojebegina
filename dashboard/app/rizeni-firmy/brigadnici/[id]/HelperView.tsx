@@ -16,12 +16,13 @@ export type DraftInfo = { id: string; ingredients: number; steps: number; notes:
 export type RunInfo = { id: string; items: number; doneItems: number; steps: number; doneSteps: number; finished: boolean; batchCount: number };
 type Supervision = { staff: { id: string; name: string }[]; defaultId: string | null; override: string | null | undefined } | null;
 
-export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs, drafts, draftsReady, menus, menuReady, menuWeeks, taskFiles = {} }: {
+export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs, drafts, draftsReady, menus, menuReady, menuWeeks, taskFiles = {}, miseHref = "/rizeni-firmy/organizer" }: {
   helper: Helper; day: string; today: string; tasks: HelperTask[]; days: Day[]; payouts: Pay[]; templates: Tpl[]; months: MonthSummary[]; e: Earnings; link: string; supervision: Supervision;
   recipes: { slug: string; name: string }[]; runs: Record<string, RunInfo>;
   drafts: Record<string, DraftInfo>; draftsReady: boolean;
   menus: Record<string, { id: string; items: number; photos: number; status: string; submitted: boolean }>; menuReady: boolean; menuWeeks: { value: string; label: string; next: boolean }[];
   taskFiles?: Record<string, { id: string; filename: string; bytes: number }[]>;
+  miseHref?: string;
 }) {
   const nameOf = (uid: string | null | undefined) => (uid ? supervision?.staff.find((s) => s.id === uid)?.name ?? "neznámý uživatel" : "nikdo");
   const effective = supervision ? (supervision.override !== undefined ? supervision.override : supervision.defaultId) : null;
@@ -34,9 +35,15 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
   return (
     <div className="max-w-3xl space-y-5">
       <div>
-        <Link href="/rizeni-firmy/brigadnici" className="text-sm text-neutral-600">
-          ← Brigádníci
-        </Link>
+        {/* Zpět do vlastních Misí (Lucie 5. 12. 2026) */}
+        <a href={miseHref} className="mb-2 inline-flex min-h-[44px] items-center rounded-xl bg-neutral-900 px-4 font-semibold text-white">
+          ← Zpět do Misí
+        </a>
+        <div>
+          <Link href="/rizeni-firmy/brigadnici" className="text-sm text-neutral-600">
+            ← Brigádníci
+          </Link>
+        </div>
         <h1 className="text-2xl font-bold">👷 {helper.name}</h1>
       </div>
 
