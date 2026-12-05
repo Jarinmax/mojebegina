@@ -4,6 +4,7 @@
 // je jen pohodlí navíc.
 
 import { parseStoredCart } from "./cart";
+import { checkEmail, checkPhone } from "@/lib/eshop/contactValidation";
 import type { CatalogIndex } from "./catalogIndex";
 import { evaluateCoupons, parseCouponCodes, type Coupon, type CouponUsage } from "./coupons";
 import { priceCart, withCoupons, type PricedCart } from "./pricing";
@@ -104,8 +105,6 @@ type Result = { ok: true; value: CheckoutValue } | { ok: false; error: string };
 
 // Záměrně jednoduché — plnou kontrolu doručitelnosti udělá až potvrzovací
 // e-mail. Cílem je chytit překlepy typu chybějící zavináč nebo tečka.
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_PATTERN = /^\+?[0-9 ]{9,20}$/;
 const ZIP_PATTERN = /^\d{3} ?\d{2}$/;
 // Doručujeme jen v České republice (WooCommerce: zóna „ČR“, PSČ 10000–99999).
 // Česká PSČ začínají 1–7; 8xx/9xx a 0xx jsou slovenská.
@@ -166,11 +165,13 @@ export function validateCheckoutInput(
   if (!name) {
     return { ok: false, error: "Vyplňte jméno a příjmení." };
   }
-  if (!EMAIL_PATTERN.test(email)) {
-    return { ok: false, error: "Zadejte platný e-mail." };
+  const emailCheck = checkEmail(email);
+  if (!emailCheck.ok) {
+    return { ok: false, error: emailCheck.error };
   }
-  if (!PHONE_PATTERN.test(phone)) {
-    return { ok: false, error: "Zadejte platné telefonní číslo." };
+  const phoneCheck = checkPhone(phone);
+  if (!phoneCheck.ok) {
+    return { ok: false, error: phoneCheck.error };
   }
   if (tooLong(name) || tooLong(email) || tooLong(phone)) {
     return { ok: false, error: `Kontaktní údaje mohou mít nejvýše ${MAX_TEXT_LENGTH} znaků.` };
@@ -296,7 +297,7 @@ export function validateCheckoutInput(
       if (!(destination === "sk" ? SK_ZIP_PATTERN : CZ_ZIP_PATTERN).test(zip)) {
         return { ok: false, error: `Doručujeme jen v České republice — zadejte prosím české PSČ. ${SLOVAKIA_ORDER_NOTE}` };
       }
-      if (!PHONE_PATTERN.test(recipientPhone)) {
+      if (!checkPhone(recipientPhone).ok) {
         return { ok: false, error: "Zadejte platný telefon příjemce pro doručení." };
       }
       if ([recipientName, recipientCompany, street, city, recipientPhone].some((v) => tooLong(v))) {
