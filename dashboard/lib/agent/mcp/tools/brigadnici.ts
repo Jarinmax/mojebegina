@@ -147,25 +147,39 @@ export const BRIGADNICI_TOOLS: AgentTool[] = [
     properties: {
       helper_id: { type: "string", description: "id brigádníka z helpers_list (UUID)." },
       day: { type: "string", description: "Odpracovaný den RRRR-MM-DD (výchozí dnes)." },
-      amount_kc: { type: "number", description: "Částka za den v Kč (kladná, nejvýš 20 000)." },
+      amount_kc: { type: "number", description: "Částka za den v Kč (kladná, nejvýš 20 000). U brigádníka placeného za beginu místo ní zadej beginy." },
+      beginy: { type: "number", description: "Počet hotových begin – jen u brigádníka placeného za beginu (Jirka Blahout 40 Kč/begina); částka se spočítá sama." },
       note: { type: "string", description: "Poznámka (nepovinné), např. „jídlo + pití“." },
     },
-    required: ["helper_id", "amount_kc"],
+    required: ["helper_id"],
     parse: (args) => {
       const helperId = requiredUuid(args, "helper_id");
       const day = parseDay(args);
+      const beginy = typeof args.beginy === "number" && Number.isInteger(args.beginy) && args.beginy > 0 && args.beginy <= 500 ? args.beginy : null;
       const amount = typeof args.amount_kc === "number" ? args.amount_kc : Number.NaN;
-      if (!Number.isFinite(amount) || amount <= 0 || amount > 20_000) throw new ArgError("Argument amount_kc musí být kladná částka do 20 000 Kč.");
+      if (beginy === null && (!Number.isFinite(amount) || amount <= 0 || amount > 20_000)) throw new ArgError("Zadej amount_kc (kladná částka do 20 000 Kč), nebo beginy u brigádníka placeného za beginu.");
       const note = typeof args.note === "string" && args.note.trim() ? args.note.trim().slice(0, 200) : null;
-      return { helperId, day, amountKc: Math.round(amount), note, key: idempotencyKey(args) };
+      return { helperId, day, amountKc: Number.isFinite(amount) ? Math.round(amount) : 0, beginy, note, key: idempotencyKey(args) };
     },
-    execute: async ({ helperId, day, amountKc, note }) => {
+    execute: async ({ helperId, day, amountKc: rawAmount, beginy, note: rawNote }) => {
       const denied = await guard();
       if (denied) return { ok: false, error: denied };
       const helper = await getHelper(helperId);
       if (!helper) return { ok: false, error: "Brigádník s tímto id neexistuje." };
       const existing = (await listDays(helperId)).find((d) => d.day === day);
       if (existing) return { ok: false, error: `${helper.name} už má za ${day} zapsáno ${existing.amountKc} Kč${existing.note ? ` (${existing.note})` : ""}. Nepřepisuji — opravu udělej v MojeBegina.` };
+      // Lucie + Jarin 5. 12. 2026: brigádník placený za beginu nikdy nedostane denní sazbu.
+      let amountKc = rawAmount;
+      let note = rawNote;
+      if (helper.payPerBeginaKc) {
+        const rate = helper.payPerBeginaKc;
+        const count = beginy ?? (rawAmount > 0 && rawAmount % rate === 0 ? rawAmount / rate : null);
+        if (!count) return { ok: false, error: `${helper.name} je placen jen ${rate} Kč za hotovou beginu (žádná denní sazba). Zadej počet hotových begin (beginy).` };
+        amountKc = count * rate;
+        note = `${count} ${count === 1 ? "begina" : count <= 4 ? "beginy" : "begin"} × ${rate} Kč${rawNote ? ` – ${rawNote}` : ""}`;
+      } else if (!amountKc) {
+        return { ok: false, error: `${helper.name} je placen za den – zadej amount_kc.` };
+      }
       await setDay(helperId, day, amountKc, note);
       return { ok: true, summary: { recorded: 1 }, data: { helper: helper.name, day, amountKc, note, url: `${BASE_URL}/${helperId}` } };
     },

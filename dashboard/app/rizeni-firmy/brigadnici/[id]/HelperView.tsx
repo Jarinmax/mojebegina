@@ -16,13 +16,14 @@ export type DraftInfo = { id: string; ingredients: number; steps: number; notes:
 export type RunInfo = { id: string; items: number; doneItems: number; steps: number; doneSteps: number; finished: boolean; batchCount: number };
 type Supervision = { staff: { id: string; name: string }[]; defaultId: string | null; override: string | null | undefined } | null;
 
-export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs, drafts, draftsReady, menus, menuReady, menuWeeks, taskFiles = {}, miseHref = "/rizeni-firmy/organizer" }: {
+export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs, drafts, draftsReady, menus, menuReady, menuWeeks, taskFiles = {}, miseHref = "/rizeni-firmy/organizer", beginyDone = 0 }: {
   helper: Helper; day: string; today: string; tasks: HelperTask[]; days: Day[]; payouts: Pay[]; templates: Tpl[]; months: MonthSummary[]; e: Earnings; link: string; supervision: Supervision;
   recipes: { slug: string; name: string }[]; runs: Record<string, RunInfo>;
   drafts: Record<string, DraftInfo>; draftsReady: boolean;
   menus: Record<string, { id: string; items: number; photos: number; status: string; submitted: boolean }>; menuReady: boolean; menuWeeks: { value: string; label: string; next: boolean }[];
   taskFiles?: Record<string, { id: string; filename: string; bytes: number }[]>;
   miseHref?: string;
+  beginyDone?: number;
 }) {
   const nameOf = (uid: string | null | undefined) => (uid ? supervision?.staff.find((s) => s.id === uid)?.name ?? "neznámý uživatel" : "nikdo");
   const effective = supervision ? (supervision.override !== undefined ? supervision.override : supervision.defaultId) : null;
@@ -278,6 +279,26 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
 
       <section className="rounded-2xl bg-white p-4 ring-1 ring-neutral-200">
         <h2 className="mb-2 font-semibold">🕒 Odpracováno — {dayLabel(day)}</h2>
+        {helper.payPerBeginaKc ? (
+          // Za hotovou beginu (Lucie + Jarin 5. 12. 2026): žádná denní sazba, teplé jídlo je v ceně.
+          <form action={A.setDayAction} className="flex flex-wrap items-end gap-2">
+            {hid}
+            {hday}
+            <p className="w-full text-sm text-neutral-700">
+              Placeno jen za hotové beginy: <b>{helper.payPerBeginaKc} Kč za beginu</b> (vč. teplého jídla). Z dokončených várek dne: <b>{beginyDone}</b>.
+            </p>
+            <label className="flex flex-col text-sm">
+              Hotových begin
+              <input name="beginy" type="number" min={0} max={500} required defaultValue={worked ? Math.round(worked.amountKc / helper.payPerBeginaKc) : beginyDone} className={`${input} w-24 text-center`} />
+            </label>
+            <label className="flex flex-1 flex-col text-sm">
+              Poznámka (nepovinná)
+              <input name="note" placeholder="např. Dýňová polévka" className={input} />
+            </label>
+            <button className={`${btn} bg-emerald-700 text-white`}>{worked ? "Uložit změnu" : "✓ Zapsat výdělek"}</button>
+            {worked && <p className="w-full text-sm text-neutral-600">Zapsáno: {worked.amountKc} Kč · {worked.note}</p>}
+          </form>
+        ) : (
         <form action={A.setDayAction} className="flex flex-wrap items-end gap-2">
           {hid}
           {hday}
@@ -291,6 +312,7 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
           </label>
           <button className={`${btn} bg-emerald-700 text-white`}>{worked ? "Uložit změnu" : "✓ Den odpracován"}</button>
         </form>
+        )}
         {worked && (
           <form action={A.clearDayAction} className="mt-2">
             {hid}
@@ -386,8 +408,19 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
             <input name="name" defaultValue={helper.name} className={input} />
           </label>
           <label className="flex flex-col text-sm">
+            Odměna
+            <select name="payMode" defaultValue={helper.payPerBeginaKc ? "begina" : "day"} className={input}>
+              <option value="day">za den</option>
+              <option value="begina">za hotovou beginu</option>
+            </select>
+          </label>
+          <label className="flex flex-col text-sm">
             Kč za den
             <input name="rate" type="number" min={0} defaultValue={helper.dailyRateKc} className={`${input} w-28`} />
+          </label>
+          <label className="flex flex-col text-sm">
+            Kč za beginu
+            <input name="perBegina" type="number" min={0} defaultValue={helper.payPerBeginaKc ?? 40} className={`${input} w-28`} />
           </label>
           <label className="flex items-center gap-1 text-sm">
             <input type="checkbox" name="active" defaultChecked={helper.active} /> aktivní (odkaz funguje)

@@ -35,6 +35,8 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const recipes = await recipeOptions().catch(() => []);
   const runMap = await runsForTasks(tasks).catch(() => new Map<string, ProductionRun>());
   const runs = Object.fromEntries([...runMap].map(([taskId, r]) => [taskId, { id: r.id, items: r.items.length, doneItems: r.doneItems.length, steps: r.steps.length, doneSteps: r.doneSteps.length, finished: r.finishedAt !== null, batchCount: r.batchCount }]));
+  // Hotové beginy dne = součet begin v dokončených várkách (Lucie + Jarin 5. 12. 2026).
+  const beginyDone = [...runMap.values()].filter((r) => r.finishedAt !== null).reduce((sum, r) => sum + r.batchCount, 0);
   const draftMap = await draftsForTasks(tasks.map((t) => t.id)).catch(() => new Map<string, Draft>());
   const drafts = Object.fromEntries([...draftMap].map(([taskId, d]) => [taskId, { id: d.id, ingredients: d.lines.filter((l) => l.kind === "ingredient").length, steps: d.lines.filter((l) => l.kind === "step").length, notes: d.lines.filter((l) => l.kind === "note").length, finished: d.finishedAt !== null, portions: d.portions }]));
   const draftsReady = await draftsTablesExist().catch(() => false);
@@ -57,5 +59,5 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const link = `${proto}://${host}/karta/${helper.token}`;
   const mine = Object.entries(BOARDS).find(([, uid]) => uid === ctx.userId)?.[0];
   const miseHref = mine ? `/rizeni-firmy/organizer?pro=${mine}` : "/rizeni-firmy/organizer";
-  return <HelperView helper={helper} day={day} today={today} tasks={tasks} days={days} payouts={payouts} templates={templates} months={monthSummaries(days, payouts, today)} e={e} link={link} supervision={supervision} recipes={recipes} runs={runs} drafts={drafts} draftsReady={draftsReady} menus={menus} menuReady={menuReady} menuWeeks={menuWeeks} taskFiles={taskFiles} miseHref={miseHref} />;
+  return <HelperView helper={helper} day={day} today={today} tasks={tasks} days={days} payouts={payouts} templates={templates} months={monthSummaries(days, payouts, today)} e={e} link={link} supervision={supervision} recipes={recipes} runs={runs} drafts={drafts} draftsReady={draftsReady} menus={menus} menuReady={menuReady} menuWeeks={menuWeeks} taskFiles={taskFiles} miseHref={miseHref} beginyDone={beginyDone} />;
 }
