@@ -140,6 +140,11 @@ function Chips({ items, active, onPick, size }: { items: { id: string; label: st
 
 export default function MediaPage({ web, leaflets = [], uploads = [] }: { web: WebCategory[] | null; leaflets?: ProjectLeaflet[]; uploads?: MediaUploadItem[] }) {
   const active = (key: string) => uploads.filter((u) => u.groupKey === key && !u.archived);
+  // Počet bez dvojic: nahraná verze se stejným názvem nahrazuje stálý soubor.
+  const countIn = (g: MediaGroup) => {
+    const up = active(g.key);
+    return up.length + groupFiles(g, FOTKY_MANIFEST).filter((f) => !up.some((u) => u.filename === f)).length;
+  };
   const archivedUploads = uploads.filter((u) => u.archived);
   const tabs: Tab[] = [
     {
@@ -153,7 +158,7 @@ export default function MediaPage({ web, leaflets = [], uploads = [] }: { web: W
       label: s.label,
       intro: s.intro,
       subs: s.groups
-        .map((g) => ({ g, n: groupFiles(g, FOTKY_MANIFEST).length + active(g.key).length }))
+        .map((g) => ({ g, n: countIn(g) }))
         .filter((x) => x.n > 0)
         .map(({ g, n }) => ({ id: g.key, label: g.label, count: n, render: () => <FileGrid group={g} base="/fotky-eshop" manifest={FOTKY_MANIFEST} extra={active(g.key)} /> })),
     })),
@@ -209,7 +214,7 @@ export default function MediaPage({ web, leaflets = [], uploads = [] }: { web: W
             ]
           : []),
         ...archiveGroups()
-          .map((g) => ({ g, n: groupFiles(g, FOTKY_MANIFEST).length + (g.files ? 0 : active(g.key).length) }))
+          .map((g) => ({ g, n: g.files ? groupFiles(g, FOTKY_MANIFEST).length : countIn(g) }))
           .filter((x) => x.n > 0)
           .map(({ g, n }) => ({ id: `${g.key}-${g.files ? "f" : "d"}`, label: g.label, count: n, render: () => <FileGrid group={g} base="/fotky-eshop" manifest={FOTKY_MANIFEST} extra={g.files ? [] : active(g.key)} /> })),
       ],

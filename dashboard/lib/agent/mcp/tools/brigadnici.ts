@@ -4,6 +4,7 @@
 // odpracovaný den s částkou; nic nemaže, už zapsaný den nepřepisuje, nemění
 // výplaty ani odkazy (tokeny) brigádníků.
 import "server-only";
+import { piecePay } from "@/lib/brigadnici/pay";
 import { getAuthContext } from "@/lib/data/authContext";
 import { INVOICE_ISSUER_NAMES, isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { isValidDay } from "@/lib/brigadnici/money";
@@ -148,7 +149,8 @@ export const BRIGADNICI_TOOLS: AgentTool[] = [
       helper_id: { type: "string", description: "id brigádníka z helpers_list (UUID)." },
       day: { type: "string", description: "Odpracovaný den RRRR-MM-DD (výchozí dnes)." },
       amount_kc: { type: "number", description: "Částka za den v Kč (kladná, nejvýš 20 000). U brigádníka placeného za beginu místo ní zadej beginy." },
-      beginy: { type: "number", description: "Počet hotových begin – jen u brigádníka placeného za beginu (Jirka Blahout 40 Kč/begina); částka se spočítá sama." },
+      beginy: { type: "number", description: "Počet hotových begin 3 l – jen u brigádníka placeného za kusy (Jirka Blahout 40 Kč/begina); částka se spočítá sama." },
+      sacky: { type: "number", description: "Počet hotových sáčků 500 ml – jen u brigádníka placeného za kusy (Jirka Blahout 7 Kč/sáček)." },
       note: { type: "string", description: "Poznámka (nepovinné), např. „jídlo + pití“." },
     },
     required: ["helper_id"],
@@ -156,12 +158,13 @@ export const BRIGADNICI_TOOLS: AgentTool[] = [
       const helperId = requiredUuid(args, "helper_id");
       const day = parseDay(args);
       const beginy = typeof args.beginy === "number" && Number.isInteger(args.beginy) && args.beginy > 0 && args.beginy <= 500 ? args.beginy : null;
+      const sacky = typeof args.sacky === "number" && Number.isInteger(args.sacky) && args.sacky > 0 && args.sacky <= 2000 ? args.sacky : null;
       const amount = typeof args.amount_kc === "number" ? args.amount_kc : Number.NaN;
-      if (beginy === null && (!Number.isFinite(amount) || amount <= 0 || amount > 20_000)) throw new ArgError("Zadej amount_kc (kladná částka do 20 000 Kč), nebo beginy u brigádníka placeného za beginu.");
+      if (beginy === null && sacky === null && (!Number.isFinite(amount) || amount <= 0 || amount > 20_000)) throw new ArgError("Zadej amount_kc (kladná částka do 20 000 Kč), nebo beginy/sacky u brigádníka placeného za kusy.");
       const note = typeof args.note === "string" && args.note.trim() ? args.note.trim().slice(0, 200) : null;
-      return { helperId, day, amountKc: Number.isFinite(amount) ? Math.round(amount) : 0, beginy, note, key: idempotencyKey(args) };
+      return { helperId, day, amountKc: Number.isFinite(amount) ? Math.round(amount) : 0, beginy, sacky, note, key: idempotencyKey(args) };
     },
-    execute: async ({ helperId, day, amountKc: rawAmount, beginy, note: rawNote }) => {
+    execute: async ({ helperId, day, amountKc: rawAmount, beginy, sacky, note: rawNote }) => {
       const denied = await guard();
       if (denied) return { ok: false, error: denied };
       const helper = await getHelper(helperId);
@@ -173,10 +176,12 @@ export const BRIGADNICI_TOOLS: AgentTool[] = [
       let note = rawNote;
       if (helper.payPerBeginaKc) {
         const rate = helper.payPerBeginaKc;
-        const count = beginy ?? (rawAmount > 0 && rawAmount % rate === 0 ? rawAmount / rate : null);
-        if (!count) return { ok: false, error: `${helper.name} je placen jen ${rate} Kč za hotovou beginu (žádná denní sazba). Zadej počet hotových begin (beginy).` };
-        amountKc = count * rate;
-        note = `${count} ${count === 1 ? "begina" : count <= 4 ? "beginy" : "begin"} × ${rate} Kč${rawNote ? ` – ${rawNote}` : ""}`;
+        if (sacky && !helper.payPerSacekKc) return { ok: false, error: `${helper.name} nemá nastavenou odměnu za sáček 500 ml.` };
+        const count = beginy ?? (sacky ? 0 : rawAmount > 0 && rawAmount % rate === 0 ? rawAmount / rate : null);
+        if (count === null) return { ok: false, error: `${helper.name} je placen jen za hotové kusy (${rate} Kč za beginu${helper.payPerSacekKc ? `, ${helper.payPerSacekKc} Kč za sáček 500 ml` : ""}), žádná denní sazba. Zadej beginy a/nebo sacky.` };
+        const pay = piecePay({ beginy: count, sacky: sacky ?? 0 }, { perBeginaKc: rate, perSacekKc: helper.payPerSacekKc }, rawNote);
+        amountKc = pay.amountKc;
+        note = pay.note;
       } else if (!amountKc) {
         return { ok: false, error: `${helper.name} je placen za den – zadej amount_kc.` };
       }
