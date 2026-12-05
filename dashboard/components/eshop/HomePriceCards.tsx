@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { VAT_NOTE } from "@/lib/eshop/cafePage";
 import ShopLink from "./ShopLink";
 
 // 22. 11. 2026 (Lucie, návrh ChatGPT): pod úvodem „Kolik stojí porce s dopravou?“ — dvě celé
@@ -48,6 +49,8 @@ export default function HomePriceCards({ cards, setSlug, setPriceKc = 189, showS
           </li>
         ))}
       </ul>
+      {/* 5. 12. 2026 (Lucie): DPH hned u cen na úvodu */}
+      <p className="mt-3 text-center text-sm text-neutral-600">{VAT_NOTE}</p>
       {showShop && <div className="mt-8 border-t border-[#E3DED0] pt-6 flex flex-col md:flex-row md:items-center gap-3 md:gap-10">
         <h2 className="font-serif text-[1.75rem] sm:text-[2rem] leading-tight text-[#2A2622] md:flex-1">{HOME_SHOP_TITLE}</h2>
         <div className="flex flex-wrap gap-x-10 gap-y-3 text-lg font-medium text-[#2A2622]">
