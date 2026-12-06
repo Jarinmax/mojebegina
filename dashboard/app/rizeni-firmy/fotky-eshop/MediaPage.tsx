@@ -4,15 +4,19 @@
 // kde se fotky používají (Na webu, Sociální sítě…), pod tím druh (Polévky, Sirupy…).
 // Vidět je vždy jen jeden druh, v malých dlaždicích po 3. U fotek z webu jedna
 // dlaždice = jeden produkt; klepnutím se otevřou všechny jeho fotky ke stažení.
-import { useState } from "react";
+// Lucie 6. 12. 2026: „zvlášť Fotky, Videa a Letáky, pod tím složky; nejde tam krok zpět“
+// → tři velké dlaždice, pod nimi složky, v každé složce tlačítko ← Zpět; adresa se mění
+// (?sekce=…&slozka=…), takže funguje i zpět v prohlížeči / gestem na iPhonu.
+import { useEffect, useState } from "react";
+import { KNOWN_PROJECT_URLS, LETAKY_ARCHIVE, leafletFolders, normalizeLoc, type Leaflet } from "@/lib/fotky-eshop/letakyCatalog";
 import { FOTKY_MANIFEST, LETAKY_MANIFEST } from "@/lib/fotky-eshop/manifest";
-import { LETAKY_LABELS, MEDIA_SECTIONS, PLAKATY_KAVARNY, archiveGroups, fotkyDisplayName, type MediaGroup } from "@/lib/fotky-eshop/structure";
+import { MEDIA_SECTIONS, archiveGroups, fotkyDisplayName, type MediaGroup } from "@/lib/fotky-eshop/structure";
 import type { WebCategory, WebProduct } from "@/lib/fotky-eshop/webPhotos";
 import type { ProjectLeaflet } from "@/lib/fotky-eshop/projectLeaflets";
 import type { MediaUploadItem } from "@/lib/fotky-eshop/uploads";
 
-type Sub = { id: string; label: string; count: number; render: () => React.ReactNode };
-type Tab = { id: string; label: string; intro?: string; subs: Sub[] };
+type Folder = { id: string; label: string; count: number; unit: string; heading?: string; thumb?: string; intro?: string; children?: Folder[]; render: () => React.ReactNode };
+type Section = { id: string; label: string; icon: string; hint: string; folders: Folder[] };
 
 function groupFiles(group: MediaGroup, manifest: Record<string, string[]>): string[] {
   const all = manifest[group.key] ?? [];
@@ -114,178 +118,305 @@ function WebGrid({ cat }: { cat: WebCategory }) {
   );
 }
 
-function Chips({ items, active, onPick, size }: { items: { id: string; label: string; count?: number }[]; active: string; onPick: (id: string) => void; size: "lg" | "sm" }) {
+
+function LeafletList({ items }: { items: Leaflet[] }) {
   return (
-    <ul className="flex w-full min-w-0 max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-      {items.map((i) => {
-        const on = i.id === active;
-        return (
-          <li key={i.id} className="shrink-0">
-            <button
-              type="button"
-              onClick={() => onPick(i.id)}
-              className={`inline-flex items-center rounded-full border whitespace-nowrap font-medium ${size === "lg" ? "h-10 px-4 text-sm" : "h-9 px-3 text-[13px]"} ${
-                on ? "border-begina-primary-900 bg-begina-primary-900 text-white" : "border-neutral-300 bg-white text-begina-primary-900"
-              }`}
-            >
-              {i.label}
-              {i.count !== undefined && <span className={`ml-1.5 ${on ? "text-white/70" : "text-neutral-400"}`}>{i.count}</span>}
-            </button>
-          </li>
-        );
-      })}
+    <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      {items.map((l) => (
+        <li key={l.name} className="flex gap-3 rounded-xl border border-neutral-200 bg-white p-3">
+          {l.preview ? (
+            <a href={l.preview} target="_blank" rel="noopener" className="shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={l.preview} alt={l.name} loading="lazy" className="h-28 w-20 rounded-md border border-neutral-200 object-cover" />
+            </a>
+          ) : (
+            <span aria-hidden="true" className="flex h-28 w-20 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-neutral-50 text-3xl">📄</span>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold leading-tight text-begina-primary-900">{l.name}</p>
+            {l.note && <p className="mt-0.5 text-xs text-neutral-500">{l.note}</p>}
+            <div className="mt-2 flex flex-wrap gap-2">
+              {l.links.filter((k) => k.kind !== "preview").map((k) => (
+                <a
+                  key={k.label}
+                  href={k.href}
+                  target="_blank"
+                  rel="noopener"
+                  {...(k.download ? { download: k.download } : {})}
+                  className={`inline-flex min-h-12 flex-col justify-center rounded-lg px-3 py-1 leading-tight ${k.kind === "print" ? "bg-begina-primary-900 text-white" : "border border-begina-primary-900 text-begina-primary-900"}`}
+                >
+                  <span className="text-sm font-semibold">{k.kind === "print" ? "🖨️ " : "⬇ "}{k.label}</span>
+                  {k.kind === "print" && <span className="text-[11px] opacity-80">k tisku (PDF)</span>}
+                </a>
+              ))}
+            </div>
+            {l.links.filter((k) => k.kind === "preview").map((k) => (
+              <a key={k.label} href={k.href} target="_blank" rel="noopener" className="mt-1.5 inline-block py-1 text-xs text-neutral-500 underline underline-offset-2">
+                {k.label} – jen k ukázání, netisknout
+              </a>
+            ))}
+          </div>
+        </li>
+      ))}
     </ul>
   );
 }
 
-/** Plakáty pro kavárny: jeden produkt = náhled (klepnutím na celou obrazovku) + PDF k tisku (Lucie 6. 12. 2026). */
-function PosterGrid() {
-  const files = new Set(LETAKY_MANIFEST["plakaty-kavarny"] ?? []);
-  const items = PLAKATY_KAVARNY.filter((p) => files.has(`${p.base}-plakat.jpg`));
+/** Karty letáků; když mají skupiny (Polévky, Sirupy), s nadpisem nad každou. */
+function LeafletCards({ items }: { items: Leaflet[] }) {
+  const groups = [...new Set(items.map((i) => i.group ?? ""))];
+  if (groups.length <= 1) return <LeafletList items={items} />;
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-neutral-600">Ukažte podniku plakát k produktu, který si vybere – klepnutím na obrázek se otevře přes celou obrazovku. PDF je A4 k tisku.</p>
-      {(["Polévky", "Sirupy"] as const).map((grp) => (
-        <section key={grp}>
-          <h3 className="mb-2 text-sm font-semibold text-neutral-700">{grp}</h3>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {items.filter((p) => p.group === grp).map((p) => (
-              <li key={p.base} className="flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white">
-                <a href={`/letaky/plakaty-kavarny/${p.base}-plakat.jpg`} target="_blank" rel="noopener" className="block bg-neutral-50">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/letaky/plakaty-kavarny/${p.base}-plakat.jpg`} alt={`Plakát ${p.name}`} loading="lazy" className="aspect-[1/1.414] w-full object-cover" />
-                </a>
-                <div className="flex flex-1 flex-col gap-2 p-2">
-                  <span className="text-sm font-medium leading-tight text-begina-primary-900">{p.name}</span>
-                  {files.has(`${p.base}-plakat-A4.pdf`) && (
-                    <a href={`/letaky/plakaty-kavarny/${p.base}-plakat-A4.pdf`} target="_blank" rel="noopener" className="mt-auto flex min-h-11 items-center justify-center rounded-lg border border-neutral-300 text-sm font-semibold text-neutral-800">
-                      🖨️ PDF k tisku
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+      {groups.map((g) => (
+        <section key={g}>
+          {g && <h3 className="mb-2 text-sm font-semibold text-neutral-700">{g}</h3>}
+          <LeafletList items={items.filter((i) => (i.group ?? "") === g)} />
         </section>
       ))}
     </div>
   );
 }
 
-export default function MediaPage({ web, leaflets = [], uploads = [], initialTab, initialSub }: { web: WebCategory[] | null; leaflets?: ProjectLeaflet[]; uploads?: MediaUploadItem[]; initialTab?: string; initialSub?: string }) {
+function plural(n: number, unit: string): string {
+  if (unit === "produkt") return `${n} ${n === 1 ? "produkt" : n < 5 ? "produkty" : "produktů"}`;
+  if (unit === "kavárna") return `${n} ${n === 1 ? "kavárna" : n < 5 ? "kavárny" : "kaváren"}`;
+  if (unit === "leták") return `${n} ${n === 1 ? "leták" : n < 5 ? "letáky" : "letáků"}`;
+  return `${n} ${n === 1 ? "soubor" : n < 5 ? "soubory" : "souborů"}`;
+}
+
+function readUrl(): { sekce?: string; slozka?: string } {
+  if (typeof window === "undefined") return {};
+  const q = new URLSearchParams(window.location.search);
+  const g = (k: string) => q.get(k) ?? undefined;
+  return normalizeLoc({ sekce: g("sekce"), slozka: g("slozka"), tab: g("tab"), sub: g("sub") });
+}
+
+export default function MediaPage({
+  web,
+  leaflets = [],
+  uploads = [],
+  initial = {},
+}: {
+  web: WebCategory[] | null;
+  leaflets?: ProjectLeaflet[];
+  uploads?: MediaUploadItem[];
+  initial?: { sekce?: string; slozka?: string };
+}) {
   const active = (key: string) => uploads.filter((u) => u.groupKey === key && !u.archived);
   // Počet bez dvojic: nahraná verze se stejným názvem nahrazuje stálý soubor.
   const countIn = (g: MediaGroup) => {
     const up = active(g.key);
     return up.length + groupFiles(g, FOTKY_MANIFEST).filter((f) => !up.some((u) => u.filename === f)).length;
   };
-  const archivedUploads = uploads.filter((u) => u.archived);
-  const tabs: Tab[] = [
-    {
-      id: "na-webu",
-      label: "Na webu",
-      intro: "Přesně tyhle fotky teď vidí zákazníci na begina.cz. Klepněte na produkt – ukážou se všechny jeho fotky ke stažení.",
-      subs: (web ?? []).filter((cat) => cat.products.length > 0).map((cat) => ({ id: cat.name, label: cat.name, count: cat.products.length, render: () => <WebGrid cat={cat} /> })),
-    },
-    ...MEDIA_SECTIONS.map((s) => ({
-      id: s.slug,
-      label: s.label,
-      intro: s.intro,
-      subs: s.groups
-        .map((g) => ({ g, n: countIn(g) }))
-        .filter((x) => x.n > 0)
-        .map(({ g, n }) => ({ id: g.key, label: g.label, count: n, render: () => <FileGrid group={g} base="/fotky-eshop" manifest={FOTKY_MANIFEST} extra={active(g.key)} /> })),
-    })),
-    {
-      id: "letaky",
-      label: "Letáky",
-      intro: "Cedule na stánky, letáky a plakáty. Co vlákna uloží do Projektu, se tu objeví samo.",
-      subs: [
-        ...(leaflets.length > 0
-          ? [
-              {
-                id: "projekt",
-                label: "Cedule a letáky z Projektu",
-                count: leaflets.length,
-                render: () => (
-                  <ul className="flex flex-col gap-2">
-                    {leaflets.map((l) => (
-                      <li key={l.url}>
-                        <a href={l.url} target="_blank" rel="noopener" className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-white p-3">
-                          <span aria-hidden="true" className="text-2xl">{/drive\/folders/.test(l.url) ? "📁" : "📄"}</span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-medium text-begina-primary-900">{l.title}</span>
-                            <span className="block text-xs text-neutral-500">{l.date.split("-").reverse().map(Number).join(". ")} · otevřít a stáhnout</span>
-                          </span>
-                          <span aria-hidden="true" className="text-neutral-400">›</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ),
-              },
-            ]
-          : []),
-        ...Object.keys(LETAKY_MANIFEST).map((key) => {
-          const g = { key, label: LETAKY_LABELS[key] ?? key };
-          if (key === "plakaty-kavarny") return { id: `letak-${key}`, label: g.label, count: PLAKATY_KAVARNY.length, render: () => <PosterGrid /> };
-          return { id: `letak-${key}`, label: g.label, count: groupFiles(g, LETAKY_MANIFEST).length, render: () => <FileGrid group={g} base="/letaky" manifest={LETAKY_MANIFEST} /> };
-        }),
-      // Lucie 6. 12. 2026: plakáty pro podniky první, ať nejsou schované vpravo
-      ].sort((a, b) => (a.id === "letak-plakaty-kavarny" ? -1 : b.id === "letak-plakaty-kavarny" ? 1 : 0)),
-    },
-    {
-      id: "archiv",
-      label: "Archiv",
-      intro: "Starší fotky a verze, které už nepoužíváme. Zůstávají tu, kdyby byly potřeba.",
-      subs: [
-        ...(archivedUploads.length > 0
-          ? [
-              {
-                id: "nahrane-starsi",
-                label: "Starší verze nahraných souborů",
-                count: archivedUploads.length,
-                render: () => <FileGrid group={{ key: "__nahrane", label: "" }} base="" manifest={{}} extra={archivedUploads} />,
-              },
-            ]
-          : []),
-        ...archiveGroups()
-          .map((g) => ({ g, n: g.files ? groupFiles(g, FOTKY_MANIFEST).length : countIn(g) }))
-          .filter((x) => x.n > 0)
-          .map(({ g, n }) => ({ id: `${g.key}-${g.files ? "f" : "d"}`, label: g.label, count: n, render: () => <FileGrid group={g} base="/fotky-eshop" manifest={FOTKY_MANIFEST} extra={g.files ? [] : active(g.key)} /> })),
-      ],
-    },
-  ].filter((t) => t.subs.length > 0 || t.id === "na-webu");
+  const firstFile = (g: MediaGroup) => {
+    const up = active(g.key).find((u) => /^image\//.test(u.mimeType));
+    if (up) return up.href;
+    const f = groupFiles(g, FOTKY_MANIFEST).find((x) => /\.(jpe?g|png|webp)$/i.test(x));
+    return f ? `/fotky-eshop/${g.key}/${encodeURIComponent(f)}` : undefined;
+  };
+  const fileFolders = (slug: string, heading?: string): Folder[] => {
+    const s = MEDIA_SECTIONS.find((x) => x.slug === slug);
+    if (!s) return [];
+    return s.groups
+      .map((g) => ({ g, n: countIn(g) }))
+      .filter((x) => x.n > 0)
+      .map(({ g, n }) => ({
+        id: g.key,
+        label: g.label,
+        count: n,
+        unit: "soubor",
+        heading: heading ?? s.label,
+        thumb: firstFile(g),
+        intro: s.intro,
+        render: () => <FileGrid group={g} base="/fotky-eshop" manifest={FOTKY_MANIFEST} extra={active(g.key)} />,
+      }));
+  };
 
-  // Odkaz z Misí rovnou na Letáky → Plakáty pro kavárny (Lucie 6. 12. 2026): ?tab=letaky&sub=…
-  const [tabId, setTabId] = useState(tabs.some((t) => t.id === initialTab) ? (initialTab as string) : tabs[0].id);
-  const [subByTab, setSubByTab] = useState<Record<string, string>>(initialTab && initialSub ? { [initialTab]: initialSub } : {});
-  const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
-  const sub = tab.subs.find((s) => s.id === subByTab[tab.id]) ?? tab.subs[0];
+  const webFolders: Folder[] = (web ?? [])
+    .filter((cat) => cat.products.length > 0)
+    .map((cat) => ({
+      id: `web-${cat.name}`,
+      label: cat.name,
+      count: cat.products.length,
+      unit: "produkt",
+      heading: "Na webu – co teď vidí zákazníci",
+      thumb: cat.products[0]?.photos[0]?.url,
+      intro: "Přesně tyhle fotky teď vidí zákazníci na begina.cz. Klepněte na produkt – ukážou se všechny jeho fotky ke stažení.",
+      render: () => <WebGrid cat={cat} />,
+    }));
+
+  const folderList = leafletFolders(LETAKY_MANIFEST);
+  const otherProject = leaflets.filter((l) => !KNOWN_PROJECT_URLS.some((id) => l.url.includes(id)));
+  const toFolder = (f: (typeof folderList)[number]): Folder => ({
+    id: f.key,
+    label: f.label,
+    count: f.items.length,
+    unit: "leták",
+    thumb: f.items.find((i) => i.preview)?.preview,
+    intro: f.intro,
+    render: () => <LeafletCards items={f.items} />,
+  });
+  // Lucie 6. 12. 2026: letáky pro jednu konkrétní kavárnu (Fenster Café…) pod jednou složkou,
+  // aby v Letácích nebyl milion kaváren pod sebou.
+  const naMiru = folderList.filter((f) => f.parent === "na-miru").map(toFolder);
+  const letakyFolders: Folder[] = [
+    ...folderList.filter((f) => !f.parent).map(toFolder),
+    ...(naMiru.length > 0
+      ? [
+          {
+            id: "na-miru",
+            label: "Na míru konkrétním kavárnám",
+            count: naMiru.length,
+            unit: "kavárna",
+            thumb: naMiru[0]?.thumb,
+            intro: "Letáky a plakáty dělané pro jeden konkrétní podnik.",
+            children: naMiru,
+            render: () => null,
+          },
+        ]
+      : []),
+    ...(otherProject.length > 0
+      ? [
+          {
+            id: "projekt",
+            label: "Další z Projektu",
+            count: otherProject.length,
+            unit: "leták",
+            intro: "Co vlákna nově uložila do Projektu a ještě nemá svou složku.",
+            render: () => <LeafletCards items={otherProject.map((l) => ({ name: l.title, note: l.date.split("-").reverse().map(Number).join(". "), links: [{ label: "Otevřít", href: l.url }] }))} />,
+          },
+        ]
+      : []),
+  ];
+
+  const archivedUploads = uploads.filter((u) => u.archived);
+  const archivFolders: Folder[] = [
+    ...(archivedUploads.length > 0
+      ? [{ id: "nahrane-starsi", label: "Starší verze nahraných souborů", count: archivedUploads.length, unit: "soubor", render: () => <FileGrid group={{ key: "__nahrane", label: "" }} base="" manifest={{}} extra={archivedUploads} /> }]
+      : []),
+    ...Object.entries(LETAKY_ARCHIVE)
+      .map(([key, a]) => ({ key, a, n: groupFiles({ key, label: "", files: a.files }, LETAKY_MANIFEST).length }))
+      .filter((x) => x.n > 0)
+      .map(({ key, a, n }) => ({
+        id: `letaky-${key}`,
+        label: a.label,
+        count: n,
+        unit: "soubor",
+        render: () => <FileGrid group={{ key, label: "", files: a.files }} base="/letaky" manifest={LETAKY_MANIFEST} />,
+      })),
+    ...archiveGroups()
+      .map((g) => ({ g, n: g.files ? groupFiles(g, FOTKY_MANIFEST).length : countIn(g) }))
+      .filter((x) => x.n > 0)
+      .map(({ g, n }) => ({ id: `${g.key}-${g.files ? "f" : "d"}`, label: g.label, count: n, unit: "soubor", render: () => <FileGrid group={g} base="/fotky-eshop" manifest={FOTKY_MANIFEST} extra={g.files ? [] : active(g.key)} /> })),
+  ];
+
+  const sections: Section[] = [
+    { id: "fotky", label: "Fotky", icon: "📷", hint: "Web, logo, sociální sítě", folders: [...webFolders, ...fileFolders("znacka"), ...fileFolders("socialni-site"), ...fileFolders("web")] },
+    { id: "videa", label: "Videa", icon: "🎬", hint: "Reels a videa", folders: fileFolders("videa", "Videa") },
+    { id: "letaky", label: "Letáky", icon: "🗒️", hint: "Plakáty A4 a A3, cedule", folders: letakyFolders },
+  ];
+  const archiv: Section = { id: "archiv", label: "Archiv", icon: "🗄️", hint: "Starší věci, nic se nemaže", folders: archivFolders };
+  const all = [...sections, archiv];
+
+  const [loc, setLoc] = useState<{ sekce?: string; slozka?: string }>(initial);
+  useEffect(() => {
+    const onPop = () => setLoc(readUrl());
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  const go = (next: { sekce?: string; slozka?: string }) => {
+    const q = new URLSearchParams();
+    if (next.sekce) q.set("sekce", next.sekce);
+    if (next.slozka) q.set("slozka", next.slozka);
+    const qs = q.toString();
+    window.history.pushState(null, "", qs ? `?${qs}` : window.location.pathname);
+    setLoc(next);
+    window.scrollTo({ top: 0 });
+  };
+
+  const section = all.find((s) => s.id === loc.sekce);
+  // Sekce s jedinou složkou (Videa) se otevře rovnou.
+  // Podsložka se píše jako „na-miru/fenster-cafe“.
+  const [topId, childId] = (loc.slozka ?? "").split("/");
+  const top = section ? section.folders.find((f) => f.id === topId) ?? (section.folders.length === 1 ? section.folders[0] : undefined) : undefined;
+  const child = top?.children?.find((c) => c.id === childId);
+  const folder = child ?? top;
+  const backTo = child && top ? { sekce: section!.id, slozka: top.id } : folder && section && section.folders.length > 1 ? { sekce: section.id } : {};
+
+  const folderRow = (f: Folder, onOpen: () => void) => (
+    <button key={f.id} type="button" onClick={onOpen} className="mb-2 flex w-full items-center gap-3 rounded-xl border border-neutral-200 bg-white p-2.5 text-left">
+      {f.thumb ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={f.thumb} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg bg-neutral-50 object-cover" />
+      ) : (
+        <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-neutral-50 text-2xl">📁</span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold leading-tight text-begina-primary-900">{f.label}</span>
+        <span className="block text-xs text-neutral-500">{plural(f.count, f.unit)}</span>
+      </span>
+      <span aria-hidden="true" className="text-xl text-neutral-400">›</span>
+    </button>
+  );
+  const back = (label: string) => (
+    <button type="button" onClick={() => go(backTo)} className="mb-3 inline-flex h-10 items-center gap-1 rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium text-begina-primary-900">
+      ← {label}
+    </button>
+  );
+  const crumbs = ["Fotky, videa a letáky", section?.label, top && section && section.folders.length > 1 ? top.label : undefined, child?.label].filter(Boolean).join(" › ");
 
   return (
     <div className="min-w-0 w-full max-w-full overflow-x-hidden">
-      <div className="mt-3 mb-3">
-        <h1 className="text-xl font-semibold text-begina-primary-900">Fotky, videa a letáky</h1>
-        <p className="text-sm text-neutral-600 mt-0.5">Nahoře vyberte, kde se fotky používají, pod tím druh. Nic se nemaže – staré věci jsou v Archivu.</p>
+      <div className="mt-3 mb-4">
+        <h1 className="text-xl font-semibold text-begina-primary-900">{folder ? folder.label : section ? section.label : "Fotky, videa a letáky"}</h1>
+        <p className="text-sm text-neutral-600 mt-0.5">{section ? crumbs : "Vyberte, co hledáte. Nic se nemaže – staré věci jsou v Archivu."}</p>
       </div>
 
-      <div className="sticky top-0 z-10 mb-4 grid min-w-0 grid-cols-1 gap-2 border-b border-neutral-100 bg-neutral-50/95 px-1 py-2 backdrop-blur">
-        <Chips size="lg" items={tabs.map((t) => ({ id: t.id, label: t.label }))} active={tab.id} onPick={setTabId} />
-        {tab.subs.length > 1 && (
-          <Chips size="sm" items={tab.subs.map((s) => ({ id: s.id, label: s.label, count: s.count }))} active={sub?.id ?? ""} onPick={(id) => setSubByTab((m) => ({ ...m, [tab.id]: id }))} />
-        )}
-      </div>
+      {!section && (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {sections.map((s) => (
+              <button key={s.id} type="button" onClick={() => go({ sekce: s.id })} className="flex items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-4 text-left sm:flex-col sm:items-start">
+                <span aria-hidden="true" className="text-4xl">{s.icon}</span>
+                <span className="min-w-0">
+                  <span className="block text-lg font-semibold text-begina-primary-900">{s.label}</span>
+                  <span className="block text-sm text-neutral-500">{s.hint}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          {archiv.folders.length > 0 && (
+            <button type="button" onClick={() => go({ sekce: "archiv" })} className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg px-1 text-sm font-medium text-neutral-600 underline underline-offset-2">
+              🗄️ Archiv – starší věci
+            </button>
+          )}
+        </>
+      )}
 
-      {tab.intro && <p className="mb-3 text-sm text-neutral-600">{tab.intro}</p>}
-      {tab.id === "na-webu" && web === null ? (
-        <p className="text-sm text-neutral-500">Fotky z e-shopu se teď nepodařilo načíst.</p>
-      ) : sub ? (
-        <section aria-label={sub.label}>
-          {tab.subs.length === 1 && <h2 className="mb-2 text-sm font-semibold text-neutral-700">{sub.label}</h2>}
-          {sub.render()}
+      {section && !folder && (
+        <>
+          {back("Zpět")}
+          {section.folders.length === 0 ? (
+            <p className="text-sm text-neutral-500">{section.id === "fotky" && web === null ? "Fotky z e-shopu se teď nepodařilo načíst." : "Zatím tu nic není."}</p>
+          ) : (
+            section.folders.map((f, i) => (
+              <div key={f.id}>
+                {f.heading && f.heading !== section.folders[i - 1]?.heading && <h2 className="mt-4 mb-2 text-sm font-semibold text-neutral-700 first:mt-0">{f.heading}</h2>}
+                {folderRow(f, () => go({ sekce: section.id, slozka: f.id }))}
+              </div>
+            ))
+          )}
+        </>
+      )}
+
+      {section && folder && (
+        <section aria-label={folder.label}>
+          {back(child && top ? `Zpět na ${top.label}` : section.folders.length > 1 ? `Zpět na ${section.label}` : "Zpět")}
+          {folder.intro && <p className="mb-3 text-sm text-neutral-600">{folder.intro}</p>}
+          {folder.children ? folder.children.map((c) => folderRow(c, () => go({ sekce: section.id, slozka: `${folder.id}/${c.id}` }))) : folder.render()}
         </section>
-      ) : null}
+      )}
     </div>
   );
 }

@@ -205,55 +205,67 @@ export const FOTKY_MANIFEST: Record<string, string[]> = {
 export const LETAKY_MANIFEST: Record<string, string[]> = {
   "fenster-cafe": [
     "begina-navrh-reklamy-A3.pdf",
+    "begina-navrh-reklamy-A4.pdf",
     "begina-navrh-reklamy.jpg",
     "fenster-plakat-A3.pdf",
+    "fenster-plakat-A4.pdf",
     "fenster-plakat-nahled.png",
     "fenster-vymenne-prouzky-A4.pdf"
   ],
   "hospody": [
+    "poctiva-polevka-bez-vareni-A3.pdf",
     "poctiva-polevka-bez-vareni.jpg",
     "poctiva-polevka-bez-vareni.pdf"
   ],
   "kavarny": [
+    "dynova-polevka-plakat-A3.pdf",
     "dynova-polevka-plakat-A4.pdf",
     "dynova-polevka-plakat.jpg",
     "plakaty-nahled.jpg",
+    "zazvorovy-caj-plakat-A3.pdf",
     "zazvorovy-caj-plakat-A4.pdf",
     "zazvorovy-caj-plakat.jpg"
   ],
   "plakaty-kavarny": [
     "plakaty-prehled.jpg",
+    "polevka-dynova-plakat-A3.pdf",
     "polevka-dynova-plakat-A4.pdf",
     "polevka-dynova-plakat.jpg",
+    "polevka-gulasova-z-hlivy-plakat-A3.pdf",
     "polevka-gulasova-z-hlivy-plakat-A4.pdf",
     "polevka-gulasova-z-hlivy-plakat.jpg",
+    "polevka-kulajda-plakat-A3.pdf",
     "polevka-kulajda-plakat-A4.pdf",
     "polevka-kulajda-plakat.jpg",
+    "polevka-rajcatova-s-repou-plakat-A3.pdf",
     "polevka-rajcatova-s-repou-plakat-A4.pdf",
     "polevka-rajcatova-s-repou-plakat.jpg",
+    "polevka-spenatova-plakat-A3.pdf",
     "polevka-spenatova-plakat-A4.pdf",
     "polevka-spenatova-plakat.jpg",
+    "polevka-tomatova-plakat-A3.pdf",
     "polevka-tomatova-plakat-A4.pdf",
     "polevka-tomatova-plakat.jpg",
+    "sirup-hermankovy-plakat-A3.pdf",
     "sirup-hermankovy-plakat-A4.pdf",
     "sirup-hermankovy-plakat.jpg",
+    "sirup-ibiskovy-plakat-A3.pdf",
     "sirup-ibiskovy-plakat-A4.pdf",
     "sirup-ibiskovy-plakat.jpg",
+    "sirup-lipovy-plakat-A3.pdf",
     "sirup-lipovy-plakat-A4.pdf",
     "sirup-lipovy-plakat.jpg",
+    "sirup-medunkovy-plakat-A3.pdf",
     "sirup-medunkovy-plakat-A4.pdf",
     "sirup-medunkovy-plakat.jpg",
+    "sirup-saman-plakat-A3.pdf",
     "sirup-saman-plakat-A4.pdf",
     "sirup-saman-plakat.jpg",
+    "sirup-sipkovy-plakat-A3.pdf",
     "sirup-sipkovy-plakat-A4.pdf",
     "sirup-sipkovy-plakat.jpg",
+    "sirup-zazvorovy-plakat-A3.pdf",
     "sirup-zazvorovy-plakat-A4.pdf",
     "sirup-zazvorovy-plakat.jpg"
-  ],
-  "trhy": [
-    "begina-cedule-trhy.pdf",
-    "cedule-polevka-89.png",
-    "cedule-sirupy-199.png",
-    "cedule-zazvorovy-caj-59.png"
   ]
 };
