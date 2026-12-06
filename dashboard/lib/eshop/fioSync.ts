@@ -47,6 +47,8 @@ export type MatchInvoice = { number: string; totalKc: number | null; partnerIco:
 
 export type FioSyncDeps = {
   env?: Env;
+  /** dostane všechny načtené pohyby (Kasička plateb v Misích) */
+  onTransactions?: (transactions: FioTransaction[]) => void;
   fetchImpl?: typeof fetch;
   baseUrl: string;
   /** po přepnutí na Zaplaceno: návrh faktury + e-mail zákazníkovi (výchozí invoiceAndNotifyPaid) */
@@ -101,6 +103,8 @@ export async function syncFioPayments(db: Db, now: Date, deps: FioSyncDeps): Pro
 
   const incoming = fetched.transactions.filter((t) => t.amountHal > 0 && t.currency === "CZK" && t.vs);
   const result: FioSyncResult = { status: "done", paid: [], mismatched: [], manualPaid: [] };
+  // Načtené pohyby pro Kasičku plateb (odškrtnutí podle Fio, Lucie 6. 12. 2026) – bez dalšího dotazu na Fio.
+  deps.onTransactions?.(fetched.transactions);
   const findInvoice = ownInvoiceFirst(db, deps.findInvoice ?? defaultFindInvoice(db, env, deps.fetchImpl, now));
 
   for (const tx of incoming) {
