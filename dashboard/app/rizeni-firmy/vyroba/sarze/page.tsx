@@ -5,6 +5,7 @@ import { requireOrderContext } from "@/lib/data/orders";
 import { lineRecipients, shippedWithoutBatch } from "@/lib/vyroba/batchAllocation";
 import { formatOrderNumber } from "@/lib/data/orderBuyer";
 import BatchForm from "./BatchForm";
+import { AddLine, EditLine } from "./LineEdit";
 import { toggleSoldOutAction } from "./actions";
 
 // Šarže (Lucie 21. 11. 2026): Jarin po uvaření zapíše šarži, systém
@@ -112,6 +113,7 @@ export default async function SarzePage() {
                           <button className="text-xs rounded-full border border-neutral-300 px-3 py-1">{l.soldOut ? "Vrátit" : "Vyprodáno"}</button>
                         </form>
                       </div>
+                      <EditLine lineId={l.id} quantity={l.quantity} bestBefore={l.bestBefore} />
                       {sent.length > 0 && (
                         <details className="ml-1 mt-0.5 text-xs text-neutral-600">
                           <summary className="cursor-pointer">Komu šlo ({sent.length})</summary>
@@ -131,6 +133,7 @@ export default async function SarzePage() {
                   );
                 })}
               </ul>
+              <AddLine batchId={b.id} existing={b.lines.map((l) => l.volumeMl)} defaultBestBefore={b.lines[0]?.bestBefore ?? null} />
               {b.note && <p className="text-xs text-neutral-500 mt-1">{b.note}</p>}
             </div>
           ))}
