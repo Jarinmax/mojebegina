@@ -9,13 +9,18 @@ import {
   NO_BATCH_TABLE,
   batchSummaryText,
   batchesTableExists,
+  addBatchLineCore,
   createBatch,
+  updateBatchLineCore,
   expiringLines,
   listBatchProducts,
   listBatches,
   todayPrague,
   type Batch,
 } from "@/lib/vyroba/batchesServer";
+import { db } from "@/lib/db/client";
+import { productionBatches, productionBatchLines } from "@/lib/db/schema";
+import { and, eq, isNull } from "drizzle-orm";
 import { ArgError, idempotencyKey } from "../args";
 import { defineTool, type AgentTool } from "../define";
 
@@ -125,6 +130,58 @@ export const BATCH_TOOLS: AgentTool[] = [
           text: batchSummaryText(result.batch),
           notified: result.notified,
           message: result.created ? `Šarže ${result.batch.code} zapsaná.` : "Tato šarže už byla zapsaná dřív (stejný idempotency_key) — nic se nezapsalo podruhé.",
+          url: PAGE,
+        },
+      };
+    },
+  }),
+  defineTool({
+    name: "edit_batch_line",
+    title: "Šarže — upravit nebo přidat balení",
+    description:
+      "ZÁPIS — oprava zapsané šarže (Jarin 6. 12. 2026): podle čísla šarže (code) a balení (volume_ml) změní počet kusů a/nebo datum spotřeby; když balení v šarži ještě není, přidá ho (např. 1 × begina 3 l ze stejné várky k sáčkům — pak je quantity povinné). Vynechané pole zůstane, jak je. Před zápisem uživateli řekni, co změníš. Etiketa v MojeBegina se pak tiskne s novým datem.",
+    write: true,
+    visible: issuerOnly,
+    properties: {
+      code: { type: "string", description: "Číslo šarže, např. L-20261202-SVD-01." },
+      volume_ml: { type: "integer", enum: [...BATCH_VOLUMES], description: "Balení: 3000, 650, 500, 200, 100." },
+      quantity: { type: "integer", description: "Nový počet kusů 1–500 (při přidání povinné)." },
+      best_before: { type: "string", description: "Nové datum spotřeby RRRR-MM-DD." },
+    },
+    required: ["code", "volume_ml"],
+    parse: (args) => {
+      const code = typeof args.code === "string" ? args.code.trim().toUpperCase() : "";
+      if (!code) throw new ArgError("Zadej číslo šarže.");
+      const volumeMl = Number(args.volume_ml);
+      if (!(BATCH_VOLUMES as readonly number[]).includes(volumeMl)) throw new ArgError("Neznámé balení.");
+      if (args.quantity === undefined && args.best_before === undefined) throw new ArgError("Zadej quantity nebo best_before.");
+      return { code, volumeMl, quantity: args.quantity, bestBefore: args.best_before };
+    },
+    execute: async ({ code, volumeMl, quantity, bestBefore }) => {
+      const ctx = await getAuthContext();
+      if (!ctx || !isInvoiceIssuer(ctx)) return { ok: false, error: DENIED };
+      if (!(await batchesTableExists())) return { ok: false, error: NO_BATCH_TABLE };
+      const [line] = await db
+        .select({ id: productionBatchLines.id, quantity: productionBatchLines.quantity, bestBefore: productionBatchLines.bestBefore })
+        .from(productionBatchLines)
+        .innerJoin(productionBatches, eq(productionBatches.id, productionBatchLines.batchId))
+        .where(and(eq(productionBatches.code, code), eq(productionBatchLines.volumeMl, volumeMl), isNull(productionBatches.cancelledAt)))
+        .limit(1);
+      const result = line
+        ? await updateBatchLineCore(line.id, { quantity: quantity ?? line.quantity, bestBefore: bestBefore ?? line.bestBefore })
+        : await addBatchLineCore({ code }, { volumeMl, quantity, bestBefore });
+      if (!result.ok) return { ok: false, error: result.error };
+      return {
+        ok: true,
+        summary: { added: !line },
+        data: {
+          action: line ? "upraveno" : "přidáno",
+          code: result.code,
+          product: result.productName,
+          volumeMl: result.volumeMl,
+          quantity: result.quantity,
+          bestBefore: result.bestBefore,
+          labelPng: `https://moje.begina.cz/rizeni-firmy/vyroba/sarze/etiketa/${result.lineId}?format=png`,
           url: PAGE,
         },
       };

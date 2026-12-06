@@ -9,7 +9,7 @@ import { requireOrderContext } from "@/lib/data/orders";
 import { todayPrague } from "@/lib/projekt/projectServer";
 import { emailConfig, resolveRecipients } from "@/lib/eshop/email/config";
 import { resendTransport } from "@/lib/eshop/email/resend";
-import { VOLUME_LABELS, pgArrayLiteral, batchCode, bestBefore, daysUntil, formatCzDate, type BatchInput, type BatchVolume } from "./batches";
+import { VOLUME_LABELS, pgArrayLiteral, batchCode, bestBefore, daysUntil, formatCzDate, validateLineEdit, validateNewLine, type BatchInput, type BatchVolume } from "./batches";
 
 export const BATCH_SCRIPT = "140_sarze_MAIN";
 export const NO_BATCH_TABLE = `Šarže v databázi ještě nejsou — je potřeba spustit v Neonu skript ${BATCH_SCRIPT}.`;
@@ -212,6 +212,60 @@ export async function cancelBatch(batchId: string): Promise<{ ok: true } | { ok:
   await requireOrderContext();
   await db.update(productionBatches).set({ cancelledAt: new Date() }).where(and(eq(productionBatches.id, batchId), isNull(productionBatches.cancelledAt)));
   return { ok: true };
+}
+
+// Úprava balení (Jarin 6. 12. 2026) — opravit počet / datum spotřeby
+// nebo přidat balení do existující šarže. Bez kontroly přístupu: volá se
+// z webu (requireOrderContext) a z asistenta (jen Jarin a Lucie).
+type EditResult = { ok: true; code: string; productName: string; volumeMl: number; quantity: number; bestBefore: string | null; lineId: string } | { ok: false; error: string };
+
+export async function updateBatchLineCore(lineId: string, raw: { quantity?: unknown; bestBefore?: unknown }): Promise<EditResult> {
+  const [row] = await db
+    .select({ code: productionBatches.code, productName: productionBatches.productName, producedOn: productionBatches.producedOn, volumeMl: productionBatchLines.volumeMl, quantity: productionBatchLines.quantity, soldOutAuto: productionBatchLines.soldOutAuto })
+    .from(productionBatchLines)
+    .innerJoin(productionBatches, eq(productionBatches.id, productionBatchLines.batchId))
+    .where(and(eq(productionBatchLines.id, lineId), isNull(productionBatches.cancelledAt)))
+    .limit(1);
+  if (!row) return { ok: false, error: "Balení nenalezeno (nebo je šarže zrušená)." };
+  const edit = validateLineEdit(raw, row.producedOn);
+  if (!edit.ok) return edit;
+  // víc kusů než dřív → automatické „vyprodáno“ už neplatí
+  const resetAuto = row.soldOutAuto && edit.value.quantity > row.quantity;
+  await db
+    .update(productionBatchLines)
+    .set({ quantity: edit.value.quantity, bestBefore: edit.value.bestBefore, ...(resetAuto ? { soldOutAt: null, soldOutAuto: false } : {}) })
+    .where(eq(productionBatchLines.id, lineId));
+  return { ok: true, code: row.code, productName: row.productName, volumeMl: row.volumeMl, quantity: edit.value.quantity, bestBefore: edit.value.bestBefore, lineId };
+}
+
+export async function addBatchLineCore(batchRef: { batchId?: string; code?: string }, raw: { volumeMl?: unknown; quantity?: unknown; bestBefore?: unknown }): Promise<EditResult> {
+  const where = batchRef.batchId ? eq(productionBatches.id, batchRef.batchId) : eq(productionBatches.code, (batchRef.code ?? "").trim().toUpperCase());
+  const [batch] = await db
+    .select({ id: productionBatches.id, code: productionBatches.code, productName: productionBatches.productName, producedOn: productionBatches.producedOn })
+    .from(productionBatches)
+    .where(and(where, isNull(productionBatches.cancelledAt)))
+    .limit(1);
+  if (!batch) return { ok: false, error: "Šarže nenalezena (nebo je zrušená)." };
+  const existing = await db.select({ volumeMl: productionBatchLines.volumeMl }).from(productionBatchLines).where(eq(productionBatchLines.batchId, batch.id));
+  const line = validateNewLine(raw, batch.producedOn, existing.map((e) => e.volumeMl));
+  if (!line.ok) return line;
+  const [created] = await db
+    .insert(productionBatchLines)
+    .values({ batchId: batch.id, volumeMl: line.value.volumeMl, quantity: line.value.quantity, bestBefore: line.value.bestBefore ?? null })
+    .onConflictDoNothing()
+    .returning({ id: productionBatchLines.id });
+  if (!created) return { ok: false, error: "Toto balení už v šarži je — upravte jeho počet." };
+  return { ok: true, code: batch.code, productName: batch.productName, volumeMl: line.value.volumeMl, quantity: line.value.quantity, bestBefore: line.value.bestBefore ?? null, lineId: created.id };
+}
+
+export async function updateBatchLine(lineId: string, raw: { quantity?: unknown; bestBefore?: unknown }): Promise<EditResult> {
+  await requireOrderContext();
+  return updateBatchLineCore(lineId, raw);
+}
+
+export async function addBatchLine(batchId: string, raw: { volumeMl?: unknown; quantity?: unknown; bestBefore?: unknown }): Promise<EditResult> {
+  await requireOrderContext();
+  return addBatchLineCore({ batchId }, raw);
 }
 
 export function batchSummaryText(batch: Batch): string {

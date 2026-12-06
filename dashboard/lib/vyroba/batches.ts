@@ -176,3 +176,36 @@ export function pgArrayLiteral(values: readonly string[]): string {
   for (const v of values) if (!/^[0-9A-Za-z-]+$/.test(v)) throw new Error("Neplatná hodnota pro pole v SQL.");
   return `{${values.join(",")}}`;
 }
+
+// Úprava zapsaného balení (Jarin 6. 12. 2026): opravit počet kusů a datum
+// spotřeby, nebo do existující šarže přidat další balení ze stejné várky
+// (např. 1 × begina 3 l k sáčkům) — bez SQL v Neonu.
+export type BatchLineEdit = { quantity: number; bestBefore: string | null };
+
+export function validateLineEdit(
+  raw: { quantity?: unknown; bestBefore?: unknown },
+  producedOn: string
+): { ok: true; value: BatchLineEdit } | { ok: false; error: string } {
+  const quantity = Number(raw.quantity);
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 500) return { ok: false, error: "Počet kusů musí být celé číslo 1–500." };
+  let bestBefore: string | null = null;
+  if (typeof raw.bestBefore === "string" && raw.bestBefore.trim()) {
+    bestBefore = raw.bestBefore.trim();
+    if (!parseIsoDate(bestBefore)) return { ok: false, error: "Datum spotřeby musí být RRRR-MM-DD." };
+    if (bestBefore <= producedOn) return { ok: false, error: "Datum spotřeby musí být po datu výroby." };
+  }
+  return { ok: true, value: { quantity, bestBefore } };
+}
+
+export function validateNewLine(
+  raw: { volumeMl?: unknown; quantity?: unknown; bestBefore?: unknown },
+  producedOn: string,
+  existingVolumes: number[]
+): { ok: true; value: BatchLineInput } | { ok: false; error: string } {
+  const volumeMl = Number(raw.volumeMl);
+  if (!(BATCH_VOLUMES as readonly number[]).includes(volumeMl)) return { ok: false, error: "Vyberte balení." };
+  if (existingVolumes.includes(volumeMl)) return { ok: false, error: "Toto balení už v šarži je — upravte jeho počet." };
+  const edit = validateLineEdit(raw, producedOn);
+  if (!edit.ok) return edit;
+  return { ok: true, value: { volumeMl: volumeMl as BatchVolume, ...edit.value } };
+}
