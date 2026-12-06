@@ -119,6 +119,32 @@ function WebGrid({ cat }: { cat: WebCategory }) {
 }
 
 
+/** Věta pro tiskárnu s tlačítkem Kopírovat (Lucie 6. 12. 2026: „co se má říct v tiskárně, přesně“). */
+function PrintSentence({ label, text }: { label: string; text: string }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <div className="mt-2 rounded-lg bg-neutral-50 p-2">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Co říct v tiskárně – {label}</p>
+      <p className="mt-1 text-sm leading-snug text-neutral-800">{text}</p>
+      <button
+        type="button"
+        className="mt-1.5 min-h-10 rounded-lg border border-begina-primary-900 px-3 text-sm font-semibold text-begina-primary-900"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setOk(true);
+            setTimeout(() => setOk(false), 2000);
+          } catch {
+            window.prompt("Zkopírujte text:", text);
+          }
+        }}
+      >
+        {ok ? "Zkopírováno ✓" : "Kopírovat"}
+      </button>
+    </div>
+  );
+}
+
 function LeafletList({ items }: { items: Leaflet[] }) {
   return (
     <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -150,6 +176,9 @@ function LeafletList({ items }: { items: Leaflet[] }) {
                 </a>
               ))}
             </div>
+            {l.links.filter((k) => k.printText).map((k) => (
+              <PrintSentence key={`t-${k.label}`} label={k.label.replace(/^(Plakát|Cedule) /, "")} text={k.printText as string} />
+            ))}
             {l.links.filter((k) => k.kind === "preview").map((k) => (
               <a key={k.label} href={k.href} target="_blank" rel="noopener" className="mt-1.5 inline-block py-1 text-xs text-neutral-500 underline underline-offset-2">
                 {k.label} – jen k ukázání, netisknout
