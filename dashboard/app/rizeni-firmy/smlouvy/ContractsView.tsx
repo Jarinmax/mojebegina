@@ -3,7 +3,7 @@
 // (s kým, od–do, platba, výpověď, stav, soubor). Ukončené jsou v Archivu,
 // nic se nemaže. Data dodává page.tsx; nahrávání přes UploadContract.
 import { useState } from "react";
-import { CONTRACT_FOLDERS, STATUS_LABEL, czDate, endsSoon, type Contract, type ContractFolder } from "@/lib/smlouvy/shared";
+import { CONTRACT_FOLDERS, STATUS_LABEL, czDate, endsSoon, groupByItem, type Contract, type ContractFolder } from "@/lib/smlouvy/shared";
 import ContractForm from "./ContractForm";
 
 const STATUS_STYLE = {
@@ -117,11 +117,26 @@ export default function ContractsView({ contracts, today }: { contracts: Contrac
       {current.items.length === 0 ? (
         <p className="rounded-xl border border-dashed border-neutral-300 bg-white px-3 py-6 text-center text-sm text-neutral-500">V této složce zatím nic není.</p>
       ) : (
-        <ul className="grid gap-2.5 sm:grid-cols-2">
-          {current.items.map((c) => (
-            <ContractCard key={c.id} c={c} today={today} onEdit={() => setEditing(c)} />
+        // Lucie 6. 12. 2026: ve složce skupiny podle předmětu (Škoda Octavia, Konvektomat…), ve skupině smlouva a pod ní dodatky.
+        <div className="flex flex-col gap-4">
+          {groupByItem(current.items).map((g) => (
+            <section key={g.item ?? "_"}>
+              {g.item && (
+                <h2 className="mb-2 flex items-baseline gap-2 text-base font-semibold text-begina-primary-900">
+                  {g.item}
+                  <span className="text-xs font-normal text-neutral-500">
+                    {g.items.length} {g.items.length === 1 ? "dokument" : g.items.length < 5 ? "dokumenty" : "dokumentů"}
+                  </span>
+                </h2>
+              )}
+              <ul className="grid gap-2.5 sm:grid-cols-2">
+                {g.items.map((c) => (
+                  <ContractCard key={c.id} c={c} today={today} onEdit={() => setEditing(c)} />
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
       {editing && <ContractForm contract={editing === "new" ? null : editing} defaultFolder={defaultFolder} onClose={() => setEditing(null)} />}
     </div>

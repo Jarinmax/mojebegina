@@ -69,6 +69,7 @@ export default function ContractForm({ contract, defaultFolder, onClose }: { con
         payment: val("payment"),
         noticePeriod: val("noticePeriod"),
         note: val("note"),
+        item: val("item"),
         file: uploaded,
         externalUrl: !contract?.rowId && contract?.source === "project" ? contract.fileUrl : null,
       });
@@ -104,6 +105,10 @@ export default function ContractForm({ contract, defaultFolder, onClose }: { con
           <label>
             <span className={label}>Název</span>
             <input name="title" required defaultValue={contract?.title ?? ""} className={input} placeholder="Např. Nájemní smlouva – bistro" />
+          </label>
+          <label>
+            <span className={label}>Předmět (podle něj se smlouvy seskupí)</span>
+            <input name="item" defaultValue={contract?.item ?? ""} className={input} placeholder="Např. Škoda Octavia, Konvektomat" />
           </label>
           <label>
             <span className={label}>S kým</span>

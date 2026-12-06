@@ -24,6 +24,8 @@ export type Contract = {
   payment: string | null;
   noticePeriod: string | null;
   note: string | null;
+  /** Předmět smlouvy (Škoda Octavia, Konvektomat…), podle něj se karty seskupí. */
+  item?: string | null;
   fileUrl: string | null;
   /** project = uložilo vlákno do Projektu, upload = nahráno ručně */
   source: "project" | "upload";
@@ -115,3 +117,29 @@ export const FOLDER_SLUGS = CONTRACT_FOLDERS.map((f) => f.slug) as readonly stri
 export const CONTRACT_MIME = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"] as const;
 export const CONTRACT_MAX_BYTES = 20 * 1024 * 1024;
 export const CONTRACT_PATH = /^smlouvy\/[0-9a-f-]{36}\.(pdf|jpg|png|webp|heic|heif)$/;
+
+/**
+ * Seskupení karet podle předmětu (Lucie 6. 12. 2026: „rozděl to podle toho, co to je za přístroj“).
+ * Ve skupině nejdřív smlouva, pak dodatky podle data. Bez předmětu = jedna skupina bez nadpisu.
+ */
+export function groupByItem<T extends Pick<Contract, "item" | "title" | "validFrom">>(items: T[]): { item: string | null; items: T[] }[] {
+  const order: (string | null)[] = [];
+  const map = new Map<string | null, T[]>();
+  for (const c of items) {
+    const key = c.item?.trim() || null;
+    if (!map.has(key)) {
+      map.set(key, []);
+      order.push(key);
+    }
+    map.get(key)!.push(c);
+  }
+  const isAddendum = (t: string) => /dodatek/i.test(t);
+  const sorted = order
+    .filter((k) => k !== null)
+    .sort((a, b) => a!.localeCompare(b!, "cs"))
+    .map((k) => ({
+      item: k,
+      items: [...map.get(k)!].sort((a, b) => Number(isAddendum(a.title)) - Number(isAddendum(b.title)) || (a.validFrom ?? "").localeCompare(b.validFrom ?? "") || a.title.localeCompare(b.title, "cs")),
+    }));
+  return map.has(null) ? [...sorted, { item: null, items: map.get(null)! }] : sorted;
+}

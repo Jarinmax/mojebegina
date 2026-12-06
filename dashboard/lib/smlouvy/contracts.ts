@@ -44,6 +44,7 @@ type Row = {
   payment: string | null;
   notice_period: string | null;
   note: string | null;
+  item: string | null;
   storage_key: string | null;
   external_url: string | null;
   project_entry_id: string | null;
@@ -56,7 +57,7 @@ export async function listContracts(): Promise<Contract[]> {
   const exists = await contractsTableExists();
   const rows = exists
     ? ((await db.execute(sql`
-        SELECT id, folder, title, party, status, valid_from::text, valid_to::text, payment, notice_period, note, storage_key, external_url, project_entry_id
+        SELECT id, folder, title, party, status, valid_from::text, valid_to::text, payment, notice_period, note, item, storage_key, external_url, project_entry_id
         FROM contracts ORDER BY coalesce(valid_from, created_at::date) DESC, title`)).rows as Row[])
     : [];
   const linked = new Set(rows.map((r) => r.project_entry_id).filter(Boolean));
@@ -78,6 +79,7 @@ export async function listContracts(): Promise<Contract[]> {
     payment: r.payment,
     noticePeriod: r.notice_period,
     note: r.note,
+    item: r.item,
     fileUrl: r.storage_key ? fileHref(r.id) : r.external_url,
     source: r.project_entry_id ? "project" : "upload",
   }));
@@ -119,6 +121,7 @@ export type ContractInput = {
   payment: string;
   noticePeriod: string;
   note: string;
+  item?: string;
   file: { pathname: string; filename: string; mimeType: string } | null;
   externalUrl: string | null;
 };
@@ -153,12 +156,13 @@ export async function saveContract(input: ContractInput): Promise<{ ok: true; id
     payment: orNull(input.payment),
     notice: orNull(input.noticePeriod),
     note: orNull(input.note),
+    item: orNull(input.item ?? ""),
   };
   if (input.rowId) {
     const r = await db.execute(sql`
       UPDATE contracts SET folder = ${vals.folder}, title = ${vals.title}, party = ${vals.party}, status = ${vals.status},
         valid_from = ${vals.validFrom}::date, valid_to = ${vals.validTo}::date, payment = ${vals.payment}, notice_period = ${vals.notice},
-        note = ${vals.note}, updated_at = now(),
+        note = ${vals.note}, item = ${vals.item}, updated_at = now(),
         reminded_at = CASE WHEN valid_to IS DISTINCT FROM ${vals.validTo}::date THEN NULL ELSE reminded_at END
         ${file ? sql`, storage_key = ${file.pathname}, filename = ${file.filename.slice(0, 200)}, mime_type = ${file.mimeType}` : sql``}
       WHERE id = ${input.rowId}::uuid RETURNING id`);
@@ -166,8 +170,8 @@ export async function saveContract(input: ContractInput): Promise<{ ok: true; id
     return id ? { ok: true, id } : { ok: false, error: "Smlouva nebyla nalezena." };
   }
   const r = await db.execute(sql`
-    INSERT INTO contracts (folder, title, party, status, valid_from, valid_to, payment, notice_period, note, storage_key, filename, mime_type, external_url, project_entry_id, created_by_name)
-    VALUES (${vals.folder}, ${vals.title}, ${vals.party}, ${vals.status}, ${vals.validFrom}::date, ${vals.validTo}::date, ${vals.payment}, ${vals.notice}, ${vals.note},
+    INSERT INTO contracts (folder, title, party, status, valid_from, valid_to, payment, notice_period, note, item, storage_key, filename, mime_type, external_url, project_entry_id, created_by_name)
+    VALUES (${vals.folder}, ${vals.title}, ${vals.party}, ${vals.status}, ${vals.validFrom}::date, ${vals.validTo}::date, ${vals.payment}, ${vals.notice}, ${vals.note}, ${vals.item},
       ${file?.pathname ?? null}, ${file?.filename.slice(0, 200) ?? null}, ${file?.mimeType ?? null}, ${input.externalUrl}, ${input.projectEntryId}::uuid, ${who})
     ON CONFLICT DO NOTHING RETURNING id`);
   const id = (r.rows[0] as { id?: string } | undefined)?.id;
@@ -182,4 +186,37 @@ export async function openContractFile(id: string): Promise<{ filename: string; 
   const blob = await get(row.storage_key, { access: "private" });
   if (!blob || blob.statusCode !== 200) return null;
   return { filename: row.filename ?? "smlouva", mimeType: row.mime_type ?? "application/octet-stream", stream: blob.stream };
+}
+
+/** Uloží smlouvu nahranou asistentem (soubor už je ověřený podle podepsaného odkazu). */
+export async function storeContractUpload(input: {
+  storageKey: string;
+  bytes: Uint8Array;
+  mimeType: string;
+  filename: string;
+  folder: string;
+  title: string;
+  item: string | null;
+  party: string | null;
+  status: string;
+  validFrom: string | null;
+  validTo: string | null;
+  payment: string | null;
+  noticePeriod: string | null;
+  note: string | null;
+  createdByName: string;
+}): Promise<{ ok: true; id: string | null; duplicate: boolean } | { ok: false; error: string }> {
+  if (!(await contractsTableExists())) return { ok: false, error: "Smlouvy ještě nejsou v databázi připravené." };
+  const existing = await db.execute(sql`SELECT id FROM contracts WHERE storage_key = ${input.storageKey} LIMIT 1`);
+  const dupId = (existing.rows[0] as { id?: string } | undefined)?.id;
+  if (dupId) return { ok: true, id: dupId, duplicate: true };
+  const { put } = await import("@vercel/blob");
+  await put(input.storageKey, Buffer.from(input.bytes), { access: "private", contentType: input.mimeType, addRandomSuffix: false, allowOverwrite: true });
+  const r = await db.execute(sql`
+    INSERT INTO contracts (folder, title, party, status, valid_from, valid_to, payment, notice_period, note, item, storage_key, filename, mime_type, created_by_name)
+    VALUES (${input.folder}, ${input.title}, ${input.party}, ${input.status}, ${input.validFrom}::date, ${input.validTo}::date, ${input.payment},
+      ${input.noticePeriod}, ${input.note}, ${input.item}, ${input.storageKey}, ${input.filename.slice(0, 200)}, ${input.mimeType}, ${input.createdByName})
+    ON CONFLICT DO NOTHING RETURNING id`);
+  const id = (r.rows[0] as { id?: string } | undefined)?.id ?? null;
+  return { ok: true, id, duplicate: !id };
 }

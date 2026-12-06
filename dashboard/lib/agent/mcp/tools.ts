@@ -31,6 +31,7 @@ import { DAILY_CALL_TOOLS } from "./tools/dailyCalls";
 import { INVOICING_TOOLS } from "./tools/invoicing";
 import { ECONOMY_TOOLS } from "./tools/economy";
 import { FOTKY_TOOLS } from "./tools/fotky";
+import { SMLOUVY_TOOLS } from "./tools/smlouvy";
 import { LEGAL_AUDIT_TOOLS } from "./tools/legalAudit";
 import { PROJECT_TOOLS } from "./tools/project";
 import { ORGANIZER_TOOLS } from "./tools/organizer";
@@ -489,6 +490,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   ...INVOICING_TOOLS,
   ...ECONOMY_TOOLS,
   ...FOTKY_TOOLS,
+  ...SMLOUVY_TOOLS,
   ...LEGAL_AUDIT_TOOLS,
   ...PROJECT_TOOLS,
   ...ORGANIZER_TOOLS,
