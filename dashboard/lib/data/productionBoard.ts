@@ -240,6 +240,17 @@ export async function listProductionOrders(): Promise<ProductionOrder[]> {
   );
 }
 
+/** Totéž bez kontroly přihlášení – jen pro cron upozornění na novou objednávku k výrobě (Lucie 6. 12. 2026). */
+export async function listProductionOrdersForCron(): Promise<ProductionOrder[]> {
+  return loadOrders(
+    and(
+      or(eq(orders.paymentStatus, "paid"), trustedPayLaterSql),
+      notInArray(orders.fulfillmentStatus, [...NOT_FOR_PRODUCTION]),
+      isNull(orders.shippedAt)
+    )
+  );
+}
+
 export async function getProductionOrder(orderId: string): Promise<ProductionOrder | null> {
   await requireOrderContext();
   const [order] = await loadOrders(and(eq(orders.id, orderId)));
