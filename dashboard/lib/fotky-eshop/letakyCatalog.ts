@@ -6,11 +6,17 @@
 import { PLAKATY_KAVARNY } from "./structure";
 
 // kind: print = PDF k tisku (velké tlačítko), preview = obrázek jen k ukázání v mobilu (Lucie 6. 12.: „aby Jarin nevytiskl obrázek“).
-export type LeafletLink = { label: string; href: string; download?: string; kind?: "print" | "preview" };
+// printText = přesná věta, kterou Jarin řekne v tiskárně (Lucie 6. 12. 2026), s tlačítkem Kopírovat.
+export type LeafletLink = { label: string; href: string; download?: string; kind?: "print" | "preview"; printText?: string };
+
+/** Věta pro tiskárnu (Lucie 6. 12. 2026): barevně, 100 %, matný papír 200 g/m², zalaminovat. */
+export function printSentence(format: "A4" | "A3", orientation: "na výšku" | "na šířku" = "na výšku"): string {
+  return `Dobrý den, prosím barevný tisk, ${format} ${orientation}, 1 kus, ve 100% velikosti (nezmenšovat), na silnější matný papír 200 g/m² a zalaminovat. Děkuji.`;
+}
 export type Leaflet = { name: string; note?: string; preview?: string; group?: string; links: LeafletLink[] };
 export type LeafletFolder = { key: string; label: string; parent?: string; intro?: string; items: Leaflet[]; usedFiles: string[] };
 
-type FileSpec = { name: string; group?: string; note?: string; preview?: string; a4?: string; a3?: string; extra?: { label: string; file: string }[] };
+type FileSpec = { name: string; group?: string; note?: string; preview?: string; a4?: string; a3?: string; extra?: { label: string; file: string }[]; orientation?: "na výšku" | "na šířku" };
 
 const drive = (id: string) => `https://drive.google.com/uc?export=download&id=${id}`;
 
@@ -33,9 +39,9 @@ const FOLDERS: { key: string; dir?: string; parent?: string; label: string; intr
     intro: "Cedule s cenou na stánek. Otevřou se z Google Disku.",
     files: [],
     drive: [
-      { name: "Dýňová polévka 89 Kč", links: [{ label: "Cedule A4", href: drive("1yzCHpdPxcF6xi7VJi_7GHS1i2xKPG7cM"), kind: "print" }, { label: "Cedule A3", href: drive("1W-9DHA_3hvw-DhjExUrkJaG3rdSxy2gf"), kind: "print" }] },
-      { name: "Zázvorový čaj 59 Kč", links: [{ label: "Cedule A4", href: drive("1YRnIysvowm-zmNirpdKCQ9bPE_xRsUlT"), kind: "print" }, { label: "Cedule A3", href: drive("1SV_gv3x6KqZPI7_O8FC-kcHYC3eL0bWd"), kind: "print" }] },
-      { name: "Sirupy 199 Kč", links: [{ label: "Cedule A4", href: drive("1LhcrI6e5YubtF3R4KlMTiSKfHGHH5okw"), kind: "print" }, { label: "Cedule A3", href: drive("1z0rSycGrTxfZFcWm-gzNE1Izq_fRbt50"), kind: "print" }] },
+      { name: "Dýňová polévka 89 Kč", links: [{ label: "Cedule A4", href: drive("1yzCHpdPxcF6xi7VJi_7GHS1i2xKPG7cM"), kind: "print", printText: printSentence("A4", "na šířku") }, { label: "Cedule A3", href: drive("1W-9DHA_3hvw-DhjExUrkJaG3rdSxy2gf"), kind: "print", printText: printSentence("A3", "na šířku") }] },
+      { name: "Zázvorový čaj 59 Kč", links: [{ label: "Cedule A4", href: drive("1YRnIysvowm-zmNirpdKCQ9bPE_xRsUlT"), kind: "print", printText: printSentence("A4", "na šířku") }, { label: "Cedule A3", href: drive("1SV_gv3x6KqZPI7_O8FC-kcHYC3eL0bWd"), kind: "print", printText: printSentence("A3", "na šířku") }] },
+      { name: "Sirupy 199 Kč", links: [{ label: "Cedule A4", href: drive("1LhcrI6e5YubtF3R4KlMTiSKfHGHH5okw"), kind: "print", printText: printSentence("A4", "na šířku") }, { label: "Cedule A3", href: drive("1z0rSycGrTxfZFcWm-gzNE1Izq_fRbt50"), kind: "print", printText: printSentence("A3", "na šířku") }] },
     ],
   },
   {
@@ -75,8 +81,8 @@ export function leafletFolders(manifest: Record<string, string[]>): LeafletFolde
     const used: string[] = [];
     for (const spec of def?.files ?? []) {
       const links: LeafletLink[] = [];
-      if (spec.a4 && have.has(spec.a4)) links.push({ label: "Plakát A4", href: url(spec.a4), download: spec.a4, kind: "print" });
-      if (spec.a3 && have.has(spec.a3)) links.push({ label: "Plakát A3", href: url(spec.a3), download: spec.a3, kind: "print" });
+      if (spec.a4 && have.has(spec.a4)) links.push({ label: "Plakát A4", href: url(spec.a4), download: spec.a4, kind: "print", printText: printSentence("A4", spec.orientation) });
+      if (spec.a3 && have.has(spec.a3)) links.push({ label: "Plakát A3", href: url(spec.a3), download: spec.a3, kind: "print", printText: printSentence("A3", spec.orientation) });
       for (const e of spec.extra ?? []) if (have.has(e.file)) links.push({ label: e.label, href: url(e.file), download: e.file, kind: /\.pdf$/i.test(e.file) ? "print" : undefined });
       const preview = spec.preview && have.has(spec.preview) ? url(spec.preview) : undefined;
       if (preview) links.push({ label: "Náhled do mobilu", href: preview, kind: "preview" });
