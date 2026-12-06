@@ -88,9 +88,15 @@ export default async function VyrobaPage(props: PageProps<"/rizeni-firmy/vyroba"
     <div>
       <div className="flex items-center justify-between gap-2 mt-1 mb-3">
         <h1 className="text-lg font-medium text-begina-primary-900">Výroba</h1>
-        <Link href="/rizeni-firmy/vyroba/sarze" className="rounded-full bg-begina-primary-900 text-white text-sm px-4 py-2">
-          ＋ Nová šarže
-        </Link>
+        <div className="flex items-center gap-2">
+          {/* Lucie 6. 12. 2026: certifikáty k surovinám mají být ve Výrobě. */}
+          <Link href="/rizeni-firmy/vyroba/certifikaty" className="rounded-full border border-begina-primary-900 text-begina-primary-900 text-sm px-4 py-2">
+            📑 Certifikáty
+          </Link>
+          <Link href="/rizeni-firmy/vyroba/sarze" className="rounded-full bg-begina-primary-900 text-white text-sm px-4 py-2">
+            ＋ Nová šarže
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2 mb-4">
