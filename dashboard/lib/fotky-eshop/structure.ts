@@ -151,7 +151,7 @@ export function webPhotoKind(url: string, sortOrder: number): string {
 }
 
 /** Letáky a plakáty: složka v public/letaky → název. */
-export const LETAKY_LABELS: Record<string, string> = { "fenster-cafe": "Fenster Café", hospody: "Pro hospody – Poctivá polévka bez vaření", kavarny: "Plakáty pro kavárny – první dva (Dýňová, Zázvorový čaj)", "plakaty-kavarny": "Plakáty pro kavárny – všechny polévky a sirupy" };
+export const LETAKY_LABELS: Record<string, string> = { "fenster-cafe": "Fenster Café", hospody: "Pro hospody – Poctivá polévka bez vaření", kavarny: "Starší plakáty (Dýňová, Zázvorový čaj)", "plakaty-kavarny": "⭐ Plakáty pro podniky" };
 
 const EXTRA_NAMES: Record<string, string> = {
   "uvodni-fotka": "Úvodní fotka",

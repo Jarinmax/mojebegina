@@ -231,7 +231,8 @@ export default function MediaPage({ web, leaflets = [], uploads = [], initialTab
           if (key === "plakaty-kavarny") return { id: `letak-${key}`, label: g.label, count: PLAKATY_KAVARNY.length, render: () => <PosterGrid /> };
           return { id: `letak-${key}`, label: g.label, count: groupFiles(g, LETAKY_MANIFEST).length, render: () => <FileGrid group={g} base="/letaky" manifest={LETAKY_MANIFEST} /> };
         }),
-      ],
+      // Lucie 6. 12. 2026: plakáty pro podniky první, ať nejsou schované vpravo
+      ].sort((a, b) => (a.id === "letak-plakaty-kavarny" ? -1 : b.id === "letak-plakaty-kavarny" ? 1 : 0)),
     },
     {
       id: "archiv",
