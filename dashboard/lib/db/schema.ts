@@ -3049,6 +3049,8 @@ export const contracts = pgTable("contracts", {
   payment: text("payment"),
   noticePeriod: text("notice_period"),
   note: text("note"),
+  /** Předmět smlouvy (Škoda Octavia, Konvektomat…) – podle něj se karty seskupí (Lucie 6. 12. 2026), drizzle/0093. */
+  item: text("item"),
   storageKey: text("storage_key"),
   filename: text("filename"),
   mimeType: text("mime_type"),
