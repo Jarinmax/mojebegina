@@ -220,5 +220,40 @@ export const LETAKY_MANIFEST: Record<string, string[]> = {
     "plakaty-nahled.jpg",
     "zazvorovy-caj-plakat-A4.pdf",
     "zazvorovy-caj-plakat.jpg"
+  ],
+  "plakaty-kavarny": [
+    "plakaty-prehled.jpg",
+    "polevka-dynova-plakat-A4.pdf",
+    "polevka-dynova-plakat.jpg",
+    "polevka-gulasova-z-hlivy-plakat-A4.pdf",
+    "polevka-gulasova-z-hlivy-plakat.jpg",
+    "polevka-kulajda-plakat-A4.pdf",
+    "polevka-kulajda-plakat.jpg",
+    "polevka-rajcatova-s-repou-plakat-A4.pdf",
+    "polevka-rajcatova-s-repou-plakat.jpg",
+    "polevka-spenatova-plakat-A4.pdf",
+    "polevka-spenatova-plakat.jpg",
+    "polevka-tomatova-plakat-A4.pdf",
+    "polevka-tomatova-plakat.jpg",
+    "sirup-hermankovy-plakat-A4.pdf",
+    "sirup-hermankovy-plakat.jpg",
+    "sirup-ibiskovy-plakat-A4.pdf",
+    "sirup-ibiskovy-plakat.jpg",
+    "sirup-lipovy-plakat-A4.pdf",
+    "sirup-lipovy-plakat.jpg",
+    "sirup-medunkovy-plakat-A4.pdf",
+    "sirup-medunkovy-plakat.jpg",
+    "sirup-saman-plakat-A4.pdf",
+    "sirup-saman-plakat.jpg",
+    "sirup-sipkovy-plakat-A4.pdf",
+    "sirup-sipkovy-plakat.jpg",
+    "sirup-zazvorovy-plakat-A4.pdf",
+    "sirup-zazvorovy-plakat.jpg"
+  ],
+  "trhy": [
+    "begina-cedule-trhy.pdf",
+    "cedule-polevka-89.png",
+    "cedule-sirupy-199.png",
+    "cedule-zazvorovy-caj-59.png"
   ]
 };
