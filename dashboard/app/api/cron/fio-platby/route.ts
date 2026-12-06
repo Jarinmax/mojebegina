@@ -4,7 +4,9 @@
 import { db } from "@/lib/db/client";
 import { getAppOrigin } from "@/lib/appOrigin";
 import { syncFioPayments } from "@/lib/eshop/fioSync";
+import type { FioTransaction } from "@/lib/eshop/fio";
 import { sendInvoicePaidThanks } from "@/lib/eshop/invoicePaidThanks";
+import { settleMoneyFromFio } from "@/lib/organizer/moneyFio";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -15,11 +17,19 @@ export async function GET(request: Request) {
     return new Response("Unauthorized", { status: 401 });
   }
   const baseUrl = await getAppOrigin();
-  const result = await syncFioPayments(db, new Date(), { baseUrl });
+  let transactions: FioTransaction[] | null = null;
+  const result = await syncFioPayments(db, new Date(), { baseUrl, onTransactions: (t) => (transactions = t) });
+  // Kasička plateb: odchozí platba z Fio → položka se odškrtne sama (Lucie 6. 12. 2026).
+  const kasicka = transactions
+    ? await settleMoneyFromFio(transactions, new Date()).catch((error) => {
+        console.error("Kasička z Fio selhala", error instanceof Error ? error.message.slice(0, 200) : "neznámá chyba");
+        return null;
+      })
+    : null;
   // Poděkování zákazníkům za zaplacené faktury (Lucie 5. 12. 2026) — jen v pracovní dny 9–18.
   const thanks = await sendInvoicePaidThanks(db, new Date(), { baseUrl }).catch((error) => {
     console.error("Poděkování za platbu selhalo", error instanceof Error ? error.message.slice(0, 200) : "neznámá chyba");
     return null;
   });
-  return Response.json({ ...result, thanks });
+  return Response.json({ ...result, thanks, kasicka });
 }

@@ -14,6 +14,8 @@ export type FioTransaction = {
   currency: string;
   vs: string | null;
   counterparty: string | null;
+  /** číslo protiúčtu „123456789/0800“ (column2 + column3) – pro odškrtnutí Kasičky (Lucie 6. 12. 2026) */
+  account?: string;
   message: string | null;
   /** typ pohybu, např. „Platba kartou“ (column8) */
   kind?: string;
@@ -67,6 +69,7 @@ export function parseFioTransactions(json: unknown): FioTransaction[] {
       currency: text(columnValue(raw, 14)) ?? "",
       vs: vs && /^[0-9]{1,10}$/.test(vs) ? vs : null,
       counterparty: text(columnValue(raw, 10)),
+      account: (() => { const a = text(columnValue(raw, 2)); const b = text(columnValue(raw, 3)); return a ? (b ? `${a}/${b}` : a) : undefined; })(),
       message: text(columnValue(raw, 16)),
       kind: text(columnValue(raw, 8)) ?? undefined,
       ident: text(columnValue(raw, 7)) ?? undefined,
