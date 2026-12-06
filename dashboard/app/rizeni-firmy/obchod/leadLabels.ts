@@ -11,7 +11,8 @@ export const STAGE_LABELS: Record<LeadStage, string> = {
   converted: "Zákazník",
   callback_later: "Ozvat se později",
   not_interested: "Nezájem",
-  newsletter: "Newsletter",
+  // Lucie 5. 12. 2026: „Newsletter“ sváděl k posílání e-mailů bez souhlasu → „Nedovoláno“.
+  newsletter: "Nedovoláno",
 };
 
 export const STAGE_CLASSES: Record<LeadStage, string> = {

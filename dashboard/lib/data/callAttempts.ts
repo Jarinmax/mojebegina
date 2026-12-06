@@ -61,8 +61,8 @@ export function planNextAttempt(input: { failedAttempt: number; leadCreatedAt?: 
       remindAt: null,
       stop: true,
       suggestEmail: false,
-      nextStepNote: `Nedovolali jsme se (${n} pokusy, den 1/3/10/20) — přešel do newsletteru`,
-      label: `Pokus ${n}/${MAX_CALL_ATTEMPTS} nevyšel · konec řady, lead přešel do Newsletteru.`,
+      nextStepNote: `Nedovolali jsme se (${n} pokusy, den 1/3/10/20) — přesunut do Nedovoláno (už se nevolá)`,
+      label: `Pokus ${n}/${MAX_CALL_ATTEMPTS} nevyšel · konec řady, lead přesunut do Nedovoláno.`,
     };
   }
 

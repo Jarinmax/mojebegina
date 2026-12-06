@@ -38,7 +38,7 @@ describe("planNextAttempt (den 1/3/10/20)", () => {
     expect(p.stop).toBe(true);
     expect(p.nextAt).toBeNull();
     expect(p.remindAt).toBeNull();
-    expect(p.label).toContain("Newsletter");
+    expect(p.label).toContain("Nedovoláno");
   });
 });
 
