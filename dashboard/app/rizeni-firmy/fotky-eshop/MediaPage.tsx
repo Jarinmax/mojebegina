@@ -6,7 +6,7 @@
 // dlaždice = jeden produkt; klepnutím se otevřou všechny jeho fotky ke stažení.
 import { useState } from "react";
 import { FOTKY_MANIFEST, LETAKY_MANIFEST } from "@/lib/fotky-eshop/manifest";
-import { LETAKY_LABELS, MEDIA_SECTIONS, archiveGroups, fotkyDisplayName, type MediaGroup } from "@/lib/fotky-eshop/structure";
+import { LETAKY_LABELS, MEDIA_SECTIONS, PLAKATY_KAVARNY, archiveGroups, fotkyDisplayName, type MediaGroup } from "@/lib/fotky-eshop/structure";
 import type { WebCategory, WebProduct } from "@/lib/fotky-eshop/webPhotos";
 import type { ProjectLeaflet } from "@/lib/fotky-eshop/projectLeaflets";
 import type { MediaUploadItem } from "@/lib/fotky-eshop/uploads";
@@ -138,7 +138,41 @@ function Chips({ items, active, onPick, size }: { items: { id: string; label: st
   );
 }
 
-export default function MediaPage({ web, leaflets = [], uploads = [] }: { web: WebCategory[] | null; leaflets?: ProjectLeaflet[]; uploads?: MediaUploadItem[] }) {
+/** Plakáty pro kavárny: jeden produkt = náhled (klepnutím na celou obrazovku) + PDF k tisku (Lucie 6. 12. 2026). */
+function PosterGrid() {
+  const files = new Set(LETAKY_MANIFEST["plakaty-kavarny"] ?? []);
+  const items = PLAKATY_KAVARNY.filter((p) => files.has(`${p.base}-plakat.jpg`));
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-neutral-600">Ukažte podniku plakát k produktu, který si vybere – klepnutím na obrázek se otevře přes celou obrazovku. PDF je A4 k tisku.</p>
+      {(["Polévky", "Sirupy"] as const).map((grp) => (
+        <section key={grp}>
+          <h3 className="mb-2 text-sm font-semibold text-neutral-700">{grp}</h3>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {items.filter((p) => p.group === grp).map((p) => (
+              <li key={p.base} className="flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white">
+                <a href={`/letaky/plakaty-kavarny/${p.base}-plakat.jpg`} target="_blank" rel="noopener" className="block bg-neutral-50">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/letaky/plakaty-kavarny/${p.base}-plakat.jpg`} alt={`Plakát ${p.name}`} loading="lazy" className="aspect-[1/1.414] w-full object-cover" />
+                </a>
+                <div className="flex flex-1 flex-col gap-2 p-2">
+                  <span className="text-sm font-medium leading-tight text-begina-primary-900">{p.name}</span>
+                  {files.has(`${p.base}-plakat-A4.pdf`) && (
+                    <a href={`/letaky/plakaty-kavarny/${p.base}-plakat-A4.pdf`} target="_blank" rel="noopener" className="mt-auto flex min-h-11 items-center justify-center rounded-lg border border-neutral-300 text-sm font-semibold text-neutral-800">
+                      🖨️ PDF k tisku
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export default function MediaPage({ web, leaflets = [], uploads = [], initialTab, initialSub }: { web: WebCategory[] | null; leaflets?: ProjectLeaflet[]; uploads?: MediaUploadItem[]; initialTab?: string; initialSub?: string }) {
   const active = (key: string) => uploads.filter((u) => u.groupKey === key && !u.archived);
   // Počet bez dvojic: nahraná verze se stejným názvem nahrazuje stálý soubor.
   const countIn = (g: MediaGroup) => {
@@ -194,6 +228,7 @@ export default function MediaPage({ web, leaflets = [], uploads = [] }: { web: W
           : []),
         ...Object.keys(LETAKY_MANIFEST).map((key) => {
           const g = { key, label: LETAKY_LABELS[key] ?? key };
+          if (key === "plakaty-kavarny") return { id: `letak-${key}`, label: g.label, count: PLAKATY_KAVARNY.length, render: () => <PosterGrid /> };
           return { id: `letak-${key}`, label: g.label, count: groupFiles(g, LETAKY_MANIFEST).length, render: () => <FileGrid group={g} base="/letaky" manifest={LETAKY_MANIFEST} /> };
         }),
       ],
@@ -221,8 +256,9 @@ export default function MediaPage({ web, leaflets = [], uploads = [] }: { web: W
     },
   ].filter((t) => t.subs.length > 0 || t.id === "na-webu");
 
-  const [tabId, setTabId] = useState(tabs[0].id);
-  const [subByTab, setSubByTab] = useState<Record<string, string>>({});
+  // Odkaz z Misí rovnou na Letáky → Plakáty pro kavárny (Lucie 6. 12. 2026): ?tab=letaky&sub=…
+  const [tabId, setTabId] = useState(tabs.some((t) => t.id === initialTab) ? (initialTab as string) : tabs[0].id);
+  const [subByTab, setSubByTab] = useState<Record<string, string>>(initialTab && initialSub ? { [initialTab]: initialSub } : {});
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
   const sub = tab.subs.find((s) => s.id === subByTab[tab.id]) ?? tab.subs[0];
 

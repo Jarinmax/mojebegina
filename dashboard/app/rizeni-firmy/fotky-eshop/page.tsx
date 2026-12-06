@@ -9,11 +9,13 @@ import { listMediaUploads } from "@/lib/fotky-eshop/uploads";
 
 export const metadata = { title: "Fotky, videa a letáky — Řízení firmy" };
 
-export default async function FotkyEshopPage() {
+export default async function FotkyEshopPage(props: PageProps<"/rizeni-firmy/fotky-eshop">) {
+  const sp = await props.searchParams;
+  const pick = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
   const [web, leaflets, uploads] = await Promise.all([
     listWebPhotos().catch(() => null),
     listProjectLeaflets().catch(() => []),
     listMediaUploads().catch(() => []),
   ]);
-  return <MediaPage web={web} leaflets={leaflets} uploads={uploads} />;
+  return <MediaPage web={web} leaflets={leaflets} uploads={uploads} initialTab={pick(sp.tab)} initialSub={pick(sp.sub)} />;
 }

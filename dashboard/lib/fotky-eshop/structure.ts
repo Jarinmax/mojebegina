@@ -151,7 +151,7 @@ export function webPhotoKind(url: string, sortOrder: number): string {
 }
 
 /** Letáky a plakáty: složka v public/letaky → název. */
-export const LETAKY_LABELS: Record<string, string> = { "fenster-cafe": "Fenster Café", hospody: "Pro hospody – Poctivá polévka bez vaření" };
+export const LETAKY_LABELS: Record<string, string> = { "fenster-cafe": "Fenster Café", hospody: "Pro hospody – Poctivá polévka bez vaření", kavarny: "Plakáty pro kavárny – první dva (Dýňová, Zázvorový čaj)", "plakaty-kavarny": "Plakáty pro kavárny – všechny polévky a sirupy" };
 
 const EXTRA_NAMES: Record<string, string> = {
   "uvodni-fotka": "Úvodní fotka",
@@ -181,3 +181,20 @@ export function fotkyDisplayName(file: string): string {
   if (ETIKETY_NAMES[key]) return ETIKETY_NAMES[key];
   return key.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toUpperCase());
 }
+
+/** Plakáty pro kavárny (Lucie 6. 12. 2026): název produktu podle souboru, pořadí = nejprodávanější první. */
+export const PLAKATY_KAVARNY: { base: string; name: string; group: "Polévky" | "Sirupy" }[] = [
+  { base: "polevka-dynova", name: "Dýňová polévka", group: "Polévky" },
+  { base: "polevka-kulajda", name: "Kulajda", group: "Polévky" },
+  { base: "polevka-tomatova", name: "Tomatová polévka", group: "Polévky" },
+  { base: "polevka-gulasova-z-hlivy", name: "Gulášová polévka z hlívy ústřičné", group: "Polévky" },
+  { base: "polevka-rajcatova-s-repou", name: "Rajčatová polévka s červenou řepou", group: "Polévky" },
+  { base: "polevka-spenatova", name: "Špenátová polévka", group: "Polévky" },
+  { base: "sirup-lipovy", name: "Lipový sirup (Lipový čaj)", group: "Sirupy" },
+  { base: "sirup-zazvorovy", name: "Zázvorový sirup (Zázvorový čaj)", group: "Sirupy" },
+  { base: "sirup-saman", name: "Bylinkový sirup Šaman", group: "Sirupy" },
+  { base: "sirup-ibiskovy", name: "Ibiškový sirup (Ibiškový čaj)", group: "Sirupy" },
+  { base: "sirup-sipkovy", name: "Šípkový sirup (Šípkový čaj)", group: "Sirupy" },
+  { base: "sirup-hermankovy", name: "Heřmánkový sirup (Heřmánkový čaj)", group: "Sirupy" },
+  { base: "sirup-medunkovy", name: "Meduňkový sirup s levandulí", group: "Sirupy" },
+];
