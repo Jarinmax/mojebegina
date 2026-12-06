@@ -1,7 +1,7 @@
 // Upozornění z Misí na zamčený telefon (Lucie 5. 12. 2026) – čistá logika bez DB.
 // Úkol s časem na začátku („10:40, 15 minut…“, „cca 11:00“) dostane upozornění
 // 10 minut předem a v ten čas. „do 12:00“ je termín, ne schůzka – bez upozornění.
-export type MiseTask = { id?: string; text?: string; time?: string; steps?: string[] };
+export type MiseTask = { id?: string; text?: string; time?: string; steps?: string[]; blok?: boolean; zaba?: boolean };
 export type DueReminder = { taskId: string; kind: "pred10" | "ted"; title: string; body: string };
 
 export function parseStartMinutes(time: string | undefined): number | null {
@@ -18,7 +18,7 @@ export function parseStartMinutes(time: string | undefined): number | null {
 export function dueReminders(tasks: MiseTask[], done: Record<string, unknown>, nowMin: number, windowMin = 5): DueReminder[] {
   const out: DueReminder[] = [];
   for (const t of tasks) {
-    if (!t.id || done[t.id]) continue;
+    if (!t.id || done[t.id] || t.blok) continue; // hodinové bloky mají jedno společné pípnutí (dueBlocks)
     const start = parseStartMinutes(t.time);
     if (start === null) continue;
     const text = (t.text ?? "Úkol").slice(0, 110);
@@ -43,4 +43,45 @@ export function pragueNow(d: Date): { day: string; minute: number } {
   );
   const hour = Number(parts.hour) % 24;
   return { day: `${parts.year}-${parts.month}-${parts.day}`, minute: hour * 60 + Number(parts.minute) };
+}
+
+// Hodinové bloky (Jarin + Lucie 6. 12. 2026): krátké úkoly se stejným časem a blok: true
+// = JEDNO pípnutí v ten čas („3 krátké úkoly“). Blok jde jednou odložit o 30 min
+// (snooze[klíč] = nový čas) – pak pípne v novém čase.
+export type DueBlock = { logId: string; title: string; body: string };
+
+export function blockKey(time: string | undefined): string | null {
+  const s = parseStartMinutes(time);
+  if (s === null) return null;
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+export function dueBlocks(
+  tasks: MiseTask[],
+  done: Record<string, unknown>,
+  nowMin: number,
+  snooze: Record<string, string> = {},
+  windowMin = 5,
+): DueBlock[] {
+  const groups = new Map<string, MiseTask[]>();
+  for (const t of tasks) {
+    if (!t.id || !t.blok || done[t.id]) continue;
+    const key = blockKey(t.time);
+    if (!key) continue;
+    groups.set(key, [...(groups.get(key) ?? []), t]);
+  }
+  const out: DueBlock[] = [];
+  for (const [key, list] of groups) {
+    const eff = snooze[key] ?? key;
+    const at = parseStartMinutes(eff);
+    if (at === null || nowMin < at || nowMin >= at + windowMin) continue;
+    const n = list.length;
+    const word = n === 1 ? "krátký úkol" : n < 5 ? "krátké úkoly" : "krátkých úkolů";
+    out.push({
+      logId: `blok-${key}-${eff}`,
+      title: `⏰ Blok ${eff}: ${n} ${word} (cca ${n * 5} min)`,
+      body: list.map((t) => (t.text ?? "Úkol").slice(0, 60)).join(" · ").slice(0, 180),
+    });
+  }
+  return out;
 }

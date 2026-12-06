@@ -5,7 +5,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { BOARDS, loadDoc } from "./store";
-import { dueReminders, pragueNow, type MiseTask } from "./pushRemindersShared";
+import { dueBlocks, dueReminders, pragueNow, type MiseTask } from "./pushRemindersShared";
 import { getSubscriptionsForOwners, deleteSubscriptionByEndpoint } from "@/lib/data/pushSubscriptions";
 import { sendPushNotification } from "@/lib/data/pushSend";
 
@@ -14,9 +14,12 @@ export async function runMiseReminders(now: Date): Promise<{ sent: number; check
   let sent = 0;
   let checked = 0;
   for (const [name, board] of Object.entries(BOARDS)) {
-    const doc = (await loadDoc(board, `days/${day}`)) as { tasks?: MiseTask[]; done?: Record<string, unknown> } | null;
+    const doc = (await loadDoc(board, `days/${day}`)) as { tasks?: MiseTask[]; done?: Record<string, unknown>; snooze?: Record<string, string> } | null;
     if (!doc?.tasks?.length) continue;
-    const due = dueReminders(doc.tasks, doc.done ?? {}, minute);
+    const due = [
+      ...dueReminders(doc.tasks, doc.done ?? {}, minute),
+      ...dueBlocks(doc.tasks, doc.done ?? {}, minute, doc.snooze ?? {}).map((b) => ({ taskId: b.logId, kind: "blok" as const, title: b.title, body: b.body })),
+    ];
     checked += due.length;
     if (!due.length) continue;
     const subs = await getSubscriptionsForOwners([board]);
