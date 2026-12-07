@@ -2,6 +2,7 @@ import "server-only";
 // Prodej na místě (Lucie 7. 12. 2026): Jarin na ochutnávce prodá beginy (3 l)
 // a sirupy 500 ml. Zadá IČO, zboží a platbu → faktura v řadě MojeBegina:
 //  • hotově = uhrazená, pošle se zákazníkovi e-mailem (kopie info@)
+//  • kartou (SumUp) = uhrazená stejně jako hotově (Lucie 8. 12. 2026)
 //  • QR = převodem se splatností 3 pracovní dny, na displeji QR Platba
 // Ceny vždy ze serveru (e-shop), nikdy z prohlížeče. Jen Jaroslav a Lucie.
 import { randomUUID } from "node:crypto";
@@ -20,6 +21,9 @@ import { addWorkdaysDay, INVOICE_DUE_WORKDAYS, type B2bInvoiceInput } from "@/li
 import { issueOwnB2bInvoice, ownInvoicePdfPath, prepareOwnB2bInvoice } from "@/lib/eshop/invoicing/ownB2b";
 import { ownDocumentPdf } from "@/lib/eshop/invoicing/ownIssue";
 import { ownSupplier } from "@/lib/eshop/invoicing/ownInvoice";
+import { manualStockStatements } from "@/lib/eshop/variantStock";
+import { allocateOrderBatches } from "@/lib/vyroba/batchAllocation";
+import { consumeOrderPackaging } from "@/lib/sklad/packagingConsumption";
 import { saleGroupOf, type SaleProduct } from "./saleShared";
 
 const pragueDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Prague", year: "numeric", month: "2-digit", day: "2-digit" });
@@ -76,13 +80,77 @@ async function ensureOrganization(ico: string, email: string | null, userId: str
   return row ? { ok: true, id: row.id } : { ok: false, error: "Kartu zákazníka se nepodařilo založit." };
 }
 
-export type SaleResult = { invoiceNumber: string; totalKc: number; paid: boolean; qrDataUrl: string | null; pdfUrl: string; emailedTo: string | null };
+export type SalePayment = "cash" | "card" | "qr";
+export type SaleStock = { recorded: boolean; withoutBatch: Array<{ name: string; quantity: number }> };
+export type SaleResult = { invoiceNumber: string; totalKc: number; paid: boolean; qrDataUrl: string | null; pdfUrl: string; emailedTo: string | null; stock: SaleStock };
+
+/**
+ * Sklad (Lucie 7. 12. 2026): prodej na místě = doručená ruční objednávka
+ * propojená s fakturou. Stejná cesta jako expedice: šarže (FEFO), obaly a
+ * hlídané kusy se odepíšou samy. Faktura už je vystavená — chyba skladu ji
+ * nikdy neshodí, jen se vrátí recorded=false (Jarin to uvidí na displeji).
+ */
+async function recordSaleOrder(input: {
+  organizationId: string;
+  email: string | null;
+  lines: Array<{ sku: string; name: string; quantity: number; unitPriceKc: number; totalKc: number }>;
+  totalKc: number;
+  payment: SalePayment;
+  invoiceNumber: string;
+  documentId: string;
+  actor: { userId: string; name: string };
+}): Promise<SaleStock> {
+  try {
+    const orderId = randomUUID();
+    const skus = input.lines.map((l) => l.sku);
+    const variants = (await db.execute(sql`SELECT id, sku FROM product_variants WHERE sku = ANY(${`{${skus.map((x) => `"${x.replace(/"/g, "")}"`).join(",")}}`}::text[])`)).rows as { id: string; sku: string }[];
+    const variantOf = new Map(variants.map((v) => [v.sku, v.id]));
+    const paid = input.payment !== "qr";
+    const label = input.payment === "cash" ? "Hotově při převzetí" : input.payment === "card" ? "Kartou (SumUp) při převzetí" : "Převodem (QR na místě)";
+    await db.batch([
+      db.execute(sql`
+        INSERT INTO orders (id, channel, buyer_organization_id, contact_email, entered_by_user_id, subtotal_kc, shipping_kc, total_kc,
+                            payment_status, fulfillment_status, note, payment_method_code, payment_method_label, ordered_at, paid_at,
+                            shipped_at, shipped_by_user_id, shipped_by_name)
+        VALUES (${orderId}::uuid, 'manual', ${input.organizationId}::uuid, ${input.email}, ${input.actor.userId}, ${input.totalKc}, 0, ${input.totalKc},
+                ${paid ? "paid" : "invoiced"}, 'delivered', ${`Prodej na místě – faktura ${input.invoiceNumber}`}, ${input.payment}, ${label}, now(),
+                ${paid ? sql`now()` : sql`NULL`}, now(), ${input.actor.userId}, ${input.actor.name})`),
+      ...input.lines.map((l) =>
+        db.execute(sql`
+          INSERT INTO order_items (order_id, name, quantity, unit_price_kc, line_total_kc, product_variant_id, sku_snapshot)
+          VALUES (${orderId}::uuid, ${l.name}, ${l.quantity}, ${l.unitPriceKc}, ${l.totalKc}, ${variantOf.get(l.sku) ?? null}::uuid, ${l.sku})`)
+      ),
+      db.execute(sql`
+        INSERT INTO order_activity (order_id, actor_type, author_user_id, author_name, kind, metadata)
+        VALUES (${orderId}::uuid, 'user', ${input.actor.userId}, ${input.actor.name}, 'created',
+                ${JSON.stringify({ source: "prodej-na-miste", sourceLabel: "Prodej na místě", externalInvoiceNumber: input.invoiceNumber, payment: input.payment })}::jsonb)`),
+      ...manualStockStatements(orderId, input.lines.map((l) => ({ variantId: variantOf.get(l.sku) ?? null, quantity: l.quantity }))).map((q) => db.execute(q)),
+      db.execute(sql`UPDATE own_invoice_documents SET order_id = ${orderId}::uuid WHERE id = ${input.documentId}::uuid AND order_id IS NULL`),
+    ]);
+    let withoutBatch: SaleStock["withoutBatch"] = [];
+    try {
+      const outcome = await allocateOrderBatches(orderId);
+      if ("missing" in outcome) withoutBatch = outcome.missing;
+    } catch (error) {
+      console.error("Prodej na místě: šarže se nepřiřadily", error instanceof Error ? error.message.slice(0, 200) : error);
+    }
+    try {
+      await consumeOrderPackaging(orderId, db);
+    } catch (error) {
+      console.error("Prodej na místě: obaly se neodepsaly", error instanceof Error ? error.message.slice(0, 200) : error);
+    }
+    return { recorded: true, withoutBatch };
+  } catch (error) {
+    console.error("Prodej na místě: zápis do skladu selhal", error instanceof Error ? error.message.slice(0, 300) : error);
+    return { recorded: false, withoutBatch: [] };
+  }
+}
 
 export async function issueSale(input: {
   ico: string;
   email: string;
   items: { sku: string; qty: number }[];
-  payment: "cash" | "qr";
+  payment: SalePayment;
   cardPhoto: { bytes: Uint8Array; mimeType: string } | null;
 }): Promise<{ ok: true; result: SaleResult } | { ok: false; error: string }> {
   const ctx = await requireSeller();
@@ -94,7 +162,7 @@ export async function issueSale(input: {
     .filter((i) => Number.isInteger(i.qty) && i.qty > 0 && i.qty <= 200)
     .map((i) => {
       const p = catalog.get(i.sku);
-      return p ? { name: p.name, quantity: i.qty, unit: "ks", unitPriceKc: p.unitPriceKc, totalKc: p.unitPriceKc * i.qty } : null;
+      return p ? { sku: p.sku, name: p.name, quantity: i.qty, unit: "ks", unitPriceKc: p.unitPriceKc, totalKc: p.unitPriceKc * i.qty } : null;
     });
   if (!items.length || items.some((i) => !i)) return { ok: false, error: "Vyberte zboží z nabídky." };
   const lines = items as NonNullable<(typeof items)[number]>[];
@@ -102,16 +170,16 @@ export async function issueSale(input: {
   if (!org.ok) return org;
 
   const today = pragueDay.format(new Date());
-  const cash = input.payment === "cash";
+  const cash = input.payment !== "qr"; // hotově i kartou = uhrazeno na místě
   const value: B2bInvoiceInput = {
     ico,
-    items: lines,
+    items: lines.map(({ name, quantity, unit, unitPriceKc, totalKc }) => ({ name, quantity, unit, unitPriceKc, totalKc })),
     totalKc: lines.reduce((s, l) => s + l.totalKc, 0),
-    paymentMethod: cash ? "cash" : "bank_transfer",
+    paymentMethod: input.payment === "card" ? "card" : cash ? "cash" : "bank_transfer",
     paid: cash,
     issueDate: today,
     dueDate: cash ? today : addWorkdaysDay(today, INVOICE_DUE_WORKDAYS),
-    note: cash ? "Uhrazeno v hotovosti při převzetí zboží – neplaťte." : null,
+    note: input.payment === "card" ? "Uhrazeno kartou při převzetí zboží – neplaťte." : cash ? "Uhrazeno v hotovosti při převzetí zboží – neplaťte." : null,
     orderNumber: null,
     description: "Prodej na místě",
   };
@@ -124,6 +192,17 @@ export async function issueSale(input: {
     via: { source: "prodej-na-miste" },
   });
   if (!issued.ok) return { ok: false, error: issued.error };
+
+  const stock = await recordSaleOrder({
+    organizationId: org.id,
+    email: email || null,
+    lines,
+    totalKc: value.totalKc,
+    payment: input.payment,
+    invoiceNumber: issued.invoiceNumber,
+    documentId: issued.documentId,
+    actor: { userId: ctx.userId, name: ctx.name ?? ctx.email },
+  });
 
   // QR Platba pro zákazníka na displeji (jen převodem)
   let qrDataUrl: string | null = null;
@@ -154,7 +233,7 @@ export async function issueSale(input: {
       const resolved = resolveRecipients([email], config);
       const bcc = invoiceCopyRecipients(config, resolved.to);
       const body = cash
-        ? `Dobrý den,\n\nděkujeme za nákup. V příloze posíláme fakturu **${issued.invoiceNumber}** na **${issued.totalKc.toLocaleString("cs-CZ")} Kč**.\n\n- Faktura je uhrazená v hotovosti – nic dalšího neplaťte.\n\nTěšíme se na další spolupráci.`
+        ? `Dobrý den,\n\nděkujeme za nákup. V příloze posíláme fakturu **${issued.invoiceNumber}** na **${issued.totalKc.toLocaleString("cs-CZ")} Kč**.\n\n- Faktura je uhrazená ${input.payment === "card" ? "kartou" : "v hotovosti"} – nic dalšího neplaťte.\n\nTěšíme se na další spolupráci.`
         : `Dobrý den,\n\nděkujeme za nákup. V příloze posíláme fakturu **${issued.invoiceNumber}** na **${issued.totalKc.toLocaleString("cs-CZ")} Kč**.\n\n- Platba převodem, na faktuře je QR kód.\n- Pokud jste už zaplatili přes QR na místě, nic dalšího neplaťte.`;
       const mail = buildInfoMail(body, "jaroslav");
       const sent = await resendTransport(config.apiKey)(
@@ -167,5 +246,5 @@ export async function issueSale(input: {
       }
     }
   }
-  return { ok: true, result: { invoiceNumber: issued.invoiceNumber, totalKc: issued.totalKc, paid: issued.paid, qrDataUrl, pdfUrl: ownInvoicePdfPath(issued.invoiceNumber), emailedTo } };
+  return { ok: true, result: { invoiceNumber: issued.invoiceNumber, totalKc: issued.totalKc, paid: issued.paid, qrDataUrl, pdfUrl: ownInvoicePdfPath(issued.invoiceNumber), emailedTo, stock } };
 }
