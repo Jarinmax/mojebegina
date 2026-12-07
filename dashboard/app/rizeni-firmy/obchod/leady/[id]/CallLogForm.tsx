@@ -14,6 +14,7 @@ import {
   type NoAnswerActionState,
 } from "../../actions";
 import { smsText } from "@/lib/data/callAttempts";
+import { quickFollowUps } from "@/lib/data/followUpQuick";
 import { LEAD_STAGES } from "@/lib/data/leadValidation";
 import { STAGE_LABELS } from "../../leadLabels";
 import { formatCzechDateTime } from "@/lib/format";
@@ -182,6 +183,7 @@ export default function CallLogForm({
   );
   const sms = smsText(salesName);
   const phoneDigits = (contactPhone ?? "").replace(/[^\d+]/g, "");
+  const [nowMs] = useState(() => Date.now());
 
   const update = (patch: Partial<Draft>) => {
     const next = { ...current, ...patch };
@@ -224,6 +226,9 @@ export default function CallLogForm({
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <p>
                 Další kontakt: <span className="font-medium">{formatCzechDateTime(nextFollowUpAt)}</span>
+                {new Date(nextFollowUpAt).getTime() < nowMs && (
+                  <span className="ml-2 text-xs font-semibold text-red-700">propadlý – po hovoru vyber nový</span>
+                )}
               </p>
               <button
                 type="submit"
@@ -414,6 +419,23 @@ export default function CallLogForm({
             <label htmlFor="nextFollowUpAtDate" className="text-sm font-medium text-begina-primary-900 mb-1 block">
               Kdy zavolat znovu?
             </label>
+            {/* Jarin 7. 12. 2026: rychlá volba dalšího kontaktu jedním klepnutím. */}
+            <div className="flex flex-wrap gap-2 mb-2">
+              {quickFollowUps().map((q) => (
+                <button
+                  key={q.key}
+                  type="button"
+                  onClick={() => update({ date: q.date, time: q.time })}
+                  className={`rounded-full border px-3 py-1.5 text-sm ${
+                    current.date === q.date && current.time === q.time
+                      ? "border-begina-primary-900 bg-begina-primary-900 text-begina-primary-50"
+                      : "border-neutral-300 bg-white text-begina-primary-900"
+                  }`}
+                >
+                  {q.label}
+                </button>
+              ))}
+            </div>
             <div className="flex gap-2">
               <input
                 id="nextFollowUpAtDate"

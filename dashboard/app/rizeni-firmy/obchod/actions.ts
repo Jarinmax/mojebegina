@@ -14,6 +14,7 @@ import {
   logCallOutcome,
   logNoAnswer,
   updateLeadStage,
+  updateLeadProfile,
   updateLeadCompanyName,
   updateLeadCompanyDetails,
   assignLeadOwner,
@@ -130,6 +131,19 @@ export async function updateLeadStageAction(
 
   revalidateCrm(leadId);
   return { success: "Obchodní stav byl uložen." };
+}
+
+// Profil podniku (Jarin 7. 12. 2026) — typ, míst, kuchyň, polévka teď.
+export async function updateLeadProfileAction(
+  leadId: string,
+  input: { venueType?: string; seats?: string; kitchen?: string; soupNow?: string; soupSupplier?: string }
+): Promise<ActionState> {
+  const result = await updateLeadProfile(leadId, input);
+  if (!result.ok) {
+    return { error: result.error };
+  }
+  revalidateCrm(leadId);
+  return { success: "Uloženo." };
 }
 
 export async function updateLeadCompanyNameAction(

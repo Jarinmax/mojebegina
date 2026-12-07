@@ -45,6 +45,12 @@ export const VENUE_TYPE_LABELS: Record<VenueType, string> = {
   kavarna: "Kavárna",
   bistro: "Bistro",
   restaurace: "Restaurace",
-  hotel: "Hotel",
+  hospoda: "Hospoda",
+  hotel: "Hotel / penzion",
+  cukrarna: "Cukrárna",
+  pekarna: "Pekárna",
+  benzinka: "Benzínka",
+  jidelna: "Jídelna / kantýna",
+  soukroma_osoba: "Soukromá osoba",
   jine: "Jiné",
 };

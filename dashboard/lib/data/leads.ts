@@ -20,6 +20,7 @@ import { requireCrmAccess } from "./crmAuth";
 import { claimUnownedLeadOnReach } from "./leadClaim";
 import { validateHeardFromInput } from "./heardFrom";
 import { planNoAnswer, requireNextContactError, type AttemptPlan } from "./callAttempts";
+import { KITCHEN_LABELS, SOUP_NOW_LABELS, validateProfileInput, type ProfileInput } from "./leadProfile";
 import { createCustomerOrganization, type CreateCustomerResult } from "./admin";
 import type { CreateCustomerInput } from "./createCustomerValidation";
 import { getUserProfile, getUserProfiles } from "./userProfiles";
@@ -421,6 +422,10 @@ export type LeadDetail = {
     acquiredByName: string | null;
     convertedOrganizationId: string | null;
     calendarSync: LeadCalendarSyncStatus | null;
+    seats: number | null;
+    kitchen: string | null;
+    soupNow: string | null;
+    soupSupplier: string | null;
   };
   activity: LeadActivityEntry[];
 };
@@ -454,6 +459,10 @@ export async function getLeadDetail(leadId: string): Promise<LeadDetail | null> 
       acquiredByName: acquiredBy?.name ?? acquiredBy?.email ?? null,
       convertedOrganizationId: row.convertedOrganizationId,
       calendarSync: syncRow ? { status: syncRow.syncStatus as "pending" | "synced" | "failed", lastError: syncRow.lastError } : null,
+      seats: row.seats ?? null,
+      kitchen: row.kitchen ?? null,
+      soupNow: row.soupNow ?? null,
+      soupSupplier: row.soupSupplier ?? null,
     },
     activity: activityRows.map((r) => ({
       id: r.id,
@@ -466,6 +475,40 @@ export async function getLeadDetail(leadId: string): Promise<LeadDetail | null> 
     })),
   };
 }
+
+// Profil podniku (Jarin 7. 12. 2026) — uloží jen vyplněná pole a zapíše změnu do historie.
+export async function updateLeadProfile(leadId: string, raw: ProfileInput): Promise<LeadResult> {
+  const ctx = await requireCrmContext();
+  const validated = validateProfileInput(raw);
+  if (!validated.ok) return { ok: false, error: validated.error };
+  const v = validated.value;
+  const [exists] = await db.select({ id: leads.id }).from(leads).where(eq(leads.id, leadId)).limit(1);
+  if (!exists) return { ok: false, error: "Lead nebyl nalezen." };
+  const parts: string[] = [];
+  if (v.venueType) parts.push(`typ: ${VENUE_TYPE_TEXT[v.venueType] ?? v.venueType}`);
+  if (v.seats !== undefined && v.seats !== null) parts.push(`míst: ${v.seats}`);
+  if (v.kitchen) parts.push(KITCHEN_LABELS[v.kitchen]);
+  if (v.soupNow) parts.push(SOUP_NOW_LABELS[v.soupNow]);
+  if (v.soupSupplier) parts.push(`dodavatel polévky: ${v.soupSupplier}`);
+  await db.batch([
+    db.update(leads).set({ ...v, updatedAt: new Date() }).where(eq(leads.id, leadId)),
+    db.insert(leadActivity).values({
+      leadId,
+      authorUserId: ctx.userId,
+      authorName: ctx.name,
+      kind: "note_added",
+      body: `Profil podniku – ${parts.join(", ")}`,
+      metadata: { profile: v },
+    }),
+  ]);
+  return { ok: true };
+}
+
+const VENUE_TYPE_TEXT: Record<string, string> = {
+  kavarna: "kavárna", bistro: "bistro", restaurace: "restaurace", hospoda: "hospoda", hotel: "hotel / penzion",
+  cukrarna: "cukrárna", pekarna: "pekárna", benzinka: "benzínka", jidelna: "jídelna / kantýna",
+  soukroma_osoba: "soukromá osoba", jine: "jiné",
+};
 
 // --- Zápisy: založení, rychlý zápis hovoru, přiřazení ----------------------
 
