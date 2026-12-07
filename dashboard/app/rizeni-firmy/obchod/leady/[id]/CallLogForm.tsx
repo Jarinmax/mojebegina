@@ -313,6 +313,11 @@ export default function CallLogForm({
         // Jarin 7. 12. 2026: obsazeno / nezvedá → za 5 minut znovu (3× za den), lead zůstává dnes.
         <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-3 text-sm text-begina-primary-900 flex flex-col gap-2">
           <p className="text-base font-semibold text-amber-900">⏱ Zkus to znovu za 5 minut</p>
+          {/* Jarin 7. 12. 2026: telefon musí za 5 minut opravdu připomenout → kalendářová událost s upozorněním. */}
+          <a href={`/rizeni-firmy/obchod/leady/${leadId}/pripominka?min=5`} className="block w-full rounded-xl bg-amber-500 px-4 py-3 text-center text-base font-semibold text-white">
+            ⏰ Připomeň mi za 5 minut
+          </a>
+          <p className="text-xs text-neutral-600">Telefon nabídne přidat připomínku do kalendáře – potvrď „Přidat“. Za 5 minut zazvoní i s číslem.</p>
           <p className="font-medium">{noAnswerState.success}</p>
           <p className="text-xs text-neutral-600">Zapsáno. Kontakt zůstává v dnešních hovorech. Až zavoláš znovu, klepni na tlačítko podle toho, jak to dopadlo.</p>
           {contactPhone && (
