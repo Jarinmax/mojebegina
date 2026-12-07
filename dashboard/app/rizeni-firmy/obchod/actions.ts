@@ -316,7 +316,7 @@ export async function importMetaLeadsNowAction(_prev: ActionState): Promise<Acti
 }
 
 // „Nezvedá“ jedním klepnutím (22. 11. 2026).
-export type NoAnswerActionState = { error: string } | { success: string; nextAt: string | null; stop: boolean; suggestEmail: boolean } | null;
+export type NoAnswerActionState = { error: string } | { success: string; nextAt: string | null; stop: boolean; suggestEmail: boolean; quickRetry: boolean } | null;
 
 export async function logNoAnswerAction(leadId: string, _prev: NoAnswerActionState): Promise<NoAnswerActionState> {
   try {
@@ -329,6 +329,7 @@ export async function logNoAnswerAction(leadId: string, _prev: NoAnswerActionSta
       nextAt: result.plan.nextAt ? result.plan.nextAt.toISOString() : null,
       stop: result.plan.stop,
       suggestEmail: result.plan.suggestEmail,
+      quickRetry: result.plan.quickRetry === true,
     };
   } catch {
     return { error: "Zápis se nepodařil. Zkus to znovu." };

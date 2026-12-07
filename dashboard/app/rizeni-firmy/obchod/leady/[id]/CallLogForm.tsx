@@ -263,7 +263,7 @@ export default function CallLogForm({
       {retryState && "error" in retryState && <p className="text-sm text-begina-accent-700">{retryState.error}</p>}
       {retryState && "success" in retryState && <p className="text-sm text-emerald-700">{retryState.success}</p>}
 
-      {mode === "none" && !(noAnswerState && "success" in noAnswerState) && (
+      {mode === "none" && !(noAnswerState && "success" in noAnswerState && !noAnswerState.quickRetry) && (
         <div className="flex flex-col gap-2">
           <p className="text-sm text-neutral-600">Jak hovor dopadl?</p>
           {/* Lucie 5. 12. 2026: tři velká tlačítka pod sebou, nic dalšího. */}
@@ -274,7 +274,7 @@ export default function CallLogForm({
               disabled={noAnswerPending}
               className="rounded-xl border-2 border-neutral-300 bg-white px-3 py-4 text-base font-semibold text-begina-primary-900 disabled:opacity-50"
             >
-              {noAnswerPending ? "Zapisuji…" : "📵 Nezvedá"}
+              {noAnswerPending ? "Zapisuji…" : "📵 Nezvedá / obsazeno"}
             </button>
             <button
               type="button"
@@ -303,7 +303,20 @@ export default function CallLogForm({
       )}
 
       {noAnswerState && "error" in noAnswerState && <p className="text-sm text-begina-accent-700">{noAnswerState.error}</p>}
-      {noAnswerState && "success" in noAnswerState && (
+      {noAnswerState && "success" in noAnswerState && noAnswerState.quickRetry && (
+        // Jarin 7. 12. 2026: obsazeno / nezvedá → za 5 minut znovu (3× za den), lead zůstává dnes.
+        <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-3 text-sm text-begina-primary-900 flex flex-col gap-2">
+          <p className="text-base font-semibold text-amber-900">⏱ Zkus to znovu za 5 minut</p>
+          <p className="font-medium">{noAnswerState.success}</p>
+          <p className="text-xs text-neutral-600">Zapsáno. Kontakt zůstává v dnešních hovorech. Až zavoláš znovu, klepni na tlačítko podle toho, jak to dopadlo.</p>
+          {contactPhone && (
+            <a href={`tel:${phoneDigits}`} className="block w-full rounded-xl bg-begina-primary-900 px-4 py-3 text-center text-base font-semibold text-begina-primary-50">
+              📞 Zavolat znovu
+            </a>
+          )}
+        </div>
+      )}
+      {noAnswerState && "success" in noAnswerState && !noAnswerState.quickRetry && (
         // Jarin 30. 11. 2026: po „Nezvedá“ musí být jasné, že je HOTOVO a nic dalšího se neukládá.
         <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-3 text-sm text-begina-primary-900 flex flex-col gap-3">
           <div>

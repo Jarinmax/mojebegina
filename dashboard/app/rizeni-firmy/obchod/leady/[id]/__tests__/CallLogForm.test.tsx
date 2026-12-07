@@ -139,7 +139,7 @@ describe("CallLogForm — nic se neztratí (22. 11. 2026)", () => {
 
   it("na začátku jsou jen dvě tlačítka Nezvedá / Dovolal a bez Uložit zápis", () => {
     const { container } = render(<CallLogForm leadId="lead-d" nextFollowUpAt={null} nextStepNote={null} calendarSync={null} />);
-    expect(screen.getByText("📵 Nezvedá")).toBeTruthy();
+    expect(screen.getByText("📵 Nezvedá / obsazeno")).toBeTruthy();
     expect(screen.getByText("✅ Dovolal/a jsem se")).toBeTruthy();
     expect(screen.queryByText("Uložit zápis")).toBeNull();
     expect(container.querySelector('textarea[name="note"]')).toBeNull();

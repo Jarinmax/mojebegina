@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countConsecutiveNoAnswers, planNextAttempt, requireNextContactError, smsText } from "../callAttempts";
+import { countConsecutiveNoAnswers, planNextAttempt, requireNextContactError, smsText , planNoAnswer } from "../callAttempts";
 
 // Kadence 26. 11. 2026: den 1 → 3 → 10 → 20 → Newsletter (CET = UTC+1)
 const at = (iso: string) => new Date(iso);
@@ -73,4 +73,46 @@ describe("countConsecutiveNoAnswers", () => {
 
 it("SMS s křestním jménem", () => {
   expect(smsText("Jaroslav Viner")).toContain("tady Jaroslav z Beginy");
+});
+
+describe("planNoAnswer – obsazeno / nezvedá, 5 minut (Jarin 7. 12. 2026)", () => {
+  const now = new Date("2026-12-07T09:30:00Z"); // po 10:30 Praha
+  const na = (iso: string) => ({ kind: "call_logged", metadata: { callResult: "no_answer" }, createdAt: new Date(iso) });
+
+  it("1. nezvednutí dnes → za 5 minut, lead se nepřesouvá", () => {
+    const p = planNoAnswer({ history: [], now });
+    expect(p.quickRetry).toBe(true);
+    expect(p.nextAt?.toISOString()).toBe("2026-12-07T09:35:00.000Z");
+    expect(p.stop).toBe(false);
+  });
+
+  it("2. nezvednutí dnes → znovu za 5 minut", () => {
+    const p = planNoAnswer({ history: [na("2026-12-07T09:25:00Z")], now });
+    expect(p.quickRetry).toBe(true);
+    expect(p.label).toContain("2/3");
+  });
+
+  it("3. nezvednutí dnes → posun podle kadence (pokus 1/4, den 3)", () => {
+    const p = planNoAnswer({ history: [na("2026-12-07T09:25:00Z"), na("2026-12-07T09:20:00Z")], now });
+    expect(p.quickRetry).toBeFalsy();
+    expect(p.failedAttempt).toBe(1);
+    expect(p.nextStepNote).toContain("pokus 2/4");
+  });
+
+  it("předchozí marný den se započte → 3. dnes = pokus 2/4", () => {
+    const p = planNoAnswer({
+      history: [na("2026-12-07T09:25:00Z"), na("2026-12-07T09:20:00Z"), na("2026-12-04T13:00:00Z")],
+      now,
+    });
+    expect(p.failedAttempt).toBe(2);
+  });
+
+  it("dovolání přeruší řadu", () => {
+    const p = planNoAnswer({
+      history: [{ kind: "call_logged", metadata: { callResult: "reached" }, createdAt: new Date("2026-12-07T09:25:00Z") }, na("2026-12-07T09:20:00Z")],
+      now,
+    });
+    expect(p.quickRetry).toBe(true);
+    expect(p.label).toContain("1/3");
+  });
 });
