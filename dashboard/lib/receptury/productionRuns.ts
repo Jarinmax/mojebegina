@@ -24,6 +24,9 @@ export type ProductionRun = {
   updatedAt: Date;
   finishedAt: Date | null;
   cancelledAt: Date | null;
+  /** Balení (Lucie 7. 12. 2026); null = jen beginy podle batchCount. */
+  packaging: { volumeMl: number; count: number }[] | null;
+  totalMl: number | null;
 };
 export type RunProgress = { doneItems: number[]; doneSteps: number[]; finished: boolean };
 
@@ -41,6 +44,8 @@ function toRun(row: typeof productionRuns.$inferSelect): ProductionRun {
     checks: row.checks ?? [],
     doneItems: row.doneItems ?? [],
     doneSteps: row.doneSteps ?? [],
+    packaging: Array.isArray(row.packaging) && row.packaging.length ? row.packaging.map((l) => ({ volumeMl: Number(l.volumeMl), count: Number(l.count) })) : null,
+    totalMl: row.totalMl ?? null,
   };
 }
 
@@ -55,6 +60,8 @@ export async function createRun(input: {
   checks: string[];
   userId: string;
   userName: string | null;
+  packaging?: { volumeMl: number; count: number }[] | null;
+  totalMl?: number | null;
 }): Promise<string> {
   const [row] = await db
     .insert(productionRuns)
@@ -69,6 +76,7 @@ export async function createRun(input: {
       checks: input.checks,
       startedBy: input.userId,
       startedByName: input.userName,
+      ...(input.packaging?.length ? { packaging: input.packaging, totalMl: input.totalMl ?? null } : {}),
     })
     .returning({ id: productionRuns.id });
   return row.id;

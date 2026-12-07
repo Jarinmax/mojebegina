@@ -5,6 +5,7 @@ import { addDays, monthName, type Earnings, type MonthSummary } from "@/lib/brig
 import { dayLabel, dayShort, kc, timeLabel } from "@/lib/brigadnici/format";
 import type { Helper, HelperTask } from "@/lib/brigadnici/server";
 import * as A from "../actions";
+import ProductionForm from "./ProductionForm";
 import CopyLink from "../CopyLink";
 
 const btn = "rounded-lg px-3 py-2 text-sm font-medium";
@@ -14,12 +15,12 @@ type Day = { id: string; day: string; amountKc: number; note: string | null };
 type Pay = { id: string; paidOn: string; amountKc: number; kind: string; forMonth: string; note: string | null };
 type Tpl = { id: string; name: string; tasks: { title: string; photo: boolean }[] };
 export type DraftInfo = { id: string; ingredients: number; steps: number; notes: number; finished: boolean; portions: number | null };
-export type RunInfo = { id: string; items: number; doneItems: number; steps: number; doneSteps: number; finished: boolean; batchCount: number };
+export type RunInfo = { id: string; items: number; doneItems: number; steps: number; doneSteps: number; finished: boolean; batchCount: number; packaged?: boolean };
 type Supervision = { staff: { id: string; name: string }[]; defaultId: string | null; override: string | null | undefined } | null;
 
 export default function HelperView({ helper, day, today, tasks, days, payouts, templates, months, e, link, supervision, recipes, runs, drafts, draftsReady, menus, menuReady, menuWeeks, taskFiles = {}, miseHref = "/rizeni-firmy/organizer", beginyDone = 0 }: {
   helper: Helper; day: string; today: string; tasks: HelperTask[]; days: Day[]; payouts: Pay[]; templates: Tpl[]; months: MonthSummary[]; e: Earnings; link: string; supervision: Supervision;
-  recipes: { slug: string; name: string }[]; runs: Record<string, RunInfo>;
+  recipes: { slug: string; name: string; category: string }[]; runs: Record<string, RunInfo>;
   drafts: Record<string, DraftInfo>; draftsReady: boolean;
   menus: Record<string, { id: string; items: number; photos: number; status: string; submitted: boolean }>; menuReady: boolean; menuWeeks: { value: string; label: string; next: boolean }[];
   taskFiles?: Record<string, { id: string; filename: string; bytes: number }[]>;
@@ -133,7 +134,7 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
                       <button className={`${btn} bg-amber-600 text-white`}>📋 Připojit recept</button>
                     </form>
                   )}
-                  {runs[t.id] && !t.doneAt && !runs[t.id].finished && (
+                  {runs[t.id] && !t.doneAt && !runs[t.id].finished && !runs[t.id].packaged && (
                     <form action={A.setProductionCountAction} className="mt-2 flex flex-wrap items-center gap-2">
                       {hid}
                       <input type="hidden" name="taskId" value={t.id} />
@@ -206,27 +207,7 @@ export default function HelperView({ helper, day, today, tasks, days, payouts, t
           <button className={`${btn} bg-neutral-900 text-white`}>+ Přidat</button>
         </form>
 
-        {recipes.length > 0 && (
-          <form action={A.addProductionTaskAction} className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 p-3 ring-1 ring-amber-200">
-            {hid}
-            {hday}
-            <span className="w-full text-sm font-semibold">🍲 Výroba podle receptu</span>
-            <select name="slug" required className={input}>
-              {recipes.map((r) => (
-                <option key={r.slug} value={r.slug}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-            <label className="flex items-center gap-1 text-sm">
-              <input name="beginy" type="number" min={1} max={100} defaultValue={10} className={`${input} w-20`} /> begin
-            </label>
-            <label className="flex items-center gap-1 text-sm">
-              <input type="checkbox" name="photo" /> 📷 fotka na konci
-            </label>
-            <button className={`${btn} bg-amber-700 text-white`}>+ Zadat výrobu</button>
-          </form>
-        )}
+        {recipes.length > 0 && <ProductionForm id={id} day={day} recipes={recipes} action={A.addProductionTaskAction} />}
 
         {draftsReady && (
           <form action={A.addDraftTaskAction} className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-violet-50 p-3 ring-1 ring-violet-200">

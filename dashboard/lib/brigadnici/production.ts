@@ -7,25 +7,43 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { helperTasks } from "@/lib/db/schema";
 import { beginLabel } from "@/lib/receptury/recipes";
+import { batchCountFor, batchLinesFor, litres, packLabel, packTotalMl, type PackLine } from "@/lib/receptury/runPackaging";
 import { loadRecipes } from "@/lib/receptury/recipesServer";
 import { closeRun, createRun, getRun, productionRunsTableExists, type ProductionRun } from "@/lib/receptury/productionRuns";
 import { getHelperByToken } from "./server";
 
-export async function recipeOptions(): Promise<{ slug: string; name: string }[]> {
+export async function recipeOptions(): Promise<{ slug: string; name: string; category: string }[]> {
   if (!(await productionRunsTableExists())) return [];
   const { recipes } = await loadRecipes();
-  return recipes.filter((r) => !r.archived).map((r) => ({ slug: r.slug, name: r.name }));
+  return recipes.filter((r) => !r.archived).map((r) => ({ slug: r.slug, name: r.name, category: r.category }));
 }
 
-export async function addProductionTask(input: { helperId: string; day: string; slug: string; count: number; photo: boolean; byUserId: string; byName: string | null; helperName: string }) {
+/** Kategorie receptu (kvůli nabídce balení ve formuláři). */
+export async function recipeCategory(slug: string): Promise<string | null> {
+  const { recipes } = await loadRecipes();
+  return recipes.find((r) => r.slug === slug)?.category ?? null;
+}
+
+/**
+ * Lucie 7. 12. 2026: s balením (beginy + sáčky 500 ml + ochutnávky 108 ml)
+ * se suroviny počítají přesně podle objemu; jinak počet begin jako dřív.
+ */
+export async function addProductionTask(input: { helperId: string; day: string; slug: string; count: number; packaging?: PackLine[]; photo: boolean; byUserId: string; byName: string | null; helperName: string }) {
   const { recipes } = await loadRecipes();
   const recipe = recipes.find((r) => r.slug === input.slug);
   if (!recipe) throw new Error("Recept nenalezen.");
+  const packaging = input.packaging?.filter((l) => l.count > 0) ?? [];
+  const onlyBeginy = packaging.length === 0 || (packaging.length === 1 && packaging[0].volumeMl === 3000);
+  const totalMl = onlyBeginy ? null : packTotalMl(packaging);
+  const count = onlyBeginy ? (packaging[0]?.count ?? input.count) : batchCountFor(totalMl!, recipe.batchMl);
+  if (count < 1) throw new Error("Zadejte aspoň jedno balení.");
   const runId = await createRun({
     recipeSlug: recipe.slug,
     recipeName: recipe.name,
     category: recipe.category,
-    batchCount: input.count,
+    packaging: onlyBeginy ? null : packaging,
+    totalMl,
+    batchCount: count,
     batchMl: recipe.batchMl,
     items: recipe.items.map((i) => ({ name: i.ingredient.name, quantity: i.quantity, unit: i.unit })),
     steps: recipe.procedureSteps ?? [],
@@ -37,7 +55,9 @@ export async function addProductionTask(input: { helperId: string; day: string; 
   await db.insert(helperTasks).values({
     helperId: input.helperId,
     day: input.day,
-    title: `🍲 Výroba: ${recipe.name} – ${beginLabel(input.count)}`,
+    title: onlyBeginy
+      ? `🍲 Výroba: ${recipe.name} – ${beginLabel(count)}`
+      : `🍲 Výroba: ${recipe.name} – ${packLabel(packaging)}\nCelkem uvařit ${litres(totalMl!)}, pak naplnit: ${packLabel(packaging)}.`,
     photoRequired: input.photo,
     sort: Number(max) + 1,
     productionRunId: runId,
@@ -123,11 +143,13 @@ export async function onProductionTaskDone(task: { productionRunId: string | nul
     const { createBatch } = await import("@/lib/vyroba/batchesServer");
     const { todayPrague } = await import("@/lib/projekt/projectServer");
     const volume = [3000, 650, 500, 200, 100].includes(run.batchMl) ? run.batchMl : 3000;
+    // Lucie 7. 12. 2026: várka s balením → řádek šarže za každé balení.
+    const packLines = run.packaging?.length ? batchLinesFor(run.packaging) : [];
     await createBatch(
       {
         productId: product.id,
         producedOn: todayPrague(),
-        lines: [{ volumeMl: volume as 3000, quantity: run.batchCount }],
+        lines: packLines.length ? packLines : [{ volumeMl: volume as 3000, quantity: run.batchCount }],
         note: `Várka ${runId} – ${helperName}`,
       },
       { userId: null, name: `${helperName} (dovařeno v kartě)`, source: "web", sourceRef: `varka:${runId}` },

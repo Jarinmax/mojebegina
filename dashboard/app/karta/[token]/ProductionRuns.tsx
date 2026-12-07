@@ -1,4 +1,5 @@
 import { beginLabel, formatQuantity } from "@/lib/receptury/recipes";
+import { litres, packLabel, runFactor, runMl } from "@/lib/receptury/runPackaging";
 import type { ProductionRun } from "@/lib/receptury/productionRuns";
 import type { RunBatch } from "@/lib/brigadnici/production";
 import { formatCzDate } from "@/lib/vyroba/batches";
@@ -13,12 +14,12 @@ export default function ProductionRuns({ token, runs }: { token: string; runs: {
     <>
       {runs.map(({ taskId, run, batch }) => {
         const closed = run.finishedAt !== null || run.cancelledAt !== null;
-        const items = run.items.map((i) => ({ name: i.name, qty: formatQuantity(i.quantity * run.batchCount, i.unit) }));
+        const items = run.items.map((i) => ({ name: i.name, qty: formatQuantity(i.quantity * runFactor(run), i.unit) }));
         return (
           <section key={taskId} className="mb-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-amber-300">
             <h2 className="text-lg font-semibold">🍲 {run.recipeName}</h2>
             <p className="mb-2 text-sm text-stone-600">
-              {beginLabel(run.batchCount)} · {((run.batchMl * run.batchCount) / 1000).toLocaleString("cs-CZ")} l
+              {run.packaging?.length ? packLabel(run.packaging) : beginLabel(run.batchCount)} · {litres(runMl(run))}
             </p>
             {batch && (
               <p className="mb-3 rounded-lg bg-stone-100 px-3 py-2 text-sm">

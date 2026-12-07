@@ -2372,6 +2372,9 @@ export const productionRuns = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    // Balení (0096, Lucie 7. 12. 2026): [{ volumeMl, count }], NULL = jen beginy.
+    packaging: jsonb("packaging").$type<{ volumeMl: number; count: number }[]>(),
+    totalMl: integer("total_ml"),
   },
   (table) => [check("production_runs_batch_count_check", sql`${table.batchCount} BETWEEN 1 AND 100`)]
 );
