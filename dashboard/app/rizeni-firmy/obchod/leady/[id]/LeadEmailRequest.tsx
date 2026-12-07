@@ -1,28 +1,87 @@
 "use client";
-// E-maily zákazníkům píše kancelář (Lucie 2. 12. 2026): obchodníci psát neumějí a šablony
-// byly obecné. Obchodník napíše nebo nadiktuje jednu větu, co má zákazník dostat (co slíbil),
-// a klikne Připravit. Do historie leadu se zapíše žádost; e-mail připraví Claude, schválí Lucie
-// a odejde z info@ jménem obchodníka. Denní přehled leadů žádosti hledá podle REQUEST_PREFIX.
+// Jarin 7. 12. 2026: obchodník nadiktuje domluvu, klikne „Připravit e-mail“ a během pár vteřin
+// má na kartě hotový návrh, který upraví a sám odešle (z info@, kopie info@, celý text do historie).
+// Dřív se jen uložila žádost „📤 Žádost o e-mail…“ a e-mail nikdy nevznikl (Lucie 2. 12. 2026).
 import { useState, useTransition } from "react";
 import DictateButton from "./DictateButton";
-import { requestLeadEmailAction } from "./emailActions";
+import { draftLeadEmailAction, sendLeadEmailAction } from "./emailActions";
 
-export default function LeadEmailRequest({ leadId, pending: initialPending }: { leadId: string; pending: { text: string; at: string } | null }) {
+function newKey(): string {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+}
+
+export default function LeadEmailRequest({ leadId, email }: { leadId: string; email: string }) {
   const [text, setText] = useState("");
-  const [pendingReq, setPendingReq] = useState(initialPending);
+  const [draft, setDraft] = useState<{ subject: string; body: string; key: string } | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
+
+  if (sentTo) {
+    return (
+      <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+        ✅ E-mail odeslán na {sentTo} a uložen do historie leadu.
+        <button type="button" onClick={() => setSentTo(null)} className="ml-2 text-xs underline underline-offset-2">
+          napsat další
+        </button>
+      </div>
+    );
+  }
+
+  if (draft) {
+    return (
+      <div className="flex flex-col gap-2 rounded-lg border border-begina-primary-200 bg-white p-3">
+        <p className="text-sm font-medium text-begina-primary-900">📤 Návrh e-mailu – uprav a odešli</p>
+        <p className="text-xs text-neutral-500">
+          Komu: <span className="font-medium text-begina-primary-900">{email}</span> · odejde z info@begina.cz, kopie do info@
+        </p>
+        <input
+          value={draft.subject}
+          onChange={(e) => setDraft({ ...draft, subject: e.target.value })}
+          aria-label="Předmět"
+          className="rounded-lg border border-neutral-200 px-3 py-2 text-sm font-medium text-begina-primary-900"
+        />
+        <textarea
+          value={draft.body}
+          onChange={(e) => setDraft({ ...draft, body: e.target.value })}
+          aria-label="Text e-mailu"
+          rows={16}
+          className="rounded-lg border border-neutral-200 px-3 py-2 text-sm text-begina-primary-900"
+        />
+        <p className="text-xs text-neutral-500">Zkontroluj hlavně čísla, jména a termíny – návrh psala AI.</p>
+        {error && <p className="text-sm text-begina-accent-700">{error}</p>}
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              start(async () => {
+                setError(null);
+                const res = await sendLeadEmailAction(leadId, { subject: draft.subject, body: draft.body, templateKind: "ai_navrh", key: draft.key });
+                if (res.ok) {
+                  setDraft(null);
+                  setText("");
+                  setSentTo(res.to);
+                } else setError(res.error);
+              })
+            }
+            className="flex-1 rounded-xl bg-begina-primary-900 px-4 py-3 text-base font-semibold text-white disabled:opacity-50"
+          >
+            {busy ? "Odesílám…" : "Odeslat e-mail"}
+          </button>
+          <button type="button" disabled={busy} onClick={() => setDraft(null)} className="rounded-xl border border-neutral-300 px-4 py-3 text-sm">
+            Zpět
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-begina-primary-200 bg-white p-3">
       <p className="text-sm font-medium text-begina-primary-900">📤 E-mail zákazníkovi</p>
-      {pendingReq && (
-        <p className="rounded-md bg-amber-50 px-2 py-1.5 text-xs text-amber-900">
-          ⏳ <b>E-mail se připravuje</b> ({pendingReq.at}): „{pendingReq.text}“. Odejde z info@ tvým jménem, v leadu pak uvidíš „E-mail odeslán“.
-        </p>
-      )}
       <div className="text-xs text-neutral-600">
-        <p>Nadiktuj klidně celou domluvu, čím víc, tím lepší e-mail. Řekni hlavně:</p>
+        <p>Nadiktuj celou domluvu, čím víc, tím lepší e-mail. Řekni hlavně:</p>
         <ul className="mt-1 list-disc pl-4">
           <li>co ochutnal a co mu chutnalo,</li>
           <li>co a kolik chce (polévky, sirupy, jak často),</li>
@@ -30,7 +89,7 @@ export default function LeadEmailRequest({ leadId, pending: initialPending }: { 
           <li>na co se ptal a co ho trápí (cena, doprava, porce),</li>
           <li>kdy se ozveš nebo co se domluvilo dál.</li>
         </ul>
-        <p className="mt-1">E-mail z toho připravíme a pošleme za tebe.</p>
+        <p className="mt-1">Návrh e-mailu se ukáže hned tady – upravíš ho a odešleš.</p>
       </div>
       <textarea
         value={text}
@@ -47,16 +106,14 @@ export default function LeadEmailRequest({ leadId, pending: initialPending }: { 
           onClick={() =>
             start(async () => {
               setError(null);
-              const res = await requestLeadEmailAction(leadId, text.trim());
-              if (res.ok) {
-                setPendingReq({ text: text.trim(), at: "teď" });
-                setText("");
-              } else setError(res.error);
+              const res = await draftLeadEmailAction(leadId, text.trim());
+              if (res.ok) setDraft({ subject: res.subject, body: res.body, key: newKey() });
+              else setError(res.error);
             })
           }
           className="rounded-lg bg-begina-primary-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-40"
         >
-          {busy ? "Ukládám…" : "Připravit e-mail"}
+          {busy ? "Píšu návrh… (pár vteřin)" : "Připravit e-mail"}
         </button>
       </div>
       {error && <p className="text-xs text-begina-accent-700">{error}</p>}
