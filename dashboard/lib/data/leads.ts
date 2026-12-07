@@ -19,7 +19,7 @@ import { getAuthContext } from "./authContext";
 import { requireCrmAccess } from "./crmAuth";
 import { claimUnownedLeadOnReach } from "./leadClaim";
 import { validateHeardFromInput } from "./heardFrom";
-import { countConsecutiveNoAnswers, planNextAttempt, requireNextContactError, type AttemptPlan } from "./callAttempts";
+import { planNoAnswer, requireNextContactError, type AttemptPlan } from "./callAttempts";
 import { createCustomerOrganization, type CreateCustomerResult } from "./admin";
 import type { CreateCustomerInput } from "./createCustomerValidation";
 import { getUserProfile, getUserProfiles } from "./userProfiles";
@@ -527,13 +527,17 @@ export async function logNoAnswer(leadId: string): Promise<NoAnswerResult> {
   if (!lead) return { ok: false, error: "Lead nebyl nalezen." };
 
   const history = await db
-    .select({ kind: leadActivity.kind, metadata: leadActivity.metadata })
+    .select({ kind: leadActivity.kind, metadata: leadActivity.metadata, createdAt: leadActivity.createdAt })
     .from(leadActivity)
     .where(and(eq(leadActivity.leadId, leadId), eq(leadActivity.kind, "call_logged")))
     .orderBy(desc(leadActivity.createdAt))
-    .limit(10);
-  const failedAttempt = countConsecutiveNoAnswers(history as { kind: string; metadata: Record<string, unknown> | null }[]) + 1;
-  const plan = planNextAttempt({ failedAttempt, leadCreatedAt: lead.createdAt });
+    .limit(30);
+  // Jarin 7. 12. 2026: 1.–2. nezvednutí v den = zkusit za 5 minut, 3. = posun podle kadence.
+  const plan = planNoAnswer({
+    history: history as { kind: string; metadata: Record<string, unknown> | null; createdAt: Date }[],
+    leadCreatedAt: lead.createdAt,
+  });
+  const failedAttempt = plan.failedAttempt;
 
   // Kadence 26. 11. 2026: den 1/3/10/20, po 4. marném pokusu → Newsletter.
   const updates: Partial<typeof leads.$inferInsert> = {

@@ -31,6 +31,8 @@ export type AttemptPlan = {
   nextStepNote: string;
   /** Krátký text pro obchodníka, např. „Pokus 1/4 nevyšel · další pokus út 1. 12. 14:00“. */
   label: string;
+  /** true = obsazeno/nezvedá a zkusit znovu za 5 minut ještě dnes (lead se nikam nepřesouvá). */
+  quickRetry?: boolean;
 };
 
 function isWorkday(d: DateTime): boolean {
@@ -89,6 +91,45 @@ export function planNextAttempt(input: { failedAttempt: number; leadCreatedAt?: 
     nextStepNote,
     label: `Pokus ${n}/${MAX_CALL_ATTEMPTS} nevyšel · další pokus ${whenLabel(next, now)}${last ? " + poslední e-mail" : ""}`,
   };
+}
+
+// Jarin 7. 12. 2026 (rada od Josefa): když to nezvedne nebo má obsazeno,
+// zkusit to za 5 minut znovu, celkem 3× ten den. Teprve 3. nezvednutí v jeden
+// den se počítá jako marný den a lead se posune podle kadence 1/3/10/20.
+export const QUICK_RETRIES_PER_DAY = 3;
+export const QUICK_RETRY_MINUTES = 5;
+
+type CallHistoryRow = { kind: string; metadata: Record<string, unknown> | null; createdAt: Date | string };
+
+/** Plán po „Nezvedá / obsazeno“ — z historie hovorů od nejnovějšího. */
+export function planNoAnswer(input: { history: CallHistoryRow[]; leadCreatedAt?: Date; now?: Date }): AttemptPlan {
+  const nowDt = DateTime.fromJSDate(input.now ?? new Date()).setZone(ZONE);
+  const today = nowDt.toISODate();
+  const streakDays = new Set<string>();
+  let todayCount = 0;
+  for (const a of input.history) {
+    if (a.kind !== "call_logged") continue;
+    if (a.metadata?.callResult !== "no_answer") break;
+    const d = DateTime.fromJSDate(new Date(a.createdAt)).setZone(ZONE).toISODate();
+    if (d) streakDays.add(d);
+    if (d === today) todayCount += 1;
+  }
+  const tryToday = todayCount + 1;
+  if (tryToday < QUICK_RETRIES_PER_DAY) {
+    const next = nowDt.plus({ minutes: QUICK_RETRY_MINUTES }).set({ second: 0, millisecond: 0 });
+    return {
+      failedAttempt: tryToday,
+      nextAt: next.toJSDate(),
+      remindAt: null,
+      stop: false,
+      suggestEmail: false,
+      quickRetry: true,
+      nextStepNote: `Zkusit znovu za ${QUICK_RETRY_MINUTES} minut (pokus ${tryToday + 1}/${QUICK_RETRIES_PER_DAY} dnes)`,
+      label: `Nezvedá / obsazeno (${tryToday}/${QUICK_RETRIES_PER_DAY} dnes) · zkus znovu v ${next.toFormat("H:mm")}`,
+    };
+  }
+  if (today) streakDays.add(today);
+  return planNextAttempt({ failedAttempt: streakDays.size, leadCreatedAt: input.leadCreatedAt, now: input.now });
 }
 
 /** Kolik pokusů po sobě nevyšlo — z historie hovorů od nejnovějšího. */

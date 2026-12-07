@@ -19,7 +19,7 @@
 import "server-only";
 import { claimUnownedLeadOnReach } from "./leadClaim";
 import { suggestHeardFrom, validateHeardFromInput, type HeardFrom } from "./heardFrom";
-import { countConsecutiveNoAnswers, planNextAttempt, requireNextContactError } from "./callAttempts";
+import { planNoAnswer, requireNextContactError } from "./callAttempts";
 import { randomUUID } from "crypto";
 import { and, asc, desc, eq, inArray, notInArray, sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db/client";
@@ -753,14 +753,16 @@ export async function logDailyCallOutcome(
   if (value.result === "no_answer" && !nextFollowUpAt && !value.clearFollowUp) {
     const [leadInfo] = await db.select({ createdAt: leads.createdAt }).from(leads).where(eq(leads.id, item.leadId)).limit(1);
     const history = await db
-      .select({ kind: leadActivity.kind, metadata: leadActivity.metadata })
+      .select({ kind: leadActivity.kind, metadata: leadActivity.metadata, createdAt: leadActivity.createdAt })
       .from(leadActivity)
       .where(and(eq(leadActivity.leadId, item.leadId), eq(leadActivity.kind, "call_logged")))
       .orderBy(desc(leadActivity.createdAt))
-      .limit(10);
-    const failedAttempt =
-      countConsecutiveNoAnswers(history as { kind: string; metadata: Record<string, unknown> | null }[]) + 1;
-    const plan = planNextAttempt({ failedAttempt, leadCreatedAt: leadInfo?.createdAt ?? new Date() });
+      .limit(30);
+    // Jarin 7. 12. 2026: 1.–2. nezvednutí v den = zkusit za 5 minut, 3. = posun podle kadence.
+    const plan = planNoAnswer({
+      history: history as { kind: string; metadata: Record<string, unknown> | null; createdAt: Date }[],
+      leadCreatedAt: leadInfo?.createdAt ?? new Date(),
+    });
     nextFollowUpAt = plan.nextAt;
     plannedNextStepNote = plan.nextStepNote;
     // Po 4. marném pokusu (den 20) → Newsletter (Jarin 26. 11. 2026).
