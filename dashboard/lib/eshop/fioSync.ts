@@ -339,6 +339,22 @@ async function settleOwnInvoice(
   // payments_matched_has_order: bez objednávky je pohyb „unmatched“ (k objednávce), faktura je v poznámce a raw
   if (!manualMatched && !(await record("succeeded", doc.order_id ? "matched" : "unmatched", `Fio: ${tx.counterparty ?? "banka"} · faktura ${doc.number}`))) return null;
   await updateOwnDocument(db, doc.id, { ...doc.snapshot, paidDate: tx.date }, FIO_ACTOR.name);
+  // Ruční objednávka propojená s vlastní fakturou (např. Prodej na místě, QR) —
+  // zaplacená faktura = zaplacená objednávka (Lucie 8. 12. 2026). Jen jednou.
+  if (doc.order_id && !manualMatched) {
+    await db
+      .execute(sql`
+        WITH upd AS (
+          UPDATE orders SET payment_status = 'paid', paid_at = ${`${tx.date}T12:00:00Z`}::timestamptz
+          WHERE id = ${doc.order_id}::uuid AND channel = 'manual' AND payment_status <> 'paid' AND fulfillment_status <> 'cancelled'
+          RETURNING id
+        )
+        INSERT INTO order_activity (order_id, actor_type, author_user_id, author_name, kind, metadata)
+        SELECT id, 'system', NULL, ${FIO_ACTOR.name}, 'payment_status_changed',
+          ${JSON.stringify({ to: "paid", provider: "fio", method: "bank_transfer", key: `fio:${tx.id}`, invoiceNumber: doc.number })}::jsonb
+        FROM upd`)
+      .catch((error) => console.error("Fio: objednávku k faktuře se nepodařilo označit jako zaplacenou", error instanceof Error ? error.message.slice(0, 200) : error));
+  }
   if (!manualMatched) {
     await notify(mailer, {
       subject: `Platba přišla – faktura ${doc.number} (${who}), ${kc(tx.amountHal)}`,

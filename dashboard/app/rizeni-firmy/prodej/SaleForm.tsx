@@ -9,7 +9,16 @@ import { SALE_GROUPS, type SaleProduct } from "@/lib/prodej/saleShared";
 
 export type { SaleProduct };
 export type SaleCompany = { ico: string; name: string; address: string; known: boolean; email: string | null };
-export type SaleResult = { invoiceNumber: string; totalKc: number; paid: boolean; qrDataUrl: string | null; pdfUrl: string; emailedTo: string | null };
+export type SalePayment = "cash" | "card" | "qr";
+export type SaleResult = {
+  invoiceNumber: string;
+  totalKc: number;
+  paid: boolean;
+  qrDataUrl: string | null;
+  pdfUrl: string;
+  emailedTo: string | null;
+  stock?: { recorded: boolean; withoutBatch: Array<{ name: string; quantity: number }> };
+};
 
 const kc = (n: number) => `${n.toLocaleString("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kč`;
 const big = "h-14 w-full rounded-2xl text-lg font-semibold";
@@ -22,14 +31,14 @@ export default function SaleForm({
 }: {
   products: SaleProduct[];
   lookup: (ico: string) => Promise<{ ok: true; company: SaleCompany } | { ok: false; error: string }>;
-  issue: (input: { ico: string; email: string; items: { sku: string; qty: number }[]; payment: "cash" | "qr"; cardPhoto: File | null }) => Promise<{ ok: true; result: SaleResult } | { ok: false; error: string }>;
-  initial?: { company?: SaleCompany; qty?: Record<string, number>; payment?: "cash" | "qr"; result?: SaleResult; step?: "form" | "confirm" | "done" };
+  issue: (input: { ico: string; email: string; items: { sku: string; qty: number }[]; payment: SalePayment; cardPhoto: File | null }) => Promise<{ ok: true; result: SaleResult } | { ok: false; error: string }>;
+  initial?: { company?: SaleCompany; qty?: Record<string, number>; payment?: SalePayment; result?: SaleResult; step?: "form" | "confirm" | "done" };
 }) {
   const [ico, setIco] = useState(initial?.company?.ico ?? "");
   const [company, setCompany] = useState<SaleCompany | null>(initial?.company ?? null);
   const [email, setEmail] = useState(initial?.company?.email ?? "");
   const [qty, setQty] = useState<Record<string, number>>(initial?.qty ?? {});
-  const [payment, setPayment] = useState<"cash" | "qr" | null>(initial?.payment ?? null);
+  const [payment, setPayment] = useState<SalePayment | null>(initial?.payment ?? null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [step, setStep] = useState<"form" | "confirm" | "done">(initial?.step ?? "form");
   const [result, setResult] = useState<SaleResult | null>(initial?.result ?? null);
@@ -68,7 +77,7 @@ export default function SaleForm({
         <h1 className="mt-1 text-xl font-bold text-begina-primary-900">Faktura {result.invoiceNumber}</h1>
         <p className="mt-1 text-2xl font-bold">{kc(result.totalKc)}</p>
         {result.paid ? (
-          <p className="mt-2 text-base text-emerald-800">Zaplaceno hotově – faktura je označená „uhrazeno“.</p>
+          <p className="mt-2 text-base text-emerald-800">Zaplaceno na místě – faktura je označená „uhrazeno“.</p>
         ) : (
           <>
             <p className="mt-2 text-base font-medium">Ať zákazník naskenuje QR v bankovní aplikaci:</p>
@@ -77,6 +86,15 @@ export default function SaleForm({
           </>
         )}
         <p className="mt-3 text-sm text-neutral-700">{result.emailedTo ? `📧 Faktura odešla na ${result.emailedTo} (kopie info@).` : "📧 E-mail nebyl zadaný – faktura je v MojeBegina, pošleme ji dodatečně."}</p>
+        {result.stock && !result.stock.recorded && (
+          <p className="mt-2 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">⚠️ Faktura je v pořádku, ale sklad se neodepsal – dáme vědět a dopíšeme.</p>
+        )}
+        {result.stock?.recorded && (
+          <p className="mt-2 text-sm text-neutral-600">
+            📦 Odepsáno ze skladu.
+            {result.stock.withoutBatch.length > 0 && ` Bez šarže: ${result.stock.withoutBatch.map((m) => `${m.name} ${m.quantity} ks`).join(", ")}.`}
+          </p>
+        )}
         <a href={result.pdfUrl} target="_blank" rel="noopener" className="mt-4 inline-flex h-12 items-center rounded-xl border border-neutral-300 px-5 text-base">📄 Otevřít fakturu</a>
         <button type="button" onClick={() => location.reload()} className={`${big} mt-3 bg-begina-primary-900 text-white`}>+ Další prodej</button>
       </div>
@@ -99,7 +117,7 @@ export default function SaleForm({
             ))}
           </ul>
           <p className="mt-2 flex justify-between border-t pt-2 text-lg font-bold"><span>Celkem</span><span>{kc(total)}</span></p>
-          <p className="mt-2 text-sm">{payment === "cash" ? "💵 Zaplaceno hotově – faktura „uhrazeno“" : "📱 Zaplatí QR kódem teď (převodem)"}</p>
+          <p className="mt-2 text-sm">{payment === "cash" ? "💵 Zaplaceno hotově – faktura „uhrazeno“" : payment === "card" ? "💳 Zaplaceno kartou (SumUp) – faktura „uhrazeno“" : "📱 Zaplatí QR kódem teď (převodem)"}</p>
           <p className="text-sm text-neutral-600">{email ? `📧 Poslat na ${email}` : "📧 Bez e-mailu"}</p>
         </div>
         {error && <p className="mt-3 rounded-lg bg-red-50 p-2 text-sm text-red-800">{error}</p>}
@@ -161,9 +179,10 @@ export default function SaleForm({
 
       <section className="mt-3 rounded-2xl bg-white p-4 ring-1 ring-neutral-200">
         <p className="text-sm font-semibold text-neutral-700">3. Platba</p>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => setPayment("cash")} className={`min-h-16 rounded-xl px-2 text-base font-semibold ring-2 ${payment === "cash" ? "bg-emerald-700 text-white ring-emerald-700" : "bg-white ring-neutral-200"}`}>💵 Zaplatil hotově</button>
-          <button type="button" onClick={() => setPayment("qr")} className={`min-h-16 rounded-xl px-2 text-base font-semibold ring-2 ${payment === "qr" ? "bg-emerald-700 text-white ring-emerald-700" : "bg-white ring-neutral-200"}`}>📱 Zaplatí QR teď</button>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          <button type="button" onClick={() => setPayment("cash")} className={`min-h-16 rounded-xl px-2 text-base font-semibold ring-2 ${payment === "cash" ? "bg-emerald-700 text-white ring-emerald-700" : "bg-white ring-neutral-200"}`}>💵 Hotově</button>
+          <button type="button" onClick={() => setPayment("card")} className={`min-h-16 rounded-xl px-2 text-base font-semibold ring-2 ${payment === "card" ? "bg-emerald-700 text-white ring-emerald-700" : "bg-white ring-neutral-200"}`}>💳 Kartou SumUp</button>
+          <button type="button" onClick={() => setPayment("qr")} className={`min-h-16 rounded-xl px-2 text-base font-semibold ring-2 ${payment === "qr" ? "bg-emerald-700 text-white ring-emerald-700" : "bg-white ring-neutral-200"}`}>📱 QR teď</button>
         </div>
       </section>
 

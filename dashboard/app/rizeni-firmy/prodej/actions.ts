@@ -19,7 +19,7 @@ export async function issueSaleAction(f: FormData) {
       ico: String(f.get("ico") ?? ""),
       email: String(f.get("email") ?? ""),
       items: JSON.parse(String(f.get("items") ?? "[]")) as { sku: string; qty: number }[],
-      payment: f.get("payment") === "cash" ? "cash" : "qr",
+      payment: f.get("payment") === "cash" ? "cash" : f.get("payment") === "card" ? "card" : "qr",
       cardPhoto: file ? { bytes: new Uint8Array(await file.arrayBuffer()), mimeType: file.type === "image/png" ? "image/png" : "image/jpeg" } : null,
     });
   } catch (e) {
