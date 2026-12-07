@@ -42,14 +42,14 @@ import { FULFILLMENT_STATUSES, PAYMENT_STATUSES } from "@/lib/data/orderValidati
 import { FULFILLMENT_LABELS, PAYMENT_LABELS } from "@/lib/data/orderLabels";
 import { formatPragueDateTime } from "@/lib/data/callActivityValidation";
 import { ArgError, optionalBoolean, optionalEnum, optionalEnumArray, optionalString, requiredString, requiredUuid } from "../args";
-import { defineTool, type AgentTool } from "../define";
+import { appOrigin, defineTool, type AgentTool } from "../define";
 import { PAGING_PROPERTIES, pageInfo, parsePaging } from "../envelope";
 import { DATE_DESCRIPTION, optionalRange, periodOf, sourceFor } from "./shared";
 
 export const PROPOSAL_TOKEN_MINUTES = 30;
 const MAX_ITEMS = 50;
 
-export const orderUrl = (issuer: string, id: string) => `${issuer}/rizeni-firmy/objednavky/${id}`;
+export const orderUrl = (issuer: string, id: string) => `${appOrigin(issuer)}/rizeni-firmy/objednavky/${id}`;
 
 // ------------------------------------------------------------------ podepsaný návrh
 

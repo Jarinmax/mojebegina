@@ -7,10 +7,10 @@ import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { getLegalAuditReport, LEGAL_AUDIT_DENIED, listLegalAuditReports, saveLegalAuditReport } from "@/lib/data/legalAudit";
 import { LEGAL_AUDIT_BODY_MAX, LEGAL_AUDIT_KINDS, LEGAL_AUDIT_PATH, type LegalAuditKind } from "@/lib/legislativniAudit/kinds";
 import { ArgError, idempotencyKey, optionalString, requiredString, requiredUuid } from "../args";
-import { defineTool, type AgentTool } from "../define";
+import { appOrigin, defineTool, type AgentTool } from "../define";
 
 const issuerOnly = (ctx: Parameters<typeof isInvoiceIssuer>[0]) => isInvoiceIssuer(ctx);
-const reportUrl = (issuer: string, id: string) => `${issuer}${LEGAL_AUDIT_PATH}?id=${id}`;
+const reportUrl = (issuer: string, id: string) => `${appOrigin(issuer)}${LEGAL_AUDIT_PATH}?id=${id}`;
 
 export function parseReportDate(raw: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
@@ -70,7 +70,7 @@ export const LEGAL_AUDIT_TOOLS: AgentTool[] = [
         data: {
           created,
           message: created ? `Report „${input.title}“ je uložený v Legislativním auditu.` : "Tento zápis už dřív proběhl (stejný idempotency_key) — nic se neuložilo podruhé.",
-          url: id ? reportUrl(issuer, id) : `${issuer}${LEGAL_AUDIT_PATH}`,
+          url: id ? reportUrl(issuer, id) : `${appOrigin(issuer)}${LEGAL_AUDIT_PATH}`,
         },
       };
     },
@@ -116,7 +116,7 @@ export const LEGAL_AUDIT_TOOLS: AgentTool[] = [
         data: {
           count: result.data.length,
           reports: result.data.map((row) => ({ id: row.id, reportDate: row.reportDate, kind: row.kind, title: row.title, summary: row.summary, urgentCount: row.urgentCount, url: reportUrl(issuer, row.id) })),
-          url: `${issuer}${LEGAL_AUDIT_PATH}`,
+          url: `${appOrigin(issuer)}${LEGAL_AUDIT_PATH}`,
         },
       };
     },

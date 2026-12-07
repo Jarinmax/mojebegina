@@ -78,7 +78,12 @@ export function defineTool<P>(tool: {
   };
 }
 
-export const leadUrl = (issuer: string, id: string) => `${issuer}/rizeni-firmy/obchod/leady/${id}`;
-export const customerUrl = (issuer: string, id: string) => `${issuer}/rizeni-firmy/obchod/zakaznici/${id}`;
-export const taskUrl = (issuer: string, id: string) => `${issuer}/rizeni-firmy/uzel/${id}`;
+// Jarin 7. 12. 2026: odkazy z asistenta vedly na gpt-pilot.begina.cz → „Not Found“.
+// Stránky aplikace žijí na moje.begina.cz, proto pilotní doménu přepíšeme.
+export function appOrigin(issuer: string): string {
+  return issuer.replace(/^https?:\/\/gpt-pilot\.begina\.cz\/?$/i, "https://moje.begina.cz").replace(/\/$/, "");
+}
+export const leadUrl = (issuer: string, id: string) => `${appOrigin(issuer)}/rizeni-firmy/obchod/leady/${id}`;
+export const customerUrl = (issuer: string, id: string) => `${appOrigin(issuer)}/rizeni-firmy/obchod/zakaznici/${id}`;
+export const taskUrl = (issuer: string, id: string) => `${appOrigin(issuer)}/rizeni-firmy/uzel/${id}`;
 
