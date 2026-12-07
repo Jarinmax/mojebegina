@@ -5,14 +5,16 @@ export default function EmailButtons({
   email,
   salesName,
   salesPhone = null,
+  contactName = null,
   only,
 }: {
   email: string;
   salesName: string | null;
   salesPhone?: string | null;
+  contactName?: string | null;
   only?: EmailTemplateKind;
 }) {
-  const list = emailTemplates(salesName, salesPhone).filter((t) => !only || t.kind === only);
+  const list = emailTemplates(salesName, salesPhone, contactName ?? null).filter((t) => !only || t.kind === only);
   return (
     <div className="flex gap-2 flex-wrap">
       {list.map((t) => (

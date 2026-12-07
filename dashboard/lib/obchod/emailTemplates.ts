@@ -6,6 +6,8 @@ export type EmailTemplateKind = "po_hovoru" | "nedovolal";
 
 export type EmailTemplate = { kind: EmailTemplateKind; label: string; subject: string; body: string };
 
+import { salutation } from "./salutation";
+
 const PRO_KAVARNY = "https://begina.cz/pro-kavarny";
 
 // Telefony obchodníků do podpisu (Lucie 23. 11. 2026).
@@ -23,15 +25,17 @@ export function signature(salesName: string | null, salesPhone: string | null): 
   return salesName ? `${salesName}${phone}\nBegina · begina.cz · info@begina.cz` : `Tým Begina${phone}\nbegina.cz · info@begina.cz`;
 }
 
-export function emailTemplates(salesName: string | null, salesPhone: string | null = null): EmailTemplate[] {
+export function emailTemplates(salesName: string | null, salesPhone: string | null = null, contactName: string | null = null): EmailTemplate[] {
   const sig = signature(salesName, salesPhone);
+  // Lucie 7. 12. 2026: oslovení jménem zákazníka.
+  const hello = salutation(contactName);
   return [
     {
       kind: "po_hovoru",
       label: "E-mail po hovoru",
       subject: "Begina – děkuji za hovor",
       body:
-        "Dobrý den,\n\n" +
+        `${hello}\n\n` +
         "děkuji za dnešní příjemný hovor. Posílám odkaz na nabídku a ceník Beginy – hotové polévky a nápoje v balení 3 l s kohoutkem, které se v kavárnách a bistrech snadno podávají.\n\n" +
         `Nabídka pro kavárny a ceník: ${PRO_KAVARNY}\n\n` +
         "Kdybyste chtěli ochutnávku nebo cokoli doplnit, stačí odpovědět na tento e-mail.\n\n" +
@@ -42,7 +46,7 @@ export function emailTemplates(salesName: string | null, salesPhone: string | nu
       label: "E-mail – nedovolal/a jsem se",
       subject: "Begina – zkoušeli jsme vám volat",
       body:
-        "Dobrý den,\n\n" +
+        `${hello}\n\n` +
         "zkoušeli jsme vám dnes volat kvůli ochutnávce našich polévek a sirupů do vašeho provozu. Kdy se vám hodí, abychom zavolali znovu?\n\n" +
         `Mezitím se můžete podívat na nabídku pro kavárny: ${PRO_KAVARNY}\n\n` +
         `Děkuji a přeji hezký den\n${sig}`,
