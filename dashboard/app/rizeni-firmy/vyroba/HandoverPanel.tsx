@@ -74,6 +74,7 @@ export default function HandoverPanel({
     return (
       <div className="rounded-xl border-2 border-emerald-200 bg-emerald-50 p-3">
         <p className="text-[15px] font-semibold text-begina-primary-900">✓ {shippedLine ?? "Odesláno"}</p>
+        {state?.success && <p className="mt-1 text-sm text-emerald-800">{state.success}</p>}
         <button type="button" onClick={() => setEditing(true)} className="mt-1 text-xs underline text-neutral-600">
           Opravit způsob předání
         </button>
@@ -138,6 +139,7 @@ export default function HandoverPanel({
         needsPayment && !payment && <p className="text-xs text-neutral-600 -mt-2">Nejdřív vyber, jak zákazník platí.</p>
       )}
       {state?.error && <p className="text-sm text-red-700">{state.error}</p>}
+      {state?.success && <p className="text-sm font-semibold text-emerald-800">✓ {state.success}</p>}
     </form>
   );
 }

@@ -1,7 +1,8 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, desc, eq, ne, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { orderActivity, orders } from "@/lib/db/schema";
+import { orderActivity, orders, ownInvoiceDocuments } from "@/lib/db/schema";
+import type { HandoverInvoiceInfo } from "./handoverInvoiceNote";
 import { requireOrderContext, updatePaymentStatus } from "./orders";
 import { markOrderShipped, type DispatchResult } from "./orderDispatch";
 
@@ -64,4 +65,25 @@ export async function completeHandover(
   }
 
   return markOrderShipped(orderId, "", rawDate, mode === "personal" ? "delivered" : "handed_to_carrier");
+}
+
+/** Platná faktura k objednávce (vlastní řada MojeBegina) — pro hlášku po předání. */
+export async function handoverInvoiceInfo(orderId: string): Promise<HandoverInvoiceInfo> {
+  const [order] = await db.select({ orderNumber: orders.orderNumber }).from(orders).where(eq(orders.id, orderId)).limit(1);
+  const ref = order?.orderNumber != null ? String(order.orderNumber) : null;
+  const [doc] = await db
+    .select({ number: ownInvoiceDocuments.number, sentAt: ownInvoiceDocuments.sentAt })
+    .from(ownInvoiceDocuments)
+    .where(
+      and(
+        ne(ownInvoiceDocuments.state, "cancelled"),
+        eq(ownInvoiceDocuments.kind, "invoice"),
+        ref
+          ? or(eq(ownInvoiceDocuments.orderId, orderId), sql`${ownInvoiceDocuments.snapshot}->>'orderReference' = ${ref}`)
+          : eq(ownInvoiceDocuments.orderId, orderId)
+      )
+    )
+    .orderBy(desc(ownInvoiceDocuments.createdAt))
+    .limit(1);
+  return doc ?? null;
 }

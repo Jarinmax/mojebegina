@@ -1,6 +1,7 @@
 "use server";
 
-import { completeHandover, parseHandover } from "@/lib/data/orderHandover";
+import { completeHandover, handoverInvoiceInfo, parseHandover } from "@/lib/data/orderHandover";
+import { handoverInvoiceMessage } from "@/lib/data/handoverInvoiceNote";
 import { revalidatePath } from "next/cache";
 import { setDeliveryAddress, setItemProduced } from "@/lib/data/productionBoard";
 
@@ -58,11 +59,14 @@ export type HandoverState = { error?: string; success?: string } | null;
 export async function handoverAction(orderId: string, _prev: HandoverState, formData: FormData): Promise<HandoverState> {
   const parsed = parseHandover(String(formData.get("mode") ?? ""), String(formData.get("payment") ?? ""));
   if ("error" in parsed) return { error: parsed.error };
+  const startedAt = new Date();
   const result = await completeHandover(orderId, parsed.mode, parsed.payment, String(formData.get("shippedOn") ?? ""));
   revalidatePath("/rizeni-firmy/vyroba");
   revalidatePath(`/rizeni-firmy/vyroba/${orderId}`);
   revalidatePath(`/rizeni-firmy/objednavky/${orderId}`);
   revalidatePath("/rizeni-firmy/objednavky");
   if (!result.ok) return { error: result.error };
-  return { success: "Uloženo." };
+  // Jarin 7. 12. 2026: říct, co se stalo s fakturou (odešla teď / už dřív / neodešla)
+  const info = await handoverInvoiceInfo(orderId).catch(() => null);
+  return { success: handoverInvoiceMessage(info, startedAt) };
 }
