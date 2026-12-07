@@ -37,3 +37,11 @@ export async function requestLeadEmailAction(leadId: string, text: string): Prom
   revalidatePath(`/rizeni-firmy/obchod/leady/${leadId}`);
   return { ok: true };
 }
+
+// Jarin 7. 12. 2026: „Připravit e-mail“ vrátí hned hotový návrh k úpravě a odeslání.
+export async function draftLeadEmailAction(leadId: string, text: string): Promise<{ ok: true; subject: string; body: string } | { ok: false; error: string }> {
+  const clean = text.trim();
+  if (clean.length < 20) return { ok: false, error: "Napiš víc – co ochutnal, co chce, co jsi slíbil a co dál." };
+  const { draftLeadEmail } = await import("@/lib/obchod/leadEmailDraft");
+  return draftLeadEmail(leadId, clean);
+}

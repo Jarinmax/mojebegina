@@ -49,7 +49,7 @@ export default function LeadEmailPanel({ leadId, email, pendingRequest }: { lead
 
   return (
     <div className="mt-1">
-      <LeadEmailRequest leadId={leadId} pending={pendingRequest} />
+      <LeadEmailRequest leadId={leadId} email={saved} />
     </div>
   );
 }
