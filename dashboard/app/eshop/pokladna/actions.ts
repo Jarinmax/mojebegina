@@ -20,7 +20,7 @@ import { validateCheckoutInput, type CheckoutValue } from "@/lib/eshop/checkout"
 import { MAX_COUPONS, parseCouponCodes, PARTNER_CODE } from "@/lib/eshop/coupons";
 import { loadCouponContext } from "@/lib/eshop/couponsServer";
 import { addDiscountOptOut, addMarketingOptOut } from "@/lib/eshop/partnerMonthlyServer";
-import { eshopHref, orderStatusPath } from "@/lib/eshop/paths";
+import { eshopAbsoluteUrl, eshopHref, orderStatusPath } from "@/lib/eshop/paths";
 import { eshopBase } from "@/lib/eshop/siteServer";
 import { isOrderWriteEnabled, parseOrderToken, saveEshopOrder } from "@/lib/eshop/orderWrite";
 import { stripeConfig } from "@/lib/eshop/stripe/config";
@@ -33,7 +33,13 @@ import { isAgentRequest } from "@/lib/site/hosts";
 import { CAFE_TASTING_GIFT_USED, cartHasCafeTasting, isCafeTastingSku } from "@/lib/eshop/cafeTasting";
 import { parseStoredCart } from "@/lib/eshop/cart";
 import { cafeTastingGiftAvailable, recordCafeTastingLead } from "@/lib/eshop/cafeTastingServer";
-import { findCardByIco, findCardByMemberEmail, handoffSecret, loadHandoffPrefill, verifyHandoff } from "@/lib/eshop/customerHandoff";
+import { findCardByIco, findCardByMemberEmail } from "@/lib/eshop/customerHandoff";
+import { resolveHandoffToken } from "@/lib/eshop/handoffResolve";
+import { recordSellerOrder } from "@/lib/eshop/sellerOrder";
+import { sellerShareLinks, sellerShareText, type SellerShareLinks } from "@/lib/eshop/sellerShare";
+import { bankConfig } from "@/lib/eshop/bankTransfer";
+import { salesPhoneFor } from "@/lib/obchod/emailTemplates";
+import { DAILY_CALL_LEAD_OWNER_USER_ID } from "@/lib/data/dailyCallsAuth";
 
 export type CheckoutState =
   | { error: string; /** vzorky zdarma už na tento e-mail čerpal — pokladna přepočítá na 49 Kč */ tastingGiftUsed?: boolean }
@@ -45,6 +51,8 @@ export type CheckoutState =
       orderNumber: number | null;
       /** potvrzení e-mailem: odešlo / selhalo (objednávka je i tak uložená) / e-maily vypnuté */
       email: "sent" | "failed" | "off";
+      /** objednávka za zákazníka: zpráva s QR pro WhatsApp / SMS (Jarin 7. 12. 2026) */
+      sellerShare?: SellerShareLinks;
     }
   | {
       /** platba kartou: platební stránka Stripe (nebo stránka objednávky, když Stripe nejde otevřít) */
@@ -100,9 +108,10 @@ export async function submitCheckoutAction(
   // Fakturační údaje (i firma, IČO, DIČ) jsou vždy ty, které zákazník
   // v pokladně potvrdil.
   const handoffToken = field("handoff");
-  const secret = handoffToken ? handoffSecret() : null;
-  const handoffPayload = secret ? verifyHandoff(handoffToken, secret) : null;
-  const card = handoffPayload ? await loadHandoffPrefill(db, handoffPayload) : null;
+  // pas člena karty (Objednat znovu) nebo pas obchodníka (Objednat za zákazníka, Jarin 7. 12. 2026)
+  const resolvedHandoff = handoffToken ? await resolveHandoffToken(db, handoffToken) : null;
+  const card = resolvedHandoff?.prefill ?? null;
+  const seller = resolvedHandoff?.kind === "seller" ? resolvedHandoff.prefill.seller ?? null : null;
   if (handoffToken && !card) {
     return { error: "Odkaz z MojeBegina už neplatí. Otevřete prosím „Objednat znovu“ v MojeBegina ještě jednou, nebo zvolte „Nakupovat bez údajů firmy“." };
   }
@@ -166,10 +175,13 @@ export async function submitCheckoutAction(
   if (!result.ok) {
     return { error: result.error };
   }
+  // Za zákazníka jen převodem — kartou by platbu otevřel obchodník u sebe.
+  if (seller && result.value.payment.id === CARD_PAYMENT_METHOD) {
+    return { error: "Objednávka za zákazníka: zvolte prosím platbu převodem — zákazníkovi přijde e-mail s QR kódem." };
+  }
   // karta: pas MojeBegina → e-mail člena karty → IČO (jediná karta s tím IČO, Lucie 29. 11. 2026)
-  result.value.buyerOrganizationId = card
-    ? card.organizationId
-    : (await findCardByMemberEmail(db, result.value.email)) ?? (await findCardByIco(db, result.value.billing.company?.ico));
+  result.value.buyerOrganizationId =
+    card?.organizationId ?? (await findCardByMemberEmail(db, result.value.email)) ?? (await findCardByIco(db, result.value.billing.company?.ico));
 
   // Zákazník v souhrnu viděl vzorky zdarma, ale dárek už na tento e-mail čerpal:
   // objednávku neuložíme, ať před odesláním vidí správnou cenu (pokladna přepočítá).
@@ -246,10 +258,36 @@ export async function submitCheckoutAction(
     }
     // Jen u nově vzniklé objednávky (dvojí odeslání formuláře = žádný druhý
     // e-mail). Nikdy nevyhazuje výjimku — objednávka je už uložená.
+    // Objednávka za zákazníka: zapsat obchodníka k objednávce a leadu (provize) — dřív než e-maily.
+    if (seller && !saved.alreadySaved) {
+      await recordSellerOrder({ orderId: saved.orderId, orderNumber: saved.orderNumber, seller, customerLabel: result.value.billing.company?.name ?? result.value.name, totalKc: result.value.pricedCart.totalKc }).catch((error) =>
+        console.error("Objednávka za zákazníka: zápis obchodníka selhal", error instanceof Error ? error.message.slice(0, 200) : error)
+      );
+    }
     const emails = saved.alreadySaved ? [] : await sendOrderEmails(db, saved.orderId, "order_created", baseUrl);
     const customerEmail = emails.find((e) => e.template === "customer_confirmation");
     const email = customerEmail?.status === "sent" ? "sent" : customerEmail ? "failed" : "off";
-    return { confirmation: result.value, savedOrderId: saved.orderId, orderNumber: saved.orderNumber, email };
+    const share = seller
+      ? sellerShareLinks(
+          result.value.phone,
+          sellerShareText({
+            orderNumber: saved.orderNumber,
+            totalKc: result.value.pricedCart.totalKc,
+            variableSymbol: saved.paymentVs,
+            account: bankConfig().account,
+            statusUrl: eshopAbsoluteUrl(baseUrl, orderStatusPath(saved.orderId)),
+            sellerName: seller.name,
+            sellerPhone: salesPhoneFor(seller.userId),
+          })
+        )
+      : null;
+    return {
+      confirmation: result.value,
+      savedOrderId: saved.orderId,
+      orderNumber: saved.orderNumber,
+      email,
+      ...(share && seller ? { sellerShare: { ...share, callTask: seller.userId === DAILY_CALL_LEAD_OWNER_USER_ID } } : {}),
+    };
   } catch (error) {
     console.error("E-shop: uložení objednávky selhalo", error);
     return { error: "Objednávku se nepodařilo uložit. Zkuste to prosím znovu za chvíli." };

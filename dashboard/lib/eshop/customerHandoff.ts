@@ -115,12 +115,16 @@ export type HandoffLocation = {
 };
 
 export type HandoffPrefill = {
-  organizationId: string;
-  company: { name: string; ico: string; dic: string | null };
+  /** null = objednávka za zákazníka bez karty (lead, Jarin 7. 12. 2026) */
+  organizationId: string | null;
+  /** null = soukromá osoba / firma zatím bez IČO (jen u objednávky za zákazníka) */
+  company: { name: string; ico: string; dic: string | null } | null;
   /** sídlo rozdělené na ulici, PSČ a město; null = nejde spolehlivě rozdělit (zákazník doplní) */
   registered: { street: string; city: string; zip: string } | null;
   contact: { name: string | null; email: string | null; phone: string | null };
   locations: HandoffLocation[];
+  /** objednávku zadává obchodník za zákazníka (lib/eshop/sellerHandoff.ts) */
+  seller?: { userId: string; name: string | null; leadId: string | null } | null;
 };
 
 /** „Dlouhá 113, 254 01 Radlík-Jílové“ → ulice / PSČ / město; jinak null (nic se nedohaduje). */

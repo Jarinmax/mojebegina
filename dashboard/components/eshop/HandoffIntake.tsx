@@ -11,7 +11,7 @@ import { acceptHandoffAction } from "@/app/eshop/kosik/handoffActions";
 type State =
   | { kind: "idle" }
   | { kind: "loading" }
-  | { kind: "done"; organizationName: string; skipped: string[]; reorder: boolean; empty: boolean }
+  | { kind: "done"; organizationName: string; skipped: string[]; reorder: boolean; empty: boolean; seller: boolean }
   | { kind: "error"; error: string };
 
 export default function HandoffIntake() {
@@ -32,7 +32,7 @@ export default function HandoffIntake() {
         }
         storeHandoff(token);
         if (result.reorder) replaceCart(result.lines);
-        setState({ kind: "done", organizationName: result.organizationName, skipped: result.skipped, reorder: result.reorder, empty: result.lines.length === 0 });
+        setState({ kind: "done", organizationName: result.organizationName, skipped: result.skipped, reorder: result.reorder, empty: result.lines.length === 0, seller: result.sellerName !== undefined });
       })
       .catch(() => {
         if (!cancelled) setState({ kind: "error", error: "Objednávku z MojeBegina se nepodařilo načíst. Zkuste to prosím znovu." });
@@ -47,6 +47,15 @@ export default function HandoffIntake() {
   }
   if (state.kind === "error") {
     return <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{state.error}</p>;
+  }
+  if (state.kind === "done" && active && state.seller) {
+    // Objednávka za zákazníka (Jarin 7. 12. 2026)
+    return (
+      <div className="mb-4 rounded-lg border border-begina-primary-700/30 bg-begina-primary-50 px-4 py-3 text-sm">
+        <p className="font-medium text-begina-primary-900">🛒 Objednávka za zákazníka: {state.organizationName}</p>
+        <p className="text-neutral-600 mt-0.5">Vyberte zboží a pokračujte do pokladny — údaje zákazníka předvyplníme. Platbu zvolte převodem.</p>
+      </div>
+    );
   }
   if (state.kind === "done" && active) {
     return (

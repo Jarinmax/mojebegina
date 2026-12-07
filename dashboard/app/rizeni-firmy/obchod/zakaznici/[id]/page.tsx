@@ -42,6 +42,15 @@ export default async function CustomerDetailPage(
         </div>
       </div>
 
+      {/* Jarin 7. 12. 2026: objednávku za zákazníka zadá obchodník na e-shopu, zákazníkovi přijde QR. */}
+      <a
+        href={`/rizeni-firmy/obchod/zakaznici/${customer.id}/objednat`}
+        className="mb-4 flex items-center justify-between rounded-xl bg-emerald-700 px-4 py-3 text-base font-semibold text-white"
+      >
+        <span>🛒 Objednat za zákazníka</span>
+        <span aria-hidden>→</span>
+      </a>
+
       <div className="grid grid-cols-3 gap-2 mb-4">
         <div className="bg-white border border-neutral-200 rounded-xl p-3">
           <p className="text-xl font-medium text-begina-primary-900">{customer.orderCount}</p>
