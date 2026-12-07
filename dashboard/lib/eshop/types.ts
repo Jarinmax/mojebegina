@@ -33,6 +33,8 @@ export type Variant = {
   soldOut?: boolean;
   /** Kolik kusů zbývá u hlídaného balení (product_variants.stock_qty); undefined = počet se nehlídá. */
   stockQty?: number;
+  /** Jen pro Lucii (sirupy 650 ml, Lucie 7. 12. 2026): vidí jen prohlížeč s tajným odkazem. */
+  internalOnly?: boolean;
 };
 
 export type FoodInfo = {

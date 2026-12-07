@@ -27,6 +27,7 @@ import { getCatalog } from "@/lib/eshop/catalogServer";
 import CatalogUnavailable from "@/components/eshop/CatalogUnavailable";
 import Marketing from "@/components/eshop/Marketing";
 import FunnelBeacon from "@/components/eshop/FunnelBeacon";
+import InternalAccessCookie from "@/components/eshop/InternalAccessCookie";
 import { marketingConfig } from "@/lib/eshop/marketing";
 import { SHARE_DESCRIPTION, SHARE_TITLE, brandShareMeta } from "@/lib/eshop/shareMeta";
 
@@ -133,6 +134,7 @@ export default async function EshopLayout({ children }: LayoutProps<"/eshop">) {
       <FooterSwitch full={<EshopFooter cookieSettings={marketing !== null} />} compact={<EshopFooter compact cookieSettings={marketing !== null} />} />
       {marketing && <Marketing config={marketing} />}
       <FunnelBeacon />
+      <InternalAccessCookie />
       <CzechTypography />
     </div>
     </CatalogProvider>

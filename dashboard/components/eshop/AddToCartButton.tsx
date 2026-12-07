@@ -129,6 +129,10 @@ export default function AddToCartButton({ name, variants, compact = false }: Add
                     )}
                   </span>
                   {variant.detail && <span className="block text-xs text-neutral-500">{variant.detail}</span>}
+                  {/* Lucie 7. 12. 2026: balení vidí jen ona (tajný odkaz) */}
+                  {variant.internalOnly === true && (
+                    <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Vidíš jen ty · starší zásoba</span>
+                  )}
                 </span>
                 {variant.soldOut === true ? (
                   <span className="flex items-center gap-2">

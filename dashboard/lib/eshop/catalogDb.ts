@@ -19,6 +19,7 @@ import { simplePackageLabel } from "./packageLabel";
 import type { Catalog, Category, DetailSection, Product, ProductPhoto, Variant } from "./types";
 import { categoryFoodExtras } from "./categoryFoodInfo";
 import { loadStockQty } from "./variantStock";
+import { loadInternalSkus } from "./internalAccess";
 
 type CatalogDb = PgDatabase<PgQueryResultHKT, typeof schema>;
 
@@ -91,9 +92,9 @@ function tableFor(raw: unknown, basis: string | null) {
 
 export async function loadCatalog<T extends PgQueryResultHKT>(
   db: PgDatabase<T, typeof schema> | CatalogDb,
-  options: { weights?: boolean } = {}
+  options: { weights?: boolean; includeInternal?: boolean } = {}
 ): Promise<Catalog> {
-  const [categoryRows, productRows, variantRows, imageRows, weights, soldOut, stock] = await Promise.all([
+  const [categoryRows, productRows, variantRows, imageRows, weights, soldOut, stock, internalSkus] = await Promise.all([
     db
       .select()
       .from(productCategories)
@@ -123,12 +124,16 @@ export async function loadCatalog<T extends PgQueryResultHKT>(
     options.weights ? loadWeights(db) : Promise.resolve(new Map<string, number | null>()),
     loadSoldOut(db),
     loadStockQty(db as CatalogDb),
+    loadInternalSkus(db as CatalogDb),
   ]);
 
   const categorySlugById = new Map(categoryRows.map((row) => [row.id, row.slug]));
 
   const variantsByProduct = new Map<string, Variant[]>();
   for (const row of variantRows) {
+    // balení jen pro Lucii (internal_only) – zákazníkům, feedům a asistentovi se nenačte
+    const internal = internalSkus.has(row.sku);
+    if (internal && !options.includeInternal) continue;
     const list = variantsByProduct.get(row.productId) ?? [];
     list.push({
       sku: row.sku,
@@ -142,6 +147,7 @@ export async function loadCatalog<T extends PgQueryResultHKT>(
       weightGrams: weights.get(row.sku) ?? null,
       ...(soldOut.has(row.sku) || (stock.get(row.sku) ?? 1) <= 0 ? { soldOut: true } : {}),
       ...(stock.has(row.sku) ? { stockQty: stock.get(row.sku) } : {}),
+      ...(internal ? { internalOnly: true } : {}),
     });
     variantsByProduct.set(row.productId, list);
   }
