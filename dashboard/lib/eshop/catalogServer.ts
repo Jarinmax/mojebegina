@@ -14,6 +14,7 @@ import { shippingModeFromEnv } from "./shipping";
 import { CAFE_TASTING_CATEGORY, isCafeTasting } from "./cafeTasting";
 import { cafeTastingVisible } from "./cafeTastingServer";
 import { applyFuelSurchargeFromDb } from "./fuelSurchargeServer";
+import { hasInternalAccess } from "./internalAccessServer";
 
 // Hmotnosti balení jen s dopravou podle hmotnosti (ESHOP_WEIGHT_SHIPPING=on).
 // Cena za porci je jen v řádku pod cenou a u půllitrových koktejlů se počítá
@@ -21,8 +22,10 @@ import { applyFuelSurchargeFromDb } from "./fuelSurchargeServer";
 // mizí závorka s cenou a z poznámky balení odhad „2–3 nápoje“. Data v DB
 // zůstávají beze změny.
 export const getCatalog = cache(async () => {
+  // sirupy 650 ml jen pro Lucii (Lucie 7. 12. 2026) – jen s cookie z tajného odkazu
+  const includeInternal = await hasInternalAccess();
   const [catalog, ratings, fuelSurchargePercent] = await Promise.all([
-    loadCatalog(db, { weights: shippingModeFromEnv() === "weight" }),
+    loadCatalog(db, { weights: shippingModeFromEnv() === "weight", includeInternal }),
     loadReviewSummaries(),
     // palivový příplatek z MojeBegina → přepočítá ceník dopravy pro celý request
     applyFuelSurchargeFromDb(),
