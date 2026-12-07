@@ -39,6 +39,8 @@ type Props = {
   /** Telefon kontaktu a jméno přihlášeného — pro SMS/WhatsApp po „Nezvedá“. */
   contactPhone?: string | null;
   contactEmail?: string | null;
+  /** Jméno kontaktu — oslovení v e-mailu (Lucie 7. 12. 2026). */
+  contactName?: string | null;
   salesName?: string | null;
   salesPhone?: string | null;
 };
@@ -128,6 +130,7 @@ export default function CallLogForm({
   calendar = null,
   contactPhone = null,
   contactEmail = null,
+  contactName = null,
   salesName = null,
   salesPhone = null,
 }: Props) {
@@ -365,7 +368,7 @@ export default function CallLogForm({
           {contactEmail && !noAnswerState.stop && (
             <>
               <p className="text-xs text-neutral-600">{noAnswerState.suggestEmail ? "Teď pošli i krátký e-mail:" : "Nebo e-mail:"}</p>
-              <LeadEmailComposer leadId={leadId} email={contactEmail} salesName={salesName} salesPhone={salesPhone} only="nedovolal" />
+              <LeadEmailComposer leadId={leadId} email={contactEmail} salesName={salesName} salesPhone={salesPhone} contactName={contactName} only="nedovolal" />
             </>
           )}
           <a
@@ -574,7 +577,7 @@ export default function CallLogForm({
       {state && "success" in state && contactEmail && (
         <div className="flex flex-col gap-1">
           <p className="text-xs text-neutral-600">Pošli klientovi shrnutí e-mailem:</p>
-          <LeadEmailComposer leadId={leadId} email={contactEmail} salesName={salesName} salesPhone={salesPhone} only="po_hovoru" />
+          <LeadEmailComposer leadId={leadId} email={contactEmail} salesName={salesName} salesPhone={salesPhone} contactName={contactName} only="po_hovoru" />
         </div>
       )}
 

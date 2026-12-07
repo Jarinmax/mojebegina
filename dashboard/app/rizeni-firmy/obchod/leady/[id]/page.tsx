@@ -172,6 +172,7 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
             calendar={calendar}
             contactPhone={lead.contactPhone}
             contactEmail={lead.contactEmail}
+            contactName={lead.contactName}
             salesPhone={salesPhoneFor(ctx?.userId)}
             salesName={ctx?.name ?? null}
           />

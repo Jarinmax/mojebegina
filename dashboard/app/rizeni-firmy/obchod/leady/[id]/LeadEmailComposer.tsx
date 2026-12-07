@@ -14,15 +14,17 @@ export default function LeadEmailComposer({
   email,
   salesName,
   salesPhone,
+  contactName = null,
   only,
 }: {
   leadId: string;
   email: string;
   salesName: string | null;
   salesPhone: string | null;
+  contactName?: string | null;
   only?: EmailTemplateKind;
 }) {
-  const templates = emailTemplates(salesName, salesPhone).filter((t) => !only || t.kind === only);
+  const templates = emailTemplates(salesName, salesPhone, contactName ?? null).filter((t) => !only || t.kind === only);
   const [open, setOpen] = useState<EmailTemplateKind | null>(null);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
