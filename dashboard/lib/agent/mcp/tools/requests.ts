@@ -5,7 +5,7 @@ import "server-only";
 import { isRequestHandler, listTeamRequests, REQUEST_STATUS_LABEL, resolveTeamRequest, submitTeamRequest } from "@/lib/data/teamRequests";
 import { formatPragueDateTime } from "@/lib/data/callActivityValidation";
 import { ArgError, optionalEnum, optionalString, requiredString, requiredUuid } from "../args";
-import { defineTool, leadUrl, type AgentTool } from "../define";
+import { appOrigin, defineTool, leadUrl, type AgentTool } from "../define";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -67,7 +67,7 @@ export const REQUEST_TOOLS: AgentTool[] = [
             resolvedBy: r.resolvedByName,
             resolutionNote: r.resolutionNote,
           })),
-          url: `${issuer}/prace/pozadavky`,
+          url: `${appOrigin(issuer)}/prace/pozadavky`,
         },
       };
     },
