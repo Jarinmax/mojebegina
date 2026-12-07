@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { getAuthContext } from "@/lib/data/authContext";
 import { PATH_RE, listDocs, loadDoc, resolveBoard, saveDoc } from "@/lib/organizer/store";
+import { listProductionOrdersForCron } from "@/lib/data/productionBoard";
 
 export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "no-store" };
@@ -21,6 +22,22 @@ export async function GET(req: Request) {
   if (!ctx) return json({ error: "Přihlaste se prosím." }, 401);
   const board = resolveBoard(ctx, url.searchParams.get("pro"));
   if (!board) return json({ error: "K této nástěnce nemáte přístup." }, 403);
+  // Boční panel v Misích: objednávky k výrobě/expedici, dokud nejsou odeslané (Lucie 7. 12. 2026)
+  if (url.searchParams.get("objednavky") === "1") {
+    const list = await listProductionOrdersForCron();
+    return json({
+      orders: list.map((o) => ({
+        id: o.id,
+        number: o.orderNumber,
+        customer: o.customer,
+        status: o.fulfillmentStatus,
+        deadline: o.deadline ? o.deadline.toISOString() : null,
+        shipping: o.shippingMethod,
+        produced: o.producedCount,
+        items: o.items.map((i) => `${i.quantity}× ${i.name}`),
+      })),
+    });
+  }
   const collection = url.searchParams.get("collection");
   if (collection === "days") return json({ docs: await listDocs(board, "days") });
   const path = url.searchParams.get("path") ?? "";
