@@ -23,6 +23,7 @@ import type { CheckoutValue } from "./checkout";
 import type { MetaConsent } from "./metaPurchase";
 import { CURRENT_TERMS } from "./content/termsVersions";
 import { packagingKc } from "./pricing";
+import { isCafeTastingSku } from "./cafeTasting";
 import { consumeOrderPackaging } from "@/lib/sklad/packagingConsumption";
 import { STOCK_GONE_ERROR, isStockConstraintError, stockStatements, stockTrackingReady } from "./variantStock";
 
@@ -67,7 +68,10 @@ export function buildEshopOrderRows(
     if (!variant) {
       return { ok: false, error: "Košík obsahuje produkt, který už nenabízíme. Obnovte prosím košík." };
     }
-    if (variant.priceKc !== line.unitPriceKc) {
+    // Vzorek k první begině zdarma (Lucie 7. 12. 2026): cenu 0 Kč určil server v priceCart
+    // (dárek 2 + 2), v DB má vzorek 49 Kč – nesmí to hlásit „změnila se cena“.
+    const freeSample = line.unitPriceKc === 0 && isCafeTastingSku(line.sku);
+    if (variant.priceKc !== line.unitPriceKc && !freeSample) {
       return { ok: false, error: "Mezitím se změnila cena. Obnovte prosím stránku a zkontrolujte košík." };
     }
     items.push({

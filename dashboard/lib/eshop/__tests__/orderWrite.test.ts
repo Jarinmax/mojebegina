@@ -139,6 +139,19 @@ describe("orderWrite — čisté funkce", () => {
     const built = buildEshopOrderRows(ORDER_ID, checkoutValue(), changed, new Date());
     expect(built).toEqual({ ok: false, error: expect.stringContaining("změnila cena") });
   });
+
+  it("vzorek zdarma k první begině (0 Kč, v DB 49 Kč) projde – Lucie 7. 12. 2026", () => {
+    const value = checkoutValue();
+    const base = value.pricedCart.lines;
+    const sample = { ...base[0], sku: "ochutnavka-polevka-dynova-polevka", name: "Vzorek – zdarma", quantity: 1, unitPriceKc: 0, lineTotalKc: 0 };
+    const withSample = { ...value, pricedCart: { ...value.pricedCart, lines: [...base, sample] } };
+    const variants = new Map(base.map((line) => [line.sku, { id: `v-${line.sku}`, priceKc: line.unitPriceKc }]));
+    variants.set("ochutnavka-polevka-dynova-polevka", { id: "v-vzorek", priceKc: 49 });
+    expect(buildEshopOrderRows(ORDER_ID, withSample, variants, new Date()).ok).toBe(true);
+    // jiný produkt za 0 Kč dál neprojde
+    const cheat = { ...value, pricedCart: { ...value.pricedCart, lines: [{ ...base[0], unitPriceKc: 0, lineTotalKc: 0 }] } };
+    expect(buildEshopOrderRows(ORDER_ID, cheat, variants, new Date()).ok).toBe(false);
+  });
 });
 
 describe("orderWrite — skutečný zápis přes neon-http (db.batch) nad PGlite", { timeout: 60_000 }, () => {
