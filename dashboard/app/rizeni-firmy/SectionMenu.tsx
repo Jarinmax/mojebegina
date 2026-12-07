@@ -105,6 +105,13 @@ MAIN_TILES.push(
     main: { href: "/rizeni-firmy/mereni-eshopu", label: "Měření e-shopu", icon: "📈" },
     more: [{ href: "/rizeni-firmy/fotky-eshop", label: "Fotky, videa a letáky", icon: "📷" }],
   },
+  // Lucie 7. 12. 2026: samostatná sekce na úřední dopisy (jen Jaroslav a Lucie).
+  {
+    title: "Úřady a dopisy",
+    icon: "🏛️",
+    main: { href: "/rizeni-firmy/urady", label: "Úřady a dopisy", icon: "🏛️", show: eko },
+    more: [],
+  },
   {
     title: "Kancelář",
     icon: "🗂️",

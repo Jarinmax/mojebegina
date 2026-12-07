@@ -33,6 +33,7 @@ import { ECONOMY_TOOLS } from "./tools/economy";
 import { FOTKY_TOOLS } from "./tools/fotky";
 import { SMLOUVY_TOOLS } from "./tools/smlouvy";
 import { CERTIFIKATY_TOOLS } from "./tools/certifikaty";
+import { URADY_TOOLS } from "./tools/urady";
 import { LEGAL_AUDIT_TOOLS } from "./tools/legalAudit";
 import { PROJECT_TOOLS } from "./tools/project";
 import { ORGANIZER_TOOLS } from "./tools/organizer";
@@ -493,6 +494,7 @@ export const AGENT_TOOLS: AgentTool[] = [
   ...FOTKY_TOOLS,
   ...SMLOUVY_TOOLS,
   ...CERTIFIKATY_TOOLS,
+  ...URADY_TOOLS,
   ...LEGAL_AUDIT_TOOLS,
   ...PROJECT_TOOLS,
   ...ORGANIZER_TOOLS,
