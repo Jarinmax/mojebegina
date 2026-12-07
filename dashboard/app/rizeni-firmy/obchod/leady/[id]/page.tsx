@@ -4,10 +4,11 @@ import { pendingEmailRequest } from "@/lib/obchod/emailRequest";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLeadDetail, listLeadSourceOrders, listStaffOptions } from "@/lib/data/leads";
-import { SOURCE_LABELS, VENUE_TYPE_LABELS } from "../../leadLabels";
+import { SOURCE_LABELS } from "../../leadLabels";
 import LeadStageBadge, { FollowUpBadge } from "../../LeadStageBadge";
 import CallLogForm from "./CallLogForm";
 import LeadStageSelect from "./LeadStageSelect";
+import LeadProfilePanel from "./LeadProfilePanel";
 import type { LeadStage } from "@/lib/data/leadValidation";
 import ReferralPanel from "./ReferralPanel";
 import { salesPhoneFor } from "@/lib/obchod/emailTemplates";
@@ -17,7 +18,7 @@ import { pragueDateLabel } from "@/lib/data/callHistoryValidation";
 import LeadOwnerForm from "./LeadOwnerForm";
 import CompanyDetailsForm from "./CompanyDetailsForm";
 import LeadActivityTimeline from "./LeadActivityTimeline";
-import type { LeadSource, VenueType } from "@/lib/data/leadValidation";
+import type { LeadSource } from "@/lib/data/leadValidation";
 import { leadBackLink } from "@/lib/data/callHistoryValidation";
 import { db } from "@/lib/db/client";
 import { getLeadPurchaseHistory } from "@/lib/data/purchaseHistorySync";
@@ -78,11 +79,7 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
   }
   const showManual = canReadSalesManual(ctx);
 
-  const venueTypeLabel = lead.venueType
-    ? (VENUE_TYPE_LABELS[lead.venueType as VenueType] ?? lead.venueType)
-    : null;
   // Jarin 30. 11. 2026: typ podniku a město musí svítit hned nahoře + jestli tam už máme zákazníka.
-  const VENUE_ICONS: Record<string, string> = { kavarna: "☕", bistro: "🥪", restaurace: "🍽️", hotel: "🏨", jine: "🏷️" };
   const cityLabel = lead.city ? lead.city.charAt(0).toLocaleUpperCase("cs") + lead.city.slice(1) : null;
   let nearby: Awaited<ReturnType<typeof listCustomersInCity>> = [];
   try {
@@ -135,20 +132,13 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
               {lead.contactEmail}
             </a>
           )}
-          <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2">
-            {venueTypeLabel ? (
-              <p className="text-base font-semibold text-begina-primary-900">
-                {VENUE_ICONS[lead.venueType ?? ""] ?? "🏷️"} {venueTypeLabel}
-                {cityLabel ? ` · ${cityLabel}` : ""}
-              </p>
-            ) : (
-              <p className="text-base font-semibold text-amber-800">
-                ❓ Typ podniku neznámý{cityLabel ? ` · ${cityLabel}` : ""} — zeptej se, co mají za podnik
-              </p>
-            )}
-            <p className="text-xs text-neutral-500">
-              Tak to uvedl/a · kontakt přišel z: {SOURCE_LABELS[lead.source as LeadSource] ?? lead.source}
-            </p>
+          <LeadProfilePanel
+            leadId={lead.id}
+            profile={{ venueType: lead.venueType, seats: lead.seats, kitchen: lead.kitchen, soupNow: lead.soupNow, soupSupplier: lead.soupSupplier }}
+            cityLabel={cityLabel}
+            sourceLabel={SOURCE_LABELS[lead.source as LeadSource] ?? lead.source}
+          />
+          <div>
             {nearby.length > 0 && (
               <div className="mt-2 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-1.5 text-sm text-emerald-900">
                 <p className="font-medium">🟢 Ve stejném městě ({cityLabel}) už máme zákazníka:</p>

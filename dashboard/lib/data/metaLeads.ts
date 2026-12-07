@@ -83,6 +83,9 @@ export async function importMetaLeadValues(db: Db, values: unknown[][]): Promise
 
     const leadId = randomUUID();
     const body = describeMetaLead(row, label(row.submittedAt));
+    // Jarin 7. 12. 2026: kapacita z formuláře → „míst k sezení“ v profilu podniku.
+    const seatsMatch = row.capacity ? /\d+/.exec(row.capacity) : null;
+    const seats = seatsMatch && Number(seatsMatch[0]) > 0 && Number(seatsMatch[0]) <= 5000 ? Number(seatsMatch[0]) : null;
     const res = await db.execute<{ lead_id: string }>(sql`
       WITH claim AS (
         INSERT INTO meta_lead_imports (meta_lead_id, lead_id, outcome, submitted_at, campaign_name, form_name)
@@ -90,8 +93,8 @@ export async function importMetaLeadValues(db: Db, values: unknown[][]): Promise
         ON CONFLICT (meta_lead_id) DO NOTHING
         RETURNING lead_id
       ), ins AS (
-        INSERT INTO leads (id, contact_name, contact_phone, contact_email, city, venue_type, source, stage, owner_user_id)
-        SELECT lead_id, ${row.fullName}, ${row.phone}, ${row.email}, ${row.city}, ${row.venueType}, 'meta', 'new', NULL FROM claim
+        INSERT INTO leads (id, contact_name, contact_phone, contact_email, city, venue_type, seats, source, stage, owner_user_id)
+        SELECT lead_id, ${row.fullName}, ${row.phone}, ${row.email}, ${row.city}, ${row.venueType}, ${seats}::int, 'meta', 'new', NULL FROM claim
         RETURNING id
       )
       INSERT INTO lead_activity (lead_id, author_user_id, author_name, kind, body, metadata)

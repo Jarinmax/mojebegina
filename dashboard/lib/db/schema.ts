@@ -788,6 +788,11 @@ export const leads = pgTable("leads", {
   city: text("city"),
   address: text("address"),
   venueType: text("venue_type"),
+  // Profil podniku (Jarin 7. 12. 2026): míst k sezení, kuchyň, polévka teď.
+  seats: integer("seats"),
+  kitchen: text("kitchen"),
+  soupNow: text("soup_now"),
+  soupSupplier: text("soup_supplier"),
   ico: text("ico"),
   // "existing_database" | "bistro" | "eshop" | "akce" | "doporuceni" |
   // "inbound" | "vlastni_akvizice"

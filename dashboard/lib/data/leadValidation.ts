@@ -36,7 +36,20 @@ export const LEAD_SOURCES = [
 ] as const;
 export type LeadSource = (typeof LEAD_SOURCES)[number];
 
-export const VENUE_TYPES = ["kavarna", "bistro", "restaurace", "hotel", "jine"] as const;
+// Jarin 7. 12. 2026: víc typů podniků (hospoda, benzínka…) – nic neubráno.
+export const VENUE_TYPES = [
+  "kavarna",
+  "bistro",
+  "restaurace",
+  "hospoda",
+  "hotel",
+  "cukrarna",
+  "pekarna",
+  "benzinka",
+  "jidelna",
+  "soukroma_osoba",
+  "jine",
+] as const;
 export type VenueType = (typeof VENUE_TYPES)[number];
 
 // Security Phase 16.1 — companyName je nullable (viz schema.ts), takže lead
