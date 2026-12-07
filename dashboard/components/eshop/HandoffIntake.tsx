@@ -32,6 +32,9 @@ export default function HandoffIntake() {
         }
         storeHandoff(token);
         if (result.reorder) replaceCart(result.lines);
+        // Objednávka za zákazníka začíná s prázdným košíkem — jinak by se k ní
+        // přimíchalo, co v prohlížeči zůstalo z dřívějška (Jarin 7. 12. 2026, obj. 70000039).
+        else if (result.sellerName !== undefined) replaceCart([]);
         setState({ kind: "done", organizationName: result.organizationName, skipped: result.skipped, reorder: result.reorder, empty: result.lines.length === 0, seller: result.sellerName !== undefined });
       })
       .catch(() => {
@@ -53,7 +56,7 @@ export default function HandoffIntake() {
     return (
       <div className="mb-4 rounded-lg border border-begina-primary-700/30 bg-begina-primary-50 px-4 py-3 text-sm">
         <p className="font-medium text-begina-primary-900">🛒 Objednávka za zákazníka: {state.organizationName}</p>
-        <p className="text-neutral-600 mt-0.5">Vyberte zboží a pokračujte do pokladny — údaje zákazníka předvyplníme. Platbu zvolte převodem.</p>
+        <p className="text-neutral-600 mt-0.5">Košík jsme vyprázdnili — vyberte zboží pro zákazníka a pokračujte do pokladny, údaje předvyplníme. Platbu zvolte převodem.</p>
       </div>
     );
   }
