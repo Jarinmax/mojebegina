@@ -5,6 +5,7 @@ import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { beginLabel, formatQuantity } from "@/lib/receptury/recipes";
 import { formatRunDate, getRun } from "@/lib/receptury/productionRuns";
+import { batchForRun } from "@/lib/brigadnici/production";
 import { closeRunAction } from "../actions";
 import { RunChecklist } from "./RunChecklist";
 
@@ -27,6 +28,8 @@ export default async function VarkaPage(props: { params: Promise<{ id: string }>
 
   const closed = run.finishedAt !== null || run.cancelledAt !== null;
   const totalL = litres(runMl(run));
+  // Jarin 7. 12. 2026: když šarže k várce už je (třeba kvůli etiketám), nenabízet „Zapsat šarži“ znovu.
+  const batch = run.finishedAt ? await batchForRun(run.id).catch(() => null) : null;
   const items = run.items.map((i) => ({ name: i.name, qty: formatQuantity(i.quantity * runFactor(run), i.unit) }));
 
   return (
@@ -88,9 +91,16 @@ export default async function VarkaPage(props: { params: Promise<{ id: string }>
       ) : (
         run.finishedAt && (
           <div className="mt-8 border-t border-neutral-200 pt-4">
-            <Link href="/rizeni-firmy/vyroba/sarze" className="inline-block rounded-xl bg-begina-primary-900 px-5 py-3 font-semibold text-white hover:opacity-90">
-              Zapsat šarži →
-            </Link>
+            {batch ? (
+              <p className="rounded-xl bg-emerald-50 px-4 py-3 text-emerald-900 ring-1 ring-emerald-200">
+                ✅ Šarže <strong>{batch.code}</strong> je k této várce už zapsaná – znovu ji nezapisujte.{" "}
+                <Link href="/rizeni-firmy/vyroba/sarze" className="underline">Otevřít šarže →</Link>
+              </p>
+            ) : (
+              <Link href="/rizeni-firmy/vyroba/sarze" className="inline-block rounded-xl bg-begina-primary-900 px-5 py-3 font-semibold text-white hover:opacity-90">
+                Zapsat šarži →
+              </Link>
+            )}
           </div>
         )
       )}
