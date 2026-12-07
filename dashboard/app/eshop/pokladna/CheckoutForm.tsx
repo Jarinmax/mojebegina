@@ -817,6 +817,23 @@ export default function CheckoutForm({
                 Pokud je něco jinak, opravte to — faktura se vystaví podle formuláře.{" "}
                 <button type="button" onClick={leaveHandoff} className="underline">Nakupovat bez údajů firmy</button>
               </p>
+              {/* Lucie 7. 12. 2026: objednávka za zákazníka bez IČO v MojeBegina – IČO a fakturační údaje jde doplnit tady */}
+              {prefill.seller && !prefill.company && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (values.companyPurchase) {
+                      set("companyPurchase", false);
+                    } else {
+                      setEditDetails(true);
+                      chooseBuyer(true);
+                    }
+                  }}
+                  className="mt-2 inline-flex items-center rounded-lg border-2 border-[#A51C1C] bg-white px-3 h-10 text-sm font-semibold text-[#A51C1C]"
+                >
+                  {values.companyPurchase ? "Zákazník nakupuje na jméno (bez IČO)" : "+ Zákazník nakupuje na firmu – zadat IČO"}
+                </button>
+              )}
             </div>
           ) : (
             <fieldset>
