@@ -145,9 +145,22 @@ export function countConsecutiveNoAnswers(
   return count;
 }
 
+// Jarin 7. 12. 2026: v SMS se představuje „Jarda“, ne „Jaroslav“.
+const NICKNAMES: Record<string, string> = { Jaroslav: "Jarda" };
+
+function smsIntro(salesName: string | null): string {
+  if (!salesName) return "tady Begina";
+  const first = salesName.trim().split(/\s+/)[0];
+  return `tady ${NICKNAMES[first] ?? first} z Beginy`;
+}
+
 export function smsText(salesName: string | null): string {
-  const intro = salesName ? `tady ${salesName.split(" ")[0]} z Beginy` : "tady Begina";
-  return `Dobrý den, ${intro}. Volali jsme vám kvůli ochutnávce našich polévek a sirupů do provozu. Kdy se vám hodí zavolat? Děkuji.`;
+  return `Dobrý den, ${smsIntro(salesName)}. Volali jsme vám kvůli ochutnávce našich polévek a sirupů do provozu. Kdy se vám hodí zavolat? Děkuji.`;
+}
+
+/** Jarin 7. 12. 2026: SMS po „Nezvedá / obsazeno“, když volá znovu za 5 minut. */
+export function smsQuickRetryText(salesName: string | null): string {
+  return `Dobrý den, ${smsIntro(salesName)}. Volal jsem vám ohledně polévek a sirupů do vašeho provozu. Zkusím zavolat znovu asi za 5 minut, případně se mi ozvěte.`;
 }
 
 /**

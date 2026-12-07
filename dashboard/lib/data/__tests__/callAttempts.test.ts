@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countConsecutiveNoAnswers, planNextAttempt, requireNextContactError, smsText , planNoAnswer } from "../callAttempts";
+import { countConsecutiveNoAnswers, planNextAttempt, requireNextContactError, smsText , planNoAnswer, smsQuickRetryText } from "../callAttempts";
 
 // Kadence 26. 11. 2026: den 1 → 3 → 10 → 20 → Newsletter (CET = UTC+1)
 const at = (iso: string) => new Date(iso);
@@ -72,7 +72,9 @@ describe("countConsecutiveNoAnswers", () => {
 });
 
 it("SMS s křestním jménem", () => {
-  expect(smsText("Jaroslav Viner")).toContain("tady Jaroslav z Beginy");
+  expect(smsText("Jaroslav Viner")).toContain("tady Jarda z Beginy");
+  expect(smsQuickRetryText("Jaroslav Blahout")).toBe("Dobrý den, tady Jarda z Beginy. Volal jsem vám ohledně polévek a sirupů do vašeho provozu. Zkusím zavolat znovu asi za 5 minut, případně se mi ozvěte.");
+  expect(smsQuickRetryText("Lucie Königsbergová")).toContain("tady Lucie z Beginy");
 });
 
 describe("planNoAnswer – obsazeno / nezvedá, 5 minut (Jarin 7. 12. 2026)", () => {

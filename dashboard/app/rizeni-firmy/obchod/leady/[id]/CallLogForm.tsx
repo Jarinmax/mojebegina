@@ -13,7 +13,7 @@ import {
   type ActionState,
   type NoAnswerActionState,
 } from "../../actions";
-import { smsText } from "@/lib/data/callAttempts";
+import { smsQuickRetryText, smsText } from "@/lib/data/callAttempts";
 import { quickFollowUps } from "@/lib/data/followUpQuick";
 import { LEAD_STAGES } from "@/lib/data/leadValidation";
 import { STAGE_LABELS } from "../../leadLabels";
@@ -182,6 +182,7 @@ export default function CallLogForm({
     null as NoAnswerActionState
   );
   const sms = smsText(salesName);
+  const smsRetry = smsQuickRetryText(salesName);
   const phoneDigits = (contactPhone ?? "").replace(/[^\d+]/g, "");
   const [nowMs] = useState(() => Date.now());
 
@@ -318,6 +319,15 @@ export default function CallLogForm({
             <a href={`tel:${phoneDigits}`} className="block w-full rounded-xl bg-begina-primary-900 px-4 py-3 text-center text-base font-semibold text-begina-primary-50">
               📞 Zavolat znovu
             </a>
+          )}
+          {contactPhone && (
+            // Jarin 7. 12. 2026: hned po nedovolání mu pošli SMS, že zavoláš za 5 minut.
+            <>
+              <p className="rounded bg-white border border-neutral-200 px-2 py-1.5 text-xs">{smsRetry}</p>
+              <a href={`sms:${phoneDigits}?&body=${encodeURIComponent(smsRetry)}`} className="block w-full rounded-xl border-2 border-begina-primary-900 bg-white px-4 py-3 text-center text-base font-semibold text-begina-primary-900">
+                💬 Poslat SMS
+              </a>
+            </>
           )}
         </div>
       )}
