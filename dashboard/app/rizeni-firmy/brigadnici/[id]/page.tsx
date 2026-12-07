@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { runPieces } from "@/lib/receptury/runPackaging";
 import { notFound } from "next/navigation";
 import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
@@ -34,9 +35,9 @@ export default async function HelperPage({ params, searchParams }: { params: Pro
   const override = review ? await daySupervisorOverride(id, day) : undefined;
   const recipes = await recipeOptions().catch(() => []);
   const runMap = await runsForTasks(tasks).catch(() => new Map<string, ProductionRun>());
-  const runs = Object.fromEntries([...runMap].map(([taskId, r]) => [taskId, { id: r.id, items: r.items.length, doneItems: r.doneItems.length, steps: r.steps.length, doneSteps: r.doneSteps.length, finished: r.finishedAt !== null, batchCount: r.batchCount }]));
+  const runs = Object.fromEntries([...runMap].map(([taskId, r]) => [taskId, { id: r.id, items: r.items.length, doneItems: r.doneItems.length, steps: r.steps.length, doneSteps: r.doneSteps.length, finished: r.finishedAt !== null, batchCount: r.batchCount, packaged: !!r.packaging?.length }]));
   // Hotové beginy dne = součet begin v dokončených várkách (Lucie + Jarin 5. 12. 2026).
-  const beginyDone = [...runMap.values()].filter((r) => r.finishedAt !== null).reduce((sum, r) => sum + r.batchCount, 0);
+  const beginyDone = [...runMap.values()].filter((r) => r.finishedAt !== null).reduce((sum, r) => sum + runPieces(r).beginy, 0);
   const draftMap = await draftsForTasks(tasks.map((t) => t.id)).catch(() => new Map<string, Draft>());
   const drafts = Object.fromEntries([...draftMap].map(([taskId, d]) => [taskId, { id: d.id, ingredients: d.lines.filter((l) => l.kind === "ingredient").length, steps: d.lines.filter((l) => l.kind === "step").length, notes: d.lines.filter((l) => l.kind === "note").length, finished: d.finishedAt !== null, portions: d.portions }]));
   const draftsReady = await draftsTablesExist().catch(() => false);

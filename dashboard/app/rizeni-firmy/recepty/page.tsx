@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { packLabel } from "@/lib/receptury/runPackaging";
 import { notFound } from "next/navigation";
 import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
@@ -37,7 +38,7 @@ export default async function ReceptyPage({ searchParams }: { searchParams: Prom
               <li key={run.id}>
                 <Link href={`/rizeni-firmy/recepty/varka/${run.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-white px-3 py-2 hover:border-begina-primary-900">
                   <span>
-                    <strong>{run.recipeName}</strong> · {formatRunDate(run.startedAt)} · {beginLabel(run.batchCount)}
+                    <strong>{run.recipeName}</strong> · {formatRunDate(run.startedAt)} · {run.packaging?.length ? packLabel(run.packaging) : beginLabel(run.batchCount)}
                     <span className="text-neutral-600"> · {run.doneItems.length} z {run.items.length} surovin</span>
                   </span>
                   <span className="font-semibold text-begina-primary-900">Pokračovat →</span>

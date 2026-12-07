@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { packLabel } from "@/lib/receptury/runPackaging";
 import { BatchPicker } from "@/app/rizeni-firmy/recepty/BatchPicker";
 import { notFound } from "next/navigation";
 import { getAuthContext } from "@/lib/data/authContext";
@@ -57,7 +58,7 @@ export default async function ReceptPage(props: PageProps<"/rizeni-firmy/recepty
               <li key={run.id}>
                 <Link href={`/rizeni-firmy/recepty/varka/${run.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 border border-amber-300 hover:border-begina-primary-900">
                   <span>
-                    {formatRunDate(run.startedAt)} · {beginLabel(run.batchCount)} · {run.doneItems.length} z {run.items.length} surovin
+                    {formatRunDate(run.startedAt)} · {run.packaging?.length ? packLabel(run.packaging) : beginLabel(run.batchCount)} · {run.doneItems.length} z {run.items.length} surovin
                   </span>
                   <span className="font-semibold text-begina-primary-900">Pokračovat →</span>
                 </Link>

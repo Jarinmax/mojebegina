@@ -7,7 +7,8 @@ import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { isValidDay, isValidMonth } from "@/lib/brigadnici/money";
 import * as B from "@/lib/brigadnici/server";
-import { addProductionTask, attachRunToTask } from "@/lib/brigadnici/production";
+import { addProductionTask, attachRunToTask, recipeCategory } from "@/lib/brigadnici/production";
+import { readPackaging } from "@/lib/receptury/runPackaging";
 import { parseBatchCount } from "@/lib/receptury/recipes";
 import * as D from "@/lib/brigadnici/drafts";
 import * as M from "@/lib/brigadnici/menu";
@@ -190,8 +191,11 @@ export async function addProductionTaskAction(f: FormData) {
   const id = str(f, "id");
   const helper = await B.getHelper(id);
   if (!helper) throw new Error("Brigádník nenalezen.");
-  const count = Math.min(parseBatchCount(str(f, "beginy")), 100);
-  await addProductionTask({ helperId: id, day: day(f), slug: str(f, "slug"), count, photo: f.get("photo") === "on", byUserId: ctx.userId, byName: ctx.name, helperName: helper.name });
+  const slug = str(f, "slug");
+  // Lucie 7. 12. 2026: u sirupu i sáčky 500 ml a ochutnávky 108 ml.
+  const packaging = readPackaging((await recipeCategory(slug)) ?? "", (k) => str(f, k));
+  const count = packaging.length ? 1 : Math.min(parseBatchCount(str(f, "beginy")), 100);
+  await addProductionTask({ helperId: id, day: day(f), slug, count, packaging, photo: f.get("photo") === "on", byUserId: ctx.userId, byName: ctx.name, helperName: helper.name });
   back(id);
 }
 

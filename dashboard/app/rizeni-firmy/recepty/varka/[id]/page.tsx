@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { litres, packLabel, runFactor, runMl } from "@/lib/receptury/runPackaging";
 import { notFound } from "next/navigation";
 import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
@@ -25,8 +26,8 @@ export default async function VarkaPage(props: { params: Promise<{ id: string }>
   if (!run) notFound();
 
   const closed = run.finishedAt !== null || run.cancelledAt !== null;
-  const litres = ((run.batchMl * run.batchCount) / 1000).toLocaleString("cs-CZ");
-  const items = run.items.map((i) => ({ name: i.name, qty: formatQuantity(i.quantity * run.batchCount, i.unit) }));
+  const totalL = litres(runMl(run));
+  const items = run.items.map((i) => ({ name: i.name, qty: formatQuantity(i.quantity * runFactor(run), i.unit) }));
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-4 text-neutral-900">
@@ -36,7 +37,7 @@ export default async function VarkaPage(props: { params: Promise<{ id: string }>
         </p>
         <h1 className="mt-0.5 text-2xl font-semibold">{run.recipeName}</h1>
         <p className="mt-1 text-sm text-neutral-700">
-          Začátek: <strong>{formatRunDate(run.startedAt)}</strong> · {beginLabel(run.batchCount)} ({litres} l)
+          Začátek: <strong>{formatRunDate(run.startedAt)}</strong> · {run.packaging?.length ? packLabel(run.packaging) : beginLabel(run.batchCount)} ({totalL})
           {run.startedByName ? ` · ${run.startedByName}` : ""}
         </p>
         {run.finishedAt && <p className="mt-0.5 text-sm text-emerald-800">Dokončeno: {formatRunDate(run.finishedAt)}</p>}

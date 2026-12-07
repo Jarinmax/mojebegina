@@ -1,4 +1,5 @@
 import { timeLabel } from "@/lib/brigadnici/format";
+import { runFactor } from "@/lib/receptury/runPackaging";
 import { helpersTablesExist, helpersToReview, reviewTablesExist, tasksFor } from "@/lib/brigadnici/server";
 import { reviewTaskAction } from "@/app/rizeni-firmy/kontrola-brigadniku/actions";
 import { runsForTasks } from "@/lib/brigadnici/production";
@@ -48,7 +49,7 @@ export default async function BrigadniciKontrola({ userId, today }: { userId: st
                         <ul className="mt-2 space-y-0.5 text-xs">
                           {r.items.map((i, n) => (
                             <li key={`i${n}`}>
-                              {r.doneItems.includes(n) ? "✅" : "⬜"} {formatQuantity(i.quantity * r.batchCount, i.unit)} {i.name}
+                              {r.doneItems.includes(n) ? "✅" : "⬜"} {formatQuantity(i.quantity * runFactor(r), i.unit)} {i.name}
                             </li>
                           ))}
                           {r.steps.map((st, n) => (
