@@ -58,6 +58,7 @@ import { rememberPendingOrder } from "@/components/eshop/usePendingOrder";
 import { storeHandoff, useCustomerHandoff } from "@/components/eshop/useCustomerHandoff";
 import { handoffPrefillAction } from "@/app/eshop/kosik/handoffActions";
 import type { HandoffPrefill } from "@/lib/eshop/customerHandoff";
+import SellerSharePanel from "./SellerSharePanel";
 import type { CheckoutValue } from "@/lib/eshop/checkout";
 import GoogleReviewsOptIn from "@/components/eshop/GoogleReviewsOptIn";
 import { googleReviewsPayload } from "@/lib/eshop/googleReviews";
@@ -293,10 +294,10 @@ export default function CheckoutForm({
           name: prev.name || p.contact.name || "",
           email: prev.email || p.contact.email || "",
           phone: prev.phone || p.contact.phone || location?.contactPhone || "",
-          companyPurchase: true,
-          billingCompany: p.company.name,
-          billingIco: p.company.ico,
-          billingDic: p.company.dic ?? "",
+          // objednávka za zákazníka bez IČO (Jarin 7. 12. 2026) = nákup na jméno
+          ...(p.company
+            ? { companyPurchase: true, billingCompany: p.company.name, billingIco: p.company.ico, billingDic: p.company.dic ?? "" }
+            : {}),
           billingStreet: prev.billingStreet || p.registered?.street || "",
           billingCity: prev.billingCity || p.registered?.city || "",
           billingZip: prev.billingZip || p.registered?.zip || "",
@@ -363,6 +364,7 @@ export default function CheckoutForm({
   const savedOrderId = state && "confirmation" in state ? state.savedOrderId : null;
   const email = state && "confirmation" in state ? state.email : "off";
   const orderNumber = state && "confirmation" in state ? state.orderNumber : null;
+  const sellerShare = state && "confirmation" in state ? state.sellerShare ?? null : null;
 
   const redirect = state && "redirectTo" in state ? state : null;
   const redirectTo = redirect?.redirectTo ?? null;
@@ -390,11 +392,13 @@ export default function CheckoutForm({
   useEffect(() => {
     if (confirmation) {
       trackOrderSource();
+      // objednávka za zákazníka hotová — pas obchodníka v tomto prohlížeči končí (Jarin 7. 12. 2026)
+      if (sellerShare) storeHandoff(null);
       clear();
       cartBoxes.clear();
       clearStoredCoupons();
     }
-  }, [confirmation, clear, cartBoxes]);
+  }, [confirmation, clear, cartBoxes, sellerShare]);
 
   // Platba kartou: objednávka je uložená (server vrátil její id). Nejdřív si
   // ji prohlížeč zapamatuje, teprve pak vyprázdní košík a otevře Stripe —
@@ -416,7 +420,10 @@ export default function CheckoutForm({
   // Hodnoty se doplní těsně před odesláním (souhlas se mohl změnit).
   function fillMetaSignals(event: React.FormEvent<HTMLFormElement>) {
     try {
-      if (rememberMe) window.localStorage.setItem(REMEMBER_KEY, JSON.stringify(pickRemembered(values)));
+      // za zákazníka si údaje nepamatujeme — patří zákazníkovi, ne obchodníkovi
+      if (prefill?.seller) {
+        // nic
+      } else if (rememberMe) window.localStorage.setItem(REMEMBER_KEY, JSON.stringify(pickRemembered(values)));
       else window.localStorage.removeItem(REMEMBER_KEY);
     } catch {
       // úložiště nedostupné — údaje se jen nezapamatují
@@ -447,6 +454,7 @@ export default function CheckoutForm({
           <CircleCheck className="w-6 h-6 text-begina-primary-900" />
           <h1 className="text-2xl font-semibold tracking-tight">Děkujeme za objednávku</h1>
         </div>
+        {sellerShare && <SellerSharePanel share={sellerShare} email={confirmation.email} />}
         {savedOrderId ? (
           <p className="text-sm text-begina-accent-900 bg-begina-accent-100 rounded-lg px-3 py-2 mb-6">
             Testovací provoz: objednávka je uložená v Objednávkách Moje Begina ({orderNumber !== null ? "číslo" : "reference"}{" "}
@@ -790,9 +798,21 @@ export default function CheckoutForm({
         <div ref={step1Ref} hidden={step !== 1} className="flex flex-col gap-5">
           {prefill ? (
             <div className="rounded-lg border border-begina-primary-700/30 bg-begina-primary-50 px-3 py-2 text-sm">
-              <p className="text-begina-primary-900">
-                Nakupujete za <strong>{prefill.company.name}</strong> (IČO {prefill.company.ico}) — údaje z MojeBegina.
-              </p>
+              {prefill.seller ? (
+                <p className="text-begina-primary-900">
+                  🛒 Objednávka <strong>za zákazníka</strong>
+                  {prefill.company ? (
+                    <> {prefill.company.name} (IČO {prefill.company.ico})</>
+                  ) : prefill.contact.name ? (
+                    <> {prefill.contact.name}</>
+                  ) : null}
+                  {prefill.seller.name ? <> — zadává {prefill.seller.name}</> : null}. Zvolte platbu <strong>převodem</strong> — zákazníkovi přijde e-mail s QR kódem.
+                </p>
+              ) : (
+                <p className="text-begina-primary-900">
+                  Nakupujete za <strong>{prefill.company?.name}</strong> (IČO {prefill.company?.ico}) — údaje z MojeBegina.
+                </p>
+              )}
               <p className="text-xs text-neutral-600 mt-0.5">
                 Pokud je něco jinak, opravte to — faktura se vystaví podle formuláře.{" "}
                 <button type="button" onClick={leaveHandoff} className="underline">Nakupovat bez údajů firmy</button>

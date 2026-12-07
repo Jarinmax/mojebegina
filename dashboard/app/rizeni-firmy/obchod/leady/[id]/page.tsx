@@ -208,6 +208,17 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
         </div>
       )}
 
+      {/* Jarin 7. 12. 2026: když zákazník sám na e-shop nejde, objednávku zadá obchodník za něj. */}
+      {lead.stage !== "not_interested" && (
+        <a
+          href={`/rizeni-firmy/obchod/leady/${lead.id}/objednat`}
+          className="mb-3 flex items-center justify-between rounded-xl bg-emerald-700 px-4 py-3 text-base font-semibold text-white"
+        >
+          <span>🛒 Objednat za zákazníka</span>
+          <span aria-hidden>→</span>
+        </a>
+      )}
+
       {lead.stage === "converted" && lead.convertedOrganizationId ? (
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-4 text-sm text-emerald-800">
           Tento lead je propojený se zákazníkem.{" "}
