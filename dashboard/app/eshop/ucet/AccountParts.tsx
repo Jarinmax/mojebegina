@@ -203,3 +203,35 @@ export function LogoutButton() {
     </button>
   );
 }
+
+export type InvoiceRow = { key: string; href: string | null; number: string; date: string; total: string; paid: boolean };
+
+// Faktury včetně starších z iDokladu (Lucie 8. 12. 2026).
+export function InvoicesList({ invoices }: { invoices: InvoiceRow[] }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? invoices : invoices.slice(0, 5);
+  return (
+    <div>
+      <ul className="divide-y divide-[#E3D9C9]">
+        {shown.map((f) => (
+          <li key={f.key} className="py-2.5 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-medium">Faktura {f.number}</p>
+              <p className="text-xs text-neutral-600">{f.date} · <span className="tabular-nums">{f.total}</span>{f.paid ? "" : " · neuhrazeno"}</p>
+            </div>
+            {f.href ? (
+              <a href={f.href} target="_blank" rel="noopener" className={detailButton}>PDF</a>
+            ) : (
+              <span className="text-xs text-neutral-500">PDF na vyžádání</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {invoices.length > 5 && (
+        <button type="button" onClick={() => setAll(!all)} className="mt-1 text-sm font-semibold underline text-[#A51C1C]">
+          {all ? "Zobrazit méně" : `Všechny faktury (${invoices.length})`}
+        </button>
+      )}
+    </div>
+  );
+}
