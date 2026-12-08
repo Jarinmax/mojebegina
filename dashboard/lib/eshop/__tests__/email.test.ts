@@ -303,8 +303,8 @@ describe("e-maily — interní upozornění pro Beginu", () => {
 describe("e-maily — platba přijata", () => {
   it("poděkování, částka, reference a odkaz; nic o čekání na platbu", () => {
     const mail = customerPaymentReceivedEmail({ ...ORDER, orderNumber: 900001, paymentStatus: "paid" }, CTX);
-    expect(mail.subject).toBe("Platbu za objednávku 900001 jsme přijali");
-    expect(mail.text).toContain("platbu za vaši objednávku jsme přijali");
+    expect(mail.subject).toMatch(/^Platba přijata – objednávka 900001 z /);
+    expect(mail.text).toContain("Nejde o novou objednávku");
     expect(mail.text).toContain(`Přijatá částka: ${kc(1236)}`);
     expect(mail.text).toContain("https://preview.example/eshop/objednavka/");
     expect(mail.text).not.toContain("Čeká na platbu");

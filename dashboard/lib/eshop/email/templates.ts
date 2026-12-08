@@ -437,22 +437,27 @@ export function customerPaymentReceivedEmail(
   ctx: Context & { invoiceNumber?: string | null; late?: boolean }
 ): RenderedEmail {
   const reference = orderReference(order);
+  // Lucie 8. 12. 2026: kopie v info@ vypadala jako nová objednávka — v předmětu
+  // i v úvodu je proto datum objednávky a jasně „nejde o novou objednávku“.
+  const orderedOn = new Intl.DateTimeFormat("cs-CZ", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/Prague" }).format(order.orderedAt);
+  const orderedShort = new Intl.DateTimeFormat("cs-CZ", { day: "numeric", month: "numeric", timeZone: "Europe/Prague" }).format(order.orderedAt);
   // „late“: faktura vznikla až po potvrzení platby — posílá se zvlášť
   const subject = ctx.late
     ? `${subjectPrefix(ctx)}Faktura k objednávce ${reference}`
-    : `${subjectPrefix(ctx)}Platbu za objednávku ${reference} jsme přijali`;
+    : `${subjectPrefix(ctx)}Platba přijata – objednávka ${reference} z ${orderedShort}`;
   // Faktura odchází až s expedicí (Lucie 3. 12. 2026: „má tam být, že jsme
   // objednávku předali dopravci, ne že jsme ji přijali“).
   const intro =
     (ctx.late
       ? lateInvoiceIntro(order)
-      : "Děkujeme, platbu za vaši objednávku jsme přijali. Objednávku připravujeme.") +
+      : `Děkujeme, k vaší objednávce č. ${reference} z ${orderedOn} nám dorazila platba ${formatKc(order.totalKc)}. Nejde o novou objednávku – tu už připravujeme${ctx.invoiceNumber ? "." : " a fakturu pošleme spolu s odesláním."}`) +
     (ctx.invoiceNumber ? ` ${invoiceSentence(ctx.invoiceNumber)}` : "") +
     (ctx.late && ctx.invoiceNumber ? " Faktura je už uhrazená, nic dalšího neplaťte." : "");
   // import z WooCommerce: stránka stavu objednávky v novém e-shopu neexistuje
   const statusUrl = order.externalWooCommerceId ? null : eshopAbsoluteUrl(ctx.baseUrl, orderStatusPath(order.id));
   const details: [string, string][] = [
     ["Objednávka", reference],
+    ["Objednáno", orderedOn],
     [ctx.late ? "Zaplaceno" : "Přijatá částka", formatKc(order.totalKc)],
     ["Doprava", deliveryText(order)],
     ["Doručení", deliveryAddressText(order)],

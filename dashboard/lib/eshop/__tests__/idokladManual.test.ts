@@ -232,7 +232,7 @@ describe("B1 + B2 nad datovou vrstvou MojeBegina (PGlite, napodobenina iDokladu)
     // žádné automatické vystavení — ani požadavek na token
     expect(route.idoklad).toEqual([]);
     expect(await linkState(id)).toMatchObject({ doc_state: "draft", state: "pending", external_id: null });
-    expect(mail.sent.map((m) => m.subject)).toEqual([expect.stringMatching(/^Platbu za objednávku \d+ jsme přijali$/)]);
+    expect(mail.sent.map((m) => m.subject)).toEqual([expect.stringMatching(/^Platba přijata – objednávka \d+ z \d+\. \d+\.$/)]);
     expect(mail.sent[0].attachments ?? []).toEqual([]);
     expect(await orders.getInvoiceIssueAccess()).toMatchObject({ issuer: true, canIssue: true, mode: { trigger: "manual", automatic: false } });
 
