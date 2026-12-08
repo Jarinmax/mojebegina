@@ -41,4 +41,7 @@ export const SALES_ONLY_AGENT_TOOLS: ReadonlySet<string> = new Set([
   "get_price_list",
   // informace o produktech z e-shopu (složení, alergeny, příprava…), bez receptur (požadavek Jardy 3. 12. 2026)
   "get_product_info",
+  // karty brigádníků: číst a PŘIDAT úkol (Lucie 8. 12. 2026); nástroje samy pustí jen Jardu, nic nemažou
+  "helpers_list",
+  "helper_add_tasks",
 ]);
