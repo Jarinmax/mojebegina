@@ -34,7 +34,17 @@ type HintLine = {
   variant: { sku?: string; volumeMl: number | null; weightGrams: number | null };
 };
 
-export type CartShippingHint = { main: string; extra: string | null };
+/**
+ * main/extra = původní věty (pokladna, testy). Pro přehledný košík (Lucie 8. 12. 2026):
+ * shippingKc = cena dopravy do součtu (u Zásilkovny ta levnější, s „od“), fitsMore = krátká poznámka.
+ */
+export type CartShippingHint = {
+  main: string;
+  extra: string | null;
+  shippingKc?: number | null;
+  shippingFrom?: boolean;
+  fitsMore?: string | null;
+};
 
 /**
  * Věta o dopravě pro košík. null = nejde spočítat spolehlivě (paušální režim,
@@ -52,14 +62,20 @@ export function cartShippingHint(lines: readonly HintLine[], options: { weightMo
   if (options.zasilkovna) {
     const zas = quoteZasilkovna(lines);
     if (zas.available) {
-      return { main: `Doprava pro váš košík: Zásilkovnou ${formatKc(zas.priceKc)}, nebo chlazeně ${formatKc(cold.priceKc)}.`, extra: "Osobní odběr ve Viticích u Kolína zdarma." };
+      return {
+        main: `Doprava pro váš košík: Zásilkovnou ${formatKc(zas.priceKc)}, nebo chlazeně ${formatKc(cold.priceKc)}.`,
+        extra: "Osobní odběr ve Viticích u Kolína zdarma.",
+        shippingKc: Math.min(zas.priceKc, cold.priceKc),
+        shippingFrom: true,
+        fitsMore: `Zásilkovnou ${formatKc(zas.priceKc)}, chlazeně ${formatKc(cold.priceKc)}.`,
+      };
     }
   }
   // Bez hmotnosti v závorce (Lucie 24. 11. 2026): skutečná váha se může o pár gramů lišit.
   const main = `Chlazená doprava pro váš košík: ${formatKc(cold.priceKc)}.`;
   const index = COLD_SHIPPING_RULES.indexOf(cold.rule);
   const next = COLD_SHIPPING_RULES[index + 1];
-  if (!next) return { main, extra: "Osobní odběr ve Viticích u Kolína zdarma." };
+  if (!next) return { main, extra: "Osobní odběr ve Viticích u Kolína zdarma.", shippingKc: cold.priceKc, fitsMore: null };
   // Další pásmo začíná PŘESNĚ na své hranici (15 kg = už 379 Kč), proto −1 g.
   const room = next.fromKg * 1000 - weight.grams - 1;
   // Počítá se se skutečnou hmotností nejtěžší beginy v košíku (polévka 2 950 g, sirup 3 826 g) —
@@ -72,5 +88,6 @@ export function cartShippingHint(lines: readonly HintLine[], options: { weightMo
     fits >= 1
       ? `Pod ${upTo} platíte pořád ${formatKc(cold.priceKc)} — ${fits === 1 ? "vejde se" : "vejdou se"} ještě ${beginyText(fits)}. Osobní odběr ve Viticích u Kolína zdarma.`
       : "Osobní odběr ve Viticích u Kolína zdarma.";
-  return { main, extra };
+  const fitsMore = fits >= 1 ? `Za stejnou cenu ${fits === 1 ? "se vejde" : "se vejdou"} ještě ${beginyText(fits)}.` : null;
+  return { main, extra, shippingKc: cold.priceKc, fitsMore };
 }

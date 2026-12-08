@@ -15,6 +15,7 @@ export default function CouponBox({
   className = "",
   partnerHint = false,
   codeEntry = "open",
+  appliedInSummary = false,
 }: {
   coupons: Coupons;
   className?: string;
@@ -22,6 +23,8 @@ export default function CouponBox({
   partnerHint?: boolean;
   /** 5. 12. 2026 (Lucie): kolonka na kód jen pod odkazem („link“), v pokladně vůbec („none“) – sleva se načte sama */
   codeEntry?: "open" | "link" | "none";
+  /** 8. 12. 2026 (Lucie): v košíku uplatněné kódy ukazuje souhrn (i s odebráním) – tady jen kódy s problémem */
+  appliedInSummary?: boolean;
 }) {
   const [value, setValue] = useState("");
   const [entryOpen, setEntryOpen] = useState(codeEntry === "open");
@@ -100,7 +103,9 @@ export default function CouponBox({
             const ok = discountOf(code);
             const error = errorOf(code);
             // v pokladně (codeEntry none) jen kódy s problémem – slevu ukazuje souhrn
-            if (codeEntry === "none" && !error) return null;
+            if ((codeEntry === "none" || appliedInSummary) && !error && (ok || !pending)) {
+              if (!(appliedInSummary && !ok && preview.pendingEmail.includes(code))) return null;
+            }
             return (
               <li key={code} className="text-sm">
                 <div className="flex items-center justify-between gap-2">
