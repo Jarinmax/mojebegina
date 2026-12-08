@@ -235,3 +235,66 @@ export function InvoicesList({ invoices }: { invoices: InvoiceRow[] }) {
     </div>
   );
 }
+
+export type ReferralInfo = { code: string; link: string; earned: number; pending: number; available: number; hasReward: boolean };
+
+// Doporučte nás kolegům (Lucie + Jarin 8. 12. 2026): kód + odkaz, kopírování a sdílení z mobilu.
+export function ReferralCard({ referral, minKc }: { referral: ReferralInfo; minKc: string }) {
+  const [copied, setCopied] = useState(false);
+  const message = `Zkuste polévky a sirupy Begina. S mým kódem ${referral.code} máte k první objednávce polévku 3 l zdarma: ${referral.link}`;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(referral.link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  };
+  const share = async () => {
+    if (typeof navigator !== "undefined" && "share" in navigator) {
+      try {
+        await navigator.share({ title: "Begina – doporučení", text: message });
+        return;
+      } catch {
+        return;
+      }
+    }
+    await copy();
+  };
+  return (
+    <div>
+      <p className="text-sm text-neutral-700">
+        Pošlete svůj kód jiné kavárně nebo bistru. <strong>Nová kavárna dostane polévku 3 l dle výběru zdarma</strong> k první objednávce (zboží od {minKc}).{" "}
+        Jakmile zaplatí, <strong>vy dostanete polévku zdarma</strong> k další objednávce.
+      </p>
+      <div className="mt-3 rounded-xl border-2 border-dashed border-[#A51C1C] bg-white px-4 py-3 text-center">
+        <p className="text-xs text-neutral-500">Váš kód</p>
+        <p className="font-mono text-2xl font-semibold tracking-wider text-[#A51C1C]">{referral.code}</p>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={share} className="inline-flex items-center justify-center h-11 px-4 rounded-lg bg-[#A51C1C] text-white text-sm font-semibold">
+          Poslat kolegům
+        </button>
+        <button type="button" onClick={copy} className={detailButton + " h-11"}>
+          {copied ? "Odkaz zkopírován ✓" : "Zkopírovat odkaz"}
+        </button>
+      </div>
+      <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+        <div className="rounded-lg bg-white p-2">
+          <dt className="text-[11px] text-neutral-500">Přivedené kavárny</dt>
+          <dd className="text-lg font-semibold tabular-nums">{referral.earned}</dd>
+        </div>
+        <div className="rounded-lg bg-white p-2">
+          <dt className="text-[11px] text-neutral-500">Čeká na zaplacení</dt>
+          <dd className="text-lg font-semibold tabular-nums">{referral.pending}</dd>
+        </div>
+        <div className="rounded-lg bg-white p-2">
+          <dt className="text-[11px] text-neutral-500">Polévky zdarma</dt>
+          <dd className="text-lg font-semibold tabular-nums whitespace-nowrap">{referral.available}</dd>
+        </div>
+      </dl>
+      {referral.hasReward && <p className="mt-2 text-xs text-neutral-600">Vložte do košíku polévku 3 l – jedna se odečte sama, když objednáte se stejným e-mailem (jedna na objednávku).</p>}
+    </div>
+  );
+}

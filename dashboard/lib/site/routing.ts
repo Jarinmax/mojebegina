@@ -216,8 +216,14 @@ function routePublic(pathname: string, search: string, method: string): RouteDec
   return { kind: "notFound" };
 }
 
+/** Zrušená zákaznická část MojeBegina (Jarin 8. 12. 2026) → Můj účet na begina.cz. */
+const OLD_CUSTOMER_PORTAL = /^\/(?:objednavky|profil|upozorneni|doporucit|partnersky-program|vyhoda|faktury|objednat-znovu)(?:\/.*)?$/;
+
 function routeInternal(pathname: string, search: string, method: string, env: Env): RouteDecision {
   const canonical = canonicalRedirectEnabled(env);
+  if (isGetLike(method) && OLD_CUSTOMER_PORTAL.test(stripTrailingSlash(pathname))) {
+    return { kind: "redirect", location: `${PUBLIC_ORIGIN}/ucet`, status: 307 };
+  }
   const legacy = INTERNAL_LEGACY_PAGES[stripTrailingSlash(pathname)];
   if (legacy && isGetLike(method)) {
     return canonical

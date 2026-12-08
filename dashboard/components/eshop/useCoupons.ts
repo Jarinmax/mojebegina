@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { normalizeCouponCode, parseCouponCodes, MAX_COUPONS, PARTNER_CODE } from "@/lib/eshop/coupons";
 import type { CartLine } from "@/lib/eshop/cart";
 import { previewCouponsAction, type CouponPreview } from "@/app/eshop/kosik/couponActions";
+import { isReferralCode, REWARD_CODE } from "@/lib/eshop/referral";
 
 const STORAGE_KEY = "begina-eshop-coupons-v1";
 const EMPTY: string[] = [];
@@ -121,6 +122,37 @@ export function useCoupons(cart: CartLine[], checkoutEmail?: string) {
     };
   }, [cartKey, email, hasPartner, cart.length]);
 
+  // Odkaz z doporučení (begina.cz/kosik?kod=DOP-…): kód se do košíku vloží sám (8. 12. 2026).
+  useEffect(() => {
+    let code: string;
+    try {
+      code = normalizeCouponCode(new URLSearchParams(window.location.search).get("kod") ?? "");
+    } catch {
+      return;
+    }
+    if (!isReferralCode(code)) return;
+    const current = readCodes();
+    if (!current.includes(code) && current.length < MAX_COUPONS) writeCodes([...current, code]);
+  }, []);
+
+  // Odměna za doporučení se odečte sama (jako partnerská sleva), když ji e-mail má.
+  const hasReward = codes.includes(REWARD_CODE);
+  useEffect(() => {
+    let cancelled = false;
+    if (!email || hasReward || cart.length === 0) return;
+    previewCouponsAction({ cart: cartKey, codes: [REWARD_CODE], email })
+      .then((result) => {
+        if (cancelled) return;
+        const reward = result.applied.find((a) => a.code === REWARD_CODE);
+        const current = readCodes();
+        if (reward && reward.discountKc > 0 && !current.includes(REWARD_CODE) && current.length < MAX_COUPONS) writeCodes([...current, REWARD_CODE]);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [cartKey, email, hasReward, cart.length]);
+
   useEffect(() => {
     let cancelled = false;
     if (codes.length === 0) {
@@ -134,6 +166,11 @@ export function useCoupons(cart: CartLine[], checkoutEmail?: string) {
         // partnerská sleva, na kterou e-mail nárok nemá (jiný e-mail v pokladně), se tiše odebere
         if (codes.includes(PARTNER_CODE) && result.rejected.some((r) => r.code === PARTNER_CODE)) {
           writeCodes(codes.filter((c) => c !== PARTNER_CODE));
+          return;
+        }
+        // odměna za doporučení, která tomuto e-mailu nepatří (nebo už je využitá), se tiše odebere
+        if (codes.includes(REWARD_CODE) && result.rejected.some((r) => r.code === REWARD_CODE)) {
+          writeCodes(codes.filter((c) => c !== REWARD_CODE));
           return;
         }
         setPreview(result);
