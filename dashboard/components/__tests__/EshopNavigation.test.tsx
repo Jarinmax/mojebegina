@@ -10,8 +10,6 @@ vi.mock("@/components/admin/AdminSignOutButton", () => ({ default: () => <button
 vi.mock("next/image", () => ({ default: () => <span data-testid="logo" /> }));
 
 import EshopLink from "../EshopLink";
-import Header from "../Header";
-import MembershipCard from "../MembershipCard";
 import AdminHeader from "../admin/AdminHeader";
 import ExecutiveHeader from "../executive/ExecutiveHeader";
 import CompanyOverviewHeader from "../company-overview/CompanyOverviewHeader";
@@ -45,11 +43,6 @@ describe("tlačítko E-shop", () => {
     ["Admin", <AdminHeader key="a" name="Jaroslav Viner" email="j@example.cz" />],
     ["Executive", <ExecutiveHeader key="e" name="Jiří Střelec" email="s@example.cz" />],
     ["Řízení firmy (lišta)", <CompanyOverviewHeader key="c" name="Jaroslav Viner" email="j@example.cz" backHref="/admin" />],
-    ["zákazník (lišta)", <Header key="z" initials="VD" />],
-    [
-      "zákaznická karta",
-      <MembershipCard key="m" name="The Cup s.r.o." memberId="BEG-1" status="Zákazník Begina" />,
-    ],
   ])("%s: bez odkazu do e-shopu", (_where, element) => {
     render(element);
     expect(eshopLinks()).toEqual([]);

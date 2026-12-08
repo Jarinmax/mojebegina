@@ -58,6 +58,18 @@ const nextConfig: NextConfig = {
   env: { BEGINA_BUILD_TIME: new Date().toISOString() },
   // 90 = úvodní fotka e-shopu bez čtverečků z komprese (Lucie 19. 11. 2026); ostatní obrázky 75
   images: { qualities: [75, 90] },
+  // 8. 12. 2026 (Jarin): zákaznická část MojeBegina zrušena – staré odkazy na moje.begina.cz
+  // vedou na Můj účet na begina.cz. Jen pro host moje.begina.cz (na begina.cz je
+  // /partnersky-program stránka e-shopu).
+  async redirects() {
+    const old = ["/objednavky", "/profil", "/upozorneni", "/doporucit", "/partnersky-program", "/vyhoda/:path*", "/faktury/:path*", "/objednat-znovu/:path*"];
+    return old.map((source) => ({
+      source,
+      has: [{ type: "host" as const, value: "moje.begina.cz" }],
+      destination: "https://begina.cz/ucet",
+      permanent: false,
+    }));
+  },
   async headers() {
     return [
       {

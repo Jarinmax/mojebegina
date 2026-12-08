@@ -31,6 +31,12 @@ export function resolveActiveRole(
     throw new Error("resolveActiveRole: grantedRoles nesmí být prázdné pole");
   }
 
+  // 8. 12. 2026 (Jarin): zákaznická část MojeBegina zrušena – zákazníci mají „Můj účet“
+  // na begina.cz. Kdo má kromě CUSTOMER i jinou roli, roli CUSTOMER si už nevybírá.
+  if (grantedRoles.length > 1 && grantedRoles.includes("CUSTOMER")) {
+    grantedRoles = grantedRoles.filter((r) => r !== "CUSTOMER");
+  }
+
   // Přesně jedna role = přesně dnešní chování, žádný výběr se nikdy
   // nenabízí ani nevyžaduje (viz zadání, bod 2).
   if (grantedRoles.length === 1) {

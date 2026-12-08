@@ -46,52 +46,21 @@ describe("resolveActiveRole — jedna role (zadání, bod 2: chování jako dnes
   });
 });
 
-describe("resolveActiveRole — CUSTOMER + EXECUTIVE (Jiří Střelec)", () => {
-  const granted = ["CUSTOMER", "EXECUTIVE"] as const;
-
-  it("platná cookie CUSTOMER → CUSTOMER lze aktivovat", () => {
-    expect(resolveActiveRole([...granted], "CUSTOMER")).toEqual({
-      systemRole: "CUSTOMER",
-      roleSelectionRequired: false,
-    });
+describe("resolveActiveRole — CUSTOMER + další role (zákaznická část zrušena 8. 12. 2026)", () => {
+  it("CUSTOMER + EXECUTIVE → rovnou EXECUTIVE, bez výběru", () => {
+    expect(resolveActiveRole(["CUSTOMER", "EXECUTIVE"], undefined)).toEqual({ systemRole: "EXECUTIVE", roleSelectionRequired: false });
   });
-
-  it("platná cookie EXECUTIVE → EXECUTIVE lze aktivovat", () => {
-    expect(resolveActiveRole([...granted], "EXECUTIVE")).toEqual({
-      systemRole: "EXECUTIVE",
-      roleSelectionRequired: false,
-    });
+  it("stará cookie CUSTOMER se ignoruje", () => {
+    expect(resolveActiveRole(["CUSTOMER", "EXECUTIVE"], "CUSTOMER")).toEqual({ systemRole: "EXECUTIVE", roleSelectionRequired: false });
   });
-
-  it("žádná cookie → nutný výběr (roleSelectionRequired), nikdy tichý automatický výběr", () => {
-    const result = resolveActiveRole([...granted], undefined);
-    expect(result.roleSelectionRequired).toBe(true);
-    expect(granted).toContain(result.systemRole);
+  it("ADMIN + CUSTOMER + EXECUTIVE → výběr jen mezi ADMIN a EXECUTIVE", () => {
+    expect(resolveActiveRole(["ADMIN", "CUSTOMER", "EXECUTIVE"], "CUSTOMER").roleSelectionRequired).toBe(true);
+    expect(resolveActiveRole(["ADMIN", "CUSTOMER", "EXECUTIVE"], "EXECUTIVE")).toEqual({ systemRole: "EXECUTIVE", roleSelectionRequired: false });
   });
-
-  it("cookie s rolí, kterou uživatel nemá (podvržená ADMIN) → zamítnuto, spadne na výběr", () => {
-    const result = resolveActiveRole([...granted], "ADMIN");
-    expect(result.roleSelectionRequired).toBe(true);
-    expect(result.systemRole).not.toBe("ADMIN");
-  });
-
-  it("cookie s rolí, která byla uživateli mezitím odebrána (grantedRoles už ji neobsahuje) → zamítnuto/fallback", () => {
-    // Cookie z doby, kdy měl ještě EXECUTIVE — role mu byla odebrána,
-    // grantedRoles teď obsahuje jen CUSTOMER. Přesně tohle je scénář
-    // "odebrání role" ze zadání, bod 6 — žádný speciální kód navíc není
-    // potřeba, je to jen důsledek toho, že se grantedRoles vždy čte čerstvě.
-    expect(resolveActiveRole(["CUSTOMER"], "EXECUTIVE")).toEqual({
-      systemRole: "CUSTOMER",
-      roleSelectionRequired: false,
-    });
-  });
-
-  it("neznámý/nesmyslný text v cookie → ignorován jako neplatný", () => {
-    const result = resolveActiveRole([...granted], "SUPERUSER");
-    expect(result.roleSelectionRequired).toBe(true);
+  it("podvržená cookie ADMIN u CUSTOMER + EXECUTIVE → EXECUTIVE", () => {
+    expect(resolveActiveRole(["CUSTOMER", "EXECUTIVE"], "ADMIN")).toEqual({ systemRole: "EXECUTIVE", roleSelectionRequired: false });
   });
 });
-
 describe("resolveActiveRole — okrajové vstupy", () => {
   it("prázdné grantedRoles je programátorská chyba, ne tichý fallback", () => {
     expect(() => resolveActiveRole([], undefined)).toThrow();
