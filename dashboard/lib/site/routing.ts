@@ -166,7 +166,7 @@ export function publicEshopPath(pathname: string): string | null {
   const [, section, param, ...rest] = pathname.split("/");
   // faktura PDF z Můj účet: /ucet/faktura/<id objednávky>
   if (section === "ucet" && param === "faktura" && rest.length === 1 && UUID.test(rest[0])) return `${ESHOP_PREFIX}/ucet/faktura/${rest[0]}`;
-  // faktury včetně starších z iDokladu: /ucet/doklad/<id>
+  // faktury z MojeBegina: /ucet/doklad/<id>
   if (section === "ucet" && param === "doklad" && rest.length === 1 && UUID.test(rest[0])) return `${ESHOP_PREFIX}/ucet/doklad/${rest[0]}`;
   if (rest.length > 0 || param === undefined) return null;
   if ((section === "produkt" || section === "kategorie") && SLUG.test(param)) return `${ESHOP_PREFIX}/${section}/${param}`;

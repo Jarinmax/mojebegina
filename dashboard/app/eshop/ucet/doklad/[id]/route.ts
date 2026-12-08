@@ -1,4 +1,4 @@
-// PDF faktury z Můj účet – i starší z iDokladu (Lucie 8. 12. 2026). Jen faktury přihlášeného zákazníka.
+// PDF faktury z Můj účet – vlastní faktury MojeBegina (Lucie 8. 12. 2026). Jen faktury přihlášeného zákazníka.
 import { NextResponse } from "next/server";
 import { getAccountEmail, loadAccountInvoicePdf } from "@/lib/eshop/account/server";
 
@@ -11,7 +11,7 @@ export async function GET(request: Request, ctx: RouteContext<"/eshop/ucet/dokla
   if (!UUID_RE.test(id)) return new NextResponse("Nenalezeno", { status: 404 });
   const email = await getAccountEmail();
   if (!email) return NextResponse.redirect(new URL("/prihlaseni", request.url));
-  const pdf = (await loadAccountInvoicePdf(email, "m", id).catch(() => null)) ?? (await loadAccountInvoicePdf(email, "a", id).catch(() => null));
+  const pdf = (await loadAccountInvoicePdf(email, "m", id).catch(() => null));
   if (!pdf) return new NextResponse("Nenalezeno", { status: 404 });
   return new NextResponse(new Uint8Array(Buffer.from(pdf.base64, "base64")), {
     headers: {

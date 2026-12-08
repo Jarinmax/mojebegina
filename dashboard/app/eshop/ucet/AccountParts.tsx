@@ -206,7 +206,7 @@ export function LogoutButton() {
 
 export type InvoiceRow = { key: string; href: string | null; number: string; date: string; total: string; paid: boolean };
 
-// Faktury včetně starších z iDokladu (Lucie 8. 12. 2026).
+// Faktury z MojeBegina (Lucie 8. 12. 2026).
 export function InvoicesList({ invoices }: { invoices: InvoiceRow[] }) {
   const [all, setAll] = useState(false);
   const shown = all ? invoices : invoices.slice(0, 5);

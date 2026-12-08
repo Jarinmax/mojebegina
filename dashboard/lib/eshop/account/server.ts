@@ -269,7 +269,7 @@ export async function saveAccountDetails(email: string, details: RememberedDetai
 }
 
 // ---------------------------------------------------------------------------
-// Faktury zákazníka – i starší z iDokladu (Lucie 8. 12. 2026: Průcha, Bejkovská…).
+// Faktury zákazníka – zatím jen vlastní z MojeBegina, bez iDokladu (Lucie 8. 12. 2026, varianta A).
 // Párování: e-mail přihlášeného, nebo IČO z JEHO objednávek. IČO z „Moje údaje“
 // se nepoužívá – ten si může kdokoli přepsat a viděl by cizí faktury.
 
@@ -289,11 +289,6 @@ function icoList(icos: string[]) {
 
 export async function loadAccountInvoices(email: string): Promise<AccountInvoice[]> {
   const icos = await verifiedIcos(email);
-  const archive = rowsOf<{ id: string; number: string; issue_date: string; total_kc: number; paid: boolean; has_pdf: boolean }>(
-    await db.execute(sql`SELECT id, number, issue_date::text AS issue_date, total_kc, (paid_date IS NOT NULL) AS paid, (pdf_base64 IS NOT NULL) AS has_pdf
-      FROM idoklad_archive
-      WHERE doc_kind = 'invoice' AND (lower(partner_email) = ${email} OR partner_ico IN (${icoList(icos)}))`)
-  );
   const own = rowsOf<{ id: string; number: string; issue_date: string; total_kc: number; paid: boolean; has_pdf: boolean }>(
     await db.execute(sql`SELECT d.id, d.number, d.issue_date::text AS issue_date, d.total_kc, (d.paid_on IS NOT NULL) AS paid, (d.pdf_base64 IS NOT NULL) AS has_pdf
       FROM own_invoice_documents d
@@ -303,7 +298,6 @@ export async function loadAccountInvoices(email: string): Promise<AccountInvoice
   );
   const list: AccountInvoice[] = [
     ...own.map((r) => ({ source: "m" as const, id: r.id, number: r.number, issueDate: r.issue_date, totalKc: Number(r.total_kc), paid: Boolean(r.paid), hasPdf: Boolean(r.has_pdf) })),
-    ...archive.map((r) => ({ source: "a" as const, id: r.id, number: r.number, issueDate: r.issue_date, totalKc: Number(r.total_kc), paid: Boolean(r.paid), hasPdf: Boolean(r.has_pdf) })),
   ];
   return list.sort((a, b) => (a.issueDate < b.issueDate ? 1 : a.issueDate > b.issueDate ? -1 : b.number.localeCompare(a.number)));
 }
@@ -311,13 +305,7 @@ export async function loadAccountInvoices(email: string): Promise<AccountInvoice
 /** PDF faktury, jen když patří přihlášenému (stejné párování jako seznam). */
 export async function loadAccountInvoicePdf(email: string, source: "a" | "m", id: string): Promise<{ base64: string; filename: string } | null> {
   const icos = await verifiedIcos(email);
-  if (source === "a") {
-    const row = rowsOf<{ pdf_base64: string | null; pdf_filename: string | null; number: string }>(
-      await db.execute(sql`SELECT pdf_base64, pdf_filename, number FROM idoklad_archive
-        WHERE id = ${id} AND doc_kind = 'invoice' AND (lower(partner_email) = ${email} OR partner_ico IN (${icoList(icos)}))`)
-    )[0];
-    return row?.pdf_base64 ? { base64: row.pdf_base64, filename: row.pdf_filename || `faktura-${row.number}.pdf` } : null;
-  }
+  if (source !== "m") return null;
   const row = rowsOf<{ pdf_base64: string | null; number: string }>(
     await db.execute(sql`SELECT d.pdf_base64, d.number FROM own_invoice_documents d
       WHERE d.id = ${id} AND d.kind = 'invoice' AND d.cancelled_at IS NULL
