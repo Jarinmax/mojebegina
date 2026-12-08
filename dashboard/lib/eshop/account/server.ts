@@ -267,3 +267,50 @@ export async function saveAccountDetails(email: string, details: RememberedDetai
   await db.execute(sql`INSERT INTO eshop_customer_profiles (email, details, updated_at) VALUES (${email}, ${JSON.stringify(clean)}::jsonb, now())
     ON CONFLICT (email) DO UPDATE SET details = EXCLUDED.details, updated_at = now()`);
 }
+
+// ---------------------------------------------------------------------------
+// Faktury zákazníka – zatím jen vlastní z MojeBegina, bez iDokladu (Lucie 8. 12. 2026, varianta A).
+// Párování: e-mail přihlášeného, nebo IČO z JEHO objednávek. IČO z „Moje údaje“
+// se nepoužívá – ten si může kdokoli přepsat a viděl by cizí faktury.
+
+export type AccountInvoice = { source: "a" | "m"; id: string; number: string; issueDate: string; totalKc: number; paid: boolean; hasPdf: boolean };
+
+async function verifiedIcos(email: string): Promise<string[]> {
+  const rows = rowsOf<{ ico: string }>(
+    await db.execute(sql`SELECT DISTINCT regexp_replace(billing_ico, '\\s', '', 'g') AS ico FROM orders
+      WHERE lower(contact_email) = ${email} AND billing_ico IS NOT NULL AND billing_ico <> ''`)
+  );
+  return rows.map((r) => r.ico).filter((ico) => /^\d{6,10}$/.test(ico));
+}
+
+function icoList(icos: string[]) {
+  return icos.length ? sql.join(icos.map((i) => sql`${i}`), sql`, `) : sql`NULL`;
+}
+
+export async function loadAccountInvoices(email: string): Promise<AccountInvoice[]> {
+  const icos = await verifiedIcos(email);
+  const own = rowsOf<{ id: string; number: string; issue_date: string; total_kc: number; paid: boolean; has_pdf: boolean }>(
+    await db.execute(sql`SELECT d.id, d.number, d.issue_date::text AS issue_date, d.total_kc, (d.paid_on IS NOT NULL) AS paid, (d.pdf_base64 IS NOT NULL) AS has_pdf
+      FROM own_invoice_documents d
+      WHERE d.kind = 'invoice' AND d.cancelled_at IS NULL
+        AND (d.customer_ico IN (${icoList(icos)})
+          OR d.order_id IN (SELECT o.id FROM orders o WHERE lower(o.contact_email) = ${email}))`)
+  );
+  const list: AccountInvoice[] = [
+    ...own.map((r) => ({ source: "m" as const, id: r.id, number: r.number, issueDate: r.issue_date, totalKc: Number(r.total_kc), paid: Boolean(r.paid), hasPdf: Boolean(r.has_pdf) })),
+  ];
+  return list.sort((a, b) => (a.issueDate < b.issueDate ? 1 : a.issueDate > b.issueDate ? -1 : b.number.localeCompare(a.number)));
+}
+
+/** PDF faktury, jen když patří přihlášenému (stejné párování jako seznam). */
+export async function loadAccountInvoicePdf(email: string, source: "a" | "m", id: string): Promise<{ base64: string; filename: string } | null> {
+  const icos = await verifiedIcos(email);
+  if (source !== "m") return null;
+  const row = rowsOf<{ pdf_base64: string | null; number: string }>(
+    await db.execute(sql`SELECT d.pdf_base64, d.number FROM own_invoice_documents d
+      WHERE d.id = ${id} AND d.kind = 'invoice' AND d.cancelled_at IS NULL
+        AND (d.customer_ico IN (${icoList(icos)})
+          OR d.order_id IN (SELECT o.id FROM orders o WHERE lower(o.contact_email) = ${email}))`)
+  )[0];
+  return row?.pdf_base64 ? { base64: row.pdf_base64, filename: `faktura-${row.number}.pdf` } : null;
+}

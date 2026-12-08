@@ -2,7 +2,7 @@ import ShopLink from "@/components/eshop/ShopLink";
 import { formatKc } from "@/lib/format";
 import type { RememberedDetails } from "@/lib/eshop/rememberedDetails";
 import type { AccountPartner } from "@/lib/eshop/account/server";
-import { DetailsCard, LogoutButton, OrdersList, type OrderRow } from "./AccountParts";
+import { DetailsCard, InvoicesList, LogoutButton, OrdersList, type InvoiceRow, type OrderRow } from "./AccountParts";
 
 // Vzhled Můj účet (Lucie 8. 12. 2026) – data dodá page.tsx.
 const cardClass = "rounded-2xl border border-[#E3D9C9] bg-[#FAF6EF] p-4 sm:p-5";
@@ -14,6 +14,7 @@ export default function AccountView({
   partner,
   progress,
   orderRows,
+  invoiceRows,
   details,
 }: {
   email: string;
@@ -22,6 +23,7 @@ export default function AccountView({
   partner: AccountPartner;
   progress: number;
   orderRows: OrderRow[];
+  invoiceRows: InvoiceRow[];
   details: RememberedDetails;
 }) {
   return (
@@ -68,6 +70,13 @@ export default function AccountView({
           <OrdersList orders={orderRows} />
         )}
       </section>
+
+      {invoiceRows.length > 0 && (
+        <section className={cardClass}>
+          <h2 className="font-serif text-xl mb-1">Moje faktury</h2>
+          <InvoicesList invoices={invoiceRows} />
+        </section>
+      )}
 
       <DetailsCard details={details} email={email} />
 

@@ -80,6 +80,7 @@ describe("begina.cz — stránky e-shopu bez /eshop", () => {
     ["/prihlaseni", "/eshop/prihlaseni"],
     ["/ucet", "/eshop/ucet"],
     [`/ucet/faktura/${ORDER_ID}`, `/eshop/ucet/faktura/${ORDER_ID}`],
+    [`/ucet/doklad/${ORDER_ID}`, `/eshop/ucet/doklad/${ORDER_ID}`],
     [`/hodnoceni/${SIGNED}`, `/eshop/hodnoceni/${SIGNED}`],
     [`/odhlaseni/${SIGNED}`, `/eshop/odhlaseni/${SIGNED}`],
     ["/doprava", "/eshop/doprava"],

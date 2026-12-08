@@ -5,7 +5,7 @@ import { eshopBase } from "@/lib/eshop/siteServer";
 import { eshopHref } from "@/lib/eshop/paths";
 import { getCatalogIndex } from "@/lib/eshop/catalogServer";
 import { reorderLines } from "@/lib/eshop/customerHandoff";
-import { getAccountEmail, loadAccountDetails, loadAccountOrders, loadAccountPartner } from "@/lib/eshop/account/server";
+import { getAccountEmail, loadAccountDetails, loadAccountInvoices, loadAccountOrders, loadAccountPartner } from "@/lib/eshop/account/server";
 import { orderStatusLabel } from "@/lib/eshop/account/shared";
 import AccountView from "./AccountView";
 
@@ -16,11 +16,13 @@ export const dynamic = "force-dynamic";
 export default async function AccountPage() {
   const email = await getAccountEmail();
   if (!email) redirect(eshopHref(await eshopBase(), "/prihlaseni"));
-  const [orders, partner, details, index] = await Promise.all([
+  const base = await eshopBase();
+  const [orders, partner, details, index, invoices] = await Promise.all([
     loadAccountOrders(email),
     loadAccountPartner(email),
     loadAccountDetails(email),
     getCatalogIndex().catch(() => null),
+    loadAccountInvoices(email).catch(() => []),
   ]);
   const company = typeof details.billingCompany === "string" && details.billingCompany ? details.billingCompany : null;
   const ico = typeof details.billingIco === "string" && details.billingIco ? details.billingIco : null;
@@ -38,5 +40,15 @@ export default async function AccountPage() {
     reorder: index ? reorderLines(o.items, index).lines : [],
   }));
 
-  return <AccountView email={email} company={company} ico={ico} partner={partner} progress={progress} orderRows={orderRows} details={details} />;
+  const dateFmt = new Intl.DateTimeFormat("cs-CZ", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Europe/Prague" });
+  const invoiceRows = invoices.map((f) => ({
+    key: `${f.source}-${f.id}`,
+    href: f.hasPdf ? eshopHref(base, `/ucet/doklad/${f.id}`) : null,
+    number: f.number,
+    date: dateFmt.format(new Date(`${f.issueDate}T12:00:00Z`)),
+    total: formatKc(f.totalKc),
+    paid: f.paid,
+  }));
+
+  return <AccountView invoiceRows={invoiceRows} email={email} company={company} ico={ico} partner={partner} progress={progress} orderRows={orderRows} details={details} />;
 }
