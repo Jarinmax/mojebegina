@@ -22,6 +22,8 @@ export type OrderRow = {
 
 const toneClass = { ok: "bg-[#E6F2E6] text-[#256B2C]", wait: "bg-[#FFF3D6] text-[#8A5A00]", off: "bg-neutral-200 text-neutral-600" };
 const smallButton = "inline-flex items-center justify-center h-10 px-3.5 rounded-lg border-2 border-[#A51C1C] text-[#A51C1C] bg-white text-sm font-semibold";
+// Detail jako stejně velké tlačítko (šedé), aby řádek seděl i bez „Objednat znovu“ (Lucie 8. 12. 2026).
+const detailButton = "inline-flex items-center justify-center h-10 px-3.5 rounded-lg border-2 border-neutral-300 text-neutral-700 bg-white text-sm font-semibold";
 
 export function OrdersList({ orders }: { orders: OrderRow[] }) {
   const [all, setAll] = useState(false);
@@ -43,6 +45,7 @@ export function OrdersList({ orders }: { orders: OrderRow[] }) {
                 <span className={`inline-block mt-0.5 rounded-full px-2 py-0.5 text-xs ${toneClass[o.status.tone]}`}>{o.status.label}</span>
               </div>
             </div>
+            {(o.reorder.length > 0 || o.hasInvoice || o.eshop) && (
             <div className="flex flex-wrap gap-2 mt-2">
               {o.reorder.length > 0 && (
                 <button
@@ -59,8 +62,9 @@ export function OrdersList({ orders }: { orders: OrderRow[] }) {
               {o.hasInvoice && (
                 <a href={href(`/ucet/faktura/${o.id}`)} target="_blank" rel="noopener" className={smallButton}>Faktura PDF</a>
               )}
-              {o.eshop && <ShopLink href={`/objednavka/${o.id}`} className="inline-flex items-center h-10 px-1 text-sm underline text-neutral-700">Detail</ShopLink>}
+              {o.eshop && <ShopLink href={`/objednavka/${o.id}`} className={detailButton}>Detail</ShopLink>}
             </div>
+            )}
           </li>
         ))}
       </ul>
