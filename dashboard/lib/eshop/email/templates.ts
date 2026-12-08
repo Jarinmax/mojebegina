@@ -540,6 +540,43 @@ ${detailsTable(details)}
   return { subject, html, text };
 }
 
+// ---------- zákazník: odměna za doporučení (Lucie + Jarin 8. 12. 2026) ----------
+
+export type ReferralRewardInfo = {
+  /** komu e-mail jde (doporučující) – jméno z poslední objednávky */
+  customerName: string | null;
+  /** koho přivedl (firma nebo jméno z objednávky nové kavárny) */
+  newCustomer: string | null;
+  rewardKc: number;
+  availableKc: number;
+};
+
+/** Přivedená kavárna zaplatila první objednávku → doporučující má odměnu v košíku. */
+export function customerReferralRewardEmail(info: ReferralRewardInfo, ctx: Context): RenderedEmail {
+  const subject = `${subjectPrefix(ctx)}Děkujeme za doporučení – máte ${formatKc(info.rewardKc)} na další objednávku`;
+  const greeting = customerGreeting(info.customerName);
+  const who = info.newCustomer ? `${info.newCustomer} u nás podle vašeho doporučení poprvé objednal(a) a zaplatil(a).` : "Kavárna, kterou jste nám doporučili, u nás poprvé objednala a zaplatila.";
+  const reward = `Jako poděkování máte ${formatKc(info.rewardKc)} na další objednávku. Sleva se vám odečte sama v košíku, když objednáte se stejným e-mailem.`;
+  const total = info.availableKc > info.rewardKc ? `Celkem teď máte k dispozici ${formatKc(info.availableKc)}.` : "";
+  const shopUrl = `${ctx.baseUrl.replace(/\/$/, "")}/`;
+  const contact = "S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.";
+  const html = layout(
+    ctx,
+    `<tr><td style="font-size:14px;color:#1A1A1A;">
+<p style="margin:0 0 12px;">${escapeHtml(greeting)}</p>
+<p style="margin:0 0 12px;">${escapeHtml(who)}</p>
+<p style="margin:0 0 12px;"><strong>${escapeHtml(reward)}</strong></p>
+${total ? `<p style="margin:0 0 12px;">${escapeHtml(total)}</p>` : ""}
+<p style="margin:0 0 16px;"><a href="${escapeHtml(shopUrl)}" style="color:#A51C1C;font-weight:600;">Objednat na begina.cz</a></p>
+<p style="margin:0;color:#404040;font-size:13px;">${escapeHtml(contact)}<br>Tým Begina · +420 774 199 975 · info@begina.cz · www.begina.cz</p>
+</td></tr>`
+  );
+  const text =
+    testBannerText(ctx) +
+    `${greeting}\n\n${who}\n\n${reward}\n${total ? `${total}\n` : ""}\nObjednat: ${shopUrl}\n\n${contact}\nTým Begina · +420 774 199 975 · info@begina.cz · www.begina.cz\n`;
+  return { subject, html, text };
+}
+
 // ---------- zákazník: objednávka zrušena (storno v MojeBegina) ----------
 
 /** Haléře → „379 Kč“ / „379,50 Kč“. */

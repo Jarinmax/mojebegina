@@ -8,6 +8,11 @@ import { reorderLines } from "@/lib/eshop/customerHandoff";
 import { getAccountEmail, loadAccountDetails, loadAccountInvoices, loadAccountOrders, loadAccountPartner } from "@/lib/eshop/account/server";
 import { orderStatusLabel } from "@/lib/eshop/account/shared";
 import AccountView from "./AccountView";
+import { db } from "@/lib/db/client";
+import { getAppOrigin } from "@/lib/appOrigin";
+import { eshopAbsoluteUrl } from "@/lib/eshop/paths";
+import { loadReferralStats } from "@/lib/eshop/referralServer";
+import { referralCodeLabel } from "@/lib/eshop/referral";
 
 // Můj účet (Lucie 8. 12. 2026): partnerská sleva, objednávky, údaje do pokladny.
 export const metadata: Metadata = { title: "Můj účet", robots: { index: false, follow: false } };
@@ -17,12 +22,13 @@ export default async function AccountPage() {
   const email = await getAccountEmail();
   if (!email) redirect(eshopHref(await eshopBase(), "/prihlaseni"));
   const base = await eshopBase();
-  const [orders, partner, details, index, invoices] = await Promise.all([
+  const [orders, partner, details, index, invoices, referralStats] = await Promise.all([
     loadAccountOrders(email),
     loadAccountPartner(email),
     loadAccountDetails(email),
     getCatalogIndex().catch(() => null),
     loadAccountInvoices(email).catch(() => []),
+    loadReferralStats(db, email, { create: true }).catch(() => null),
   ]);
   const company = typeof details.billingCompany === "string" && details.billingCompany ? details.billingCompany : null;
   const ico = typeof details.billingIco === "string" && details.billingIco ? details.billingIco : null;
@@ -50,5 +56,16 @@ export default async function AccountPage() {
     paid: f.paid,
   }));
 
-  return <AccountView invoiceRows={invoiceRows} email={email} company={company} ico={ico} partner={partner} progress={progress} orderRows={orderRows} details={details} />;
+  const referral = referralStats?.code
+    ? {
+        code: referralCodeLabel(referralStats.code),
+        link: eshopAbsoluteUrl(await getAppOrigin(), `/kosik?kod=${encodeURIComponent(referralCodeLabel(referralStats.code))}`),
+        earned: referralStats.earned,
+        pending: referralStats.pending,
+        available: `${new Intl.NumberFormat("cs-CZ").format(referralStats.availableKc)} Kč`,
+        hasReward: referralStats.availableKc > 0,
+      }
+    : null;
+
+  return <AccountView referral={referral} invoiceRows={invoiceRows} email={email} company={company} ico={ico} partner={partner} progress={progress} orderRows={orderRows} details={details} />;
 }

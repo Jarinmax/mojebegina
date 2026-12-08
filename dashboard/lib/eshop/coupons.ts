@@ -21,6 +21,7 @@ import type { CatalogIndex } from "./catalogIndex";
 import type { PricedLine } from "./pricing";
 import { partnerTiers, type PartnerTier } from "@/mock/partnerProgram";
 import { SET_COUPON_CODE } from "./tastingSet";
+import { isReferralCode, REWARD_CODE } from "./referral";
 
 export type CouponDiscountType = "partner" | "percent" | "fixed_cart" | "fixed_product";
 
@@ -49,6 +50,8 @@ export type Coupon = {
   legacy?: boolean;
   /** jen „partner“: schválené procento z měsíčního vyhodnocení (partnerMonthlyServer.ts) — má přednost před úrovní */
   partnerFixedPercent?: number;
+  /** kód existuje, ale tento zákazník ho použít nemůže (doporučení: vlastní kód, stávající zákazník) */
+  blockedReason?: string;
 };
 
 /** Úroveň partnerského programu pro obrat minulého měsíce (stejná tabulka jako Moje Begina). */
@@ -119,6 +122,8 @@ export function couponDisplayName(applied: { code: string; partnerPercent?: numb
   if (applied.code === PARTNER_CODE) {
     return applied.partnerPercent ? `Partnerská sleva ${applied.partnerPercent} %` : "Partnerská sleva";
   }
+  if (applied.code === REWARD_CODE) return "Odměna za doporučení";
+  if (isReferralCode(applied.code)) return `Doporučení ${applied.code.toUpperCase()}`;
   if (applied.partnerPercent) return `${applied.code.toUpperCase()} (partnerská sleva ${applied.partnerPercent} %)`;
   return applied.code.toUpperCase();
 }
@@ -246,6 +251,12 @@ export function evaluateCoupons(
             ? "Partnerskou slevu ověříme podle e-mailu — zadejte ho prosím v pokladně."
             : "K tomuto e-mailu nenacházíme partnerskou úroveň za minulý měsíc, proto partnerská sleva neplatí.",
       };
+    }
+    if (code === REWARD_CODE && !coupon) {
+      return { ok: false, code, error: "K tomuto e-mailu teď nemáte žádnou odměnu za doporučení." };
+    }
+    if (coupon?.blockedReason) {
+      return { ok: false, code, error: coupon.blockedReason };
     }
     if (!coupon && email !== null) {
       return {
