@@ -19,7 +19,7 @@ import ShippingNoticeBanner from "@/components/eshop/ShippingNoticeBanner";
 import EshopFooter from "@/components/eshop/EshopFooter";
 import FooterSwitch from "@/components/eshop/FooterSwitch";
 import { isEshopPublic, storeMode } from "@/lib/eshop/storeMode";
-import { MOJE_BEGINA_LINK, availableHomeCategories, mainMenu } from "@/lib/eshop/homeNav";
+import { availableHomeCategories, mainMenu } from "@/lib/eshop/homeNav";
 import MainNav from "@/components/eshop/MainNav";
 import SampleOfferBar from "@/components/eshop/SampleOfferBar";
 import { CAFE_MENU_LABEL, CAFE_PATH } from "@/lib/eshop/cafePage";
@@ -93,7 +93,7 @@ export default async function EshopLayout({ children }: LayoutProps<"/eshop">) {
         { kind: "link", href: FAQ_PATH, label: "Časté otázky" },
       ],
     },
-    MOJE_BEGINA_LINK,
+    // 8. 12. 2026 (Jarin): MojeBegina z menu pryč – zákazník má jedno přihlášení (Přihlásit / Můj účet).
   ], [
     // 18. 11. 2026 (Lucie): hlavní zákazníci jsou kavárny a bistra — vlastní položka v menu;
     // od 20. 11. 2026 první a zvýrazněná: Pro kavárny a bistra · Čerstvé polévky · Bylinkové sirupy · Nápoje · Zmrzliny · O nás · MojeBegina · Košík
