@@ -873,7 +873,7 @@ export default function CheckoutForm({
 
           {buyerKnown && showDetailsCard && (
             <div className="rounded-xl border border-begina-primary-700/30 bg-begina-primary-50 p-4 text-sm">
-              <p className="font-medium text-begina-primary-900 mb-1">Vaše údaje z minulé objednávky</p>
+              <p className="font-medium text-begina-primary-900 mb-1">{accountDetails ? "Vaše údaje z účtu" : "Vaše údaje z minulé objednávky"}</p>
               {values.companyPurchase && <p className="text-[#2A2622]">{values.billingCompany} · IČO {values.billingIco}</p>}
               <p className="text-[#2A2622]">{values.name}</p>
               <p className="text-neutral-600">{values.billingStreet}, {values.billingZip} {values.billingCity}</p>
