@@ -268,7 +268,7 @@ describe("ostré vystavení faktury v iDokladu (napodobenina API, PGlite)", { ti
 
     // e-mail „Platbu jsme přijali“ z MojeBegina s PDF faktury v příloze
     expect(mail.sent).toHaveLength(1);
-    expect(mail.sent[0].subject).toMatch(new RegExp("^\\[TEST\\] Platba přijata – objednávka " + (await rows(sql`SELECT order_number FROM orders WHERE id = ${id}`))[0].order_number + " z "));
+    expect(mail.sent[0].subject).toMatch(new RegExp("^\\[TEST\\] Platba přijata – objednávka " + (await rows(sql`SELECT order_number FROM orders WHERE id = ${id}`))[0].order_number + "$"));
     expect(mail.sent[0].text).toContain(`V příloze posíláme fakturu č. ${next.number}.`);
     expect(mail.sent[0].attachments).toEqual([{ filename: `faktura-${next.number}.pdf`, contentBase64: expect.any(String), contentType: "application/pdf" }]);
     expect(Buffer.from(mail.sent[0].attachments![0].contentBase64, "base64").toString("latin1")).toMatch(/^%PDF-/);
