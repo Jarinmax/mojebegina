@@ -85,8 +85,12 @@ export async function getAuthContext(): Promise<AuthContext> {
 
   // Chybí-li jakýkoli řádek, uživatel je CUSTOMER — bezpečný default,
   // nikdy tichá eskalace na vyšší roli.
-  const grantedRoles: SystemRole[] =
+  const allRoles: SystemRole[] =
     rows.length > 0 ? rows.map((row) => row.systemRole as SystemRole) : [DEFAULT_SYSTEM_ROLE];
+  // 8. 12. 2026 (Jarin): zákaznická část MojeBegina zrušena – roli CUSTOMER vedle jiné role
+  // už nenabízíme ani ve výběru rolí (stejné pravidlo jako v resolveActiveRole).
+  const grantedRoles: SystemRole[] =
+    allRoles.length > 1 && allRoles.includes("CUSTOMER") ? allRoles.filter((r) => r !== "CUSTOMER") : allRoles;
 
   const cookieStore = await cookies();
   const { systemRole, roleSelectionRequired } = resolveActiveRole(

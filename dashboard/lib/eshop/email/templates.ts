@@ -437,23 +437,43 @@ export function customerPaymentReceivedEmail(
   ctx: Context & { invoiceNumber?: string | null; late?: boolean }
 ): RenderedEmail {
   const reference = orderReference(order);
-  // „late“: faktura vznikla až po potvrzení platby — posílá se zvlášť
-  const subject = ctx.late
-    ? `${subjectPrefix(ctx)}Faktura k objednávce ${reference}`
-    : `${subjectPrefix(ctx)}Platbu za objednávku ${reference} jsme přijali`;
-  // Faktura odchází až s expedicí (Lucie 3. 12. 2026: „má tam být, že jsme
-  // objednávku předali dopravci, ne že jsme ji přijali“).
+  // „late“: faktura vznikla až po potvrzení platby — posílá se zvlášť (expedice)
+  if (ctx.late) return lateInvoiceEmail(order, ctx, reference);
+  // Lucie 8. 12. 2026: krátce — platba přijata, objednávku připravujeme;
+  // bez opakování celé objednávky (v kopii vypadala jako nová objednávka).
+  const subject = `${subjectPrefix(ctx)}Platba přijata – objednávka ${reference}`;
   const intro =
-    (ctx.late
-      ? lateInvoiceIntro(order)
-      : "Děkujeme, platbu za vaši objednávku jsme přijali. Objednávku připravujeme.") +
+    `Děkujeme. Platbu ve výši ${formatKc(order.totalKc)} za vaši objednávku č. ${reference} jsme přijali. Objednávku připravujeme.` +
+    (ctx.invoiceNumber ? ` ${invoiceSentence(ctx.invoiceNumber)}` : "");
+  const statusUrl = order.externalWooCommerceId ? null : eshopAbsoluteUrl(ctx.baseUrl, orderStatusPath(order.id));
+  const greeting = customerGreeting(order.contactName);
+  const html = layout(
+    ctx,
+    `<tr><td style="font-size:14px;color:#1A1A1A;">
+<p style="margin:0 0 12px;">${escapeHtml(greeting)}</p>
+<p style="margin:0 0 16px;">${escapeHtml(intro)}</p>
+${statusUrl ? `<p style="margin:0 0 16px;">${button(statusUrl, "Stav objednávky")}</p>` : ""}
+<p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.<br>Begina · info@begina.cz · www.begina.cz</p>
+</td></tr>`
+  );
+  const text =
+    testBannerText(ctx) +
+    `${greeting}\n\n${intro}\n\n${statusUrl ? `Stav objednávky: ${statusUrl}\n\n` : ""}S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.\nBegina · info@begina.cz · www.begina.cz\n`;
+  return { subject, html, text };
+}
+
+/** Faktura k objednávce (posílá se s expedicí) — beze změny od 3. 12. 2026. */
+function lateInvoiceEmail(order: EmailOrder, ctx: Context & { invoiceNumber?: string | null }, reference: string): RenderedEmail {
+  const subject = `${subjectPrefix(ctx)}Faktura k objednávce ${reference}`;
+  const intro =
+    lateInvoiceIntro(order) +
     (ctx.invoiceNumber ? ` ${invoiceSentence(ctx.invoiceNumber)}` : "") +
-    (ctx.late && ctx.invoiceNumber ? " Faktura je už uhrazená, nic dalšího neplaťte." : "");
+    (ctx.invoiceNumber ? " Faktura je už uhrazená, nic dalšího neplaťte." : "");
   // import z WooCommerce: stránka stavu objednávky v novém e-shopu neexistuje
   const statusUrl = order.externalWooCommerceId ? null : eshopAbsoluteUrl(ctx.baseUrl, orderStatusPath(order.id));
   const details: [string, string][] = [
     ["Objednávka", reference],
-    [ctx.late ? "Zaplaceno" : "Přijatá částka", formatKc(order.totalKc)],
+    ["Zaplaceno", formatKc(order.totalKc)],
     ["Doprava", deliveryText(order)],
     ["Doručení", deliveryAddressText(order)],
   ];
@@ -517,6 +537,43 @@ ${detailsTable(details)}
     `${greeting}\n\n${intro}\n\n` +
     details.map(([l, v]) => `${l}: ${v}`).join("\n") +
     `\n\n${outro}\n\n${contact}\nTým Begina · +420 774 199 975 · info@begina.cz · www.begina.cz\n`;
+  return { subject, html, text };
+}
+
+// ---------- zákazník: odměna za doporučení (Lucie + Jarin 8. 12. 2026) ----------
+
+export type ReferralRewardInfo = {
+  /** komu e-mail jde (doporučující) – jméno z poslední objednávky */
+  customerName: string | null;
+  /** koho přivedl (firma nebo jméno z objednávky nové kavárny) */
+  newCustomer: string | null;
+  /** polévek zdarma k dispozici (včetně této) */
+  available: number;
+};
+
+/** Přivedená kavárna zaplatila první objednávku → doporučující má odměnu v košíku. */
+export function customerReferralRewardEmail(info: ReferralRewardInfo, ctx: Context): RenderedEmail {
+  const subject = `${subjectPrefix(ctx)}Děkujeme za doporučení – polévka 3 l zdarma k další objednávce`;
+  const greeting = customerGreeting(info.customerName);
+  const who = info.newCustomer ? `${info.newCustomer} u nás podle vašeho doporučení poprvé objednal(a) a zaplatil(a).` : "Kavárna, kterou jste nám doporučili, u nás poprvé objednala a zaplatila.";
+  const reward = "Jako poděkování máte k další objednávce jednu polévku 3 l dle výběru zdarma. Vložte ji do košíku a s e-mailem, na který vám přišla tato zpráva, se odečte sama.";
+  const total = info.available > 1 ? `Polévek zdarma k dispozici: ${info.available} – uplatníte je po jedné v každé objednávce.` : "";
+  const shopUrl = `${ctx.baseUrl.replace(/\/$/, "")}/`;
+  const contact = "S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.";
+  const html = layout(
+    ctx,
+    `<tr><td style="font-size:14px;color:#1A1A1A;">
+<p style="margin:0 0 12px;">${escapeHtml(greeting)}</p>
+<p style="margin:0 0 12px;">${escapeHtml(who)}</p>
+<p style="margin:0 0 12px;"><strong>${escapeHtml(reward)}</strong></p>
+${total ? `<p style="margin:0 0 12px;">${escapeHtml(total)}</p>` : ""}
+<p style="margin:0 0 16px;"><a href="${escapeHtml(shopUrl)}" style="color:#A51C1C;font-weight:600;">Objednat na begina.cz</a></p>
+<p style="margin:0;color:#404040;font-size:13px;">${escapeHtml(contact)}<br>Tým Begina · +420 774 199 975 · info@begina.cz · www.begina.cz</p>
+</td></tr>`
+  );
+  const text =
+    testBannerText(ctx) +
+    `${greeting}\n\n${who}\n\n${reward}\n${total ? `${total}\n` : ""}\nObjednat: ${shopUrl}\n\n${contact}\nTým Begina · +420 774 199 975 · info@begina.cz · www.begina.cz\n`;
   return { subject, html, text };
 }
 

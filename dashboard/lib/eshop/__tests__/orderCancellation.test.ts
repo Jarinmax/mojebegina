@@ -405,7 +405,7 @@ describe("storno objednávky (neon-http → PGlite)", { timeout: 60_000 }, () =>
     expect(await activity(id, "payment_transferred_out")).toEqual([expect.objectContaining({ amountHal: 75800, toOrderId: target, consent: true })]);
     expect(await activity(target, "payment_transferred_in")).toEqual([expect.objectContaining({ amountHal: 75800, fromOrderId: id })]);
     // cílová objednávka jde běžnou cestou: „Platbu jsme přijali“ (stornovaná nic)
-    expect(mail.sent.map((m) => m.subject)).toEqual([expect.stringMatching(/^\[TEST\] Platbu za objednávku \d+ jsme přijali$/)]);
+    expect(mail.sent.map((m) => m.subject)).toEqual([expect.stringMatching(/^\[TEST\] Platba přijata – objednávka \d+$/)]);
 
     // podruhé převést nejde
     expect(await transfer({})).toEqual({ ok: false, error: expect.stringMatching(/nedržíme žádné peníze|už je zaplacená|Není co převést/i) });
@@ -579,7 +579,7 @@ describe("storno objednávky (neon-http → PGlite)", { timeout: 60_000 }, () =>
     expect(
       await orders.recordOrderPayment(newId, { token: randomUUID(), amountKc: "379", date: today(), method: "bank_transfer", note: "" })
     ).toMatchObject({ ok: true, settled: true });
-    expect(mail.sent.map((x) => x.subject)).toEqual([expect.stringMatching(/Platbu za objednávku \d+ jsme přijali$/)]);
+    expect(mail.sent.map((x) => x.subject)).toEqual([expect.stringMatching(/Platba přijata – objednávka \d+$/)]);
     expect(await rows(sql`SELECT doc_state FROM invoices WHERE order_id = ${newId}`)).toEqual([{ doc_state: "draft" }]);
   });
 

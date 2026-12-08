@@ -251,7 +251,7 @@ describe("převod + QR + číslování + platba přijata (neon-http → PGlite)"
     const token = randomUUID();
     expect(await orders.recordOrderPayment(TRANSFER, payment("458", token))).toEqual({ ok: true, recorded: true, settled: true });
     expect(mail.sent).toHaveLength(1);
-    expect(mail.sent[0].subject).toBe("[TEST] Platbu za objednávku 900001 jsme přijali");
+    expect(mail.sent[0].subject).toMatch(/^\[TEST\] Platba přijata – objednávka 900001$/);
     expect(mail.sent[0].to).toEqual(["jaroslav@begina.test", "lucie@begina.test"]);
     expect(mail.sent[0].text).toContain("V ostrém provozu by šel na: jana@example.cz");
 

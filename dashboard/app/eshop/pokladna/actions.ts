@@ -10,6 +10,7 @@
 // se nejdřív uloží jako nezaplacená, pak se zákazník přesměruje na Stripe.
 // E-maily (lib/eshop/email/orderEmails.ts): u převodu hned po uložení,
 // u karty až po potvrzení platby webhookem Stripe.
+import { REWARD_CODE } from "@/lib/eshop/referral";
 import { getAccountEmail, saveAccountDetails } from "@/lib/eshop/account/server";
 import { REMEMBERED_FIELDS, pickRemembered } from "@/lib/eshop/rememberedDetails";
 import { clearCheckoutDraft } from "@/lib/eshop/abandonedCartServer";
@@ -130,7 +131,7 @@ export async function submitCheckoutAction(
   const autoPartnerCodes =
     couponEmail && !requestedCodes.includes(PARTNER_CODE) && requestedCodes.length < MAX_COUPONS ? JSON.stringify([...requestedCodes, PARTNER_CODE]) : null;
   const validate = async (couponCodes: string) => {
-    const coupons = await loadCouponContext(db, parseCouponCodes(couponCodes), now, { email: couponEmail });
+    const coupons = await loadCouponContext(db, parseCouponCodes(couponCodes), now, { email: couponEmail, phone: field("phone"), ico: field("billingIco") });
     return validateCheckoutInput(
     {
       cart: field("cart"),
@@ -173,6 +174,10 @@ export async function submitCheckoutAction(
   };
   let result = autoPartnerCodes ? await validate(autoPartnerCodes) : await validate(requestedCouponCodes);
   if (autoPartnerCodes && !result.ok) result = await validate(requestedCouponCodes);
+  // Odměna za doporučení (8. 12. 2026) se přidává sama; když mezitím propadla, objednávka projde bez ní.
+  if (!result.ok && requestedCodes.includes(REWARD_CODE)) {
+    result = await validate(JSON.stringify(requestedCodes.filter((code) => code !== REWARD_CODE)));
+  }
 
   if (!result.ok) {
     return { error: result.error };

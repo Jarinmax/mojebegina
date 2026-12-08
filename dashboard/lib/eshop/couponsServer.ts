@@ -2,6 +2,8 @@
 // (tabulka eshop_coupons, migrace 0028). Bez tabulky (migrace ještě
 // neproběhla) e-shop funguje dál a žádný kód neplatí.
 import { and, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
+import { isReferralCode, REWARD_CODE } from "./referral";
+import { loadReferralCoupon, loadRewardCoupon } from "./referralServer";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "@/lib/db/schema";
 import { PARTNER_CODE, type Coupon, type CouponDiscountType, type CouponUsage } from "./coupons";
@@ -67,7 +69,7 @@ export async function loadCouponContext<T extends PgQueryResultHKT>(
   db: PgDatabase<T, typeof schema> | Db,
   codes: string[],
   now: Date = new Date(),
-  options: { partnerInvoices?: PartnerInvoiceLoader; email?: string | null } = {}
+  options: { partnerInvoices?: PartnerInvoiceLoader; email?: string | null; phone?: string | null; ico?: string | null } = {}
 ): Promise<CouponContext> {
   const coupons = new Map<string, Coupon>();
   const usage = new Map<string, CouponUsage>();
@@ -93,9 +95,26 @@ export async function loadCouponContext<T extends PgQueryResultHKT>(
       usage.set(PARTNER_CODE, { total: 0, byEmail: new Map() });
     }
   }
-  const requested = codes;
+  // Doporučení kavárny (Lucie + Jarin 8. 12. 2026): kód DOP-… (200 Kč pro novou kavárnu)
+  // a vyhrazený kód „odmena“ (odměna doporučujícího). Nikdy nepropadnou do „starého e-shopu“.
+  for (const code of codes) {
+    if (code === REWARD_CODE) {
+      const reward = await loadRewardCoupon(db, options.email ?? null).catch(() => null);
+      if (reward) {
+        coupons.set(code, reward);
+        usage.set(code, { total: 0, byEmail: new Map() });
+      }
+    } else if (isReferralCode(code)) {
+      const referral = await loadReferralCoupon(db, code, { email: options.email ?? null, phone: options.phone, ico: options.ico }).catch(() => undefined);
+      if (referral) {
+        coupons.set(code, referral);
+        usage.set(code, { total: 0, byEmail: new Map() });
+      }
+    }
+  }
+  const requested = codes.filter((code) => code !== REWARD_CODE && !isReferralCode(code));
   // vnitřní řádky s nárokem (partner-RRRR-MM-…) nejdou zadat jako kód
-  codes = codes.filter((code) => code !== PARTNER_CODE && !code.startsWith(PARTNER_ENTITLEMENT_PREFIX));
+  codes = codes.filter((code) => code !== PARTNER_CODE && code !== REWARD_CODE && !isReferralCode(code) && !code.startsWith(PARTNER_ENTITLEMENT_PREFIX));
   if (codes.length === 0) return { coupons, usage, now };
 
   // Kupony ze starého e-shopu (WooCommerce) nový e-shop nezná. Byly to

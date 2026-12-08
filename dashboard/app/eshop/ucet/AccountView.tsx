@@ -2,9 +2,13 @@ import ShopLink from "@/components/eshop/ShopLink";
 import { formatKc } from "@/lib/format";
 import type { RememberedDetails } from "@/lib/eshop/rememberedDetails";
 import type { AccountPartner } from "@/lib/eshop/account/server";
-import { DetailsCard, LogoutButton, OrdersList, type OrderRow } from "./AccountParts";
+import { DetailsCard, InvoicesList, LogoutButton, OrdersList, ReferralCard, type InvoiceRow, type OrderRow, type ReferralInfo } from "./AccountParts";
+import { REFERRAL_MIN_GOODS_KC } from "@/lib/eshop/referral";
 
 // Vzhled Můj účet (Lucie 8. 12. 2026) – data dodá page.tsx.
+/** Celé koruny bez haléřů do textu akce („200 Kč“). */
+const wholeKc = (kc: number) => `${new Intl.NumberFormat("cs-CZ").format(kc)} Kč`;
+
 const cardClass = "rounded-2xl border border-[#E3D9C9] bg-[#FAF6EF] p-4 sm:p-5";
 
 export default function AccountView({
@@ -14,6 +18,8 @@ export default function AccountView({
   partner,
   progress,
   orderRows,
+  invoiceRows,
+  referral,
   details,
 }: {
   email: string;
@@ -22,6 +28,8 @@ export default function AccountView({
   partner: AccountPartner;
   progress: number;
   orderRows: OrderRow[];
+  invoiceRows: InvoiceRow[];
+  referral?: ReferralInfo | null;
   details: RememberedDetails;
 }) {
   return (
@@ -58,6 +66,13 @@ export default function AccountView({
         </p>
       </section>
 
+      {referral && (
+        <section className={cardClass}>
+          <h2 className="font-serif text-xl mb-1">Doporučte nás kolegům</h2>
+          <ReferralCard referral={referral} minKc={wholeKc(REFERRAL_MIN_GOODS_KC)} />
+        </section>
+      )}
+
       <section className={cardClass}>
         <h2 className="font-serif text-xl mb-1">Moje objednávky</h2>
         {orderRows.length === 0 ? (
@@ -68,6 +83,13 @@ export default function AccountView({
           <OrdersList orders={orderRows} />
         )}
       </section>
+
+      {invoiceRows.length > 0 && (
+        <section className={cardClass}>
+          <h2 className="font-serif text-xl mb-1">Moje faktury</h2>
+          <InvoicesList invoices={invoiceRows} />
+        </section>
+      )}
 
       <DetailsCard details={details} email={email} />
 
