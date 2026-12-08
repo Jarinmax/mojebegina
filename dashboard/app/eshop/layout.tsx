@@ -123,7 +123,7 @@ export default async function EshopLayout({ children }: LayoutProps<"/eshop">) {
             </span>
           </ShopLink>
           <MainNav entries={menu} variant="desktop" />
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-4 shrink-0">
             <CafeHeaderButton />
             {/* Přihlášení: na mobilu (pod 640 px) v menu ☰, ikona by vytlačila ☰ ze záhlaví (Lucie 8. 12. 2026). */}
             <AccountLink loggedIn={loggedIn} />
