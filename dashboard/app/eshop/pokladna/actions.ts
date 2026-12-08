@@ -10,6 +10,8 @@
 // se nejdřív uloží jako nezaplacená, pak se zákazník přesměruje na Stripe.
 // E-maily (lib/eshop/email/orderEmails.ts): u převodu hned po uložení,
 // u karty až po potvrzení platby webhookem Stripe.
+import { getAccountEmail, saveAccountDetails } from "@/lib/eshop/account/server";
+import { REMEMBERED_FIELDS, pickRemembered } from "@/lib/eshop/rememberedDetails";
 import { clearCheckoutDraft } from "@/lib/eshop/abandonedCartServer";
 import { randomUUID } from "crypto";
 import { headers } from "next/headers";
@@ -207,6 +209,8 @@ export async function submitCheckoutAction(
     }
     // Rozpracovaný košík pro připomínku už není potřeba.
     await clearCheckoutDraft(result.value.email).catch(() => {});
+    // Přihlášený zákazník (Lucie 8. 12. 2026): údaje z objednávky = jeho údaje v Můj účet.
+    await rememberAccountDetails(result.value.email, formData).catch((error) => console.error("Pokladna: údaje do Můj účet se nepodařilo uložit", error));
     // Zákazník si v pokladně nepřeje obchodní sdělení (partnerský program) —
     // možnost odmítnout už při získání e-mailu vyžaduje § 7 zákona č. 480/2004 Sb.
     if (formData.get("noMarketingEmails") === "on") {
@@ -292,4 +296,16 @@ export async function submitCheckoutAction(
     console.error("E-shop: uložení objednávky selhalo", error);
     return { error: "Objednávku se nepodařilo uložit. Zkuste to prosím znovu za chvíli." };
   }
+}
+
+async function rememberAccountDetails(orderEmail: string, formData: FormData): Promise<void> {
+  const email = await getAccountEmail();
+  if (!email || email !== orderEmail.trim().toLowerCase()) return;
+  const raw: Record<string, unknown> = {};
+  for (const key of REMEMBERED_FIELDS) {
+    const v = formData.get(key);
+    if (key === "companyPurchase" || key === "deliverySameAsBilling") raw[key] = v === "on";
+    else if (typeof v === "string") raw[key] = v;
+  }
+  await saveAccountDetails(email, pickRemembered(raw));
 }

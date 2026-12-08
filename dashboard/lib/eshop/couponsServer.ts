@@ -269,6 +269,11 @@ export async function loadCouponContext<T extends PgQueryResultHKT>(
  * řádek „partner-RRRR-MM-procento“ pro tento měsíc, který má e-mail mezi
  * povolenými. null = e-mail na slevu tento měsíc nárok nemá.
  */
+/** Partnerská sleva v % pro e-mail v aktuálním měsíci (Můj účet, Lucie 8. 12. 2026); 0 = žádná. */
+export async function currentPartnerPercent<T extends PgQueryResultHKT>(db: PgDatabase<T, typeof schema> | Db, email: string, now: Date = new Date()): Promise<number> {
+  return (await approvedPartnerCoupon(db, email, now))?.amount ?? 0;
+}
+
 async function approvedPartnerCoupon<T extends PgQueryResultHKT>(db: PgDatabase<T, typeof schema> | Db, rawEmail: string, now: Date): Promise<Coupon | null> {
   const email = rawEmail.trim().toLowerCase();
   let rows: { amount: string; emails: string[]; expiresAt: Date | null }[];

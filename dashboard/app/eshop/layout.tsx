@@ -4,6 +4,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import logoMark from "@/public/logo-begina-mark.png";
 import CartLink from "@/components/eshop/CartLink";
+import AccountLink from "@/components/eshop/AccountLink";
+import { hasAccountCookie } from "@/lib/eshop/account/server";
 import CartToast from "@/components/eshop/CartToast";
 import CatalogProvider from "@/components/eshop/CatalogProvider";
 import CzechTypography from "@/components/eshop/CzechTypography";
@@ -120,8 +122,9 @@ export default async function EshopLayout({ children }: LayoutProps<"/eshop">) {
             </span>
           </ShopLink>
           <MainNav entries={menu} variant="desktop" />
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-0 min-[400px]:gap-1 shrink-0">
             <CafeHeaderButton />
+            <AccountLink loggedIn={await hasAccountCookie()} />
             <CartLink />
             {/* Mobil a tablet: menu pod ikonou ☰ (košík zůstává v záhlaví). */}
             <MainNav entries={menu} variant="mobile" />
