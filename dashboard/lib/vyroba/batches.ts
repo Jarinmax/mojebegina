@@ -3,6 +3,8 @@
 // výroby (Lucie 21. 11. 2026): polévky 3 týdny, čaje 3 týdny, sirup 3 l
 // 6 měsíců, sirup v sáčku (i 100 ml) 3 měsíce; ovocné nápoje 14 dní a
 // alkoholické koktejly 3 měsíce (dřívější rozhodnutí u etiket).
+// Jarin 8. 12. 2026: ledové čaje a Malinový svařák – nealko 2 měsíce
+// (v lednici); ostatní ovocné nápoje zůstávají 14 dní.
 
 export const BATCH_VOLUMES = [3000, 650, 500, 200, 100] as const;
 export type BatchVolume = (typeof BATCH_VOLUMES)[number];
@@ -15,12 +17,16 @@ export const VOLUME_LABELS: Record<BatchVolume, string> = {
   100: "100 ml (ochutnávka)",
 };
 
+const TWO_MONTH_PRODUCTS = new Set(["malinovy-svarak-nealko"]);
+
 /** Trvanlivost ve dnech, nebo { months }; null = neznámá (datum zadá Jarin ručně). */
-export function shelfLife(categorySlug: string, volumeMl: number): { days: number } | { months: number } | null {
+export function shelfLife(categorySlug: string, volumeMl: number, productSlug?: string): { days: number } | { months: number } | null {
+  if (productSlug && TWO_MONTH_PRODUCTS.has(productSlug)) return { months: 2 };
   switch (categorySlug) {
     case "polevky":
-    case "caje":
       return { days: 21 };
+    case "caje":
+      return { months: 2 };
     case "sirupy":
       return volumeMl >= 3000 ? { months: 6 } : { months: 3 };
     case "ovocne-napoje":
@@ -41,8 +47,8 @@ function parseIsoDate(iso: string): Date | null {
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 /** Datum spotřeby (RRRR-MM-DD) z data výroby, nebo null, když trvanlivost neznáme. */
-export function bestBefore(producedOn: string, categorySlug: string, volumeMl: number): string | null {
-  const life = shelfLife(categorySlug, volumeMl);
+export function bestBefore(producedOn: string, categorySlug: string, volumeMl: number, productSlug?: string): string | null {
+  const life = shelfLife(categorySlug, volumeMl, productSlug);
   const start = parseIsoDate(producedOn);
   if (!life || !start) return null;
   const d = new Date(start);
@@ -58,8 +64,8 @@ export function bestBefore(producedOn: string, categorySlug: string, volumeMl: n
   return iso(d);
 }
 
-export function shelfLifeLabel(categorySlug: string, volumeMl: number): string {
-  const life = shelfLife(categorySlug, volumeMl);
+export function shelfLifeLabel(categorySlug: string, volumeMl: number, productSlug?: string): string {
+  const life = shelfLife(categorySlug, volumeMl, productSlug);
   if (!life) return "zadejte ručně";
   if ("days" in life) return life.days % 7 === 0 ? `${life.days / 7} týdny` : `${life.days} dní`;
   return `${life.months} měsíc${life.months >= 5 ? "ů" : "e"}`;
