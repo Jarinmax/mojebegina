@@ -7,12 +7,11 @@ import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 import type * as schema from "@/lib/db/schema";
 import type { Coupon } from "./coupons";
 import {
-  availableRewardKc,
+  availableRewards,
   isReferralCode,
   newReferralCode,
+  REFERRAL_GIFT_CATEGORY,
   REFERRAL_MIN_GOODS_KC,
-  REFERRAL_NEW_CUSTOMER_KC,
-  REFERRAL_REWARD_KC,
   REWARD_CODE,
 } from "./referral";
 import { isCustomerMailTime } from "./invoicePaidThanks";
@@ -105,11 +104,12 @@ export async function isExistingCustomer(db: AnyDb, who: { email: string | null;
   return rows.length > 0;
 }
 
-function baseCoupon(code: string, amount: number, minimumAmountKc: number | null): Coupon {
+/** Jedna polévka (3 l) z košíku zdarma – 100 % na nejdražší kus z kategorie polévek. */
+function giftCoupon(code: string, minimumAmountKc: number | null): Coupon {
   return {
     code,
-    discountType: "fixed_cart",
-    amount,
+    discountType: "percent",
+    amount: 100,
     freeShipping: false,
     expiresAt: null,
     minimumAmountKc,
@@ -117,17 +117,17 @@ function baseCoupon(code: string, amount: number, minimumAmountKc: number | null
     individualUse: false,
     productSlugs: [],
     excludedProductSlugs: [],
-    categorySlugs: [],
+    categorySlugs: [REFERRAL_GIFT_CATEGORY],
     excludedCategorySlugs: [],
     emailRestrictions: [],
     usageLimit: null,
-    usageLimitPerUser: 1,
-    limitUsageToXItems: null,
+    usageLimitPerUser: null,
+    limitUsageToXItems: 1,
   };
 }
 
 /**
- * Doporučovací kód jako kupon (200 Kč, zboží od 1 500 Kč). undefined = to není
+ * Doporučovací kód jako kupon (polévka 3 l zdarma, zboží od 1 500 Kč). undefined = to není
  * doporučovací kód. Kód, který tento zákazník použít nemůže, vrátí s důvodem
  * (blockedReason) – nesmí propadnout do ověření „kuponu ze starého e-shopu“.
  */
@@ -139,8 +139,8 @@ export async function loadReferralCoupon(
   if (!isReferralCode(code)) return undefined;
   const owner = await referralOwner(db, code);
   if (owner === undefined) return undefined;
-  if (owner === null) return { ...baseCoupon(code, 0, null), blockedReason: `Kód ${code.toUpperCase()} neznáme. Zkontrolujte ho prosím.` };
-  const coupon = baseCoupon(code, REFERRAL_NEW_CUSTOMER_KC, REFERRAL_MIN_GOODS_KC);
+  if (owner === null) return { ...giftCoupon(code, null), blockedReason: `Kód ${code.toUpperCase()} neznáme. Zkontrolujte ho prosím.` };
+  const coupon = giftCoupon(code, REFERRAL_MIN_GOODS_KC);
   if (who.email && norm(who.email) === owner) {
     return { ...coupon, blockedReason: "Vlastní doporučovací kód použít nejde – pošlete ho kolegům z jiné kavárny." };
   }
@@ -157,15 +157,17 @@ export type ReferralStats = {
   earned: number;
   /** přivedené kavárny, které objednaly, ale ještě nezaplatily */
   pending: number;
-  usedKc: number;
-  availableKc: number;
+  /** už uplatněné polévky zdarma (objednávky s odměnou) */
+  used: number;
+  /** polévky zdarma k dispozici */
+  available: number;
 };
 
 /** Přehled pro „Můj účet“ a pro kupon „odmena“. */
 export async function loadReferralStats(db: AnyDb, email: string, opts: { create?: boolean } = {}): Promise<ReferralStats> {
   const key = norm(email);
   const code = opts.create ? await getOrCreateReferralCode(db, key) : await existingCode(db, key);
-  if (!code) return { code, earned: 0, pending: 0, usedKc: 0, availableKc: 0 };
+  if (!code) return { code, earned: 0, pending: 0, used: 0, available: 0 };
   const counts = rowsOf<{ earned: string | number; pending: string | number }>(
     await db.execute(sql`
       SELECT count(*) FILTER (WHERE o.payment_status = 'paid') AS earned,
@@ -177,16 +179,17 @@ export async function loadReferralStats(db: AnyDb, email: string, opts: { create
   )[0];
   const used = rowsOf<{ used: string | number | null }>(
     await db.execute(sql`
-      SELECT coalesce(sum((c->>'discountKc')::numeric), 0) AS used
+      SELECT count(*) AS used
       FROM orders o JOIN order_activity a ON a.order_id = o.id AND a.kind = 'created',
            jsonb_array_elements(coalesce(a.metadata->'coupons', '[]'::jsonb)) c
       WHERE o.fulfillment_status <> 'cancelled'
         AND lower(trim(o.contact_email)) = ${key}
-        AND c->>'code' = ${REWARD_CODE}`)
+        AND c->>'code' = ${REWARD_CODE}
+        AND coalesce((c->>'discountKc')::numeric, 0) > 0`)
   )[0];
   const earned = Number(counts?.earned ?? 0);
-  const usedKc = Number(used?.used ?? 0);
-  return { code, earned, pending: Number(counts?.pending ?? 0), usedKc, availableKc: availableRewardKc(earned, usedKc) };
+  const usedCount = Number(used?.used ?? 0);
+  return { code, earned, pending: Number(counts?.pending ?? 0), used: usedCount, available: availableRewards(earned, usedCount) };
 }
 
 async function existingCode(db: AnyDb, key: string): Promise<string | null> {
@@ -198,18 +201,18 @@ async function existingCode(db: AnyDb, key: string): Promise<string | null> {
   }
 }
 
-/** Odměna doporučujícího jako kupon „odmena“ (null = nic k dispozici). */
+/** Odměna doporučujícího jako kupon „odmena“ – jedna polévka zdarma na objednávku (null = nic k dispozici). */
 export async function loadRewardCoupon(db: AnyDb, email: string | null): Promise<Coupon | null> {
   if (!email) return null;
   const stats = await loadReferralStats(db, email).catch(() => null);
-  if (!stats || stats.availableKc <= 0) return null;
-  return { ...baseCoupon(REWARD_CODE, stats.availableKc, null), usageLimitPerUser: null };
+  if (!stats || stats.available <= 0) return null;
+  return giftCoupon(REWARD_CODE, null);
 }
 
 export type ReferralNoticeResult = { sent: string[]; skipped: string | null };
 
 /**
- * E-mail doporučujícímu: „přivedená kavárna zaplatila, máte 300 Kč“.
+ * E-mail doporučujícímu: „přivedená kavárna zaplatila, máte polévku zdarma“.
  * Jen v pracovní dny 9–18 (pravidlo Lucie), z info@ se skrytou kopií na info@,
  * každá objednávka nejvýš jednou (eshop_referral_notices). Volá cron Fio plateb.
  */
@@ -261,7 +264,7 @@ export async function sendReferralRewardNotices(
     )[0]?.name ?? null;
     const recipients = resolveRecipients([r.referrer], config);
     const mail = customerReferralRewardEmail(
-      { customerName: name, newCustomer: r.new_customer, rewardKc: REFERRAL_REWARD_KC, availableKc: stats?.availableKc ?? REFERRAL_REWARD_KC },
+      { customerName: name, newCustomer: r.new_customer, available: stats?.available ?? 1 },
       { baseUrl: opts.baseUrl, withheld: recipients.withheld, test: config.testRecipients !== null }
     );
     const res = await transport(

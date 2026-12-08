@@ -547,17 +547,17 @@ export type ReferralRewardInfo = {
   customerName: string | null;
   /** koho přivedl (firma nebo jméno z objednávky nové kavárny) */
   newCustomer: string | null;
-  rewardKc: number;
-  availableKc: number;
+  /** polévek zdarma k dispozici (včetně této) */
+  available: number;
 };
 
 /** Přivedená kavárna zaplatila první objednávku → doporučující má odměnu v košíku. */
 export function customerReferralRewardEmail(info: ReferralRewardInfo, ctx: Context): RenderedEmail {
-  const subject = `${subjectPrefix(ctx)}Děkujeme za doporučení – máte ${formatKc(info.rewardKc)} na další objednávku`;
+  const subject = `${subjectPrefix(ctx)}Děkujeme za doporučení – polévka 3 l zdarma k další objednávce`;
   const greeting = customerGreeting(info.customerName);
   const who = info.newCustomer ? `${info.newCustomer} u nás podle vašeho doporučení poprvé objednal(a) a zaplatil(a).` : "Kavárna, kterou jste nám doporučili, u nás poprvé objednala a zaplatila.";
-  const reward = `Jako poděkování máte ${formatKc(info.rewardKc)} na další objednávku. Sleva se vám odečte sama v košíku, když objednáte se stejným e-mailem.`;
-  const total = info.availableKc > info.rewardKc ? `Celkem teď máte k dispozici ${formatKc(info.availableKc)}.` : "";
+  const reward = "Jako poděkování máte k další objednávce jednu polévku 3 l dle výběru zdarma. Vložte ji do košíku a s e-mailem, na který vám přišla tato zpráva, se odečte sama.";
+  const total = info.available > 1 ? `Polévek zdarma k dispozici: ${info.available} – uplatníte je po jedné v každé objednávce.` : "";
   const shopUrl = `${ctx.baseUrl.replace(/\/$/, "")}/`;
   const contact = "S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.";
   const html = layout(

@@ -62,8 +62,8 @@ export default async function AccountPage() {
         link: eshopAbsoluteUrl(await getAppOrigin(), `/kosik?kod=${encodeURIComponent(referralCodeLabel(referralStats.code))}`),
         earned: referralStats.earned,
         pending: referralStats.pending,
-        available: `${new Intl.NumberFormat("cs-CZ").format(referralStats.availableKc)} Kč`,
-        hasReward: referralStats.availableKc > 0,
+        available: referralStats.available,
+        hasReward: referralStats.available > 0,
       }
     : null;
 

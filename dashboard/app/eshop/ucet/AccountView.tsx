@@ -3,7 +3,7 @@ import { formatKc } from "@/lib/format";
 import type { RememberedDetails } from "@/lib/eshop/rememberedDetails";
 import type { AccountPartner } from "@/lib/eshop/account/server";
 import { DetailsCard, InvoicesList, LogoutButton, OrdersList, ReferralCard, type InvoiceRow, type OrderRow, type ReferralInfo } from "./AccountParts";
-import { REFERRAL_MIN_GOODS_KC, REFERRAL_NEW_CUSTOMER_KC, REFERRAL_REWARD_KC } from "@/lib/eshop/referral";
+import { REFERRAL_MIN_GOODS_KC } from "@/lib/eshop/referral";
 
 // Vzhled Můj účet (Lucie 8. 12. 2026) – data dodá page.tsx.
 /** Celé koruny bez haléřů do textu akce („200 Kč“). */
@@ -69,7 +69,7 @@ export default function AccountView({
       {referral && (
         <section className={cardClass}>
           <h2 className="font-serif text-xl mb-1">Doporučte nás kolegům</h2>
-          <ReferralCard referral={referral} newKc={wholeKc(REFERRAL_NEW_CUSTOMER_KC)} rewardKc={wholeKc(REFERRAL_REWARD_KC)} minKc={wholeKc(REFERRAL_MIN_GOODS_KC)} />
+          <ReferralCard referral={referral} minKc={wholeKc(REFERRAL_MIN_GOODS_KC)} />
         </section>
       )}
 

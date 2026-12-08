@@ -236,12 +236,12 @@ export function InvoicesList({ invoices }: { invoices: InvoiceRow[] }) {
   );
 }
 
-export type ReferralInfo = { code: string; link: string; earned: number; pending: number; available: string; hasReward: boolean };
+export type ReferralInfo = { code: string; link: string; earned: number; pending: number; available: number; hasReward: boolean };
 
 // Doporučte nás kolegům (Lucie + Jarin 8. 12. 2026): kód + odkaz, kopírování a sdílení z mobilu.
-export function ReferralCard({ referral, newKc, rewardKc, minKc }: { referral: ReferralInfo; newKc: string; rewardKc: string; minKc: string }) {
+export function ReferralCard({ referral, minKc }: { referral: ReferralInfo; minKc: string }) {
   const [copied, setCopied] = useState(false);
-  const message = `Zkuste polévky a sirupy Begina. S mým kódem ${referral.code} máte ${newKc} z první objednávky: ${referral.link}`;
+  const message = `Zkuste polévky a sirupy Begina. S mým kódem ${referral.code} máte k první objednávce polévku 3 l zdarma: ${referral.link}`;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(referral.link);
@@ -265,8 +265,8 @@ export function ReferralCard({ referral, newKc, rewardKc, minKc }: { referral: R
   return (
     <div>
       <p className="text-sm text-neutral-700">
-        Pošlete svůj kód jiné kavárně nebo bistru. <strong>Nová kavárna dostane {newKc}</strong> z první objednávky (zboží od {minKc}),{" "}
-        <strong>vy {rewardKc}</strong> na další objednávku, jakmile zaplatí.
+        Pošlete svůj kód jiné kavárně nebo bistru. <strong>Nová kavárna dostane polévku 3 l dle výběru zdarma</strong> k první objednávce (zboží od {minKc}).{" "}
+        Jakmile zaplatí, <strong>vy dostanete polévku zdarma</strong> k další objednávce.
       </p>
       <div className="mt-3 rounded-xl border-2 border-dashed border-[#A51C1C] bg-white px-4 py-3 text-center">
         <p className="text-xs text-neutral-500">Váš kód</p>
@@ -290,11 +290,11 @@ export function ReferralCard({ referral, newKc, rewardKc, minKc }: { referral: R
           <dd className="text-lg font-semibold tabular-nums">{referral.pending}</dd>
         </div>
         <div className="rounded-lg bg-white p-2">
-          <dt className="text-[11px] text-neutral-500">Odměna k dispozici</dt>
+          <dt className="text-[11px] text-neutral-500">Polévky zdarma</dt>
           <dd className="text-lg font-semibold tabular-nums whitespace-nowrap">{referral.available}</dd>
         </div>
       </dl>
-      {referral.hasReward && <p className="mt-2 text-xs text-neutral-600">Odměna se vám odečte sama v košíku, když objednáte se stejným e-mailem.</p>}
+      {referral.hasReward && <p className="mt-2 text-xs text-neutral-600">Vložte do košíku polévku 3 l – jedna se odečte sama, když objednáte se stejným e-mailem (jedna na objednávku).</p>}
     </div>
   );
 }

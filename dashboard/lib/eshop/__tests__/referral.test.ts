@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { availableRewardKc, isReferralCode, newReferralCode, referralCodeLabel, referralLink, REWARD_CODE } from "../referral";
-import { couponDisplayName, evaluateCoupons, type Coupon } from "../coupons";
+import { availableRewards, isReferralCode, newReferralCode, referralCodeLabel, referralLink, REWARD_CODE } from "../referral";
+import { couponDisplayName } from "../coupons";
 
 describe("doporučení – kód", () => {
   it("nový kód má tvar dop-xxxxxx a projde kontrolou", () => {
@@ -16,45 +16,54 @@ describe("doporučení – kód", () => {
   });
 });
 
-describe("doporučení – odměna", () => {
-  it("300 Kč za každou zaplacenou kavárnu minus využité", () => {
-    expect(availableRewardKc(0, 0)).toBe(0);
-    expect(availableRewardKc(2, 0)).toBe(600);
-    expect(availableRewardKc(2, 450)).toBe(150);
-    expect(availableRewardKc(1, 900)).toBe(0);
+describe("doporučení – odměna (polévka zdarma)", () => {
+  it("jedna polévka za každou zaplacenou kavárnu minus uplatněné", () => {
+    expect(availableRewards(0, 0)).toBe(0);
+    expect(availableRewards(2, 0)).toBe(2);
+    expect(availableRewards(2, 1)).toBe(1);
+    expect(availableRewards(1, 3)).toBe(0);
   });
   it("názvy v košíku", () => {
-    expect(couponDisplayName({ code: REWARD_CODE })).toBe("Odměna za doporučení");
+    expect(couponDisplayName({ code: REWARD_CODE })).toBe("Polévka zdarma za doporučení");
     expect(couponDisplayName({ code: "dop-ab23cd" })).toBe("Doporučení DOP-AB23CD");
   });
 });
 
-describe("doporučení – vyhodnocení kuponu", () => {
-  const base: Coupon = {
-    code: "dop-ab23cd", discountType: "fixed_cart", amount: 200, freeShipping: false, expiresAt: null,
+import { evaluateCoupons, type Coupon } from "../coupons";
+
+describe("doporučení – polévka zdarma v košíku", () => {
+  const gift: Coupon = {
+    code: "dop-ab23cd", discountType: "percent", amount: 100, freeShipping: false, expiresAt: null,
     minimumAmountKc: 1500, maximumAmountKc: null, individualUse: false, productSlugs: [], excludedProductSlugs: [],
-    categorySlugs: [], excludedCategorySlugs: [], emailRestrictions: [], usageLimit: null, usageLimitPerUser: 1, limitUsageToXItems: null,
+    categorySlugs: ["polevky"], excludedCategorySlugs: [], emailRestrictions: [], usageLimit: null, usageLimitPerUser: null, limitUsageToXItems: 1,
   };
-  const input = (coupon: Coupon, subtotalKc: number) => ({
-    lines: [],
-    subtotalKc,
-    index: {} as never,
-    coupons: new Map([[coupon.code, coupon]]),
-    usage: new Map(),
-    email: "nova@kavarna.cz",
-    now: new Date(),
+  const products: Record<string, { slug: string; category: string }> = {
+    dynova: { slug: "dynova-polevka", category: "polevky" },
+    lipovy: { slug: "lipovy-sirup", category: "sirupy" },
+  };
+  const index = { getVariant: (sku: string) => (products[sku] ? { product: products[sku] } : null) } as never;
+  const line = (sku: string, quantity: number, unitPriceKc: number) => ({ sku, quantity, unitPriceKc }) as never;
+  const run = (coupon: Coupon, lines: never[], subtotalKc: number) =>
+    evaluateCoupons([coupon.code], { lines, subtotalKc, index, coupons: new Map([[coupon.code, coupon]]), usage: new Map(), email: "nova@kavarna.cz", now: new Date() });
+
+  it("4 polévky + sirup: jedna polévka zdarma (379 Kč)", () => {
+    const r = run(gift, [line("dynova", 4, 379), line("lipovy", 1, 159)], 1675);
+    expect(r).toMatchObject({ ok: true, discountKc: 379 });
   });
-  it("blokovaný kód vrátí důvod", () => {
-    const r = evaluateCoupons(["dop-ab23cd"], input({ ...base, blockedReason: "Vlastní kód nejde." }, 2000));
-    expect(r).toEqual({ ok: false, code: "dop-ab23cd", error: "Vlastní kód nejde." });
+  it("bez polévky v košíku: výzva vložit polévku", () => {
+    const r = run(gift, [line("lipovy", 10, 159)], 1590);
+    expect(r).toMatchObject({ ok: false, error: "Vložte do košíku polévku 3 l – jedna bude zdarma." });
   });
   it("pod 1 500 Kč neplatí", () => {
-    const r = evaluateCoupons(["dop-ab23cd"], input(base, 1200));
+    const r = run(gift, [line("dynova", 2, 379)], 758);
     expect(r.ok).toBe(false);
   });
-  it("chybějící odměna má vlastní hlášku", () => {
-    const r = evaluateCoupons([REWARD_CODE], { ...input(base, 2000), coupons: new Map() });
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toContain("odměnu za doporučení");
+  it("odměna doporučujícího bez minima", () => {
+    const r = run({ ...gift, code: REWARD_CODE, minimumAmountKc: null }, [line("dynova", 1, 379)], 379);
+    expect(r).toMatchObject({ ok: true, discountKc: 379 });
+  });
+  it("blokovaný kód vrátí důvod", () => {
+    const r = run({ ...gift, blockedReason: "Vlastní kód nejde." }, [line("dynova", 5, 379)], 1895);
+    expect(r).toMatchObject({ ok: false, error: "Vlastní kód nejde." });
   });
 });

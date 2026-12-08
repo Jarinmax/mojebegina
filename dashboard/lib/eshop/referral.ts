@@ -1,13 +1,15 @@
 // Doporučení kavárny kavárně (Lucie + Jarin 8. 12. 2026).
 // Každý zákazník má v „Můj účet“ svůj kód (DOP-XXXXXX). Nová kavárna ho zadá
-// v košíku (nebo otevře odkaz) a dostane 200 Kč z první objednávky. Doporučující
-// po zaplacení té objednávky dostane 300 Kč — odečtou se mu samy v košíku
-// (vyhrazený kód „odmena“, stejně jako partnerská sleva).
+// v košíku (nebo otevře odkaz) a jednu polévku 3 l dle výběru má zdarma (Lucie 8. 12.:
+// místo slev polévka oběma). Doporučující po zaplacení té objednávky dostane také
+// jednu polévku zdarma do další objednávky — odečte se sama v košíku
+// (vyhrazený kód „odmena“, stejně jako partnerská sleva), jedna na objednávku.
 // Pojistky: jen první objednávka úplně nového zákazníka (e-mail, telefon ani IČO
 // u nás nikdy nenakoupily), vlastní kód nejde, odměna až po zaplacení.
 
-export const REFERRAL_NEW_CUSTOMER_KC = 200;
-export const REFERRAL_REWARD_KC = 300;
+/** dárek oběma: jedna polévka z kategorie polévek (3 l), dle výběru zákazníka */
+export const REFERRAL_GIFT_CATEGORY = "polevky";
+export const REFERRAL_GIFT_LABEL = "polévka 3 l dle výběru zdarma";
 /** minimum zboží v první objednávce nové kavárny (bez dopravy) */
 export const REFERRAL_MIN_GOODS_KC = 1500;
 /** vyhrazený „kód“ pro odměnu doporučujícího – zákazník ho nezadává, přidá se sám */
@@ -33,12 +35,9 @@ export function referralCodeLabel(code: string): string {
   return code.toUpperCase();
 }
 
-/**
- * Kolik Kč odměny má doporučující k dispozici: 300 Kč za každou zaplacenou
- * první objednávku přivedené kavárny, minus to, co už z odměny využil.
- */
-export function availableRewardKc(earnedCount: number, usedKc: number): number {
-  return Math.max(0, earnedCount * REFERRAL_REWARD_KC - Math.max(0, usedKc));
+/** Kolik polévek zdarma má doporučující k dispozici: jedna za každou zaplacenou přivedenou kavárnu, minus už uplatněné. */
+export function availableRewards(earnedCount: number, usedCount: number): number {
+  return Math.max(0, earnedCount - Math.max(0, usedCount));
 }
 
 /** Odkaz, který kavárna pošle kolegům (kód se v košíku vyplní sám). */
