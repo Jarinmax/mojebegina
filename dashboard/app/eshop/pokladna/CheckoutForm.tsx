@@ -2,7 +2,7 @@
 
 import { couponDisplayName } from "@/lib/eshop/coupons";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { REMEMBER_KEY, parseRemembered, pickRemembered } from "@/lib/eshop/rememberedDetails";
+import { REMEMBER_KEY, parseRemembered, pickRemembered, type RememberedDetails } from "@/lib/eshop/rememberedDetails";
 import { checkoutAresAction } from "./aresAction";
 import ContactInput from "./ContactInput";
 import ShopLink from "@/components/eshop/ShopLink";
@@ -139,6 +139,7 @@ export default function CheckoutForm({
   shippingMode = "flat",
   zasilkovna = false,
   slovakia = false,
+  accountDetails = null,
 }: {
   cardPaymentAvailable?: boolean;
   shippingMode?: ShippingMode;
@@ -146,6 +147,8 @@ export default function CheckoutForm({
   zasilkovna?: boolean;
   /** Doručení na Slovensko zapnuté (ESHOP_SLOVAKIA=on) */
   slovakia?: boolean;
+  /** údaje přihlášeného zákazníka z Můj účet (Lucie 8. 12. 2026) – mají přednost před pamětí prohlížeče */
+  accountDetails?: RememberedDetails | null;
 }) {
   const allShippingMethods = shippingMethodsFor(shippingMode, { zasilkovna });
   // Zásilkovna: dokud zákazník sám nezvolí doručení, předvybere se (je nejlevnější).
@@ -203,11 +206,13 @@ export default function CheckoutForm({
   const step2Ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (handoff) return; // pas z MojeBegina má přednost
-    let saved = null;
-    try {
-      saved = parseRemembered(window.localStorage.getItem(REMEMBER_KEY));
-    } catch {
-      saved = null;
+    let saved: RememberedDetails | null = accountDetails;
+    if (!saved) {
+      try {
+        saved = parseRemembered(window.localStorage.getItem(REMEMBER_KEY));
+      } catch {
+        saved = null;
+      }
     }
     if (!saved) return;
     const remembered = saved;
@@ -228,7 +233,7 @@ export default function CheckoutForm({
     return () => {
       cancelled = true;
     };
-  }, [handoff]);
+  }, [handoff, accountDetails]);
   function forgetMe() {
     try {
       window.localStorage.removeItem(REMEMBER_KEY);
@@ -875,7 +880,7 @@ export default function CheckoutForm({
               <p className="text-neutral-600">{values.email} · {values.phone}</p>
               <div className="mt-2 flex gap-4">
                 <button type="button" onClick={() => setEditDetails(true)} className="underline underline-offset-2 text-begina-primary-900">Upravit údaje</button>
-                {loadedFromMemory && <button type="button" onClick={forgetMe} className="underline underline-offset-2 text-neutral-600">Smazat je</button>}
+                {loadedFromMemory && !accountDetails && <button type="button" onClick={forgetMe} className="underline underline-offset-2 text-neutral-600">Smazat je</button>}
               </div>
             </div>
           )}

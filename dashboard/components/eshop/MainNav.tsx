@@ -215,7 +215,7 @@ function MobileNav({ entries }: { entries: MenuEntry[] }) {
         aria-controls={panelId}
         aria-label={open ? "Zavřít menu" : "Otevřít menu"}
         onClick={() => (open ? close() : setOpen(true))}
-        className="relative z-30 -mr-2 flex h-12 w-12 items-center justify-center rounded-lg text-begina-primary-900 active:bg-begina-primary-50"
+        className="relative z-30 -mr-2 flex h-12 w-10 min-[400px]:w-12 items-center justify-center rounded-lg text-begina-primary-900 active:bg-begina-primary-50"
       >
         {open ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
       </button>
