@@ -86,6 +86,22 @@ async function emailUser(userId: string, subject: string, text: string, key: str
   }
 }
 
+/** Interní e-mail na společnou schránku info@begina.cz (Lucie 8. 12. 2026). */
+async function emailInfo(subject: string, text: string, key: string): Promise<void> {
+  try {
+    const config = emailConfig();
+    if (!config) return;
+    const recipients = resolveRecipients(["info@begina.cz"], config);
+    const sent = await resendTransport(config.apiKey)(
+      { from: config.from, to: recipients.to, subject, text, html: `<div style="font-family:sans-serif;white-space:pre-wrap">${escapeHtml(text)}</div>` },
+      key
+    );
+    if (!sent.ok) console.error("Požadavky: e-mail na info@ se nepodařilo odeslat", sent.error.slice(0, 200));
+  } catch (error) {
+    console.error("Požadavky: e-mail na info@ selhal", error);
+  }
+}
+
 export async function submitTeamRequest(input: { title: string; body: string; leadId: string | null; via: "app" | "assistant" }): Promise<RequestResult> {
   const ctx = await requireCtx();
   const title = input.title.trim().replace(/\s+/g, " ").slice(0, 200);
@@ -133,7 +149,8 @@ export async function submitTeamRequest(input: { title: string; body: string; le
   ]
     .filter((l) => l !== null)
     .join("\n");
-  for (const userId of handlers) await emailUser(userId, `Požadavek od ${requesterName}: ${title}`.slice(0, 200), text, `team-request-${inserted.id}-${userId}`);
+  // Lucie 8. 12. 2026: e-mail vedení jen jednou na info@begina.cz, ne na osobní adresy.
+  if (handlers.length > 0) await emailInfo(`Požadavek od ${requesterName}: ${title}`.slice(0, 200), text, `team-request-${inserted.id}-info`);
 
   return { ok: true, id: inserted.id, message: "Požadavek odeslán vedení (Jaroslav Viner, Lucie). Dostanou upozornění v MojeBegina a e-mail." };
 }
