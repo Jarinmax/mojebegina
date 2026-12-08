@@ -101,6 +101,7 @@ export default async function EshopLayout({ children }: LayoutProps<"/eshop">) {
   ]);
   // Cookie lišta a Meta Pixel — jen se zapnutým přepínačem (výchozí vypnuto).
   const marketing = marketingConfig();
+  const loggedIn = await hasAccountCookie();
   return (
     <EshopBaseProvider base={await eshopBase()}>
     <CatalogProvider catalog={catalog ?? EMPTY_CATALOG}>
@@ -114,20 +115,21 @@ export default async function EshopLayout({ children }: LayoutProps<"/eshop">) {
           {/* Počítač (xl+): logo větší (9. 11. 2026: +20 %, pak značka ještě +15 %;
               soubor loga nemá prázdné okraje, zvětšuje se skutečná značka).
               Mobil a tablet beze změny. */}
-          <ShopLink href="/" className="flex items-center gap-2.5 xl:gap-3 shrink-0" aria-label="Begina.cz — úvod">
-            <Image src={logoMark} alt="" className="h-9 xl:h-[3.1rem] w-auto" priority />
-            <span className="flex flex-col leading-tight">
+          <ShopLink href="/" className="flex items-center gap-2.5 xl:gap-3 min-w-0" aria-label="Begina.cz — úvod">
+            <Image src={logoMark} alt="" className="h-9 xl:h-[3.1rem] w-auto shrink-0" priority />
+            <span className="flex flex-col leading-tight min-w-0">
               <span className="font-serif text-lg xl:text-[1.55rem] tracking-wide uppercase">Begina.cz</span>
               <span className="text-[11px] xl:text-[15px] italic text-neutral-500">Když rozhoduje chuť</span>
             </span>
           </ShopLink>
           <MainNav entries={menu} variant="desktop" />
-          <div className="flex items-center gap-0 min-[400px]:gap-1 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             <CafeHeaderButton />
-            <AccountLink loggedIn={await hasAccountCookie()} />
+            {/* Přihlášení: na mobilu (pod 640 px) v menu ☰, ikona by vytlačila ☰ ze záhlaví (Lucie 8. 12. 2026). */}
+            <AccountLink loggedIn={loggedIn} />
             <CartLink />
             {/* Mobil a tablet: menu pod ikonou ☰ (košík zůstává v záhlaví). */}
-            <MainNav entries={menu} variant="mobile" />
+            <MainNav entries={[...menu, { kind: "link", href: loggedIn ? "/ucet" : "/prihlaseni", label: loggedIn ? "Můj účet" : "Přihlásit se", mobileFirst: true }]} variant="mobile" />
           </div>
         </div>
       </header>
