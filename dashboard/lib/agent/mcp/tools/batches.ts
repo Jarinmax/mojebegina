@@ -76,7 +76,7 @@ export const BATCH_TOOLS: AgentTool[] = [
     name: "record_batch",
     title: "Šarže — zapsat novou",
     description:
-      "ZÁPIS — zapíše novou šarži, když Jarin oznámí, že uvařil/naplnil (např. „8 begin dýňové“). product_id zjisti přes list_batch_products. lines = balení a počty kusů: volume_ml 3000 (begina 3 l), 650 nebo 500 (sáček), 200 (ochutnávka polévky), 100 (ochutnávka sirupu). Datum spotřeby se dopočítá samo (polévky a čaje 3 týdny, sirup 3 l 6 měsíců, sáček 3 měsíce, ovocné nápoje 14 dní, koktejly 3 měsíce); best_before zadej jen když ho Jarin řekne jinak. Před zápisem uživateli řekni, co zapíšeš. Po zápisu mu sděl číslo šarže (patří na etiketu). Upozornění jde samo na info@begina.cz.",
+      "ZÁPIS — zapíše novou šarži, když Jarin oznámí, že uvařil/naplnil (např. „8 begin dýňové“). product_id zjisti přes list_batch_products. lines = balení a počty kusů: volume_ml 3000 (begina 3 l), 650 nebo 500 (sáček), 200 (ochutnávka polévky), 100 (ochutnávka sirupu). Datum spotřeby se dopočítá samo (polévky 3 týdny, čaje a Malinový svařák – nealko 1 měsíc, sirup 3 l 6 měsíců, sáček 3 měsíce, ostatní ovocné nápoje 14 dní, koktejly 3 měsíce); best_before zadej jen když ho Jarin řekne jinak. Před zápisem uživateli řekni, co zapíšeš. Po zápisu mu sděl číslo šarže (patří na etiketu). Upozornění jde samo na info@begina.cz.",
     write: true,
     visible: issuerOnly,
     properties: {

@@ -165,7 +165,7 @@ export async function createBatch(input: BatchInput, actor: Actor): Promise<Crea
   const lines = input.lines.map((l) => ({
     volumeMl: l.volumeMl,
     quantity: l.quantity,
-    bestBefore: l.bestBefore ?? bestBefore(input.producedOn, product.categorySlug, l.volumeMl),
+    bestBefore: l.bestBefore ?? bestBefore(input.producedOn, product.categorySlug, l.volumeMl, product.slug),
   }));
 
   const [head] = await db

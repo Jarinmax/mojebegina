@@ -4,7 +4,7 @@ import { useActionState, useMemo, useState } from "react";
 import { VOLUME_LABELS, bestBefore, formatCzDate, shelfLifeLabel, type BatchVolume } from "@/lib/vyroba/batches";
 import { createBatchAction, type BatchFormState } from "./actions";
 
-type Product = { id: string; name: string; categorySlug: string; categoryName: string; volumes: number[] };
+type Product = { id: string; slug: string; name: string; categorySlug: string; categoryName: string; volumes: number[] };
 
 export default function BatchForm({ products, today }: { products: Product[]; today: string }) {
   const [state, action, pending] = useActionState<BatchFormState, FormData>(createBatchAction, null);
@@ -76,7 +76,7 @@ export default function BatchForm({ products, today }: { products: Product[]; to
         <div className="flex flex-col gap-2">
           <span className="text-sm text-neutral-600">Kolik kusů jste naplnil/a</span>
           {volumes.map((v) => {
-            const auto = bestBefore(producedOn, product.categorySlug, v);
+            const auto = bestBefore(producedOn, product.categorySlug, v, product.slug);
             return (
               <div key={v} className="flex flex-wrap items-center gap-2 border border-neutral-200 rounded-lg p-2">
                 <span className="text-sm w-40">{VOLUME_LABELS[v as BatchVolume]}</span>
@@ -94,7 +94,7 @@ export default function BatchForm({ products, today }: { products: Product[]; to
                 <span className="text-xs text-neutral-500">ks</span>
                 {auto ? (
                   <span className="text-xs text-neutral-600">
-                    spotřebujte do {formatCzDate(auto)} ({shelfLifeLabel(product.categorySlug, v)})
+                    spotřebujte do {formatCzDate(auto)} ({shelfLifeLabel(product.categorySlug, v, product.slug)})
                   </span>
                 ) : (
                   <label className="text-xs text-neutral-600">

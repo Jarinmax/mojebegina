@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import { pgArrayLiteral, productCode, batchCode, bestBefore, daysUntil, productAbbr, shelfLifeLabel, validateBatchInput } from "../batches";
 
 describe("šarže – trvanlivost", () => {
-  it("polévky a čaje 3 týdny", () => {
+  it("polévky 3 týdny, čaje a Malinový svařák 1 měsíc", () => {
     expect(bestBefore("2026-11-21", "polevky", 3000)).toBe("2026-12-12");
-    expect(bestBefore("2026-11-21", "caje", 3000)).toBe("2026-12-12");
+    expect(bestBefore("2026-11-21", "caje", 3000)).toBe("2026-12-21");
+    expect(bestBefore("2026-12-08", "ovocne-napoje", 3000, "malinovy-svarak-nealko")).toBe("2027-01-08");
+    expect(bestBefore("2026-12-08", "ovocne-napoje", 3000, "dum-u-jezera")).toBe("2026-12-22");
     expect(shelfLifeLabel("polevky", 3000)).toBe("3 týdny");
+    expect(shelfLifeLabel("caje", 3000)).toBe("1 měsíc");
   });
   it("sirup 3 l 6 měsíců, sáček 3 měsíce", () => {
     expect(bestBefore("2026-11-21", "sirupy", 3000)).toBe("2027-05-21");
