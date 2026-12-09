@@ -7,6 +7,7 @@ import { syncFioPayments } from "@/lib/eshop/fioSync";
 import type { FioTransaction } from "@/lib/eshop/fio";
 import { sendInvoicePaidThanks } from "@/lib/eshop/invoicePaidThanks";
 import { settleMoneyFromFio } from "@/lib/organizer/moneyFio";
+import { sendReferralRewardNotices } from "@/lib/eshop/referralServer";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -31,5 +32,10 @@ export async function GET(request: Request) {
     console.error("Poděkování za platbu selhalo", error instanceof Error ? error.message.slice(0, 200) : "neznámá chyba");
     return null;
   });
-  return Response.json({ ...result, thanks, kasicka });
+  // Odměna za doporučení (Lucie + Jarin 8. 12. 2026): přivedená kavárna zaplatila → e-mail doporučujícímu.
+  const doporuceni = await sendReferralRewardNotices(db, new Date(), { baseUrl }).catch((error) => {
+    console.error("E-maily o odměně za doporučení selhaly", error instanceof Error ? error.message.slice(0, 200) : "neznámá chyba");
+    return null;
+  });
+  return Response.json({ ...result, thanks, kasicka, doporuceni });
 }

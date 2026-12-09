@@ -7,6 +7,7 @@ import "server-only";
 import { piecePay } from "@/lib/brigadnici/pay";
 import { getAuthContext } from "@/lib/data/authContext";
 import { INVOICE_ISSUER_NAMES, isInvoiceIssuer } from "@/lib/data/invoiceAuth";
+import { canAssignHelperTasks, helperTaskDayAllowed } from "@/lib/brigadnici/assigners";
 import { isValidDay } from "@/lib/brigadnici/money";
 import { addTasks, getHelper, helpersTablesExist, listDays, listHelpers, setDay, tasksFor } from "@/lib/brigadnici/server";
 import { attachRunToTask, parseProductionTitle } from "@/lib/brigadnici/production";
@@ -16,6 +17,10 @@ import { defineTool, type AgentTool } from "../define";
 const DENIED = `Karty brigádníků smí číst a upravovat jen ${INVOICE_ISSUER_NAMES}.`;
 const NO_TABLE = "Karty brigádníků v databázi ještě nejsou.";
 const issuerOnly = (ctx: Parameters<typeof isInvoiceIssuer>[0]) => isInvoiceIssuer(ctx);
+// Lucie 8. 12. 2026: Jarda Blahout smí přes svého asistenta číst karty a PŘIDÁVAT
+// úkoly (dnes až +30 dní) — nic nemaže, nezapisuje dny ani výplaty.
+const issuerOrAssigner = (ctx: Parameters<typeof isInvoiceIssuer>[0]) => isInvoiceIssuer(ctx) || canAssignHelperTasks(ctx);
+const DENIED_ASSIGN = "Úkoly brigádníkům smí přidávat jen vedení a Jarda Blahout.";
 const BASE_URL = "https://moje.begina.cz/rizeni-firmy/brigadnici";
 const MAX_TASKS = 20;
 
@@ -28,6 +33,15 @@ function parseDay(args: Record<string, unknown>): string {
   if (!raw) return pragueToday();
   if (!isValidDay(raw)) throw new ArgError("Argument day musí být RRRR-MM-DD.");
   return raw;
+}
+
+/** Vedení: vše. Jarda: jen aktivní karty a úkoly dnes až +30 dní. */
+async function assignGuard(day?: string): Promise<{ denied: string | null; assigner: boolean }> {
+  const ctx = await getAuthContext();
+  if (ctx && isInvoiceIssuer(ctx)) return { denied: (await helpersTablesExist()) ? null : NO_TABLE, assigner: false };
+  if (!canAssignHelperTasks(ctx)) return { denied: DENIED_ASSIGN, assigner: true };
+  if (day !== undefined && !helperTaskDayAllowed(day, pragueToday())) return { denied: "Úkol jde zadat jen na dnešek až 30 dní dopředu.", assigner: true };
+  return { denied: (await helpersTablesExist()) ? null : NO_TABLE, assigner: true };
 }
 
 async function guard(): Promise<string | null> {
@@ -44,14 +58,14 @@ export const BRIGADNICI_TOOLS: AgentTool[] = [
     description:
       "JEN ČTENÍ — seznam brigádníků (karty: id, jméno, aktivní) a jejich úkoly na zvolený den (výchozí dnes v Europe/Prague): název, povinná fotka, hotovo kdy. id brigádníka použij pro helper_add_tasks.",
     write: false,
-    visible: issuerOnly,
+    visible: issuerOrAssigner,
     properties: { day: { type: "string", description: "Den RRRR-MM-DD (výchozí dnes)." } },
     required: [],
     parse: (args) => parseDay(args),
     execute: async (day) => {
-      const denied = await guard();
+      const { denied, assigner } = await assignGuard();
       if (denied) return { ok: false, error: denied };
-      const helpers = await listHelpers();
+      const helpers = (await listHelpers()).filter((h) => !assigner || h.active);
       const out = [];
       for (const h of helpers) {
         const tasks = await tasksFor(h.id, day);
@@ -72,7 +86,7 @@ export const BRIGADNICI_TOOLS: AgentTool[] = [
     description:
       "ZÁPIS — přidá úkoly na kartu brigádníka na zvolený den (výchozí dnes). Každý úkol: title (max. 2000 znaků, víc řádků povoleno) a photo (true = brigádník musí úkol potvrdit fotkou). Výrobu piš přesně „🍲 Výroba: <název receptu> – <N> begin“ — appka k ní sama založí várku podle receptu (suroviny a postup v kartě). Před zápisem ukaž uživateli náhled a zapiš až po jeho souhlasu. Úkol se stejným názvem, který už na ten den na kartě je, se znovu nepřidá.",
     write: true,
-    visible: issuerOnly,
+    visible: issuerOrAssigner,
     properties: {
       helper_id: { type: "string", description: "id brigádníka z helpers_list (UUID)." },
       day: { type: "string", description: "Den RRRR-MM-DD (výchozí dnes)." },
@@ -104,10 +118,10 @@ export const BRIGADNICI_TOOLS: AgentTool[] = [
       return { helperId, day, tasks, key: idempotencyKey(args) };
     },
     execute: async ({ helperId, day, tasks }) => {
-      const denied = await guard();
+      const { denied, assigner } = await assignGuard(day);
       if (denied) return { ok: false, error: denied };
       const helper = await getHelper(helperId);
-      if (!helper) return { ok: false, error: "Brigádník s tímto id neexistuje." };
+      if (!helper || (assigner && !helper.active)) return { ok: false, error: "Brigádník s tímto id neexistuje." };
       const existing = new Set((await tasksFor(helperId, day)).map((t) => t.title.trim()));
       const fresh = tasks.filter((t) => !existing.has(t.title));
       await addTasks(helperId, day, fresh);

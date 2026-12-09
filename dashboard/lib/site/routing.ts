@@ -83,6 +83,9 @@ const ESHOP_PAGES = new Set([
   "/obchodni-podminky",
   "/odstoupeni-od-smlouvy",
   "/ochrana-osobnich-udaju",
+  // přihlášení zákazníků a Můj účet (Lucie 8. 12. 2026)
+  "/prihlaseni",
+  "/ucet",
 ]);
 
 /** Soubory pro vyhledávače — na begina.cz je obslouží app/eshop/{robots.txt,sitemap.xml,feed-google.xml}. */
@@ -161,6 +164,10 @@ export function publicEshopPath(pathname: string): string | null {
   if (pathname === "/") return ESHOP_PREFIX;
   if (ESHOP_PAGES.has(pathname) || SEO_FILES.has(pathname)) return `${ESHOP_PREFIX}${pathname}`;
   const [, section, param, ...rest] = pathname.split("/");
+  // faktura PDF z Můj účet: /ucet/faktura/<id objednávky>
+  if (section === "ucet" && param === "faktura" && rest.length === 1 && UUID.test(rest[0])) return `${ESHOP_PREFIX}/ucet/faktura/${rest[0]}`;
+  // faktury z MojeBegina: /ucet/doklad/<id>
+  if (section === "ucet" && param === "doklad" && rest.length === 1 && UUID.test(rest[0])) return `${ESHOP_PREFIX}/ucet/doklad/${rest[0]}`;
   if (rest.length > 0 || param === undefined) return null;
   if ((section === "produkt" || section === "kategorie") && SLUG.test(param)) return `${ESHOP_PREFIX}/${section}/${param}`;
   if (section === "objednavka" && UUID.test(param)) return `${ESHOP_PREFIX}/objednavka/${param}`;
@@ -209,8 +216,14 @@ function routePublic(pathname: string, search: string, method: string): RouteDec
   return { kind: "notFound" };
 }
 
+/** Zrušená zákaznická část MojeBegina (Jarin 8. 12. 2026) → Můj účet na begina.cz. */
+const OLD_CUSTOMER_PORTAL = /^\/(?:objednavky|profil|upozorneni|doporucit|partnersky-program|vyhoda|faktury|objednat-znovu)(?:\/.*)?$/;
+
 function routeInternal(pathname: string, search: string, method: string, env: Env): RouteDecision {
   const canonical = canonicalRedirectEnabled(env);
+  if (isGetLike(method) && OLD_CUSTOMER_PORTAL.test(stripTrailingSlash(pathname))) {
+    return { kind: "redirect", location: `${PUBLIC_ORIGIN}/ucet`, status: 307 };
+  }
   const legacy = INTERNAL_LEGACY_PAGES[stripTrailingSlash(pathname)];
   if (legacy && isGetLike(method)) {
     return canonical

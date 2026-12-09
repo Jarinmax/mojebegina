@@ -4,6 +4,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import logoMark from "@/public/logo-begina-mark.png";
 import CartLink from "@/components/eshop/CartLink";
+import AccountLink from "@/components/eshop/AccountLink";
+import { hasAccountCookie } from "@/lib/eshop/account/server";
 import CartToast from "@/components/eshop/CartToast";
 import CatalogProvider from "@/components/eshop/CatalogProvider";
 import CzechTypography from "@/components/eshop/CzechTypography";
@@ -17,7 +19,7 @@ import ShippingNoticeBanner from "@/components/eshop/ShippingNoticeBanner";
 import EshopFooter from "@/components/eshop/EshopFooter";
 import FooterSwitch from "@/components/eshop/FooterSwitch";
 import { isEshopPublic, storeMode } from "@/lib/eshop/storeMode";
-import { MOJE_BEGINA_LINK, availableHomeCategories, mainMenu } from "@/lib/eshop/homeNav";
+import { availableHomeCategories, mainMenu } from "@/lib/eshop/homeNav";
 import MainNav from "@/components/eshop/MainNav";
 import SampleOfferBar from "@/components/eshop/SampleOfferBar";
 import { CAFE_MENU_LABEL, CAFE_PATH } from "@/lib/eshop/cafePage";
@@ -91,7 +93,7 @@ export default async function EshopLayout({ children }: LayoutProps<"/eshop">) {
         { kind: "link", href: FAQ_PATH, label: "Časté otázky" },
       ],
     },
-    MOJE_BEGINA_LINK,
+    // 8. 12. 2026 (Jarin): MojeBegina z menu pryč – zákazník má jedno přihlášení (Přihlásit / Můj účet).
   ], [
     // 18. 11. 2026 (Lucie): hlavní zákazníci jsou kavárny a bistra — vlastní položka v menu;
     // od 20. 11. 2026 první a zvýrazněná: Pro kavárny a bistra · Čerstvé polévky · Bylinkové sirupy · Nápoje · Zmrzliny · O nás · MojeBegina · Košík
@@ -99,6 +101,7 @@ export default async function EshopLayout({ children }: LayoutProps<"/eshop">) {
   ]);
   // Cookie lišta a Meta Pixel — jen se zapnutým přepínačem (výchozí vypnuto).
   const marketing = marketingConfig();
+  const loggedIn = await hasAccountCookie();
   return (
     <EshopBaseProvider base={await eshopBase()}>
     <CatalogProvider catalog={catalog ?? EMPTY_CATALOG}>
@@ -112,19 +115,21 @@ export default async function EshopLayout({ children }: LayoutProps<"/eshop">) {
           {/* Počítač (xl+): logo větší (9. 11. 2026: +20 %, pak značka ještě +15 %;
               soubor loga nemá prázdné okraje, zvětšuje se skutečná značka).
               Mobil a tablet beze změny. */}
-          <ShopLink href="/" className="flex items-center gap-2.5 xl:gap-3 shrink-0" aria-label="Begina.cz — úvod">
-            <Image src={logoMark} alt="" className="h-9 xl:h-[3.1rem] w-auto" priority />
-            <span className="flex flex-col leading-tight">
+          <ShopLink href="/" className="flex items-center gap-2.5 xl:gap-3 min-w-0" aria-label="Begina.cz — úvod">
+            <Image src={logoMark} alt="" className="h-9 xl:h-[3.1rem] w-auto shrink-0" priority />
+            <span className="flex flex-col leading-tight min-w-0">
               <span className="font-serif text-lg xl:text-[1.55rem] tracking-wide uppercase">Begina.cz</span>
               <span className="text-[11px] xl:text-[15px] italic text-neutral-500">Když rozhoduje chuť</span>
             </span>
           </ShopLink>
           <MainNav entries={menu} variant="desktop" />
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-4 shrink-0">
             <CafeHeaderButton />
+            {/* Přihlášení: na mobilu (pod 640 px) v menu ☰, ikona by vytlačila ☰ ze záhlaví (Lucie 8. 12. 2026). */}
+            <AccountLink loggedIn={loggedIn} />
             <CartLink />
             {/* Mobil a tablet: menu pod ikonou ☰ (košík zůstává v záhlaví). */}
-            <MainNav entries={menu} variant="mobile" />
+            <MainNav entries={[...menu, { kind: "link", href: loggedIn ? "/ucet" : "/prihlaseni", label: loggedIn ? "Můj účet" : "Přihlásit se", mobileFirst: true }]} variant="mobile" />
           </div>
         </div>
       </header>

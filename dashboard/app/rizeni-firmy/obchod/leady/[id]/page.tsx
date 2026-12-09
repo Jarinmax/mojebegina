@@ -28,7 +28,9 @@ import { canReadSalesManual } from "@/lib/data/salesManualAuth";
 import { callCheatsheetSections } from "@/lib/obchod/callCheatsheet";
 import { suggestHeardFrom } from "@/lib/data/heardFrom";
 import { getGoogleCalendarConnectionStatus } from "@/lib/data/googleCalendar";
-import { listCustomersInCity } from "@/lib/data/nearbyCustomers";
+import { listCustomersInCity, normalizeCity } from "@/lib/data/nearbyCustomers";
+import { organizations } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +90,28 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
     console.error("listCustomersInCity", error);
   }
 
+  // Jarin 8. 12. 2026: převedený lead = tentýž zákazník. Hlavička nese název
+  // zákazníka (osoba pod ním) a „ve stejném městě“ nesmí ukazovat jeho samotného.
+  let customerName: string | null = null;
+  if (lead.convertedOrganizationId) {
+    try {
+      const [org] = await db
+        .select({ name: organizations.name })
+        .from(organizations)
+        .where(eq(organizations.id, lead.convertedOrganizationId))
+        .limit(1);
+      customerName = org?.name ?? null;
+    } catch (error) {
+      console.error("convertedOrganization", error);
+    }
+  }
+  if (customerName) {
+    const own = normalizeCity(customerName);
+    nearby = nearby.filter((c) => normalizeCity(c.name) !== own);
+  }
+  const headerName = customerName ?? lead.displayName;
+  const headerSub = customerName ? lead.contactName : lead.companyName ? lead.contactName : null;
+
   return (
     <div>
       <Link href={back.href} className="text-sm text-neutral-500 hover:text-begina-primary-900">
@@ -97,9 +121,9 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
       {/* A. Kontaktní hlavička — vše, co Jarda potřebuje vidět dřív, než
           zvedne telefon, bez scrollování. */}
       <div className="bg-white border border-neutral-200 rounded-xl p-4 mt-2 mb-4">
-        <h1 className="text-lg font-medium text-begina-primary-900">{lead.displayName}</h1>
-        {lead.companyName && lead.contactName && (
-          <p className="text-sm text-neutral-600 mt-0.5">{lead.contactName}</p>
+        <h1 className="text-lg font-medium text-begina-primary-900">{headerName}</h1>
+        {headerSub && headerSub !== headerName && (
+          <p className="text-sm text-neutral-600 mt-0.5">{headerSub}</p>
         )}
 
         {/* Lucie 5. 12. 2026: Zavolat a Fáze vedle sebe nahoře; fáze = 1 klik. */}
@@ -120,7 +144,9 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
         </div>
         <div className="flex items-center gap-2 flex-wrap mb-3">
           {lead.contactPhone && <span className="text-sm text-neutral-600">{lead.contactPhone}</span>}
-          <FollowUpBadge overdue={lead.followUpOverdue} dueAt={lead.nextFollowUpAt} />
+          {lead.stage !== "converted" && (
+            <FollowUpBadge overdue={lead.followUpOverdue} dueAt={lead.nextFollowUpAt} />
+          )}
         </div>
 
         <div className="flex flex-col gap-2">

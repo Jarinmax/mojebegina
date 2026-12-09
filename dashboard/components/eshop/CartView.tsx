@@ -1,9 +1,9 @@
 "use client";
 
-import { couponDisplayName } from "@/lib/eshop/coupons";
+import { couponDisplayName, PARTNER_CODE } from "@/lib/eshop/coupons";
 import { VAT_NOTE } from "@/lib/eshop/cafePage";
 import ShopLink from "./ShopLink";
-import { Trash } from "lucide-react";
+import { Trash, X } from "lucide-react";
 import { resolveCartLines } from "@/lib/eshop/cart";
 import { choiceLine, isSetSku } from "@/lib/eshop/tastingSet";
 import { CAFE_TASTING_BEGINA_REMOVED, CAFE_TASTING_ONCE_TEXT, cartHasCafeTasting, cartHasTastingBegina, isCafeTasting } from "@/lib/eshop/cafeTasting";
@@ -168,8 +168,82 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
         />
       )}
       {tastingInCart && !tastingWithoutBegina && <p className="mt-2 text-xs text-neutral-600">{CAFE_TASTING_ONCE_TEXT}</p>}
+      </div>
+
+      <aside className="bg-begina-primary-50 border border-neutral-200 rounded-2xl p-5">
+        {boxesCount > 0 && (
+          <>
+            <div className="flex justify-between text-sm mb-1.5">
+              <span className="text-neutral-600">Zboží</span>
+              <span className="tabular-nums">{formatKc(goodsKc)}</span>
+            </div>
+            <div className="flex justify-between text-sm mb-1.5">
+              <span className="text-neutral-600">Kartonová krabice ({boxesCount}×)</span>
+              <span className="tabular-nums">{formatKc(boxesKc)}</span>
+            </div>
+          </>
+        )}
+        {/* 8. 12. 2026 (Lucie): přehlednější souhrn – každá sleva jednou, cena s dopravou, doprava na jeden řádek */}
+        <div className="flex justify-between text-sm">
+          <span className="text-neutral-600">Mezisoučet</span>
+          <span className="font-medium tabular-nums">{formatKc(subtotalKc)}</span>
+        </div>
+        {coupons.preview.applied
+          .filter((a) => a.discountKc > 0)
+          .map((a) => (
+            <div key={a.code} className="flex justify-between items-center gap-2 text-sm mt-1.5">
+              <span className="text-neutral-600 min-w-0">{couponDisplayName(a)}</span>
+              <span className="flex items-center gap-1 shrink-0">
+                <span className="font-medium tabular-nums">−{formatKc(a.discountKc)}</span>
+                {a.code !== PARTNER_CODE && (
+                  <button type="button" onClick={() => coupons.remove(a.code)} className="p-1 text-neutral-400 hover:text-[#A51C1C]" aria-label={`Odebrat ${couponDisplayName(a)}`}>
+                    <X aria-hidden="true" className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </span>
+            </div>
+          ))}
+        {(() => {
+          const goodsAfter = subtotalKc - coupons.preview.discountKc;
+          const freeShip = coupons.preview.freeShipping;
+          const ship = freeShip ? 0 : shippingHint?.shippingKc ?? null;
+          return (
+            <>
+              <div className="flex justify-between text-sm mt-1.5">
+                <span className="text-neutral-600">{shippingHint?.shippingFrom ? "Doprava od" : "Chlazená doprava"}</span>
+                <span className="font-medium tabular-nums">{freeShip ? "zdarma" : ship !== null ? formatKc(ship) : "v dalším kroku"}</span>
+              </div>
+              <div className="flex justify-between items-baseline mt-2 pt-2 border-t border-neutral-200">
+                <span className="font-semibold">{ship !== null ? "Celkem s dopravou" : "Celkem za zboží"}</span>
+                <span className="text-lg font-semibold tabular-nums">{formatKc(goodsAfter + (ship ?? 0))}</span>
+              </div>
+              <p className="mt-1 text-xs text-neutral-500">
+                {shippingHint?.fitsMore ? `${shippingHint.fitsMore} ` : ""}Osobní odběr ve Viticích zdarma.{" "}
+                <ShopLink href="/doprava" className="underline underline-offset-2">Ceník dopravy</ShopLink>
+              </p>
+              {/* 5. 12. 2026 (Lucie): DPH i v košíku */}
+              <p className="mt-1 text-xs text-neutral-500">{VAT_NOTE}</p>
+            </>
+          );
+        })()}
+        <CouponBox coupons={coupons} codeEntry="link" appliedInSummary className="mt-3" />
+        {blocked ? (
+          <p className="mt-5 text-sm text-begina-accent-900 bg-begina-accent-100 rounded-lg px-3 py-2">
+            Košík obsahuje produkt, který zatím nelze objednat. Odeberte ho prosím.
+          </p>
+        ) : (
+          <ShopLink
+            href="/pokladna"
+            className="mt-5 w-full flex items-center justify-center bg-[#A51C1C] hover:bg-[#8A1616] text-white text-sm font-medium rounded-lg h-11"
+          >
+            Pokračovat k objednávce
+          </ShopLink>
+        )}
+        <ShopLink href="/" className="mt-3 block text-center text-sm text-neutral-600 hover:underline">
+          Pokračovat v nákupu
+        </ShopLink>
       {/* 22. 11. 2026 (Lucie): vysypat košík a začít znovu */}
-      <div className="mt-3 flex items-center gap-3 text-sm">
+      <div className="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-center gap-3 text-xs">
         {confirmClear ? (
           <>
             <span className="text-neutral-700">Opravdu odebrat vše z košíku?</span>
@@ -190,75 +264,10 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
             onClick={() => setConfirmClear(true)}
             className="inline-flex items-center gap-1.5 text-neutral-600 hover:text-[#A51C1C] underline underline-offset-2"
           >
-            <Trash className="w-4 h-4" /> Vyprázdnit košík
+            <Trash className="w-3.5 h-3.5" /> Vyprázdnit košík
           </button>
         )}
       </div>
-      </div>
-
-      <aside className="bg-begina-primary-50 border border-neutral-200 rounded-2xl p-5">
-        {boxesCount > 0 && (
-          <>
-            <div className="flex justify-between text-sm mb-1.5">
-              <span className="text-neutral-600">Zboží</span>
-              <span className="tabular-nums">{formatKc(goodsKc)}</span>
-            </div>
-            <div className="flex justify-between text-sm mb-1.5">
-              <span className="text-neutral-600">Kartonová krabice ({boxesCount}×)</span>
-              <span className="tabular-nums">{formatKc(boxesKc)}</span>
-            </div>
-          </>
-        )}
-        <div className="flex justify-between text-sm">
-          <span className="text-neutral-600">Mezisoučet</span>
-          <span className="font-medium tabular-nums">{formatKc(subtotalKc)}</span>
-        </div>
-        {coupons.preview.discountKc > 0 && (
-          <>
-            <div className="flex justify-between text-sm mt-1.5">
-              <span className="text-neutral-600">
-                Sleva ({coupons.preview.applied.filter((a) => a.discountKc > 0).map((a) => couponDisplayName(a)).join(", ")})
-              </span>
-              <span className="font-medium tabular-nums">−{formatKc(coupons.preview.discountKc)}</span>
-            </div>
-            <div className="flex justify-between text-sm mt-1.5 pt-1.5 border-t border-neutral-200 font-semibold">
-              <span>Celkem za zboží</span>
-              <span className="tabular-nums">{formatKc(subtotalKc - coupons.preview.discountKc)}</span>
-            </div>
-          </>
-        )}
-        {shippingHint ? (
-          <div className="mt-2 text-sm">
-            <p className="font-medium text-begina-primary-900">{shippingHint.main}</p>
-            {shippingHint.extra && <p className="text-xs text-neutral-600 mt-0.5">{shippingHint.extra}</p>}
-            <p className="text-xs text-neutral-500 mt-0.5">
-              Způsob dopravy vyberete v dalším kroku.{" "}
-              <ShopLink href="/doprava" className="underline underline-offset-2">Ceník dopravy</ShopLink>
-            </p>
-          </div>
-        ) : (
-          <p className="text-xs text-neutral-500 mt-1">
-            Doprava se vybírá v dalším kroku{coupons.preview.freeShipping ? " — slevový kód vám dává dopravu zdarma" : ""}.
-          </p>
-        )}
-        {/* 5. 12. 2026 (Lucie): DPH i v košíku */}
-        <p className="mt-3 text-xs text-neutral-600">{VAT_NOTE}</p>
-        <CouponBox coupons={coupons} partnerHint codeEntry="link" className="mt-4 pt-4 border-t border-neutral-200" />
-        {blocked ? (
-          <p className="mt-5 text-sm text-begina-accent-900 bg-begina-accent-100 rounded-lg px-3 py-2">
-            Košík obsahuje produkt, který zatím nelze objednat. Odeberte ho prosím.
-          </p>
-        ) : (
-          <ShopLink
-            href="/pokladna"
-            className="mt-5 w-full flex items-center justify-center bg-[#A51C1C] hover:bg-[#8A1616] text-white text-sm font-medium rounded-lg h-11"
-          >
-            Pokračovat k objednávce
-          </ShopLink>
-        )}
-        <ShopLink href="/" className="mt-3 block text-center text-sm text-neutral-600 hover:underline">
-          Pokračovat v nákupu
-        </ShopLink>
       </aside>
     </div>
     </>

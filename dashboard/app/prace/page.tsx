@@ -14,6 +14,7 @@ import { WORK_ASSIGNEES } from "@/lib/data/workTasksAuth";
 import { pragueToday } from "@/lib/data/workTasksValidation";
 import TaskCard from "./TaskCard";
 import BrigadniciKontrola from "./BrigadniciKontrola";
+import ZadatBrigadnikum from "./ZadatBrigadnikum";
 import BrigadniciBanner from "./BrigadniciBanner";
 import CreateTaskForm from "./CreateTaskForm";
 import NotificationsPanel from "./NotificationsPanel";
@@ -166,6 +167,8 @@ export default async function PracePage() {
       {!isManager && <Section title="Čeká na schválení" tasks={waiting} today={today} isManager={isManager} />}
 
       <div id="brigadnici" className="scroll-mt-16">{authCtx && <BrigadniciKontrola userId={authCtx.userId} today={today} />}</div>
+
+      {authCtx && <ZadatBrigadnikum ctx={authCtx} today={today} />}
 
       <div id="dalsi" className="scroll-mt-16" />
       {canViewJardaRewards(authCtx) && (
