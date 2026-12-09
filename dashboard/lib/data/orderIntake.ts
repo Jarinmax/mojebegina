@@ -29,9 +29,10 @@
 // sídlo, DIČ); žádný uživatelský účet ani pozvánka se nezakládá.
 import "server-only";
 import { createHash, randomUUID } from "crypto";
-import { inArray, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { productVariants } from "@/lib/db/schema";
+import { products, productVariants } from "@/lib/db/schema";
+import { matchVariantByName, type CatalogVariant } from "@/lib/eshop/variantNameMatch";
 import { pragueToday, matchSalesperson } from "./callActivityValidation";
 import { listInternalStaff, requireOrderContext } from "./orders";
 import { manualStockStatements, stockTrackingReady } from "@/lib/eshop/variantStock";
@@ -283,6 +284,24 @@ export async function planOrderIntake(input: OrderIntakeInput): Promise<{ ok: tr
     : [];
   const bySku = new Map(variants.map((v) => [v.sku, v.id]));
   const variantIds = value.items.map((i) => (i.sku ? (bySku.get(i.sku) ?? null) : null));
+  // Lucie 9. 12. 2026: bez SKU dohledat balení podle názvu („Dýňová polévka – 3 l“),
+  // jinak Výroba neukáže náklad (recept se nenajde).
+  if (value.items.some((i, idx) => !i.sku && variantIds[idx] === null)) {
+    const catalog: CatalogVariant[] = await db
+      .select({ variantId: productVariants.id, productName: products.name, sku: productVariants.sku, volumeMl: productVariants.volumeMl, label: productVariants.label })
+      .from(productVariants)
+      .innerJoin(products, eq(products.id, productVariants.productId));
+    value.items.forEach((item, idx) => {
+      if (item.sku || variantIds[idx] !== null) return;
+      const hit = matchVariantByName(item.name, catalog);
+      if (hit) {
+        variantIds[idx] = hit.variantId;
+        item.sku = hit.sku;
+      } else {
+        warnings.push(`Položku „${item.name}“ se nepodařilo spárovat s e-shopem — ve Výrobě nebude vidět náklad. Uveď přesný název z e-shopu a objem (např. „Dýňová polévka – 3 l“).`);
+      }
+    });
+  }
   for (const item of value.items) {
     if (item.sku && !bySku.has(item.sku)) warnings.push(`SKU „${item.sku}“ v katalogu není — položka „${item.name}“ se uloží bez vazby na katalog.`);
   }

@@ -5,6 +5,7 @@ import { db } from "@/lib/db/client";
 import { orderActivity, orderItems, orders, organizations, productCategories, products, productVariants } from "@/lib/db/schema";
 import { addCzWorkdays } from "@/lib/czWorkdays";
 import { displayItemName } from "@/lib/eshop/packageLabel";
+import { matchVariantByName, type CatalogVariant } from "@/lib/eshop/variantNameMatch";
 import { isPayLater, PAY_LATER_PATTERN } from "@/lib/payLater";
 import { requireOrderContext, updateFulfillmentStatus } from "./orders";
 
@@ -158,6 +159,38 @@ async function loadOrders(where: ReturnType<typeof and>): Promise<ProductionOrde
     .leftJoin(products, eq(products.id, productVariants.productId))
     .leftJoin(productCategories, eq(productCategories.id, products.categoryId))
     .where(inArray(orderItems.orderId, rows.map((r) => r.id)));
+
+  // Lucie 9. 12. 2026: položka bez vazby na katalog (ručně zadaná objednávka) →
+  // dohledat produkt podle názvu, aby se našel recept a náklad.
+  const unlinked = itemRows.filter((it) => !it.productSlug);
+  if (unlinked.length > 0) {
+    const catalogRows = await db
+      .select({
+        variantId: productVariants.id,
+        productName: products.name,
+        sku: productVariants.sku,
+        volumeMl: productVariants.volumeMl,
+        label: productVariants.label,
+        productSlug: products.slug,
+        categorySlug: productCategories.slug,
+        categorySort: productCategories.sortOrder,
+        productSort: products.sortOrder,
+      })
+      .from(productVariants)
+      .innerJoin(products, eq(products.id, productVariants.productId))
+      .leftJoin(productCategories, eq(productCategories.id, products.categoryId));
+    const catalog: CatalogVariant[] = catalogRows;
+    for (const it of unlinked) {
+      const hit = matchVariantByName(it.name, catalog);
+      if (!hit) continue;
+      const row = catalogRows.find((r) => r.variantId === hit.variantId)!;
+      it.productSlug = row.productSlug;
+      it.volumeMl = row.volumeMl;
+      it.categorySlug = it.categorySlug ?? row.categorySlug;
+      it.categorySort = it.categorySort ?? row.categorySort;
+      it.productSort = it.productSort ?? row.productSort;
+    }
+  }
 
   const groupIndex = (g: ProductionGroupSlug) => PRODUCTION_GROUPS.findIndex((x) => x.slug === g);
   const byOrder = new Map<string, (ProductionItem & { sort: number })[]>();
