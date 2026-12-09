@@ -27,6 +27,7 @@ import CafeForm from "./CafeForm";
 import CafeVideos from "@/components/eshop/CafeVideos";
 import CafeStickyContact from "@/components/eshop/CafeStickyContact";
 import { OPERATOR } from "@/lib/eshop/operator";
+import { faqJsonLd, jsonLd } from "@/lib/eshop/seo";
 import RegularOrderLinks from "@/components/eshop/RegularOrderLinks";
 
 const CAFE_HEADER_POINTS = [
@@ -223,6 +224,8 @@ export default async function Page() {
             {/* 22. 11. 2026 (Lucie): tři otázky těsně před telefonním formulářem, odpověď po kliknutí */}
             <section aria-labelledby="kavarny-otazky" className="flex flex-col gap-3">
               <h2 id="kavarny-otazky" className="font-serif text-2xl text-[#2A2622]">{CAFE_FAQ_TITLE}</h2>
+              {/* 9. 12. 2026 (Lucie, report konkurence): stejné otázky i jako strukturovaná data FAQPage */}
+              <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(CAFE_FAQ)) }} />
               <div className="flex flex-col gap-2">
                 {CAFE_FAQ.map((item) => (
                   <details key={item.question} className="group rounded-xl border border-[#EDE5D8] bg-[#FAF6EF] px-4 py-3">
