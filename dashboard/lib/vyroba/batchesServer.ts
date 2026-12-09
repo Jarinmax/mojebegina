@@ -192,8 +192,9 @@ export async function createBatch(input: BatchInput, actor: Actor): Promise<Crea
     throw error;
   }
   const [batch] = await loadBatches(eq(productionBatches.id, head.id), 1);
-  const notified = await notifyNewBatch(batch);
-  return { ok: true, created: true, batch, notified };
+  // Lucie 9. 12. 2026: e-mail „Nová šarže“ na info@ už neposílat – šarže je
+  // v systému a přehled výroby jde jen ve večerním souhrnu (19:41).
+  return { ok: true, created: true, batch, notified: false };
 }
 
 export async function createBatchFromWeb(input: BatchInput): Promise<CreateBatchResult> {
@@ -275,7 +276,8 @@ export function batchSummaryText(batch: Batch): string {
 
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-async function notifyNewBatch(batch: Batch): Promise<boolean> {
+// Ponecháno pro případné znovuzapnutí (nic nemažeme); nyní se nevolá.
+export async function notifyNewBatch(batch: Batch): Promise<boolean> {
   const config = emailConfig();
   if (!config) return false;
   const internal = resolveRecipients(config.internalTo, config);

@@ -32,7 +32,7 @@ export default function BatchForm({ products, today }: { products: Product[]; to
         <p className="mt-1">
           Číslo šarže: <strong className="text-base">{state.created.code}</strong> — etikety s ním vytisknete níž v seznamu („Etiketa k tisku“).
         </p>
-        <p className="mt-1 text-xs">{state.created.notified ? "Upozornění odešlo na info@begina.cz." : "Upozornění na info@begina.cz se nepodařilo odeslat."}</p>
+        <p className="mt-1 text-xs">Šarže je zapsaná. Přehled výroby přijde ve večerním souhrnu.</p>
         <a href="/rizeni-firmy/vyroba/sarze" className="inline-block mt-3 rounded-full bg-begina-primary-900 text-white px-4 py-2">
           Zapsat další šarži
         </a>
