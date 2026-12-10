@@ -6,6 +6,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { customerGreeting } from "./email/greeting";
 import { OPERATOR } from "./operator";
+import { signatureRow } from "@/lib/eshop/email/signature";
 
 /** Zákazníkům se nic neposílá, dokud Lucie neschválí text (náhled jde na info@). */
 export const ABANDONED_CART_EMAILS_ENABLED = true;
@@ -90,7 +91,7 @@ ${p(escapeHtml(ABANDONED_CART_INTRO))}
 ${p(items.map((item) => `• ${escapeHtml(item)}`).join("<br>"))}
 <tr><td style="padding:4px 0 18px;"><a href="${escapeHtml(input.restoreUrl)}" style="display:inline-block;background:#000000;color:#FFFFFF;text-decoration:none;padding:12px 18px;border-radius:8px;font-size:15px;font-weight:600;">${escapeHtml(ABANDONED_CART_BUTTON)}</a></td></tr>
 ${p(escapeHtml(ABANDONED_CART_HELP))}
-${p(ABANDONED_CART_SIGNATURE.map(escapeHtml).join("<br>"))}
+${signatureRow(ABANDONED_CART_SIGNATURE[1], ABANDONED_CART_SIGNATURE.slice(2))}
 <tr><td style="font-size:12px;line-height:18px;color:#737373;border-top:1px solid #EDEDED;padding-top:14px;">${escapeHtml(ABANDONED_CART_LEGAL)} Nechcete podobné e-maily dostávat? <a href="${escapeHtml(input.optoutUrl)}" style="color:#737373;">Odhlásit se</a>.</td></tr>
 </table></td></tr></table></body></html>`;
   const text = [

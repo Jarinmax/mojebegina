@@ -19,6 +19,7 @@ import { ownInvoicingGate } from "./mode";
 import { formatCzDay, formatKc, formatZip, ownSupplier, type OwnInvoiceSnapshot } from "./ownInvoice";
 import { issueOwnDocument, markOwnDocumentSent, ownDocumentPdf, updateOwnDocument, type OwnPdf } from "./ownIssue";
 import type { InvoiceActor } from "./service";
+import { signatureHtml } from "@/lib/eshop/email/signature";
 
 type Db = NeonHttpDatabase<typeof schema>;
 type Env = Record<string, string | undefined>;
@@ -234,7 +235,7 @@ export function manualInvoiceEmail(snapshot: OwnInvoiceSnapshot, number: string,
   return {
     subject: `Faktura č. ${number} – Begina`,
     text: `${hello}\n\n${body}\n\nS přátelským pozdravem\n${PARTNER_EMAIL_SIGNATURE.join("\n")}`,
-    html: `<p>${esc(hello)}</p>${paras.map((p) => `<p>${esc(p)}</p>`).join("")}<p><em>S přátelským pozdravem</em><br><strong>${esc(team)}</strong><br>${contacts.map(esc).join("<br>")}</p>`,
+    html: `<p>${esc(hello)}</p>${paras.map((p) => `<p>${esc(p)}</p>`).join("")}${signatureHtml(team, contacts)}`,
   };
 }
 

@@ -64,6 +64,7 @@ import { idokladAgentTools } from "@/lib/idoklad-read/mcp";
 import { ArgError, optionalString, requiredString } from "../args";
 import { defineTool, type AgentTool } from "../define";
 import { orderUrl } from "./orders";
+import { signatureHtml } from "@/lib/eshop/email/signature";
 
 /**
  * Nový zákazník (Lucie 15. 11. / Jarin 19. 11. 2026): novým zákazníkům se
@@ -467,7 +468,7 @@ const SEND_IDOKLAD_TOOLS: AgentTool[] = [
       const [team, ...contacts] = PARTNER_EMAIL_SIGNATURE;
       const text = `${intro}\n\n${body ? `${body}\n\n` : ""}${partnerText ? `${partnerText}\n\n` : ""}S přátelským pozdravem\n${PARTNER_EMAIL_SIGNATURE.join("\n")}${testNote}`;
       const paragraphs = intro.split(/\n{2,}/).map((part) => `<p>${escapeHtml(part).replace(/\n/g, "<br>")}</p>`).join("");
-      const html = `${paragraphs}${body ? body.split("\n\n").map((p) => `<p>${escapeHtml(p)}</p>`).join("") : ""}${partnerIntro ? `<p>${escapeHtml(PARTNER_INTRO_TEXT)} <a href="${escapeHtml(partnerUrl)}">${escapeHtml(partnerUrl)}</a></p>` : ""}<p><em>S přátelským pozdravem</em><br><strong>${escapeHtml(team)}</strong><br>${contacts.map(escapeHtml).join("<br>")}</p>${testNote ? `<p><small>${escapeHtml(testNote.trim())}</small></p>` : ""}`;
+      const html = `${paragraphs}${body ? body.split("\n\n").map((p) => `<p>${escapeHtml(p)}</p>`).join("") : ""}${partnerIntro ? `<p>${escapeHtml(PARTNER_INTRO_TEXT)} <a href="${escapeHtml(partnerUrl)}">${escapeHtml(partnerUrl)}</a></p>` : ""}${signatureHtml(team, contacts)}${testNote ? `<p><small>${escapeHtml(testNote.trim())}</small></p>` : ""}`;
       const key = createHash("sha256").update(`${ownDoc ? `own-${ownDoc.id}-v${ownDoc.version}` : pdf.invoice.id}|${[...check.to].sort().join(",")}`).digest("hex").slice(0, 32);
       // odesílatel info@begina.cz, skrytá kopie Begině (info@begina.cz)
       const sender = invoiceEmailSender(config);

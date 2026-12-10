@@ -7,6 +7,7 @@ import { OPERATOR } from "./operator";
 
 export { REVIEW_MAX_LENGTH, REVIEW_NAME_MAX_LENGTH, REVIEW_VERIFICATION_NOTICE, VERIFIED_LABEL } from "./reviewsFormat";
 import { REVIEW_MAX_LENGTH, REVIEW_NAME_MAX_LENGTH } from "./reviewsFormat";
+import { signatureRow } from "@/lib/eshop/email/signature";
 /**
  * Automatické odesílání žádostí o hodnocení. Vypnuto, dokud Lucie neschválí
  * konečný text e-mailu — do té doby cron nic neposílá.
@@ -134,7 +135,7 @@ export function reviewRequestEmail(input: ReviewEmailInput): { subject: string; 
 ${p(escapeHtml(greeting))}
 ${p(escapeHtml(REVIEW_EMAIL_PARAGRAPHS[0]))}
 <tr><td style="padding:4px 0 18px;"><a href="${escapeHtml(input.reviewUrl)}" style="display:inline-block;background:#000000;color:#FFFFFF;text-decoration:none;padding:12px 18px;border-radius:8px;font-size:15px;font-weight:600;">${escapeHtml(REVIEW_EMAIL_BUTTON)}</a></td></tr>
-${p(REVIEW_EMAIL_SIGNATURE.map(escapeHtml).join("<br>"))}
+${signatureRow(REVIEW_EMAIL_SIGNATURE[1], REVIEW_EMAIL_SIGNATURE.slice(2))}
 <tr><td style="font-size:12px;line-height:18px;color:#737373;border-top:1px solid #EDEDED;padding-top:14px;">${escapeHtml(REVIEW_EMAIL_LEGAL)} Nechcete podobné e-maily dostávat? <a href="${escapeHtml(input.optoutUrl)}" style="color:#737373;">Odhlásit se</a>.</td></tr>
 </table></td></tr></table></body></html>`;
   const text = [
