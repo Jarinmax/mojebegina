@@ -11,7 +11,7 @@ import { formatKc } from "@/lib/format";
 // Jarda“: sloupce = zaplacení klienti, řádky = objednané produkty po
 // skupinách, vpravo Celkem. Na mobilu seznam po produktech (nic neujíždí).
 
-export type OrderMoney = { goodsKc: number; shippingKc: number; costKc: number; unknown: string[] };
+export type OrderMoney = { goodsKc: number; shippingKc: number; costKc: number; laborKc: number; unknown: string[] };
 
 // Částky jako všude v MojeBegina: 2 desetinná místa (Lucie 26. 11. 2026).
 const kc0 = (n: number) => formatKc(Math.round(n * 100) / 100);
@@ -204,6 +204,7 @@ export default function ProductionSummary({ orders, awaiting = [], money }: { or
               goodsKc: orders.reduce((t, o) => t + (money[o.id]?.goodsKc ?? 0), 0),
               shippingKc: orders.reduce((t, o) => t + (money[o.id]?.shippingKc ?? 0), 0),
               costKc: orders.reduce((t, o) => t + (money[o.id]?.costKc ?? 0), 0),
+              laborKc: orders.reduce((t, o) => t + (money[o.id]?.laborKc ?? 0), 0),
               unknown: orders.flatMap((o) => money[o.id]?.unknown ?? []),
             }}
           />
@@ -321,6 +322,7 @@ function MoneyRows({ orders, money }: { orders: ProductionOrder[]; money: Record
   const sum = (pick: (m: OrderMoney) => number) => orders.reduce((s, o) => s + (money[o.id] ? pick(money[o.id]) : 0), 0);
   const goods = sum((m) => m.goodsKc);
   const cost = sum((m) => m.costKc);
+  const labor = sum((m) => m.laborKc);
   const pct = (g: number, c: number) => (g > 0 ? ` · ${Math.round(((g - c) / g) * 100)} %` : "");
   const cell = "border border-neutral-300 p-2 text-center whitespace-nowrap tabular-nums";
   const head = "border border-neutral-300 bg-neutral-50 p-2 text-left font-medium text-neutral-900";
@@ -359,19 +361,34 @@ function MoneyRows({ orders, money }: { orders: ProductionOrder[]; money: Record
         })}
         <td className={`${cell} font-bold`}>{kc0(cost)}</td>
       </tr>
+      <tr>
+        <th className={head}>
+          Práce
+          <span className="block text-xs font-normal text-neutral-500">40 Kč / 3 l, 7 Kč / sáček</span>
+        </th>
+        {orders.map((o) => (
+          <td key={o.id} className={cell}>
+            {money[o.id] ? kc0(money[o.id].laborKc) : "—"}
+          </td>
+        ))}
+        <td className={`${cell} font-bold`}>{kc0(labor)}</td>
+      </tr>
       <tr className="bg-emerald-50">
-        <th className={`${head} bg-emerald-50`}>Marže</th>
+        <th className={`${head} bg-emerald-50`}>
+          Marže
+          <span className="block text-xs font-normal text-neutral-500">po nákladu a práci</span>
+        </th>
         {orders.map((o) => {
           const m = money[o.id];
           return (
             <td key={o.id} className={`${cell} font-semibold text-emerald-800`}>
-              {m ? `${kc0(m.goodsKc - m.costKc)}${pct(m.goodsKc, m.costKc)}` : "—"}
+              {m ? `${kc0(m.goodsKc - m.costKc - m.laborKc)}${pct(m.goodsKc, m.costKc + m.laborKc)}` : "—"}
             </td>
           );
         })}
         <td className={`${cell} font-bold text-emerald-800`}>
-          {kc0(goods - cost)}
-          {pct(goods, cost)}
+          {kc0(goods - cost - labor)}
+          {pct(goods, cost + labor)}
         </td>
       </tr>
     </>
@@ -380,7 +397,7 @@ function MoneyRows({ orders, money }: { orders: ProductionOrder[]; money: Record
 
 /** Mobil: hodnota, náklad a marže v kartě zákazníka (Lucie 27. 11. 2026). */
 function MoneyCard({ m, title }: { m: OrderMoney; title?: string }) {
-  const margin = m.goodsKc - m.costKc;
+  const margin = m.goodsKc - m.costKc - m.laborKc;
   const pct = m.goodsKc > 0 ? Math.round((margin / m.goodsKc) * 100) : null;
   return (
     <div className="mt-3 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900">
@@ -388,6 +405,7 @@ function MoneyCard({ m, title }: { m: OrderMoney; title?: string }) {
       <p className="flex justify-between gap-2"><span className="text-neutral-600">Hodnota zboží</span><span className="tabular-nums">{kc0(m.goodsKc)}</span></p>
       {m.shippingKc > 0 && <p className="flex justify-between gap-2 text-xs text-neutral-500"><span>+ doprava</span><span className="tabular-nums">{kc0(m.shippingKc)}</span></p>}
       <p className="flex justify-between gap-2"><span className="text-neutral-600">Náklad (suroviny + obal)</span><span className="tabular-nums">{kc0(m.costKc)}</span></p>
+      <p className="flex justify-between gap-2"><span className="text-neutral-600">Práce (40 Kč / 3 l, 7 Kč / sáček)</span><span className="tabular-nums">{kc0(m.laborKc)}</span></p>
       <p className="flex justify-between gap-2 font-semibold text-emerald-800"><span>Marže</span><span className="tabular-nums">{kc0(margin)}{pct !== null ? ` · ${pct} %` : ""}</span></p>
       {m.unknown.length > 0 && <p className="mt-1 text-xs text-amber-700">Bez nákladu (není recept): {m.unknown.join(", ")}</p>}
     </div>

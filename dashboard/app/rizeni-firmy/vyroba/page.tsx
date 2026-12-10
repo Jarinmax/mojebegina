@@ -10,7 +10,7 @@ import ProductionSummary, { type OrderMoney } from "./ProductionSummary";
 import { getAuthContext } from "@/lib/data/authContext";
 import { isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { loadRecipes, packagingPrices, recipeTablesExist } from "@/lib/receptury/recipesServer";
-import { orderCost, recipeByProductSlug } from "@/lib/receptury/productionCost";
+import { laborCost, orderCost, recipeByProductSlug } from "@/lib/receptury/productionCost";
 
 // Výroba (Lucie 18. 11. 2026) — „K výrobě“: souhrnná výrobní tabulka
 // zaplacených neodeslaných objednávek + karty pro Jarina; „Expedice“:
@@ -74,7 +74,7 @@ export default async function VyrobaPage(props: PageProps<"/rizeni-firmy/vyroba"
     const { recipes, ingredients } = await loadRecipes();
     const map = recipeByProductSlug(recipes);
     const packaging = packagingPrices(ingredients);
-    money = Object.fromEntries(production.map((o) => [o.id, { goodsKc: o.goodsKc, shippingKc: o.shippingKc, ...orderCost(o.items, map, packaging) }]));
+    money = Object.fromEntries(production.map((o) => [o.id, { goodsKc: o.goodsKc, shippingKc: o.shippingKc, laborKc: laborCost(o.items), ...orderCost(o.items, map, packaging) }]));
   }
   const groups: Record<Exclude<TabKey, "k-vyrobe">, OrderCardData[]> = {
     "k-vyrizeni": active.filter((o) => !allDone(steps(o))),
