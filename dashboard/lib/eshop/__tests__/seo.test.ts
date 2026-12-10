@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { breadcrumbJsonLd, categoryDescription, jsonLd, organizationJsonLd, plainText, productDescription, productJsonLd, productTitle, truncate } from "../seo";
+import { breadcrumbJsonLd, categoryDescription, jsonLd, organizationJsonLd, plainText, productDescription, productJsonLd, productTitle, PRODUCT_SEO_OVERRIDES, truncate } from "../seo";
 import type { Category, Product } from "../types";
 
 const category = { slug: "sirupy", name: "Bylinkové sirupy", image: null, intro: ["Bylinkové sirupy připravujeme **řemeslně** z výluhů."], detailSections: [] } as unknown as Category;
@@ -85,5 +85,14 @@ describe("seo", () => {
     });
     expect(organizationJsonLd()[0]).toMatchObject({ "@type": "Organization", name: "Begina", url: "https://begina.cz/" });
     expect(jsonLd({ a: "</script><script>" })).not.toContain("</script>");
+  });
+});
+
+describe("schválené SEO titulky (Lucie 10. 12. 2026)", () => {
+  it("Lipový čaj a Kosmopolitan mají ruční titulek i nezkrácený popis", () => {
+    const lipovy = { slug: "lipovy-caj", name: "Lipový čaj", description: ["Jiný text."], shortDescription: "" } as unknown as Parameters<typeof productTitle>[0];
+    expect(productTitle(lipovy, null)).toBe("Lipový čaj hotový – 3 l s kohoutkem, horký i s ledem");
+    expect(productDescription(lipovy)).toBe(PRODUCT_SEO_OVERRIDES["lipovy-caj"].description);
+    expect(productDescription(lipovy)!.endsWith("podávejte s ledem.")).toBe(true);
   });
 });

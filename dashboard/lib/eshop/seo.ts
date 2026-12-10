@@ -50,11 +50,31 @@ export function categoryDescription(category: Category, products: Product[]): st
   return truncate(intro ? `${list} ${intro}` : list);
 }
 
+// Ručně schválené titulky a popisy pro Google (Lucie 10. 12. 2026, e-mail
+// „Begina – SEO týden do 8. 12.“). Titulek bez „| Begina“ – doplní ho šablona
+// v app/eshop/layout.tsx. Popis se nezkracuje, je přesně ve schváleném znění.
+export const PRODUCT_SEO_OVERRIDES: Record<string, { title: string; description: string }> = {
+  "lipovy-caj": {
+    title: "Lipový čaj hotový – 3 l s kohoutkem, horký i s ledem",
+    description:
+      "Hotový lipový čaj z lipového květu s citronem a třtinovým cukrem. 3 l s kohoutkem na 12 nápojů, po otevření vydrží v lednici 14 dní. Ohřejte, nebo podávejte s ledem.",
+  },
+  kosmopolitan: {
+    title: "Kosmopolitan – hotový koktejl s vodkou, 3 l s kohoutkem",
+    description:
+      "Hotový koktejl Kosmopolitan z brusinek, vodky, jablka a citronu. Stačí vychladit a nalít, 3 l s kohoutkem na 15 sklenic. Po otevření vydrží v lednici 14 dní.",
+  },
+};
+
 export function productTitle(product: Product, category: Category | null): string {
+  const override = PRODUCT_SEO_OVERRIDES[product.slug];
+  if (override) return override.title;
   return category ? `${product.name} – ${category.name}` : product.name;
 }
 
 export function productDescription(product: Product): string | undefined {
+  const override = PRODUCT_SEO_OVERRIDES[product.slug];
+  if (override) return override.description;
   const intro = firstParagraph(product.description);
   if (intro) return truncate(intro);
   return product.shortDescription ? truncate(product.shortDescription) : undefined;
