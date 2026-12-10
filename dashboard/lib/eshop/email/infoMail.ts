@@ -3,6 +3,7 @@
 // odesílá asistent (nástroj send_email_from_info). Čisté funkce: kontrola
 // příjemců a sestavení textu s podpisem; samotné odeslání je v nástroji.
 import { PARTNER_EMAIL_SIGNATURE } from "../partnerMonthly";
+import { signatureHtml } from "./signature";
 
 export const MAX_INFO_MAIL_RECIPIENTS = 5;
 
@@ -109,7 +110,7 @@ export function buildInfoMail(body: string, signer: InfoMailSigner, testNote = "
   const [name, ...contacts] = INFO_MAIL_SIGNERS[signer];
   const clean = body.replace(/\r\n/g, "\n").trim();
   const text = `${bodyToText(clean)}\n\nS přátelským pozdravem\n${[name, ...contacts].join("\n")}${testNote ? `\n\n${testNote}` : ""}`;
-  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#1f1f1f">${bodyToHtml(clean)}<p style="margin:16px 0 0"><em>S přátelským pozdravem</em><br><strong>${escapeHtml(name)}</strong><br>${contacts.map(escapeHtml).join("<br>")}</p>${testNote ? `<p><small>${escapeHtml(testNote)}</small></p>` : ""}</div>`;
+  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#1f1f1f">${bodyToHtml(clean)}${signatureHtml(name, contacts)}${testNote ? `<p><small>${escapeHtml(testNote)}</small></p>` : ""}</div>`;
   return { text, html };
 }
 

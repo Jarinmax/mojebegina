@@ -13,6 +13,7 @@
 import { customerGreeting } from "./email/greeting";
 import { OPERATOR } from "./operator";
 import { SET_CAMPAIGN_LIMIT, SET_COUPON_CODE } from "./tastingSet";
+import { signatureRow } from "@/lib/eshop/email/signature";
 
 /** E-mail s kódem odchází (bez tabulky set_coupon_emails ze skriptu 129 se neposílá nic). */
 export const SET_COUPON_EMAILS_ENABLED = true; // text schválila Lucie 17. 11. 2026 16:01
@@ -55,7 +56,7 @@ ${p(escapeHtml(COUPON_EMAIL_PARAGRAPHS[1]))}
 <tr><td style="padding:0 0 16px;"><span style="display:inline-block;border:2px dashed #000000;border-radius:8px;padding:10px 18px;font-size:20px;font-weight:700;letter-spacing:1px;color:#000000;">${CODE}</span></td></tr>
 ${p(escapeHtml(COUPON_EMAIL_PARAGRAPHS[2]))}
 <tr><td style="padding:4px 0 18px;"><a href="${escapeHtml(input.shopUrl)}" style="display:inline-block;background:#000000;color:#FFFFFF;text-decoration:none;padding:12px 18px;border-radius:8px;font-size:15px;font-weight:600;">${escapeHtml(COUPON_EMAIL_BUTTON)}</a></td></tr>
-${p(COUPON_EMAIL_SIGNATURE.map(escapeHtml).join("<br>"))}
+${signatureRow(COUPON_EMAIL_SIGNATURE[1], COUPON_EMAIL_SIGNATURE.slice(2))}
 <tr><td style="font-size:12px;line-height:18px;color:#737373;border-top:1px solid #EDEDED;padding-top:14px;">${escapeHtml(COUPON_EMAIL_LEGAL)} Nechcete podobné e-maily dostávat? <a href="${escapeHtml(input.optoutUrl)}" style="color:#737373;">Odhlásit se</a>.</td></tr>
 </table></td></tr></table></body></html>`;
   const text = [

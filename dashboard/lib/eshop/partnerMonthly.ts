@@ -11,6 +11,7 @@
 //   • pevné úrovně odcházejí automaticky po půlnoci; schvaluje se jen
 //     individuální sleva nad 20 000 Kč (Lucie 20. 11. 2026).
 import { partnerTiers } from "@/mock/partnerProgram";
+import { signatureHtml } from "@/lib/eshop/email/signature";
 
 export type PartnerOrderRow = {
   orderNumber: number | null;
@@ -210,7 +211,7 @@ export function buildPartnerEmail(input: {
     `<p>${escapeHtml(paragraphs[0]).replace(escapeHtml(percent), `<strong>${escapeHtml(percent)}</strong>`)}</p>`,
     `<p>${escapeHtml(paragraphs[1])}</p>`,
     `<p>Jak partnerský program funguje: <a href="${PARTNER_PROGRAM_URL}">begina.cz/partnersky-program</a></p>`,
-    `<p><em>S přátelským pozdravem</em><br><strong>${escapeHtml(PARTNER_EMAIL_SIGNATURE[0])}</strong><br>${PARTNER_EMAIL_SIGNATURE.slice(1).map(escapeHtml).join("<br>")}</p>`,
+    signatureHtml(PARTNER_EMAIL_SIGNATURE[0], PARTNER_EMAIL_SIGNATURE.slice(1)),
     `<p style="color:#666;font-size:13px">${escapeHtml(PARTNER_EMAIL_SENDER)}<br>${escapeHtml(optOut)}</p>`,
   ].join("\n");
   return { subject, text, html };
