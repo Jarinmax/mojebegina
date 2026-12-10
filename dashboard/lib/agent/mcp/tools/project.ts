@@ -5,8 +5,8 @@ import "server-only";
 import { getAuthContext } from "@/lib/data/authContext";
 import { INVOICE_ISSUER_NAMES, isInvoiceIssuer } from "@/lib/data/invoiceAuth";
 import { AGENT_NAME_SUFFIX } from "@/lib/agent/oauthStore";
-import { KIND_LABELS, PROJECT_AREAS, PROJECT_AREA_SLUGS, PROJECT_KINDS, findArea, validateProjectInput } from "@/lib/projekt/areas";
-import { insertProjectEntry, softDeleteProjectEntry, loadArea, loadOverview, projectTableExists, type ProjectEntry } from "@/lib/projekt/projectServer";
+import { KIND_LABELS, LIMITS, PROJECT_AREAS, PROJECT_AREA_SLUGS, PROJECT_KINDS, checkStatusOverwrite, findArea, validateProjectInput } from "@/lib/projekt/areas";
+import { currentStatus, insertProjectEntry, softDeleteProjectEntry, loadArea, loadOverview, projectTableExists, type ProjectEntry } from "@/lib/projekt/projectServer";
 import { ArgError, idempotencyKey, requiredString } from "../args";
 import { defineTool, type AgentTool } from "../define";
 
@@ -25,6 +25,8 @@ const brief = (e: ProjectEntry) => ({
   title: e.title,
   text: e.body,
   url: e.url,
+  doklad: e.kind === "status" ? e.url : undefined,
+  doloženo: e.kind === "status" ? Boolean(e.url) : undefined,
   author: e.createdByName,
 });
 
@@ -98,7 +100,7 @@ export const PROJECT_TOOLS: AgentTool[] = [
     name: "project_write",
     title: "Projekt Begina — zapsat",
     description:
-      "ZÁPIS — přidá do oblasti Projektu Begina jeden zápis: kind=status (nový aktuální stav oblasti — CELÝ krátký odstavec, nahradí zobrazený stav, starý zůstane v historii), kind=decision (rozhodnutí: title = co se rozhodlo jednou větou, text = proč, nepovinné), kind=output (hotový výstup: title = název, url = odkaz, text = poznámka). Volej, když uživatel řekne „zapiš to / zaznamenej to“; zapisuj stručně a jen to, co uživatel řekl nebo schválil, nic si nedomýšlej. Po zápisu uživateli jednou větou řekni, co a kam jsi zapsal.",
+      "ZÁPIS — přidá do oblasti Projektu Begina jeden zápis: kind=status (nový aktuální stav oblasti — CELÝ krátký odstavec, nahradí zobrazený stav, starý zůstane v historii; pošli base_status_id = id stavu z project_read_area, ze kterého vycházíš; když stav tvrdí, že je něco hotové/odeslané/zaplacené, přilož doklad do url – PDF, screenshot, potvrzení; doložený stav nejde přepsat stavem bez dokladu, jen s duvod_prepsani), kind=decision (rozhodnutí: title = co se rozhodlo jednou větou, text = proč, nepovinné), kind=output (hotový výstup: title = název, url = odkaz, text = poznámka). Volej, když uživatel řekne „zapiš to / zaznamenej to“; zapisuj stručně a jen to, co uživatel řekl nebo schválil, nic si nedomýšlej. Po zápisu uživateli jednou větou řekni, co a kam jsi zapsal.",
     write: true,
     visible: issuerOnly,
     properties: {
@@ -106,7 +108,9 @@ export const PROJECT_TOOLS: AgentTool[] = [
       kind: { type: "string", enum: [...PROJECT_KINDS], description: "status = stav, decision = rozhodnutí, output = výstup." },
       title: { type: "string", description: "Rozhodnutí: co se rozhodlo (1 věta). Výstup: název. U stavu se nevyplňuje. Max. 200 znaků." },
       text: { type: "string", description: "Stav: kde to teď je (povinné). Rozhodnutí/výstup: podrobnosti (nepovinné). Max. 2000 znaků." },
-      url: { type: "string", description: "Jen výstup: odkaz https:// na dokument, tabulku, obrázek…" },
+      url: { type: "string", description: "Výstup: odkaz https:// na dokument. Stav: DOKLAD (odkaz na PDF/screenshot/potvrzení), že je to opravdu hotové." },
+      base_status_id: { type: "string", description: "Jen stav: id aktuálního stavu z project_read_area, ze kterého vycházíš (když se mezitím změnil, zápis se odmítne)." },
+      duvod_prepsani: { type: "string", description: "Jen stav: proč přepisuješ DOLOŽENÝ stav bez nového dokladu (zobrazí se u stavu). Max. 300 znaků." },
       date: { type: "string", description: "Datum rozhodnutí RRRR-MM-DD, když nebylo dnes (nepovinné)." },
     },
     required: ["area", "kind"],
@@ -115,12 +119,20 @@ export const PROJECT_TOOLS: AgentTool[] = [
       if (!parsed.ok) throw new ArgError(parsed.error);
       const rawDate = typeof args.date === "string" ? args.date.trim() : "";
       if (rawDate && (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate) || Number.isNaN(Date.parse(rawDate)))) throw new ArgError("Argument date musí být RRRR-MM-DD.");
-      return { input: parsed.value, date: rawDate || undefined, key: idempotencyKey(args) };
+      const baseRaw = typeof args.base_status_id === "string" ? args.base_status_id.trim() : "";
+      if (baseRaw && !/^[0-9a-f-]{36}$/i.test(baseRaw)) throw new ArgError("base_status_id musí být id stavu z project_read_area (UUID).");
+      const reasonRaw = typeof args.duvod_prepsani === "string" ? args.duvod_prepsani.trim().slice(0, 300) : "";
+      return { input: parsed.value, date: rawDate || undefined, key: idempotencyKey(args), baseStatusId: baseRaw || null, reason: reasonRaw || null };
     },
-    execute: async ({ input, date, key }) => {
+    execute: async ({ input, date, key, baseStatusId, reason }) => {
       const ctx = await getAuthContext();
       if (!ctx || !isInvoiceIssuer(ctx)) return { ok: false, error: DENIED };
       if (!(await projectTableExists())) return { ok: false, error: NO_TABLE };
+      if (input.kind === "status") {
+        const check = checkStatusOverwrite(await currentStatus(input.area), { url: input.url, baseStatusId, reason });
+        if (!check.ok) return { ok: false, error: check.error };
+        if (check.note) input = { ...input, body: `${input.body ?? ""}\n\n${check.note}`.slice(0, LIMITS.body + 400) };
+      }
       const name = ctx.name ? ctx.name.replace(AGENT_NAME_SUFFIX, " (přes asistenta)") : null;
       const created = await insertProjectEntry(input, { userId: ctx.userId, name, source: "agent", sourceRef: key, entryDate: date });
       const areaName = findArea(input.area)?.name;
