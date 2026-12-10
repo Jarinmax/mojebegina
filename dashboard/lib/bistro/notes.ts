@@ -102,3 +102,36 @@ export async function openFile(fileId: string): Promise<{ filename: string; mime
   return { filename: row.filename, mimeType: row.mimeType, stream: blob.stream };
 }
 
+
+/** Dokument nahraný asistentem (Lucie 10. 12. 2026): nový záznam + soubor.
+ *  Stejný soubor (podle SHA-256 v klíči úložiště) se nezapíše dvakrát. */
+export async function storeNoteUpload(input: {
+  sha256: string;
+  bytes: Uint8Array;
+  mimeType: string;
+  filename: string;
+  kind: string;
+  title: string;
+  body: string | null;
+  authorName: string;
+}): Promise<{ ok: true; noteId: string; duplicate: boolean } | { ok: false; error: string }> {
+  if (!(await notesTablesExist())) return { ok: false, error: "Zápisník ještě není v databázi připravený." };
+  if (!noteFileKind(input.mimeType)) return { ok: false, error: "Tenhle typ souboru neumím uložit." };
+  const tag = input.sha256.slice(0, 32);
+  const dup = await db.execute(sql`SELECT note_id FROM bistro_note_files WHERE storage_key LIKE ${`bistro-zapisnik/%/${tag}%`} LIMIT 1`);
+  const dupId = (dup.rows[0] as { note_id?: string } | undefined)?.note_id;
+  if (dupId) return { ok: true, noteId: dupId, duplicate: true };
+  const noteId = await createNote({ kind: input.kind, title: input.title, body: input.body }, input.authorName);
+  if (!noteId) return { ok: false, error: "Záznam se nepodařilo založit." };
+  const ext = (input.filename.match(/\.[a-z0-9]{1,5}$/i)?.[0] ?? "").toLowerCase();
+  const key = `bistro-zapisnik/${noteId}/${tag}${ext}`;
+  try {
+    await put(key, Buffer.from(input.bytes), { access: "private", contentType: input.mimeType, addRandomSuffix: false, allowOverwrite: true });
+  } catch (error) {
+    console.error("Zápisník: uložení souboru od asistenta selhalo", error);
+    return { ok: false, error: "Soubor se nepodařilo uložit do úložiště." };
+  }
+  const filename = input.filename.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").slice(0, 120) || "soubor";
+  await db.insert(bistroNoteFiles).values({ noteId, storageKey: key, filename, mimeType: input.mimeType, bytes: input.bytes.byteLength });
+  return { ok: true, noteId, duplicate: false };
+}
