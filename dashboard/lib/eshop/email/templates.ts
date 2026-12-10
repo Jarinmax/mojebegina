@@ -13,7 +13,7 @@ import {
   billingBlock,
   contactBlock,
   deliveryBlock,
-  orderPartyBlocks,
+  isPickup,
   partyBlockText,
   shippingMethodText,
   type OrderPartiesSource,
@@ -125,6 +125,35 @@ function deliveryAddressText(order: EmailOrder): string {
   return block.lines.length > 0 ? block.lines.join(", ") : "—";
 }
 
+/** Lucie 10. 12. 2026: doručení na jeden krátký řádek (bez země a telefonu). */
+export function compactDeliveryLine(order: OrderPartiesSource): string {
+  const block = deliveryBlock(order);
+  const lines = block.lines.filter((line) => !line.startsWith("Tel.:") && line !== "Česká republika");
+  return lines.length > 0 ? lines.join(", ") : "—";
+}
+
+/**
+ * Fakturační údaje na jeden řádek — jen když je co říct: nákup na firmu
+ * („ČAJ RUM BUM, IČO 76442535“) nebo jiná adresa než doručovací.
+ */
+export function compactBillingLine(order: OrderPartiesSource): string | null {
+  const block = billingBlock(order);
+  if (block.missing.length > 0) return null;
+  const company = order.billingCompany?.trim();
+  const ico = order.billingIco?.trim();
+  if (company) return [company, ico ? `IČO ${ico}` : null].filter(Boolean).join(", ");
+  // soukromá osoba: jen když výslovně zadala jinou adresu než doručovací
+  if (order.deliverySameAsBilling !== false) return null;
+  const lines = block.lines.filter((line) => !line.startsWith("IČO") && !line.startsWith("DIČ") && line !== "Česká republika");
+  return lines.join(", ");
+}
+
+/** Krátký výčet položek do úvodního řádku: „Dýňová polévka – 3 l, Špenátová polévka – 3 l“. */
+function itemsSummary(order: EmailOrder): string {
+  const names = order.items.map((item) => `${item.quantity > 1 ? `${item.quantity}× ` : ""}${displayItemName(item.name)}`);
+  return names.length > 3 ? `${names.slice(0, 3).join(", ")} a další` : names.join(", ");
+}
+
 /**
  * Bloky údajů pod sebou (jedna kolona — dobře čitelné i na mobilu):
  * nadpis, řádky jako na obálce, poznámka a výslovně, co chybí.
@@ -217,10 +246,17 @@ function detailsTable(rows: [string, string][]): string {
     .join("")}</table>`;
 }
 
-function layout(ctx: Context, body: string): string {
+/** Lucie 10. 12. 2026: krátký úvodní řádek, který pošta ukáže v seznamu místo slepené tabulky. */
+function preheaderHtml(preheader: string | undefined): string {
+  return preheader
+    ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#F7F7F7;">${escapeHtml(preheader)}</div>\n`
+    : "";
+}
+
+function layout(ctx: Context, body: string, preheader?: string): string {
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#F7F7F7;${FONT}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F7F7;padding:24px 12px;"><tr><td align="center">
+${preheaderHtml(preheader)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F7F7;padding:24px 12px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:12px;padding:24px;${FONT}">
 ${testBanner(ctx)}
 <tr><td style="font-size:20px;font-weight:700;letter-spacing:0.5px;color:#000000;padding-bottom:16px;">BEGINA</td></tr>
@@ -319,15 +355,18 @@ export function customerOrderEmail(order: EmailOrder, ctx: CustomerEmailContext)
     ctx.baseUrl,
     `${WITHDRAWAL_PAGE_PATH}${order.orderNumber ? `?objednavka=${order.orderNumber}` : ""}`
   );
+  // Lucie 10. 12. 2026: místo tří rámečků (fakturační, doručovací, kontakt) krátké řádky.
+  const billingLine = compactBillingLine(parties(order));
   const details: [string, string][] = [
     ["Objednávka", reference],
-    ["Doprava", deliveryText(order)],
-    ["Způsob platby", order.paymentMethodLabel ?? "—"],
-    ["Stav platby", paymentStateLabel(order)],
+    // způsob dopravy a cena jsou v tabulce položek — tady jen kam
+    [isPickup(order) ? "Vyzvednutí" : "Doručíme na", compactDeliveryLine(parties(order))],
+    ...(billingLine ? ([["Faktura na", billingLine]] as [string, string][]) : []),
+    ["Platba", paymentStateLabel(order)],
   ];
   if (order.customerNote) details.push(["Vaše poznámka", order.customerNote]);
   const instructions = paymentInstructions(order, ctx.transfer, ctx.qrContentId);
-  const blocks = orderPartyBlocks(parties(order));
+  const preheader = `${itemsSummary(order)} · ${formatKc(order.totalKc)} · ${paid ? "zaplaceno" : paymentStateLabel(order).toLowerCase()}`;
   const greeting = customerGreeting(order.contactName);
   const termsUrl = ctx.terms ? eshopAbsoluteUrl(ctx.baseUrl, ctx.terms.path) : null;
   const termsHtml =
@@ -356,19 +395,17 @@ ${partnerHtml}${itemsTable(order)}
 <div style="height:16px"></div>
 ${detailsTable(details)}
 <div style="height:16px"></div>
-${partyBlocksTable(blocks)}
-<div style="height:8px"></div>
 ${instructions.html}
 <p style="margin:0 0 16px;">${button(statusUrl, "Stav objednávky")}</p>
 ${termsHtml}<p style="margin:0 0 16px;color:#404040;font-size:13px;">Odstoupit od smlouvy můžete online: <a href="${escapeHtml(withdrawUrl)}" style="color:#404040;">${escapeHtml(withdrawUrl)}</a></p>
 <p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.<br>Begina · info@begina.cz · www.begina.cz</p>
-</td></tr>`
+</td></tr>`,
+    preheader
   );
   const text =
     testBannerText(ctx) +
     `${greeting}\n\n${intro}\n\n${partnerText}${itemsText(order)}\n\n` +
     details.map(([l, v]) => `${l}: ${v}`).join("\n") +
-    `\n\n${partyBlocksText(blocks)}` +
     `\n\n${instructions.text}Stav objednávky: ${statusUrl}\n\n${termsText}Odstoupit od smlouvy můžete online: ${withdrawUrl}\n\nS dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.\nBegina · info@begina.cz · www.begina.cz\n`;
   return { subject, html, text };
 }
@@ -454,7 +491,8 @@ export function customerPaymentReceivedEmail(
 <p style="margin:0 0 16px;">${escapeHtml(intro)}</p>
 ${statusUrl ? `<p style="margin:0 0 16px;">${button(statusUrl, "Stav objednávky")}</p>` : ""}
 <p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.<br>Begina · info@begina.cz · www.begina.cz</p>
-</td></tr>`
+</td></tr>`,
+    `Platba ${formatKc(order.totalKc)} přijata · objednávku připravujeme`
   );
   const text =
     testBannerText(ctx) +
@@ -471,31 +509,24 @@ function lateInvoiceEmail(order: EmailOrder, ctx: Context & { invoiceNumber?: st
     (ctx.invoiceNumber ? " Faktura je už uhrazená, nic dalšího neplaťte." : "");
   // import z WooCommerce: stránka stavu objednávky v novém e-shopu neexistuje
   const statusUrl = order.externalWooCommerceId ? null : eshopAbsoluteUrl(ctx.baseUrl, orderStatusPath(order.id));
-  const details: [string, string][] = [
-    ["Objednávka", reference],
-    ["Zaplaceno", formatKc(order.totalKc)],
-    ["Doprava", deliveryText(order)],
-    ["Doručení", deliveryAddressText(order)],
-  ];
+  // Lucie 10. 12. 2026: bez opakování položek a údajů — všechno je ve faktuře v příloze.
   const greeting = customerGreeting(order.contactName);
+  const preheader = ctx.invoiceNumber
+    ? `Objednávka je na cestě · faktura č. ${ctx.invoiceNumber} v příloze · uhrazeno`
+    : `Objednávka ${reference} je na cestě`;
   const html = layout(
     ctx,
     `<tr><td style="font-size:14px;color:#1A1A1A;">
 <p style="margin:0 0 12px;">${escapeHtml(greeting)}</p>
 <p style="margin:0 0 16px;">${escapeHtml(intro)}</p>
-${detailsTable(details)}
-<div style="height:16px"></div>
-${itemsTable(order)}
-<div style="height:16px"></div>
 ${statusUrl ? `<p style="margin:0 0 16px;">${button(statusUrl, "Stav objednávky")}</p>` : ""}
 <p style="margin:0;color:#404040;font-size:13px;">S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.<br>Begina · info@begina.cz · www.begina.cz</p>
-</td></tr>`
+</td></tr>`,
+    preheader
   );
   const text =
     testBannerText(ctx) +
-    `${greeting}\n\n${intro}\n\n` +
-    details.map(([l, v]) => `${l}: ${v}`).join("\n") +
-    `\n\n${itemsText(order)}\n\n${statusUrl ? `Stav objednávky: ${statusUrl}\n\n` : ""}S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.\nBegina · info@begina.cz · www.begina.cz\n`;
+    `${greeting}\n\n${intro}\n\n${statusUrl ? `Stav objednávky: ${statusUrl}\n\n` : ""}S dotazy nám stačí odpovědět na tento e-mail nebo zavolat na +420 774 199 975.\nBegina · info@begina.cz · www.begina.cz\n`;
   return { subject, html, text };
 }
 

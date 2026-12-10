@@ -312,8 +312,16 @@ export async function sendOrderEmails(
     const sent = await sentTemplates(db, orderId);
     const transfer = transferInfo(order, options.bank ?? bankConfig());
     planned = emailsFor(order, trigger, sent);
+    // Lucie 10. 12. 2026: když potvrzení zákazníkovi odešlo se skrytou kopií
+    // na info@, samostatné interní „Nová objednávka“ se už neposílá (byla by to
+    // táž zpráva podruhé). Bez kopie (např. zákazník bez e-mailu) odejde dál.
+    let internalCoveredByBcc = false;
     for (const template of planned) {
       if (sent.has(template)) {
+        outcomes.push({ template, status: "duplicate" });
+        continue;
+      }
+      if (template === "internal_new_order" && internalCoveredByBcc) {
         outcomes.push({ template, status: "duplicate" });
         continue;
       }
@@ -407,6 +415,9 @@ export async function sendOrderEmails(
         `eshop-${template}-${orderId}`
       );
       if (result.ok) {
+        if (template === "customer_confirmation" && config.internalTo.every((addr) => bcc.map((b) => b.toLowerCase()).includes(addr.toLowerCase()))) {
+          internalCoveredByBcc = bcc.length > 0;
+        }
         await record(db, orderId, EMAIL_SENT, {
           template,
           provider: "resend",

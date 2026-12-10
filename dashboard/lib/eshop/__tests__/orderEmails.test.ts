@@ -177,7 +177,7 @@ describe("e-maily k objednávce — pokladna a Stripe nad DB (neon-http → PGli
     expect(customer.to).toEqual(TESTERS);
     expect(customer.subject).toBe("[TEST] Přijali jsme vaši objednávku a1a1a1a1");
     expect(customer.text).toContain("V ostrém provozu by šel na: jana@example.cz");
-    expect(customer.text).toContain("Stav platby: Čeká na platbu převodem");
+    expect(customer.text).toContain("Platba: Čeká na platbu převodem");
     expect(customer.text).toContain("Vitice 119");
     expect(customer.from).toBe("Begina <objednavky@begina.cz>");
     expect(customer.key).toBe(`eshop-customer_confirmation-${ID}`);
@@ -208,8 +208,8 @@ describe("e-maily k objednávce — pokladna a Stripe nad DB (neon-http → PGli
     const ID = "b2b2b2b2-2222-4222-8222-222222222222";
     await submitCheckoutAction(null, form(ID));
     const [customer, internal] = mail.sent;
-    expect(customer.text).toContain("Doprava: Chlazená přeprava\n");
-    expect(customer.text).toContain("Doručovací údaje\nJana Nováková\nPrvního pluku 14\n186 00 Praha\nČeská republika");
+    expect(customer.text).toContain("- Chlazená přeprava: ");
+    expect(customer.text).toContain("Doručíme na: Jana Nováková, Prvního pluku 14, 186 00 Praha");
     expect(customer.text).toContain(`Celkem: ${new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(await total(ID))} Kč`);
     expect(customer.text).toContain("Platební údaje pro převod vám pošleme");
     expect(internal.subject).toContain("Čeká na platbu převodem");
@@ -245,7 +245,7 @@ describe("e-maily k objednávce — pokladna a Stripe nad DB (neon-http → PGli
     expect(mail.sent).toHaveLength(2);
     const [customer, internal] = mail.sent;
     expect(customer.subject).toBe("[TEST] Objednávka d4d4d4d4 je zaplacená — děkujeme");
-    expect(customer.text).toContain("Stav platby: Zaplaceno kartou");
+    expect(customer.text).toContain("Platba: Zaplaceno kartou");
     expect(customer.text).toContain(`https://preview.example/eshop/objednavka/${CARD}`);
     expect(internal.subject).toContain("Zaplaceno kartou");
     expect(await emailActivity(CARD)).toHaveLength(2);

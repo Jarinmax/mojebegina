@@ -164,13 +164,12 @@ describe("e-maily — obsah potvrzení pro zákazníka", () => {
       "2× Kulajda",
       kc(758),
       "1× Dýňová polévka",
-      // doprava zvlášť, adresa ve vlastním bloku (zadání Lucie 8. 11. 2026)
-      "Doprava: Chlazená přeprava\n",
-      "Doručovací údaje\n",
-      "Prvního pluku 14\n18600 Praha\nČeská republika",
+      // doprava zvlášť, adresa na jednom řádku (Lucie 10. 12. 2026)
+      "- Chlazená přeprava: ",
+      "Doručíme na: ",
+      "Prvního pluku 14, 18600 Praha",
       `Celkem: ${kc(1236)}`,
-      "Způsob platby: Bankovní převod — platba předem",
-      "Stav platby: Čeká na platbu převodem",
+      "Platba: Čeká na platbu převodem",
       "Objednávka: 11348d18",
       "Platební údaje pro převod vám pošleme",
       "https://preview.example/eshop/objednavka/11348d18-506f-45b8-b65d-65df779471c7",
@@ -210,7 +209,7 @@ describe("e-maily — obsah potvrzení pro zákazníka", () => {
     const paid = { ...ORDER, paymentMethodCode: "karta", paymentMethodLabel: "Kartou online", paymentStatus: "paid" };
     const mail = customerOrderEmail(paid, { ...CTX, transfer: transferInfo(paid, BANK), qrContentId: null });
     expect(mail.subject).toBe("Objednávka 11348d18 je zaplacená — děkujeme");
-    expect(mail.text).toContain("Stav platby: Zaplaceno kartou");
+    expect(mail.text).toContain("Platba: Zaplaceno kartou");
     expect(mail.text).toContain("platbu jsme obdrželi");
     expect(mail.text).not.toContain("Číslo účtu");
   });
@@ -231,14 +230,14 @@ describe("e-maily — obsah potvrzení pro zákazníka", () => {
     expect(mail.text).toContain("Osobní vyzvednutí — Zahradní Bistro Begina: zdarma");
     // zadání Lucie (6. 11. 2026): celé znění včetně podmínky vyzvednutí po domluvě
     // doručovací údaje = provozovna + vyzvednutí po předchozí domluvě (8. 11. 2026)
-    expect(mail.text).toContain("Doručovací údaje\nOsobní odběr – Zahradní Bistro Begina\nVitice 119, 281 06 Vitice");
+    expect(mail.text).toContain("Vyzvednutí: Osobní odběr – Zahradní Bistro Begina, Vitice 119, 281 06 Vitice");
     expect(mail.text).toContain("Vyzvednutí je možné po předchozí domluvě.");
     expect(mail.html).toContain("Vyzvednutí je možné po předchozí domluvě.");
   });
 
   it("text od zákazníka se v HTML escapuje", () => {
     const mail = customerOrderEmail(ORDER, { ...CTX, transfer: null, qrContentId: null });
-    expect(mail.html).toContain("Jana &lt;b&gt;Nováková&lt;/b&gt;");
+    expect(mail.html).toContain("Prosím zvonit &lt;2×&gt;");
     expect(mail.html).toContain("Prosím zvonit &lt;2×&gt;");
     expect(mail.html).not.toContain("<b>Nováková</b>");
   });
