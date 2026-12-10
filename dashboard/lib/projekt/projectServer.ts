@@ -111,3 +111,14 @@ export async function softDeleteProjectEntry(id: string): Promise<boolean> {
     .returning({ id: projectEntries.id });
   return rows.length > 0;
 }
+
+/** Aktuální stav oblasti (pro kontrolu přepsání doloženého stavu). */
+export async function currentStatus(area: ProjectAreaSlug): Promise<{ id: string; url: string | null; createdAt: Date; createdByName: string | null } | null> {
+  const [row] = await db
+    .select({ id: projectEntries.id, url: projectEntries.url, createdAt: projectEntries.createdAt, createdByName: projectEntries.createdByName })
+    .from(projectEntries)
+    .where(and(eq(projectEntries.area, area), eq(projectEntries.kind, "status"), isNull(projectEntries.deletedAt)))
+    .orderBy(desc(projectEntries.createdAt))
+    .limit(1);
+  return row ?? null;
+}

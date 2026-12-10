@@ -66,6 +66,15 @@ export default async function ProjektOblastPage(props: PageProps<"/rizeni-firmy/
         {status ? (
           <>
             <p className="mt-2 text-sm whitespace-pre-line">{status.body}</p>
+            {/* DOLOŽENÝ STAV (Lucie 10. 12. 2026): doklad u stavu + zámek proti přepsání bez dokladu */}
+            {status.url && (
+              <div className="mt-3 flex flex-col gap-1">
+                <a href={status.url} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-900">
+                  📎 Doklad
+                </a>
+                <span className="text-xs text-emerald-800">🔒 Doložený stav – přepsat ho jde jen s důvodem</span>
+              </div>
+            )}
             <p className="mt-2">
               <Meta entry={status} />
             </p>
@@ -83,6 +92,12 @@ export default async function ProjektOblastPage(props: PageProps<"/rizeni-firmy/
               {statusHistory.map((s) => (
                 <li key={s.id} className="text-xs text-neutral-600 whitespace-pre-line">
                   <Meta entry={s} />
+                  {s.url && (
+                    <>
+                      {" · "}
+                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">📎 doklad</a>
+                    </>
+                  )}
                   <br />
                   {s.body}
                 </li>

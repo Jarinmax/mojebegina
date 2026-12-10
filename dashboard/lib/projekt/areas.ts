@@ -81,3 +81,31 @@ export function validateProjectInput(raw: { area: unknown; kind: unknown; title?
 export function formatCzDate(iso: string): string {
   return `${Number(iso.slice(8, 10))}. ${Number(iso.slice(5, 7))}. ${iso.slice(0, 4)}`;
 }
+
+// DOLOŽENÝ STAV (Lucie 10. 12. 2026): stav s dokladem (url) nesmí jiné vlákno
+// přepsat stavem bez dokladu – jen s důvodem, který se ke stavu připíše.
+// Když vlákno pošle id stavu, ze kterého vychází, a ten se mezitím změnil,
+// zápis se odmítne (nepřepisovat naslepo). Případ: datovka KHS 9.–10. 12.
+export type CurrentStatus = { id: string; url: string | null; createdAt: Date; createdByName: string | null };
+
+export function checkStatusOverwrite(
+  current: CurrentStatus | null,
+  next: { url: string | null; baseStatusId: string | null; reason: string | null },
+): { ok: true; note: string | null } | { ok: false; error: string } {
+  if (!current) return { ok: true, note: null };
+  const when = current.createdAt.toLocaleString("cs-CZ", { timeZone: "Europe/Prague", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+  const who = current.createdByName ? `, ${current.createdByName}` : "";
+  if (next.baseStatusId && next.baseStatusId !== current.id) {
+    return { ok: false, error: `Stav se mezitím změnil (${when}${who}). Přečti si nejdřív aktuální stav (project_read_area) a zapiš znovu.` };
+  }
+  if (current.url && !next.url) {
+    if (!next.reason) {
+      return {
+        ok: false,
+        error: `Stav této oblasti je doložený (📎 ${current.url}, ${when}${who}). Nový stav bez dokladu ho nesmí přepsat. Přilož doklad (url), nebo napiš důvod přepsání (duvod_prepsani) – zobrazí se u stavu.`,
+      };
+    }
+    return { ok: true, note: `✏️ Přepsán doložený stav bez nového dokladu – důvod: ${next.reason}` };
+  }
+  return { ok: true, note: null };
+}
