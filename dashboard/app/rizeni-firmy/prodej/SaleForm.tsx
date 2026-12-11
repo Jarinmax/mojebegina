@@ -18,6 +18,7 @@ export type SaleResult = {
   pdfUrl: string;
   emailedTo: string | null;
   stock?: { recorded: boolean; withoutBatch: Array<{ name: string; quantity: number }> };
+  eet?: { status: "confirmed"; pok: string } | { status: "pending" | "skipped"; reason: string } | null;
 };
 
 const kc = (n: number) => `${n.toLocaleString("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kč`;
@@ -86,6 +87,9 @@ export default function SaleForm({
           </>
         )}
         <p className="mt-3 text-sm text-neutral-700">{result.emailedTo ? `📧 Faktura odešla na ${result.emailedTo} (kopie info@).` : "📧 E-mail nebyl zadaný – faktura je v MojeBegina, pošleme ji dodatečně."}</p>
+        {/* EET 2.0 (Lucie 11. 12. 2026) */}
+        {result.eet?.status === "confirmed" && <p className="mt-2 text-sm text-neutral-700">🧾 EET: tržba zaevidována (kód {result.eet.pok.slice(0, 13)}…).</p>}
+        {result.eet?.status === "pending" && <p className="mt-2 text-sm text-amber-700">🧾 EET: {result.eet.reason}.</p>}
         {result.stock && !result.stock.recorded && (
           <p className="mt-2 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">⚠️ Faktura je v pořádku, ale sklad se neodepsal – dáme vědět a dopíšeme.</p>
         )}
