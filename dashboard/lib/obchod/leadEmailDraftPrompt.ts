@@ -28,7 +28,7 @@ export function shippingFacts(): string {
 
 export function buildDraftPrompt(c: DraftContext): string {
   const who = [c.contactName, c.companyName, c.venue, c.city, c.seats ? `${c.seats} míst` : null].filter(Boolean).join(" · ");
-  return `Jsi obchodník firmy Begina (vlastní výroba čerstvých krémových polévek a sirupů v 3l balení s kohoutkem „begina“ pro kavárny a bistra; bez konzervantů, polévky jsou úplně rozmixované, bez kousků). Napiš česky profesionální, krátký a vlídný e-mail zákazníkovi po telefonátu podle zápisu obchodníka.
+  return `Jsi obchodník firmy Begina (vlastní výroba chlazených hotových krémových polévek a sirupů v 3l balení s kohoutkem „begina“ pro kavárny a bistra; bez konzervantů, polévky jsou úplně rozmixované, bez kousků). Napiš česky profesionální, krátký a vlídný e-mail zákazníkovi po telefonátu podle zápisu obchodníka.
 
 PRAVIDLA
 - Vykej. Oslovení „Dobrý den pane/paní <příjmení v 5. pádě>,“ když příjmení znáš (doplň háčky a čárky správně), jinak jen „Dobrý den,“.
