@@ -486,7 +486,7 @@ export async function createOrderFromIntake(
       ? db.execute(sql`
           INSERT INTO payments (order_id, source, external_id, method, direction, status, amount_hal, vs, occurred_at, recorded_by_user_id, note, raw)
           SELECT id, 'manual', ${`woocommerce:${reference}`}, 'card', 'inflow', 'succeeded', ${value.totalKc * 100}, ${reference}, ${orderedAt},
-                 ${ctx.userId}, ${`Kartou (WooCommerce #${reference}) — zapsáno přes ChatGPT`}, ${JSON.stringify({ wooOrderId: reference, via: "mcp" })}::jsonb
+                 ${ctx.userId}, ${`Kartou (WooCommerce #${reference}) — zapsáno přes asistenta`}, ${JSON.stringify({ wooOrderId: reference, via: "mcp" })}::jsonb
           FROM orders WHERE id = ${orderId}::uuid
           ON CONFLICT (source, external_id) DO NOTHING`)
       : db.execute(sql`SELECT 1`),

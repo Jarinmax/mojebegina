@@ -19,7 +19,7 @@ import { getAuthContext } from "./authContext";
 import { ForbiddenError, UnauthenticatedError } from "./errors";
 import { leadDisplayName } from "./leadValidation";
 import { getUserProfile } from "./userProfiles";
-import { AGENT_NAME_SUFFIX } from "@/lib/agent/oauthStore";
+import { stripAgentSuffix } from "@/lib/agent/oauthStore";
 import { isWorkManager, LUCIE_USER_ID, requireWorkAccess, WORK_MANAGER_USER_ID } from "./workTasksAuth";
 import type { AuthContext } from "./types";
 
@@ -120,7 +120,7 @@ export async function submitTeamRequest(input: { title: string; body: string; le
   }
 
   // Asistent má ve jméně příponu „(přes ChatGPT)“ (oauthStore) — žadatel je člověk, kanál je ve „via“.
-  const requesterName = (ctx.name ?? ctx.email).replace(AGENT_NAME_SUFFIX, "");
+  const requesterName = stripAgentSuffix(ctx.name ?? ctx.email);
   const handlers = REQUEST_HANDLER_USER_IDS.filter((id) => id !== ctx.userId);
   const noticeTitle = `${requesterName} žádá: ${title}`.slice(0, 250);
   const noticeBody = [body, leadName ? `Kontakt: ${leadName}` : null].filter(Boolean).join(" · ").slice(0, 500) || "Bez dalšího popisu.";
@@ -197,7 +197,7 @@ export async function resolveTeamRequest(input: { id: string; status: string; no
   if (input.status !== "done" && input.status !== "declined") return { ok: false, error: "Vyberte vyřízeno nebo zamítnuto." };
   const note = input.note.trim().slice(0, 2000) || null;
   if (input.status === "declined" && !note) return { ok: false, error: "U zamítnutí napište důvod." };
-  const byName = (ctx.name ?? ctx.email).replace(AGENT_NAME_SUFFIX, "");
+  const byName = stripAgentSuffix(ctx.name ?? ctx.email);
 
   const [row] = await db
     .update(teamRequests)

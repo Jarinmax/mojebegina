@@ -82,7 +82,7 @@ export default async function AuthorizePage(props: PageProps<"/oauth/authorize">
     <Card title="Propojit ChatGPT s MojeBegina?">
       <p className="text-sm text-neutral-600 mb-4">
         Asistent bude jednat za vás (<span className="font-medium text-begina-primary-900">{ctx.name ?? ctx.email}</span>)
-        a jen s oprávněními vašeho účtu. Vše, co zapíše, bude v historii označené „(přes ChatGPT)“.
+        a jen s oprávněními vašeho účtu. Vše, co zapíše, bude v historii označené „(přes Claude)“ nebo „(přes ChatGPT)“.
       </p>
 
       <form action={decideAuthorizationAction} className="flex flex-col gap-4">

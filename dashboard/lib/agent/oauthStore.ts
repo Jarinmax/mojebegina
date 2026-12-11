@@ -31,6 +31,28 @@ type Db = NeonHttpDatabase<typeof schema>;
 
 /** Přípona jména autora u všeho, co asistent zapíše — v historii je hned vidět, že šlo o ChatGPT. */
 export const AGENT_NAME_SUFFIX = " (přes ChatGPT)";
+/** Lucie 11. 12. 2026: Claude a ChatGPT se dřív v historii nedaly rozeznat — Claude má vlastní příponu. */
+export const CLAUDE_NAME_SUFFIX = " (přes Claude)";
+
+/** Přípona podle návratové adresy souhlasu (claude.ai → Claude, jinak ChatGPT). */
+export function agentSuffixForRedirect(redirectUri: string | null | undefined): string {
+  try {
+    if (redirectUri && new URL(redirectUri).hostname.endsWith("claude.ai")) return CLAUDE_NAME_SUFFIX;
+  } catch {
+    // neplatná adresa → výchozí přípona
+  }
+  return AGENT_NAME_SUFFIX;
+}
+
+/** Přípona, kterou nese jméno z ctx (výchozí ChatGPT). */
+export function agentSuffixOf(name: string | null | undefined): string {
+  return name?.endsWith(CLAUDE_NAME_SUFFIX) ? CLAUDE_NAME_SUFFIX : AGENT_NAME_SUFFIX;
+}
+
+/** Jméno bez přípony asistenta (Claude i ChatGPT). */
+export function stripAgentSuffix(name: string): string {
+  return name.replace(AGENT_NAME_SUFFIX, "").replace(CLAUDE_NAME_SUFFIX, "");
+}
 
 export type TokenSuccess = {
   ok: true;
@@ -247,6 +269,14 @@ export async function resolveAccessToken(
 
   await db.update(agentGrants).set({ lastUsedAt: now }).where(eq(agentGrants.id, grant.id));
 
+  // Aplikace souhlasu podle návratové adresy původního autorizačního kódu (Claude vs. ChatGPT).
+  const [codeRow] = await db
+    .select({ redirectUri: agentTokens.redirectUri })
+    .from(agentTokens)
+    .where(and(eq(agentTokens.grantId, grant.id), eq(agentTokens.kind, "code")))
+    .limit(1);
+  const suffix = agentSuffixForRedirect(codeRow?.redirectUri);
+
   return {
     grantId: grant.id,
     scope: grant.scope,
@@ -255,7 +285,7 @@ export async function resolveAccessToken(
       systemRole: role,
       grantedRoles,
       roleSelectionRequired: false,
-      name: `${profile?.name ?? profile?.email ?? "Neznámý uživatel"}${AGENT_NAME_SUFFIX}`,
+      name: `${profile?.name ?? profile?.email ?? "Neznámý uživatel"}${suffix}`,
       email: profile?.email ?? "",
     },
   };
