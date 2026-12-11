@@ -11,7 +11,7 @@ import "server-only";
 import { randomUUID, createHash } from "node:crypto";
 import { and, desc, eq, gte, inArray, isNull, like, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { notifications, workTaskActivity, workTaskPhotos, workTasks } from "@/lib/db/schema";
+import { notifications, teamRequests, workTaskActivity, workTaskPhotos, workTasks } from "@/lib/db/schema";
 import { getPhotoStorage, isPhotoStorageConfigured } from "@/lib/prace/photoStorage";
 import { sanitizeJpeg } from "@/lib/prace/jpeg";
 import { getAuthContext } from "./authContext";
@@ -633,7 +633,24 @@ export async function listWorkNotifications(): Promise<WorkNotification[]> {
     .where(and(eq(notifications.userId, ctx.userId), WORK_NOTIFICATION_TYPES, gte(notifications.createdAt, since)))
     .orderBy(desc(notifications.createdAt))
     .limit(30);
+  // Lucie 11. 12. 2026: oznámení o žádosti zmizí, jakmile je žádost vyřízená (i staré).
+  const resolvedTitles = rows.some((n) => n.type === "work_task_request_new")
+    ? (
+        await db
+          .select({ title: teamRequests.title })
+          .from(teamRequests)
+          .where(and(sql`${teamRequests.status} <> 'open'`, gte(teamRequests.createdAt, new Date(since.getTime() - 24 * 60 * 60 * 1000))))
+      ).map((r) => r.title)
+    : [];
+  const isResolvedRequest = (n: (typeof rows)[number]) => {
+    if (n.type !== "work_task_request_new") return false;
+    const i = n.title.indexOf(" žádá: ");
+    if (i < 0) return false;
+    const rest = n.title.slice(i + " žádá: ".length);
+    return resolvedTitles.some((t) => t === rest || (n.title.length >= 250 && t.startsWith(rest)));
+  };
   return rows
+    .filter((n) => !isResolvedRequest(n))
     .map((n) => ({ id: n.id, title: n.title, body: n.body, href: n.href, createdAt: n.createdAt, read: n.readAt !== null }))
     .sort((a, b) => Number(a.read) - Number(b.read));
 }

@@ -45,3 +45,11 @@ export async function draftLeadEmailAction(leadId: string, text: string, who: st
   const { draftLeadEmail } = await import("@/lib/obchod/leadEmailDraft");
   return draftLeadEmail(leadId, clean, who);
 }
+
+// Lucie 11. 12. 2026: před odesláním opravit češtinu (pro kohokoliv).
+export async function proofreadLeadEmailAction(body: string): Promise<{ changed: boolean; text: string; checked: boolean }> {
+  const { requireCrmContext } = await import("@/lib/data/leads");
+  await requireCrmContext();
+  const { proofreadCzech } = await import("@/lib/obchod/czechProofread");
+  return proofreadCzech(body.slice(0, 6000));
+}
