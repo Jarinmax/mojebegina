@@ -18,7 +18,7 @@ const DRAFT_PROPS = {
   subject: { type: "string", description: "Předmět (krátce, max. 150 znaků)." },
   body: {
     type: "string",
-    description: "Text od oslovení po poslední větu, obyčejný text bez formátování; odstavce odděl prázdným řádkem. BEZ pozdravu a podpisu — „S pozdravem“, jméno a telefon doplní server.",
+    description: "Text od oslovení po poslední větu, obyčejný text bez formátování; odstavce odděl prázdným řádkem. Začni oslovením JMÉNEM („Dobrý den, pane Nováku,“) — holé „Dobrý den,“ neprojde; když jméno neznáš, zeptej se uživatele. BEZ pozdravu a podpisu — „S přátelským pozdravem“, jméno a telefon doplní server.",
   },
 };
 

@@ -5,13 +5,19 @@
 import { useState, useTransition } from "react";
 import DictateButton from "./DictateButton";
 import { draftLeadEmailAction, sendLeadEmailAction } from "./emailActions";
+import { salutation } from "@/lib/obchod/salutation";
+import { hasBareGreeting } from "@/lib/obchod/leadEmailFormat";
 
 function newKey(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
 }
 
-export default function LeadEmailRequest({ leadId, email }: { leadId: string; email: string }) {
+export default function LeadEmailRequest({ leadId, email, contactName = null }: { leadId: string; email: string; contactName?: string | null }) {
   const [text, setText] = useState("");
+  // Lucie 11. 12. 2026: oslovení vždy jménem – když ho karta nezná (např. „Lost & Found“), obchodník ho doplní.
+  const [who, setWho] = useState(() => (hasBareGreeting(salutation(contactName)) ? "" : (contactName ?? "").trim()));
+  const greeting = salutation(who);
+  const greetingOk = !hasBareGreeting(greeting);
   const [draft, setDraft] = useState<{ subject: string; body: string; key: string } | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +55,9 @@ export default function LeadEmailRequest({ leadId, email }: { leadId: string; em
           className="rounded-lg border border-neutral-200 px-3 py-2 text-sm text-begina-primary-900"
         />
         <p className="text-xs text-neutral-500">Zkontroluj hlavně čísla, jména a termíny – návrh psala AI.</p>
+        {hasBareGreeting(draft.body) && (
+          <p className="text-sm text-begina-accent-700">⚠️ Chybí oslovení jménem – oprav první řádek na „Dobrý den, pane …,“ / „Dobrý den, paní …,“.</p>
+        )}
         {error && <p className="text-sm text-begina-accent-700">{error}</p>}
         <div className="flex gap-2">
           <button
@@ -98,15 +107,28 @@ export default function LeadEmailRequest({ leadId, email }: { leadId: string; em
         placeholder="např. Ochutnal dýňovou a kulajdu, chutnalo. Chce zkusit 2 × 3 l týdně. Slíbil jsem video, jak se ohřívá párou, a cenu za porci. Ptal se na dopravu. Zavolám v pondělí."
         className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-begina-primary-900"
       />
+      <label className="flex flex-col gap-1 text-xs text-neutral-600">
+        Koho oslovit (jméno a příjmení zákazníka)
+        <input
+          value={who}
+          onChange={(e) => setWho(e.target.value)}
+          placeholder="např. Jana Nováková"
+          autoComplete="off"
+          className="rounded-lg border border-neutral-200 px-3 py-2 text-base text-begina-primary-900"
+        />
+        <span className={greetingOk ? "text-emerald-700" : "text-begina-accent-700"}>
+          {greetingOk ? `E-mail začne: ${greeting}` : "Doplň jméno a příjmení – e-mail nesmí začínat jen „Dobrý den,“."}
+        </span>
+      </label>
       <div className="flex flex-wrap items-center gap-2">
         <DictateButton onText={(t) => setText((prev) => (prev ? `${prev} ${t}` : t))} />
         <button
           type="button"
-          disabled={text.trim().length < 20 || busy}
+          disabled={text.trim().length < 20 || !greetingOk || busy}
           onClick={() =>
             start(async () => {
               setError(null);
-              const res = await draftLeadEmailAction(leadId, text.trim());
+              const res = await draftLeadEmailAction(leadId, text.trim(), who.trim());
               if (res.ok) setDraft({ subject: res.subject, body: res.body, key: newKey() });
               else setError(res.error);
             })

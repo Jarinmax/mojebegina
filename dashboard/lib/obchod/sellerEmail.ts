@@ -22,6 +22,8 @@ import { UnauthenticatedError } from "@/lib/data/errors";
 import { salesPhoneFor, signature } from "./emailTemplates";
 import { sendLeadEmail } from "./leadEmailSend";
 import { checkSellerEmail, REVIEW_CHECKLIST, type EmailCheck } from "./sellerEmailCheck";
+import { applyGreeting, BARE_GREETING_ERROR, CLOSING, hasBareGreeting, leadEmailHtml, leadEmailText } from "./leadEmailFormat";
+import { salutation } from "./salutation";
 
 export const TEAM_RECIPIENTS = {
   jarin: { label: "Jaroslav Viner (Jarin)", userId: WORK_MANAGER_USER_ID, email: null },
@@ -33,7 +35,7 @@ export type TeamRecipient = keyof typeof TEAM_RECIPIENTS;
 export type EmailTarget = { kind: "lead"; leadId: string } | { kind: "team"; who: TeamRecipient };
 export type EmailDraft = { target: EmailTarget; subject: string; body: string };
 
-type Resolved = { to: string; label: string; leadId: string | null };
+type Resolved = { to: string; label: string; leadId: string | null; contactName?: string | null };
 
 async function requireCtx() {
   const ctx = await getAuthContext();
@@ -58,7 +60,7 @@ async function resolveTarget(userId: string, target: EmailTarget): Promise<Resol
   if (lead.ownerUserId !== userId) return { error: "Kontakt nepatří tobě — e-mail jde poslat jen zákazníkovi z tvých leadů." };
   const email = lead.contactEmail?.trim();
   if (!email) return { error: "Kontakt nemá v MojeBegina e-mail — nejdřív ho doplň na kartě leadu." };
-  return { to: email, label: `${leadDisplayName(lead)} <${email}>`, leadId: lead.id };
+  return { to: email, label: `${leadDisplayName(lead)} <${email}>`, leadId: lead.id, contactName: lead.contactName };
 }
 
 function senderSignature(name: string | null, userId: string): string {
@@ -66,7 +68,7 @@ function senderSignature(name: string | null, userId: string): string {
 }
 
 function fullText(body: string, sig: string): string {
-  return `${body.replace(/\r\n/g, "\n").trim()}\n\nS pozdravem\n${sig}`;
+  return `${body.replace(/\r\n/g, "\n").trim()}\n\n${CLOSING}\n${sig}`;
 }
 
 function previewToken(userId: string, draft: EmailDraft): string {
@@ -92,7 +94,12 @@ export async function prepareSellerEmail(draft: EmailDraft): Promise<EmailPrevie
   const ctx = await requireCtx();
   const target = await resolveTarget(ctx.userId, draft.target);
   if ("error" in target) return { ok: false, error: target.error };
-  const check = checkSellerEmail({ subject: draft.subject, body: draft.body, toTeam: draft.target.kind === "team" });
+  // Lucie 11. 12. 2026: holé „Dobrý den,“ doplní jménem z karty; když jméno nejde odvodit, neodešle se.
+  const toLead = draft.target.kind === "lead";
+  const named = toLead ? salutation(target.contactName) : null;
+  const body = toLead ? applyGreeting(draft.body, named && !hasBareGreeting(named) ? named : null) : draft.body.replace(/\r\n/g, "\n").trim();
+  const check = checkSellerEmail({ subject: draft.subject, body, toTeam: !toLead });
+  if (toLead && hasBareGreeting(body)) check.problems.push(`${BARE_GREETING_ERROR} Zeptej se obchodníka na jméno zákazníka a napiš ho do oslovení.`);
   const sig = senderSignature(ctx.name, ctx.userId);
   if (!salesPhoneFor(ctx.userId)) check.problems.push("V podpisu chybí tvůj telefon — požádej vedení, ať ho doplní do MojeBegina.");
   const canSend = check.problems.length === 0;
@@ -102,7 +109,7 @@ export async function prepareSellerEmail(draft: EmailDraft): Promise<EmailPrevie
     to: target.to,
     recipient: target.label,
     subject: draft.subject.replace(/\s+/g, " ").trim(),
-    text: fullText(draft.body, sig),
+    text: fullText(body, sig),
     check,
     canSend,
     previewToken: canSend ? previewToken(ctx.userId, draft) : null,
@@ -132,11 +139,7 @@ export async function sendSellerEmail(draft: EmailDraft & { previewToken: string
   const resolved = resolveRecipients([prepared.to], config);
   const test = config.testRecipients !== null;
   const bcc = invoiceCopyRecipients(config, resolved.to).filter((a) => !resolved.to.includes(a));
-  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#1f1f1f">${text
-    .split(/\n{2,}/)
-    .map((p) => `<p style="margin:0 0 12px">${esc(p).replace(/\n/g, "<br>")}</p>`)
-    .join("")}</div>`;
+  const html = leadEmailHtml(text);
   const sent = await resendTransport(config.apiKey)(
     {
       from: sender.from,
@@ -144,7 +147,7 @@ export async function sendSellerEmail(draft: EmailDraft & { previewToken: string
       ...(bcc.length ? { bcc } : {}),
       replyTo: sender.replyTo,
       subject: `${test ? "[TEST] " : ""}${prepared.subject}`,
-      text,
+      text: leadEmailText(text),
       html,
     },
     `seller-mail-${createHash("sha256").update(`${ctx.userId}|${draft.key}`).digest("hex").slice(0, 32)}`

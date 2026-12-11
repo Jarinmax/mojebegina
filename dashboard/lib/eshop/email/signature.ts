@@ -5,9 +5,9 @@
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Podpis jako bloky <p> (pro e-maily psané odstavci). */
-export function signatureHtml(name: string, contacts: readonly string[]): string {
+export function signatureHtml(name: string, contacts: readonly string[], closing = "S přátelským pozdravem"): string {
   return (
-    `<p style="margin:42px 0 0"><em>S přátelským pozdravem</em></p>` +
+    `<p style="margin:42px 0 0"><em>${esc(closing)}</em></p>` +
     `<p style="margin:10px 0 0"><strong>${esc(name)}</strong></p>` +
     (contacts.length ? `<p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#666666">${contacts.map(esc).join("<br>")}</p>` : "")
   );

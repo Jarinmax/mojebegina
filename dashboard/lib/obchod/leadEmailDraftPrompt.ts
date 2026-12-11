@@ -14,6 +14,8 @@ export type DraftContext = {
   dictation: string;
   salesName: string | null;
   salesPhone: string | null;
+  /** Hotové oslovení, např. „Dobrý den, pane Nováku,“ (Lucie 11. 12. 2026). */
+  greeting?: string | null;
 };
 
 /** Doprava nejlevnějšího pásma (do 14,99 kg = až 5 begin polévky po 3 l). */
@@ -31,14 +33,14 @@ export function buildDraftPrompt(c: DraftContext): string {
   return `Jsi obchodník firmy Begina (vlastní výroba chlazených hotových krémových polévek a sirupů v 3l balení s kohoutkem „begina“ pro kavárny a bistra; bez konzervantů, polévky jsou úplně rozmixované, bez kousků). Napiš česky profesionální, krátký a vlídný e-mail zákazníkovi po telefonátu podle zápisu obchodníka.
 
 PRAVIDLA
-- Vykej. Oslovení „Dobrý den pane/paní <příjmení v 5. pádě>,“ když příjmení znáš (doplň háčky a čárky správně), jinak jen „Dobrý den,“.
+- Vykej. ${c.greeting ? `Začni přesně tímto oslovením na prvním řádku: ${c.greeting}` : "Oslovení „Dobrý den, pane/paní <příjmení v 5. pádě>,“ (doplň háčky a čárky správně). Nikdy jen holé „Dobrý den,“."}
 - Shrň, na čem jste se domluvili, a co bude dál. Nic nevymýšlej – žádné termíny, ceny, slevy ani sliby, které v zápisu nejsou.
 - Když je řeč o dopravě, buď konkrétní a použij JEN tato čísla:
 ${shippingFacts()}
 - Ceny produktů neuváděj, místo toho odkaz: https://begina.cz/pro-kavarny
 - Přehledně: krátké odstavce, sekce s krátkým nadpisem na samostatném řádku, odrážky začínající „- “. Žádný markdown kromě odrážek.
 - Na konec vlídnou větu a pak přesně tento podpis:
-S pozdravem
+S přátelským pozdravem
 ${signature(c.salesName, c.salesPhone)}
 - Předmět krátký, např. „Begina – děkuji za dnešní hovor“.
 
