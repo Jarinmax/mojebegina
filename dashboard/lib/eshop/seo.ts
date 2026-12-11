@@ -16,7 +16,7 @@ export const HOME_DESCRIPTION =
 
 /** Popis firmy ve strukturovaných datech (Organization, LocalBusiness). */
 export const ORGANIZATION_DESCRIPTION =
-  "Begina je český výrobce a dodavatel hotových polévek a nápojů pro kavárny, bistra a gastroprovozy. Vyrábíme sami a dodáváme chlazenou přepravou po celé ČR: čerstvé polévky, bylinkové sirupy, čaje a ovocné nápoje v begině, třílitrovém sáčku s kohoutkem (bag-in-box). Objednat si můžete i domů.";
+  "Begina je český výrobce a dodavatel hotových polévek a nápojů pro kavárny, bistra a gastroprovozy. Vyrábíme sami a dodáváme chlazenou přepravou po celé ČR: čerstvé polévky, bylinkové sirupy, čaje a ovocné nápoje v begině, 3l balení s kohoutkem (bag-in-box). Objednat si můžete i domů.";
 
 /** Markdown z popisů (**tučně**, ## nadpisy, - odrážky) → prostý text. */
 export function plainText(text: string): string {

@@ -12,7 +12,7 @@ export function llmsTxt(): string {
     "# Begina",
     "",
     // Lucie 4. 12. 2026: výrobce a dodavatel, ne „dováží“ (AI nás jinak bere jako dovozce).
-    "> Begina je český výrobce a dodavatel hotových polévek a nápojů pro kavárny, bistra a gastroprovozy. Vyrábíme sami a dodáváme chlazenou přepravou po celé ČR: čerstvé polévky, bylinkové sirupy, čaje a ovocné nápoje v begině, třílitrovém sáčku s kohoutkem (bag-in-box). Objednat si můžete i domů.",
+    "> Begina je český výrobce a dodavatel hotových polévek a nápojů pro kavárny, bistra a gastroprovozy. Vyrábíme sami a dodáváme chlazenou přepravou po celé ČR: čerstvé polévky, bylinkové sirupy, čaje a ovocné nápoje v begině, 3l balení s kohoutkem (bag-in-box). Objednat si můžete i domů.",
     "",
     "- Pro koho: hlavně kavárny a bistra, ale i zákazníci domů.",
     "- Pro gastro: velkoobchodní odběr bez minimální objednávky, polévka 31,58 Kč za porci, ochutnávka do provozu, faktura na IČO.",
