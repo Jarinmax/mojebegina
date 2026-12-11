@@ -4,7 +4,7 @@
 // v `PRIVACY_EFFECTIVE` a v čl. XIII.
 import type { InfoBlock } from "../infoPages";
 
-export const PRIVACY_EFFECTIVE = "24. listopadu 2026";
+export const PRIVACY_EFFECTIVE = "11. prosince 2026";
 
 export const PRIVACY_BLOCKS: InfoBlock[] = [
   {
@@ -87,9 +87,9 @@ export const PRIVACY_BLOCKS: InfoBlock[] = [
   {
     subheading: "4. Marketingová komunikace",
     paragraphs: [
-      "Pokud zákazník udělí souhlas se zasíláním obchodních sdělení, můžeme jeho e-mailovou adresu používat k zasílání novinek, nabídek a informací o výrobcích Begina.",
+      "Pokud zákazník udělí souhlas se zasíláním obchodních sdělení, můžeme jeho e-mailovou adresu a telefonní číslo používat k zasílání novinek, nabídek a informací o výrobcích Begina.",
       "Zákazník může souhlas kdykoliv odvolat prostřednictvím odkazu v obchodním sdělení nebo zasláním žádosti na e-mail info@begina.cz.",
-      "Stávajícím zákazníkům mohou být v souladu s právními předpisy zasílány nabídky obdobných výrobků také na základě oprávněného zájmu. Zákazník může takové zasílání kdykoliv bezplatně odmítnout.",
+      "Stávajícím zákazníkům mohou být v souladu s právními předpisy zasílány nabídky obdobných výrobků také na základě oprávněného zájmu, a to e-mailem nebo SMS na telefonní číslo uvedené v objednávce. Zákazník může takové zasílání odmítnout už při objednávce (v pokladně „Nastavení e-mailů a SMS od Beginy“) a kdykoliv později bezplatně – odkazem v e-mailu, odpovědí STOP na SMS nebo zprávou na info@begina.cz.",
       // 30. 11. 2026: připomínka nedokončené objednávky (opuštěný košík)
       "Pokud stávající zákazník v pokladně vyplní e-mail a objednávku nedokončí, uložíme jeho e-mail, jméno a obsah košíku a jednou, zhruba po 24 hodinách, mu můžeme poslat připomínku s odkazem na uložený košík. Právním důvodem je oprávněný zájem správce. Uložený košík mažeme nejpozději po 30 dnech a zákazník může připomínky kdykoliv odmítnout odkazem v e-mailu.",
     ],
