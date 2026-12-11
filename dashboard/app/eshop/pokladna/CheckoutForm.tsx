@@ -1303,12 +1303,13 @@ export default function CheckoutForm({
         </label>
 
         {/* Možnost odmítnout obchodní sdělení už při objednávce (zákon č. 480/2004 Sb., § 7 odst. 3).
-            5. 12. 2026 (Lucie): schované pod „Nastavení e-mailů“, ať pokladna není plná zaškrtávátek. */}
+            5. 12. 2026 (Lucie): schované pod „Nastavení e-mailů“, ať pokladna není plná zaškrtávátek.
+            11. 12. 2026 (Lucie): totéž odmítnutí platí i pro SMS se slevovým kódem. */}
         <details className="mt-3 text-xs text-neutral-600">
-          <summary className="cursor-pointer underline underline-offset-2 select-none">Nastavení e-mailů od Beginy</summary>
+          <summary className="cursor-pointer underline underline-offset-2 select-none">Nastavení e-mailů a SMS od Beginy</summary>
         <label className="mt-2 flex items-start gap-2 text-xs text-neutral-600">
           <input type="checkbox" name="noMarketingEmails" className="mt-0.5 accent-begina-primary-900" />
-          <span>Nepřeji si dostávat nabídky a novinky Beginy ani žádosti o hodnocení nákupu.</span>
+          <span>Nepřeji si dostávat nabídky, slevové kódy a novinky Beginy e-mailem ani SMS ani žádosti o hodnocení nákupu.</span>
         </label>
         <label className="mt-2 flex items-start gap-2 text-xs text-neutral-600">
           <input type="checkbox" name="noPartnerEmails" className="mt-0.5 accent-begina-primary-900" />
