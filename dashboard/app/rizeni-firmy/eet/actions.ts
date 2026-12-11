@@ -19,3 +19,15 @@ export async function saveEetCertAction(f: FormData) {
     return { ok: false as const, error: e instanceof Error ? e.message : "Certifikát se neuložil." };
   }
 }
+
+// Ověřovací režim EET – zkontroluje certifikát a spojení, nic nezaeviduje.
+export async function verifyEetAction() {
+  try {
+    const { requireEetAdmin } = await import("@/lib/eet/certServer");
+    await requireEetAdmin();
+    const { verifyEetConnection } = await import("@/lib/eet/send");
+    return await verifyEetConnection();
+  } catch (e) {
+    return { ok: false, text: e instanceof Error ? e.message : "Ověření se nepovedlo." };
+  }
+}

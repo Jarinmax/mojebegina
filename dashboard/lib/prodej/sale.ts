@@ -25,6 +25,7 @@ import { manualStockStatements } from "@/lib/eshop/variantStock";
 import { allocateOrderBatches } from "@/lib/vyroba/batchAllocation";
 import { consumeOrderPackaging } from "@/lib/sklad/packagingConsumption";
 import { saleGroupOf, type SaleProduct } from "./saleShared";
+import { evidujTrzbu, type EetSaleStatus } from "@/lib/eet/send";
 
 const pragueDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Prague", year: "numeric", month: "2-digit", day: "2-digit" });
 
@@ -82,7 +83,7 @@ async function ensureOrganization(ico: string, email: string | null, userId: str
 
 export type SalePayment = "cash" | "card" | "qr";
 export type SaleStock = { recorded: boolean; withoutBatch: Array<{ name: string; quantity: number }> };
-export type SaleResult = { invoiceNumber: string; totalKc: number; paid: boolean; qrDataUrl: string | null; pdfUrl: string; emailedTo: string | null; stock: SaleStock };
+export type SaleResult = { invoiceNumber: string; totalKc: number; paid: boolean; qrDataUrl: string | null; pdfUrl: string; emailedTo: string | null; stock: SaleStock; eet: EetSaleStatus | null };
 
 /**
  * Sklad (Lucie 7. 12. 2026): prodej na místě = doručená ruční objednávka
@@ -193,6 +194,12 @@ export async function issueSale(input: {
   });
   if (!issued.ok) return { ok: false, error: issued.error };
 
+  // EET 2.0 (Lucie 11. 12. 2026): hotově, kartou i „QR teď“ (zákazník skenuje na místě) = kontaktní
+  // platba = evidovaná tržba (zákon 180/2026 Sb., vlákno Legislativa 8. 12.).
+  // Odešle se hned; když EET neodpoví nebo chybí certifikát, zkusí to cron /api/cron/eet znovu.
+  // Faktura se vystaví vždy – prodej se kvůli EET nikdy nezastaví.
+  const eet = await evidujTrzbu({ source: "prodej", sourceId: issued.invoiceNumber, poradCis: issued.invoiceNumber, datTrzby: new Date(), celkTrzbaHal: Math.round(issued.totalKc * 100) });
+
   const stock = await recordSaleOrder({
     organizationId: org.id,
     email: email || null,
@@ -246,5 +253,5 @@ export async function issueSale(input: {
       }
     }
   }
-  return { ok: true, result: { invoiceNumber: issued.invoiceNumber, totalKc: issued.totalKc, paid: issued.paid, qrDataUrl, pdfUrl: ownInvoicePdfPath(issued.invoiceNumber), emailedTo, stock } };
+  return { ok: true, result: { invoiceNumber: issued.invoiceNumber, totalKc: issued.totalKc, paid: issued.paid, qrDataUrl, pdfUrl: ownInvoicePdfPath(issued.invoiceNumber), emailedTo, stock, eet } };
 }
