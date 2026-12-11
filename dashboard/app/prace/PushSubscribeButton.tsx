@@ -31,7 +31,9 @@ function computeInitialStatus(): Status {
   return "checking";
 }
 
-export default function PushSubscribeButton() {
+export default function PushSubscribeButton({ kind = "hovory" }: { kind?: "hovory" | "ukoly" }) {
+  // Lucie 11. 12. 2026: vedení dostává upozornění na splněné úkoly, obchodník na hovory.
+  const what = kind === "ukoly" ? "na splněné úkoly týmu" : "na naplánované hovory";
   const [status, setStatus] = useState<Status>(computeInitialStatus);
   const [error, setError] = useState<string | null>(null);
 
@@ -91,19 +93,27 @@ export default function PushSubscribeButton() {
     }
   }
 
-  if (status === "unsupported" || status === "checking") return null;
+  if (status === "checking") return null;
+  if (status === "unsupported") {
+    if (kind !== "ukoly") return null;
+    return (
+      <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-begina-primary-900">
+        Upozornění {what} jdou na iPhonu zapnout jen z ikony MojeBegina na ploše: v Safari klepněte na Sdílet → „Přidat na plochu“, otevřete MojeBegina z plochy a tady klepněte na Zapnout.
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 flex flex-col gap-2">
       {status === "denied" && (
         <p className="text-sm text-begina-primary-900">
-          Upozornění na hovory jsou v telefonu blokovaná. Povolte je v nastavení prohlížeče pro tuto stránku.
+          Upozornění jsou v telefonu blokovaná. Povolte je v nastavení prohlížeče pro tuto stránku.
         </p>
       )}
       {status !== "denied" && (
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-begina-primary-900">
-            {status === "on" ? "Upozornění na naplánované hovory jsou zapnutá na tomto telefonu." : "Dostávat upozornění na naplánované hovory?"}
+            {status === "on" ? `Upozornění ${what} jsou zapnutá na tomto telefonu.` : `Dostávat do tohoto telefonu upozornění ${what}?`}
           </p>
           {status === "on" ? (
             <button type="button" onClick={disable} className="min-h-11 shrink-0 text-sm font-medium text-blue-700 underline">

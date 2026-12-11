@@ -16,7 +16,7 @@ import { getPhotoStorage, isPhotoStorageConfigured } from "@/lib/prace/photoStor
 import { sanitizeJpeg } from "@/lib/prace/jpeg";
 import { getAuthContext } from "./authContext";
 import { getUserProfiles } from "./userProfiles";
-import { LUCIE_USER_ID, WORK_ASSIGNEES, WORK_MANAGER_USER_IDS, isWorkManager, requireWorkAccess, requireWorkManager } from "./workTasksAuth";
+import { LUCIE_USER_ID, WORK_ASSIGNEES, WORK_MANAGER_USER_IDS, isWorkManager, notifyRecipients, requireWorkAccess, requireWorkManager, type NotifyOnDone } from "./workTasksAuth";
 import {
   MAX_PHOTOS_PER_TASK,
   diffWorkTask,
@@ -255,7 +255,7 @@ export async function createWorkTask(input: CreateWorkTaskInput): Promise<WorkTa
  */
 export async function createWorkTaskForJarda(
   actor: { userId: string; name: string },
-  input: { title: string; description: string; dueDate: string; priority: string; photoRequired: boolean; requiresApproval: boolean }
+  input: { title: string; description: string; dueDate: string; priority: string; photoRequired: boolean; requiresApproval: boolean; notifyOnDone?: NotifyOnDone }
 ): Promise<WorkTasksResult> {
   const jarda = WORK_ASSIGNEES[0].userId;
   const validated = validateCreateWorkTask(
@@ -276,6 +276,7 @@ export async function createWorkTaskForJarda(
       priority: v.priority,
       photoRequirement: input.photoRequired ? "required" : "none",
       requiresApproval: input.requiresApproval,
+      notifyOnDone: input.notifyOnDone ?? "jarin",
     }),
     db.insert(workTaskActivity).values({ taskId: id, actorUserId: actor.userId, actorName: actor.name, kind: "created" }),
   ]);
@@ -380,9 +381,10 @@ async function pushManagersTaskDone(taskId: string, actorName: string, submitted
       import("@/lib/data/pushSubscriptions"),
       import("@/lib/data/pushSend"),
     ]);
-    const [t] = await db.select({ title: workTasks.title }).from(workTasks).where(eq(workTasks.id, taskId)).limit(1);
+    const [t] = await db.select({ title: workTasks.title, notifyOnDone: workTasks.notifyOnDone }).from(workTasks).where(eq(workTasks.id, taskId)).limit(1);
     const title = submitted ? `🔍 Ke kontrole – ${actorName}` : `✅ Splněno – ${actorName}`;
-    for (const sub of await getSubscriptionsForOwners([...WORK_MANAGER_USER_IDS])) {
+    // Lucie 11. 12. 2026: upozornění dostane jen ten, koho úkol určuje (Jarin / Lucie / oba).
+    for (const sub of await getSubscriptionsForOwners(notifyRecipients(t?.notifyOnDone))) {
       const r = await sendPushNotification(sub, { title, body: (t?.title ?? "").slice(0, 120), url: `/prace/ukol/${taskId}` });
       if (!r.ok && r.gone) await deleteSubscriptionByEndpoint(sub.endpoint);
     }

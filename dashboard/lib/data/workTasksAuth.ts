@@ -47,3 +47,12 @@ export function requireWorkManager(ctx: AuthContext): NonNullable<AuthContext> {
 export function landingForExecutive(userId: string): string {
   return LANDS_ON_PRACE.includes(userId) ? "/prace" : "/executive";
 }
+
+// Lucie 11. 12. 2026: komu přijde upozornění do mobilu, když pracovník úkol splní.
+export const NOTIFY_ON_DONE = ["jarin", "lucie", "oba"] as const;
+export type NotifyOnDone = (typeof NOTIFY_ON_DONE)[number];
+export function notifyRecipients(who: string | null | undefined): string[] {
+  if (who === "lucie") return [LUCIE_USER_ID];
+  if (who === "oba") return [WORK_MANAGER_USER_ID, LUCIE_USER_ID];
+  return [WORK_MANAGER_USER_ID];
+}
