@@ -100,7 +100,7 @@ describe("MCP Projekt Begina", { timeout: 120_000 }, () => {
 
     const area = await call(lucie, "project_read_area", { area: "etikety" });
     expect(area.isError, area.text).toBe(false);
-    expect(area.data.status).toMatchObject({ text: "Polévky hotové, sirupy čekají na tisk.", author: "Lucie Königsbergová (přes asistenta)" });
+    expect(area.data.status).toMatchObject({ text: "Polévky hotové, sirupy čekají na tisk.", author: "Lucie Königsbergová (přes ChatGPT)" });
     expect(area.data.decisions).toHaveLength(1);
     expect(area.data.outputs).toEqual([expect.objectContaining({ title: "Etikety polévek PDF", url: "https://begina.cz/etikety.pdf" })]);
 

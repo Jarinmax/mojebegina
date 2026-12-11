@@ -3,7 +3,6 @@
 import "server-only";
 import { getAuthContext } from "@/lib/data/authContext";
 import { INVOICE_ISSUER_NAMES, isInvoiceIssuer } from "@/lib/data/invoiceAuth";
-import { stripAgentSuffix } from "@/lib/agent/oauthStore";
 import { BATCH_VOLUMES, validateBatchInput } from "@/lib/vyroba/batches";
 import {
   NO_BATCH_TABLE,
@@ -118,7 +117,8 @@ export const BATCH_TOOLS: AgentTool[] = [
       const ctx = await getAuthContext();
       if (!ctx || !isInvoiceIssuer(ctx)) return { ok: false, error: DENIED };
       if (!(await batchesTableExists())) return { ok: false, error: NO_BATCH_TABLE };
-      const name = ctx.name ? `${stripAgentSuffix(ctx.name)} (přes asistenta)` : null;
+      // Lucie 11. 12. 2026: v historii poznat Claude vs. ChatGPT (přípona z oauthStore).
+      const name = ctx.name ?? null;
       const result = await createBatch(input, { userId: ctx.userId, name, source: "agent", sourceRef: key });
       if (!result.ok) return { ok: false, error: result.error };
       return {

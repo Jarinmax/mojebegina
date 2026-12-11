@@ -4,7 +4,6 @@
 import "server-only";
 import { getAuthContext } from "@/lib/data/authContext";
 import { INVOICE_ISSUER_NAMES, isInvoiceIssuer } from "@/lib/data/invoiceAuth";
-import { stripAgentSuffix } from "@/lib/agent/oauthStore";
 import { KIND_LABELS, LIMITS, PROJECT_AREAS, PROJECT_AREA_SLUGS, PROJECT_KINDS, checkStatusOverwrite, findArea, validateProjectInput } from "@/lib/projekt/areas";
 import { currentStatus, insertProjectEntry, softDeleteProjectEntry, loadArea, loadOverview, projectTableExists, type ProjectEntry } from "@/lib/projekt/projectServer";
 import { ArgError, idempotencyKey, requiredString } from "../args";
@@ -133,7 +132,8 @@ export const PROJECT_TOOLS: AgentTool[] = [
         if (!check.ok) return { ok: false, error: check.error };
         if (check.note) input = { ...input, body: `${input.body ?? ""}\n\n${check.note}`.slice(0, LIMITS.body + 400) };
       }
-      const name = ctx.name ? `${stripAgentSuffix(ctx.name)} (přes asistenta)` : null;
+      // Lucie 11. 12. 2026: v historii poznat Claude vs. ChatGPT (přípona z oauthStore).
+      const name = ctx.name ?? null;
       const created = await insertProjectEntry(input, { userId: ctx.userId, name, source: "agent", sourceRef: key, entryDate: date });
       const areaName = findArea(input.area)?.name;
       return {
