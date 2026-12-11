@@ -3136,3 +3136,10 @@ export const eetTrzby = pgTable("eet_trzby", {
   index("eet_trzby_status_idx").on(table.status, table.createdAt),
   check("eet_trzby_status_check", sql`${table.status} IN ('pending','confirmed','error')`),
 ]);
+
+// Lucie 11. 12. 2026 (migrace 0104): poslední nasazená verze pro samo-obnovení otevřených stránek.
+export const appRelease = pgTable("app_release", {
+  id: integer("id").primaryKey().default(1),
+  version: text("version").notNull(),
+  deployedAt: timestamp("deployed_at", { withTimezone: true }).notNull().defaultNow(),
+});
