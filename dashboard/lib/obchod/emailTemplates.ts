@@ -39,7 +39,7 @@ export function emailTemplates(salesName: string | null, salesPhone: string | nu
         "děkuji za dnešní příjemný hovor. Posílám odkaz na nabídku a ceník Beginy – hotové polévky a nápoje v balení 3 l s kohoutkem, které se v kavárnách a bistrech snadno podávají.\n\n" +
         `Nabídka pro kavárny a ceník: ${PRO_KAVARNY}\n\n` +
         "Kdybyste chtěli ochutnávku nebo cokoli doplnit, stačí odpovědět na tento e-mail.\n\n" +
-        `S pozdravem\n${sig}`,
+        `S přátelským pozdravem\n${sig}`,
     },
     {
       kind: "nedovolal",

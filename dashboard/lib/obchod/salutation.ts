@@ -23,7 +23,11 @@ export function maleSurnameVocative(raw: string): string {
   return s;
 }
 
+// Lucie 11. 12. 2026: název podniku místo jména („Lost & Found“) nesmí dát „pane Founde“.
+const BUSINESS_RE = /[&@\d/+]|\b(kavárn|kavarn|café|cafe|caffe|coffee|bistr|restaura|hospod|pivnic|bar|s\.?\s?r\.?\s?o|a\.s|spol|studio|shop|food|deli|bakery|pekárn|cukrárn|vinárn|hotel|penzion|club|klub|lounge|kitchen|house|family|garden)/i;
+
 export function salutation(contactName: string | null | undefined): string {
+  if (BUSINESS_RE.test(contactName ?? "")) return "Dobrý den,";
   const clean = (contactName ?? "")
     .replace(/\(.*?\)/g, " ")
     .replace(/\b(pan|paní|pani|pane|p\.)\s+/gi, " ")

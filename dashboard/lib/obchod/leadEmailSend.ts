@@ -11,24 +11,19 @@ import { requireCrmContext } from "@/lib/data/leads";
 import { emailConfig, invoiceCopyRecipients, invoiceEmailSender, resolveRecipients } from "@/lib/eshop/email/config";
 import { resendTransport } from "@/lib/eshop/email/resend";
 import { validateLeadEmail } from "./leadEmailValidation";
+import { leadEmailHtml, leadEmailText, normalizeSignoff } from "./leadEmailFormat";
 
 export type LeadEmailResult = { ok: true; to: string } | { ok: false; error: string };
-
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-function linkify(s: string): string {
-  return s.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1">$1</a>');
-}
 
 export async function sendLeadEmail(
   leadId: string,
   input: { subject: string; body: string; templateKind?: string | null; key: string }
 ): Promise<LeadEmailResult> {
   const ctx = await requireCrmContext();
-  const v = validateLeadEmail(input);
-  if (!v.ok) return v;
+  const v0 = validateLeadEmail(input);
+  if (!v0.ok) return v0;
+  // Lucie 10.–11. 12. 2026: podpis se vzduchem, „S přátelským pozdravem“.
+  const v = { ...v0, body: normalizeSignoff(v0.body) };
 
   const [lead] = await db.select({ id: leads.id, email: leads.contactEmail }).from(leads).where(eq(leads.id, leadId)).limit(1);
   if (!lead) return { ok: false, error: "Lead nebyl nalezen." };
@@ -42,10 +37,7 @@ export async function sendLeadEmail(
   const test = config.testRecipients !== null;
   const bcc = invoiceCopyRecipients(config, resolved.to);
 
-  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#1f1f1f">${v.body
-    .split(/\n{2,}/)
-    .map((p) => `<p style="margin:0 0 12px">${linkify(escapeHtml(p)).replace(/\n/g, "<br>")}</p>`)
-    .join("")}</div>`;
+  const html = leadEmailHtml(v.body);
 
   const sent = await resendTransport(config.apiKey)(
     {
@@ -54,7 +46,7 @@ export async function sendLeadEmail(
       ...(bcc.length ? { bcc } : {}),
       replyTo: sender.replyTo,
       subject: `${test ? "[TEST] " : ""}${v.subject}`,
-      text: v.body,
+      text: leadEmailText(v.body),
       html,
     },
     `lead-mail-${createHash("sha256").update(`${ctx.userId}|${leadId}|${input.key}`).digest("hex").slice(0, 32)}`

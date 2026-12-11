@@ -6,7 +6,7 @@ import { saveLeadEmailAction } from "./emailActions";
 import LeadEmailRequest from "./LeadEmailRequest";
 
 // 2. 12. 2026 večer (Lucie): místo psaní e-mailu obchodníkem jen žádost „připravte e-mail“ – viz LeadEmailRequest.
-export default function LeadEmailPanel({ leadId, email, pendingRequest }: { leadId: string; email: string | null; pendingRequest: { text: string; at: string } | null }) {
+export default function LeadEmailPanel({ leadId, email, contactName = null }: { leadId: string; email: string | null; contactName?: string | null; pendingRequest: { text: string; at: string } | null }) {
   const [value, setValue] = useState(email ?? "");
   const [saved, setSaved] = useState<string | null>(email);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +49,7 @@ export default function LeadEmailPanel({ leadId, email, pendingRequest }: { lead
 
   return (
     <div className="mt-1">
-      <LeadEmailRequest leadId={leadId} email={saved} />
+      <LeadEmailRequest leadId={leadId} email={saved} contactName={contactName} />
     </div>
   );
 }

@@ -15,3 +15,11 @@ test("oslovení jménem (Lucie 7. 12. 2026)", () => {
   expect(salutation(null)).toBe("Dobrý den,");
   expect(salutation("pan Valenta")).toBe("Dobrý den,");
 });
+
+test("název podniku nedá oslovení (Lucie 11. 12. 2026)", () => {
+  {
+    expect(salutation("Lost & Found")).toBe("Dobrý den,");
+    expect(salutation("Kavárna Dobrá")).toBe("Dobrý den,");
+    expect(salutation("Iurii Golanov")).toBe("Dobrý den, pane Golanove,");
+  }
+});

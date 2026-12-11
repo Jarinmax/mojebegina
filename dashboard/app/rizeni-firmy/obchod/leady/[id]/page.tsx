@@ -294,7 +294,7 @@ export default async function LeadDetailPage(props: PageProps<"/rizeni-firmy/obc
             <WhatsAppButtons leadId={lead.id} phone={lead.contactPhone} salesName={ctx?.name ?? null} salesPhone={salesPhoneFor(ctx?.userId)} />
           )}
           {showManual && (
-            <LeadEmailPanel leadId={lead.id} email={lead.contactEmail} pendingRequest={pendingEmail ? { text: pendingEmail.text, at: pendingEmail.createdAt.toLocaleString("cs-CZ", { timeZone: "Europe/Prague", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) } : null} />
+            <LeadEmailPanel leadId={lead.id} email={lead.contactEmail} contactName={lead.contactName} pendingRequest={pendingEmail ? { text: pendingEmail.text, at: pendingEmail.createdAt.toLocaleString("cs-CZ", { timeZone: "Europe/Prague", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) } : null} />
           )}
           {showManual && (
             // Taháček přímo v kartě (nápad Jarina, 30. 11. 2026) – stejný text jako v Manuálu, oprava se projeví všude.

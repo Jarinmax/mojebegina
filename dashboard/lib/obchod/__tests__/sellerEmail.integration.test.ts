@@ -62,7 +62,7 @@ describe("E-mail přes asistenta obchodníka", { timeout: 120_000 }, () => {
     const p = await se.prepareSellerEmail({ target: { kind: "lead", leadId: L_MINE }, subject: "Vzorky Begina ve čtvrtek", body: BODY });
     expect(p).toMatchObject({ ok: true, to: "jana@kavarna.example", canSend: true, check: { problems: [], warnings: [] } });
     if (!p.ok) throw new Error();
-    expect(p.text).toBe(`${BODY}\n\nS pozdravem\nJaroslav Blahout\ntel. +420 724 223 594\nBegina · begina.cz · info@begina.cz`);
+    expect(p.text).toBe(`${BODY.replace(/^Dobrý den,/, "Dobrý den, paní Nováková,")}\n\nS přátelským pozdravem\nJaroslav Blahout\ntel. +420 724 223 594\nBegina · begina.cz · info@begina.cz`);
     expect(p.previewToken).toMatch(/^[0-9a-f]{32}$/);
     expect(p.reviewChecklist.length).toBeGreaterThan(3);
   });
@@ -82,7 +82,9 @@ describe("E-mail přes asistenta obchodníka", { timeout: 120_000 }, () => {
     expect(holder.sent).toEqual([]);
     expect(await se.sendSellerEmail({ ...draft, previewToken: p.previewToken, key: "k-2-abcdef" })).toMatchObject({ ok: true, to: "jana@kavarna.example" });
     expect(holder.sent).toHaveLength(1);
-    expect(holder.sent[0]).toMatchObject({ from: "Begina <info@begina.cz>", to: ["jana@kavarna.example"], bcc: ["info@begina.cz"], subject: "Vzorky Begina ve čtvrtek", text: p.text });
+    expect(holder.sent[0]).toMatchObject({ from: "Begina <info@begina.cz>", to: ["jana@kavarna.example"], bcc: ["info@begina.cz"], subject: "Vzorky Begina ve čtvrtek" });
+    expect(holder.sent[0].text).toContain("Dobrý den, paní Nováková,");
+    expect(holder.sent[0].text).toContain("\n\n\nS přátelským pozdravem\nJaroslav Blahout");
     const { rows } = (await (holder.db as { execute: (q: unknown) => Promise<{ rows: Array<{ kind: string; body: string; author_user_id: string }> }> }).execute(
       sql.raw(`SELECT kind, body, author_user_id FROM lead_activity WHERE lead_id = '${L_MINE}'`)
     ));

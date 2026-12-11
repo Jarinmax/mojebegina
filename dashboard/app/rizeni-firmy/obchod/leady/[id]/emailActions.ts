@@ -39,9 +39,9 @@ export async function requestLeadEmailAction(leadId: string, text: string): Prom
 }
 
 // Jarin 7. 12. 2026: „Připravit e-mail“ vrátí hned hotový návrh k úpravě a odeslání.
-export async function draftLeadEmailAction(leadId: string, text: string): Promise<{ ok: true; subject: string; body: string } | { ok: false; error: string }> {
+export async function draftLeadEmailAction(leadId: string, text: string, who: string | null = null): Promise<{ ok: true; subject: string; body: string } | { ok: false; error: string }> {
   const clean = text.trim();
   if (clean.length < 20) return { ok: false, error: "Napiš víc – co ochutnal, co chce, co jsi slíbil a co dál." };
   const { draftLeadEmail } = await import("@/lib/obchod/leadEmailDraft");
-  return draftLeadEmail(leadId, clean);
+  return draftLeadEmail(leadId, clean, who);
 }
