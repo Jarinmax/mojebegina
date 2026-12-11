@@ -1342,6 +1342,8 @@ export const workTasks = pgTable(
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     approvedBy: text("approved_by"),
     returnReason: text("return_reason"), // poslední důvod vrácení (celá historie je ve work_task_activity)
+    // Lucie 11. 12. 2026 (migrace 0103): komu přijde upozornění při splnění — "jarin" | "lucie" | "oba".
+    notifyOnDone: text("notify_on_done").notNull().default("jarin"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

@@ -10,7 +10,7 @@ import { countOpenTeamRequests, isRequestHandler } from "@/lib/data/teamRequests
 import TodayCalls from "./TodayCalls";
 import ScheduledCalls from "./ScheduledCalls";
 import PushSubscribeButton from "./PushSubscribeButton";
-import { WORK_ASSIGNEES } from "@/lib/data/workTasksAuth";
+import { LUCIE_USER_ID, WORK_ASSIGNEES } from "@/lib/data/workTasksAuth";
 import { pragueToday } from "@/lib/data/workTasksValidation";
 import TaskCard from "./TaskCard";
 import BrigadniciKontrola from "./BrigadniciKontrola";
@@ -103,7 +103,8 @@ export default async function PracePage() {
 
       <NotificationsPanel items={notifications} />
 
-      {isCallWorker && <PushSubscribeButton />}
+      {/* Lucie 11. 12. 2026: upozornění si zapne i vedení (Lucie, Jarin), nejen obchodník. */}
+      {isCallWorker ? <PushSubscribeButton /> : (isManager || authCtx?.userId === LUCIE_USER_ID) && <PushSubscribeButton kind="ukoly" />}
 
 
       {isCallWorker && <ScheduledCalls calls={scheduledCalls} />}
