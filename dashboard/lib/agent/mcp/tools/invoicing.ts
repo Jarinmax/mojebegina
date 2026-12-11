@@ -19,6 +19,7 @@
 // a volání odmítne (server.ts, visible). Vystavení a odeslání navíc
 // potřebuje samostatný souhlas mojebegina.invoicing (writeScope) —
 // obecný mojebegina.write fakturaci neodemyká a naopak.
+import { agentSuffixOf } from "@/lib/agent/oauthStore";
 import { invoiceEmailParagraphs, invoiceGreeting } from "@/lib/eshop/invoicing/invoiceEmailText";
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
@@ -494,7 +495,7 @@ const SEND_IDOKLAD_TOOLS: AgentTool[] = [
         if (ownDoc) await markOwnDocumentSent(db, ownDoc.id);
         await recordInvoiceEmailed(db, await orderIdsForInvoiceNumber(db, invoiceNumber), resolved.to, {
           userId: ctx.userId,
-          name: `${ctx.name ?? ctx.email} (přes ChatGPT)`,
+          name: ctx.name ?? `${ctx.email}${agentSuffixOf(ctx.name)}`,
         });
       }
       return {
@@ -855,7 +856,7 @@ const CHANGE_TOOLS: AgentTool[] = [
       if (!ctx || !isInvoiceIssuer(ctx)) return { ok: false, error: `Faktury smí měnit jen ${INVOICE_ISSUER_NAMES}.` };
       const verified = verifyPreviewToken(token, { userId: ctx.userId, orderId: CHANGE_TOKEN_ORDER }, previewSecret());
       if (!verified.ok) return verified;
-      const result = await applyOwnInvoiceChange(input, { expectedFingerprint: verified.claims.fingerprint, via: " (přes ChatGPT)" });
+      const result = await applyOwnInvoiceChange(input, { expectedFingerprint: verified.claims.fingerprint, via: agentSuffixOf(ctx.name) });
       if (!result.ok) return result;
       const verb = result.action === "edit" ? `upravená (verze ${result.version})` : result.action === "cancel" ? "stornovaná" : "smazaná (číslo je volné)";
       return {

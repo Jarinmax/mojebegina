@@ -513,7 +513,7 @@ export const AGENT_TOOLS: AgentTool[] = [
 
 export const SERVER_INSTRUCTIONS = [
   "MojeBegina je interní systém firmy Begina (výroba a prodej nápojů): CRM (leady a zákazníci) a Živá mapa firmy (úkoly).",
-  "Jednáš za přihlášeného uživatele a jen s oprávněními jeho účtu; vše, co zapíšeš, je v historii označené „(přes ChatGPT)“.",
+  "Jednáš za přihlášeného uživatele a jen s oprávněními jeho účtu; vše, co zapíšeš, je v historii označené „(přes Claude)“ nebo „(přes ChatGPT)“ podle aplikace.",
   "id nikdy nevymýšlej — vždy je zjisti přes search_mojebegina, list_leads, my_overview nebo list_company_tasks.",
   "Každý čtecí výstup má hlavičku source: prostředí dat (Preview = KOPIE Production s uvedeným stářím, Production = živá data), Neon větev, čas dotazu, období, poslední zaznamenanou aktivitu domén (jen informace — stará aktivita neznamená zastaralou databázi), úplnost (complete/truncated/nextCursor) a warnings — varování vždy uživateli sděl.",
   "Rozlišuj: 0 = skutečná nula; available=false nebo null = data nedostupná (NE nula); systém zná jen ZAZNAMENANÉ hovory a zápisy; neúplné záznamy jsou v warnings/dataQuality; zastaralou kopii hlásí source.warnings podle skutečného prostředí a stáří kopie.",

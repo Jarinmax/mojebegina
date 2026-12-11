@@ -14,6 +14,7 @@ export async function loadTodayLeadEntries(today: string): Promise<DigestEntry[]
         AND (la.kind = 'call_logged'
              OR (la.kind = 'note_added' AND la.metadata IS NULL))
         AND COALESCE(la.author_name, '') NOT ILIKE '%přes ChatGPT%'
+        AND COALESCE(la.author_name, '') NOT ILIKE '%přes Claude%'
         AND COALESCE(la.author_name, '') NOT ILIKE 'Formulář%'
       ORDER BY la.created_at`)
   ).rows as { lead_id: string; lead_name: string; author_name: string; created_at: string | Date; body: string; kind: string; metadata: Record<string, unknown> | null }[];
