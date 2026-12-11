@@ -50,7 +50,7 @@ export function boxWeightLines(boxes: number): { sku: string; name: string; quan
 export function boxNote(product: { category: string; variants: readonly { volumeMl: number | null }[] }): string | null {
   if (!product.variants.some((variant) => isBoxEligible(product, variant))) return null;
   const what = product.category === "polevky" ? "Polévku" : "Nápoj";
-  return `${what} dodáváme ve třílitrovém sáčku s kohoutkem. V košíku si můžete přidat kartonovou krabici za ${BOX_PRICE_KC} Kč.`;
+  return `${what} dodáváme ve 3l balení s kohoutkem. V košíku si můžete přidat kartonovou krabici za ${BOX_PRICE_KC} Kč.`;
 }
 
 /**

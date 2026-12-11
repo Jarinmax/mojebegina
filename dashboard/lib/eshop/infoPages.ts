@@ -100,7 +100,7 @@ const aboutPage: InfoPage = {
   title: "O nás",
   lead: "Kdo stojí za Beginou a odkud se vzala",
   brand: true,
-  description: "Za Beginou stojí Jarin a Lucie — čerstvé polévky, bylinkové sirupy, čaje, ovocné nápoje a alkoholické koktejly.",
+  description: "Za Beginou stojí Jarin a Lucie — chlazené hotové polévky, bylinkové sirupy, čaje, ovocné nápoje a alkoholické koktejly.",
   hideOperatorLine: true,
   blocks: [
     {
@@ -109,7 +109,7 @@ const aboutPage: InfoPage = {
       paragraphs: [
         "Za Beginou stojíme my dva – Jarin a Lucie. Spojuje nás chuť vytvářet něco vlastního a nabídnout vám dobré jídlo a nápoje pro každý den. Receptury a kombinace chutí vznikají v Jarinově kuchyni, o Beginu a její rozvoj se staráme společně.",
         "V roce 2023 jsme začali tvořit společně. V Českém Krumlově jsme otevřeli Simon Gallery, kde vznikaly naše první čaje a ovocné nápoje z čisté filtrované vody. Na tuto zkušenost jsme později navázali značkou Begina.",
-        "Dnes v naší nabídce najdete čerstvé polévky, bylinkové sirupy, čaje, ovocné nápoje a alkoholické koktejly.",
+        "Dnes v naší nabídce najdete chlazené hotové polévky, bylinkové sirupy, čaje, ovocné nápoje a alkoholické koktejly.",
         "Chceme vám usnadnit každodenní přípravu i chvíle, kdy se u stolu sejde více lidí. Polévku stačí ohřát, sirup naředit a nápoj podávat.",
         "Begina. Když rozhoduje chuť.",
       ],

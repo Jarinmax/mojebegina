@@ -12,11 +12,11 @@ import { SLOVAKIA_DELIVERY_ALLOWED } from "./shipping";
 export const HOME_TITLE = "Begina – výrobce a dodavatel polévek a nápojů pro kavárny a bistra";
 // Od 20. 11. 2026 (Lucie): primárně kavárny a bistra, jasně „dovážíme po celé ČR chlazenou přepravou“.
 export const HOME_DESCRIPTION =
-  "Český výrobce čerstvých polévek, bylinkových sirupů a čajů pro kavárny, bistra a gastro. Dodáváme chlazeně po celé ČR v begině 3 l s kohoutkem – i domů.";
+  "Český výrobce chlazených hotových polévek, bylinkových sirupů a čajů pro kavárny, bistra a gastro. Dodáváme chlazeně po celé ČR v begině 3 l s kohoutkem – i domů.";
 
 /** Popis firmy ve strukturovaných datech (Organization, LocalBusiness). */
 export const ORGANIZATION_DESCRIPTION =
-  "Begina je český výrobce a dodavatel hotových polévek a nápojů pro kavárny, bistra a gastroprovozy. Vyrábíme sami a dodáváme chlazenou přepravou po celé ČR: čerstvé polévky, bylinkové sirupy, čaje a ovocné nápoje v begině, třílitrovém sáčku s kohoutkem (bag-in-box). Objednat si můžete i domů.";
+  "Begina je český výrobce a dodavatel hotových polévek a nápojů pro kavárny, bistra a gastroprovozy. Vyrábíme sami a dodáváme chlazenou přepravou po celé ČR: chlazené hotové polévky, bylinkové sirupy, čaje a ovocné nápoje v begině, 3l balení s kohoutkem (bag-in-box). Objednat si můžete i domů.";
 
 /** Markdown z popisů (**tučně**, ## nadpisy, - odrážky) → prostý text. */
 export function plainText(text: string): string {
