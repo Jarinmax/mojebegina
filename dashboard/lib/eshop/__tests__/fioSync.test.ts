@@ -128,11 +128,22 @@ describe("Fio: párování plateb s objednávkami (PGlite)", () => {
     expect(count.rows[0].n).toBe(2);
   });
 
-  it("výpadek Fio: nic se nezapíše a chyba neobsahuje token", async () => {
-    const result = await syncFioPayments(db, NOW, { ...deps(), fetchImpl: (async () => new Response("x", { status: 409 })) as unknown as typeof fetch });
+  it("výpadek Fio: nic se nezapíše, hlásí se až po 2 hodinách a chyba neobsahuje token", async () => {
+    mails.length = 0;
+    const failing = { ...deps(), fetchImpl: (async () => new Response("x", { status: 409 })) as unknown as typeof fetch };
+    const result = await syncFioPayments(db, NOW, failing);
     expect(result).toMatchObject({ status: "fio-error", error: "Fio API vrátilo stav 409" });
+    expect(mails).toEqual([]); // krátký výpadek se nehlásí (Lucie 11. 12. 2026)
+    await syncFioPayments(db, new Date(NOW.getTime() + 119 * 60_000), failing);
+    expect(mails).toEqual([]);
+    await syncFioPayments(db, new Date(NOW.getTime() + 121 * 60_000), failing);
     expect(mails.at(-1)?.subject).toBe("Fio: platby se nepodařilo načíst");
     expect(JSON.stringify(mails.at(-1))).not.toContain("tajny-token");
+    // úspěšné načtení výpadek vynuluje
+    mails.length = 0;
+    await syncFioPayments(db, new Date(NOW.getTime() + 125 * 60_000), deps()).catch(() => {});
+    await syncFioPayments(db, new Date(NOW.getTime() + 130 * 60_000), failing);
+    expect(mails).toEqual([]);
   });
 });
 

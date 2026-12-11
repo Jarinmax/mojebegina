@@ -93,13 +93,20 @@ export async function syncFioPayments(db: Db, now: Date, deps: FioSyncDeps): Pro
   if (!fetched.ok) {
     // Tichý výpadek (neplatný / propadlý token) by znamenal, že se platby přestanou
     // párovat a nikdo se to nedozví — proto upozornění, nejvýš jednou denně.
-    await notify(mailer, {
-      subject: "Fio: platby se nepodařilo načíst",
-      text: `Automatická kontrola plateb ve Fio selhala: ${fetched.error}.\n\nPlatby převodem se teď nepárují samy. Když se to bude opakovat, zkontrolujte ve Fio (Nastavení → API), jestli token „Pouze sledovat účet“ ještě platí, a případně vytvořte nový a vložte ho do Vercelu jako FIO_API_TOKEN.`,
-      key: `fio-chyba-${pragueDay(now)}`,
-    });
+    // Lucie 11. 12. 2026: krátké výpadky Fio (500, 409) se srovnají samy a jen strašily —
+    // hlásit až když Fio nejde načíst déle než 2 hodiny v kuse (neplatný token tak projde taky).
+    const since = await fioFailureSince(db, now);
+    if (now.getTime() - since.getTime() >= FIO_ALERT_AFTER_MS) {
+      const od = new Intl.DateTimeFormat("cs-CZ", { timeZone: "Europe/Prague", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }).format(since);
+      await notify(mailer, {
+        subject: "Fio: platby se nepodařilo načíst",
+        text: `Automatická kontrola plateb ve Fio nejde už od ${od} (déle než 2 hodiny): ${fetched.error}.\n\nPlatby převodem se teď nepárují samy. Zkontrolujte ve Fio (Nastavení → API), jestli token „Pouze sledovat účet“ ještě platí, a případně vytvořte nový a vložte ho do Vercelu jako FIO_API_TOKEN.`,
+        key: `fio-chyba-${pragueDay(now)}`,
+      });
+    }
     return { status: "fio-error", error: fetched.error, ...empty };
   }
+  await clearFioFailure(db);
 
   const incoming = fetched.transactions.filter((t) => t.amountHal > 0 && t.currency === "CZK" && t.vs);
   const result: FioSyncResult = { status: "done", paid: [], mismatched: [], manualPaid: [] };
@@ -400,6 +407,31 @@ async function insertBankPayment(db: Db, orderId: string, tx: FioTransaction, st
 function defaultMailer(env: Env): { config: EmailConfig; transport: EmailTransport } | null {
   const config = emailConfig(env);
   return config ? { config, transport: resendTransport(config.apiKey) } : null;
+}
+
+const FIO_ALERT_AFTER_MS = 2 * 60 * 60 * 1000;
+const FIO_FAILURE_KEY = "fio_vypadek_od";
+
+/** Od kdy Fio v kuse nejde načíst (eshop_settings); první selhání zapíše teď. Chyba DB = „teď“ (nic nehlásit). */
+async function fioFailureSince(db: Db, now: Date): Promise<Date> {
+  try {
+    await db.execute(sql`INSERT INTO eshop_settings (key, value, updated_by) VALUES (${FIO_FAILURE_KEY}, ${now.toISOString()}, 'fio-sync') ON CONFLICT (key) DO NOTHING`);
+    const row = await db.execute(sql`SELECT value FROM eshop_settings WHERE key = ${FIO_FAILURE_KEY}`);
+    const value = (row.rows[0] as { value?: string } | undefined)?.value;
+    const parsed = value ? new Date(value) : now;
+    return Number.isNaN(parsed.getTime()) ? now : parsed;
+  } catch (error) {
+    console.error("Fio: začátek výpadku se nepodařilo uložit", error instanceof Error ? error.message.slice(0, 200) : "neznámá chyba");
+    return now;
+  }
+}
+
+async function clearFioFailure(db: Db): Promise<void> {
+  try {
+    await db.execute(sql`DELETE FROM eshop_settings WHERE key = ${FIO_FAILURE_KEY}`);
+  } catch {
+    // nevadí – při dalším úspěchu se smaže znovu
+  }
 }
 
 async function notify(
