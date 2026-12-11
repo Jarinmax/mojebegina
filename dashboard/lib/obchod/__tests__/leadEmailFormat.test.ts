@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyGreeting, hasBareGreeting, leadEmailHtml, leadEmailText, normalizeSignoff, splitSignature } from "../leadEmailFormat";
+import { normalizeGreeting, applyGreeting, hasBareGreeting, leadEmailHtml, leadEmailText, normalizeSignoff, splitSignature } from "../leadEmailFormat";
 
 const BODY = "Dobrý den,\n\nděkuji za hovor.\n\nS pozdravem\nJaroslav Blahout\ntel. +420 724 223 594\nBegina · begina.cz · info@begina.cz";
 
@@ -22,5 +22,10 @@ describe("leadEmailFormat (Lucie 11. 12. 2026)", () => {
     expect(html).toContain("<strong>Jaroslav Blahout</strong>");
     expect(html).toContain("color:#666666");
     expect(leadEmailText(b)).toContain("hovor.\n\n\nS přátelským pozdravem");
+  });
+  it("doplní čárky v oslovení", () => {
+    expect(normalizeGreeting("Dobrý den paní Křiváčková,\n\nx")).toBe("Dobrý den, paní Křiváčková,\n\nx");
+    expect(normalizeGreeting("Dobrý den pane Nováku\n\nx")).toBe("Dobrý den, pane Nováku,\n\nx");
+    expect(normalizeGreeting("Dobrý den, paní Jandová,\nx")).toBe("Dobrý den, paní Jandová,\nx");
   });
 });

@@ -10,7 +10,7 @@ import { leadActivity, leads } from "@/lib/db/schema";
 import { requireCrmContext } from "@/lib/data/leads";
 import { salesPhoneFor } from "./emailTemplates";
 import { buildDraftPrompt } from "./leadEmailDraftPrompt";
-import { applyGreeting, BARE_GREETING_ERROR, hasBareGreeting, normalizeSignoff } from "./leadEmailFormat";
+import { applyGreeting, BARE_GREETING_ERROR, hasBareGreeting, normalizeGreeting, normalizeSignoff } from "./leadEmailFormat";
 import { salutation } from "./salutation";
 import { VENUE_TYPE_LABELS } from "@/app/rizeni-firmy/obchod/leadLabels";
 
@@ -62,7 +62,7 @@ export async function draftLeadEmail(leadId: string, dictation: string, who: str
     });
     const out = result.output;
     if (!out?.body?.trim()) return { ok: false, error: "Návrh se nepovedl, zkus to prosím znovu." };
-    return { ok: true, subject: out.subject.trim() || "Begina – děkuji za dnešní hovor", body: normalizeSignoff(applyGreeting(out.body.trim(), greeting)) };
+    return { ok: true, subject: out.subject.trim() || "Begina – děkuji za dnešní hovor", body: normalizeSignoff(normalizeGreeting(applyGreeting(out.body.trim(), greeting))) };
   } catch (e) {
     console.error("[leadEmailDraft]", e);
     return { ok: false, error: "Návrh e-mailu se teď nepodařilo připravit. Zkus to za chvíli znovu." };
