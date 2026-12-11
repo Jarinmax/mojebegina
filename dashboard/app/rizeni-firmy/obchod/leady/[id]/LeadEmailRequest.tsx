@@ -4,7 +4,7 @@
 // Dřív se jen uložila žádost „📤 Žádost o e-mail…“ a e-mail nikdy nevznikl (Lucie 2. 12. 2026).
 import { useState, useTransition } from "react";
 import DictateButton from "./DictateButton";
-import { draftLeadEmailAction, sendLeadEmailAction } from "./emailActions";
+import { draftLeadEmailAction, proofreadLeadEmailAction, sendLeadEmailAction } from "./emailActions";
 import { salutation } from "@/lib/obchod/salutation";
 import { hasBareGreeting } from "@/lib/obchod/leadEmailFormat";
 
@@ -21,6 +21,9 @@ export default function LeadEmailRequest({ leadId, email, contactName = null }: 
   const [draft, setDraft] = useState<{ subject: string; body: string; key: string } | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Lucie 11. 12. 2026: čeština se opraví před odesláním; po opravě odejde až druhým klepnutím.
+  const [proofed, setProofed] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, start] = useTransition();
 
   if (sentTo) {
@@ -49,7 +52,10 @@ export default function LeadEmailRequest({ leadId, email, contactName = null }: 
         />
         <textarea
           value={draft.body}
-          onChange={(e) => setDraft({ ...draft, body: e.target.value })}
+          onChange={(e) => {
+            setDraft({ ...draft, body: e.target.value });
+            setNotice(null);
+          }}
           aria-label="Text e-mailu"
           rows={16}
           className="rounded-lg border border-neutral-200 px-3 py-2 text-sm text-begina-primary-900"
@@ -58,6 +64,7 @@ export default function LeadEmailRequest({ leadId, email, contactName = null }: 
         {hasBareGreeting(draft.body) && (
           <p className="text-sm text-begina-accent-700">⚠️ Chybí oslovení jménem – oprav první řádek na „Dobrý den, pane …,“ / „Dobrý den, paní …,“.</p>
         )}
+        {notice && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{notice}</p>}
         {error && <p className="text-sm text-begina-accent-700">{error}</p>}
         <div className="flex gap-2">
           <button
@@ -66,6 +73,16 @@ export default function LeadEmailRequest({ leadId, email, contactName = null }: 
             onClick={() =>
               start(async () => {
                 setError(null);
+                if (proofed !== draft.body) {
+                  const pr = await proofreadLeadEmailAction(draft.body);
+                  setProofed(pr.text);
+                  if (pr.changed) {
+                    setDraft({ ...draft, body: pr.text });
+                    setNotice("✏️ Opravila jsem češtinu (pravopis a čárky). Zkontroluj text a klepni znovu na Odeslat.");
+                    return;
+                  }
+                }
+                setNotice(null);
                 const res = await sendLeadEmailAction(leadId, { subject: draft.subject, body: draft.body, templateKind: "ai_navrh", key: draft.key });
                 if (res.ok) {
                   setDraft(null);
@@ -76,7 +93,7 @@ export default function LeadEmailRequest({ leadId, email, contactName = null }: 
             }
             className="flex-1 rounded-xl bg-begina-primary-900 px-4 py-3 text-base font-semibold text-white disabled:opacity-50"
           >
-            {busy ? "Odesílám…" : "Odeslat e-mail"}
+            {busy ? (proofed !== draft.body ? "Kontroluji češtinu…" : "Odesílám…") : "Odeslat e-mail"}
           </button>
           <button type="button" disabled={busy} onClick={() => setDraft(null)} className="rounded-xl border border-neutral-300 px-4 py-3 text-sm">
             Zpět

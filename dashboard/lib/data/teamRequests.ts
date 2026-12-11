@@ -9,7 +9,7 @@
 //   • vyřízení / zamítnutí se oznámí zpět žadateli (upozornění + e-mail).
 // Selhání e-mailu nikdy nezruší zápis požadavku. Nic se nemaže.
 import "server-only";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { leads, notifications, teamRequests } from "@/lib/db/schema";
 import { getAppOrigin } from "@/lib/appOrigin";
@@ -205,6 +205,13 @@ export async function resolveTeamRequest(input: { id: string; status: string; no
     .where(and(eq(teamRequests.id, input.id), eq(teamRequests.status, "open")))
     .returning({ id: teamRequests.id, requesterUserId: teamRequests.requesterUserId, title: teamRequests.title });
   if (!row) return { ok: false, error: "Otevřený požadavek nenalezen (už je vyřízený?)." };
+
+  // Lucie 11. 12. 2026: vyřízená žádost už nesvítí v Upozornění jako „nová“.
+  const suffix = ` žádá: ${row.title}`;
+  await db
+    .update(notifications)
+    .set({ readAt: new Date() })
+    .where(and(eq(notifications.type, "work_task_request_new"), isNull(notifications.readAt), sql`position(${suffix} in ${notifications.title}) > 0`));
 
   const label = input.status === "done" ? "vyřízen" : "zamítnut";
   if (row.requesterUserId !== ctx.userId) {
