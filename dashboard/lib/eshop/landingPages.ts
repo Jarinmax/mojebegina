@@ -60,7 +60,7 @@ export const LANDING_PAGES: LandingPage[] = [
     description: "Hotové polévky do kaváren a bister. Z jednoho balení připravíte 12 porcí po 250 ml. Posíláme chlazeně po celé ČR. K první begině 2 vzorky polévek a 2 vzorky sirupů na ochutnání zdarma.",
     intro: [
       "Do kaváren a bister po celé České republice doručujeme hotové rostlinné polévky z čisté filtrované vody. Na polední menu si můžete vybrat třeba kulajdu, dýňovou polévku nebo gulášovou polévku z hlívy ústřičné.",
-      "Každou polévku Vám pošleme chlazenou v třílitrovém sáčku s kohoutkem. Když si host objedná, natočíte jednu porci, ohřejete ji a podáváte.",
+      "Každou polévku Vám pošleme chlazenou ve 3l balení s kohoutkem. Když si host objedná, natočíte jednu porci, ohřejete ji a podáváte.",
     ],
     ctas: [
       { label: "Objednat první beginu + 4 vzorky zdarma", href: `${CAFE_PATH}#ochutnavka` },
@@ -133,8 +133,8 @@ export const LANDING_PAGES: LandingPage[] = [
     title: "Polévky v bag-in-boxu 3 l pro gastro",
     description: "Hotové polévky v bag-in-boxu 3 l s kohoutkem od českého výrobce. 12 porcí po 250 ml, porce 31,58 Kč, po otevření 14 dní v lednici. Chlazená doprava po celé ČR, bez minimální objednávky.",
     intro: [
-      "Begina je český výrobce hotových polévek pro kavárny, bistra a gastroprovozy. Polévky vyrábíme sami a plníme je do beginy – třílitrového sáčku s kohoutkem (bag-in-box).",
-      "Beginu uložíte do lednice, při objednávce natočíte jednu porci, ohřejete ji a podáváte. Zbytek zůstává uzavřený v sáčku. Objednat můžete i jednu beginu, minimální objednávka není.",
+      "Begina je český výrobce hotových polévek pro kavárny, bistra a gastroprovozy. Polévky vyrábíme sami a plníme je do beginy – 3l balení s kohoutkem (bag-in-box).",
+      "Beginu uložíte do lednice, při objednávce natočíte jednu porci, ohřejete ji a podáváte. Zbytek zůstává uzavřený v balení. Objednat můžete i jednu beginu, minimální objednávka není.",
     ],
     ctas: [
       { label: "Objednat první beginu + 4 vzorky zdarma", href: `${CAFE_PATH}#ochutnavka` },
@@ -147,7 +147,7 @@ export const LANDING_PAGES: LandingPage[] = [
     },
     benefits: [
       { title: "3 l = 12 porcí", text: "Begina 3 l za 379 Kč vystačí až na 12 porcí po 250 ml – porce za 31,58 Kč." },
-      { title: "Natočíte jen porci", text: "Kohoutek pustí jen tolik, kolik potřebujete. Zbytek zůstává v sáčku." },
+      { title: "Natočíte jen porci", text: "Kohoutek pustí jen tolik, kolik potřebujete. Zbytek zůstává uzavřený v balení." },
       { title: "14 dní po otevření", text: "Otevřenou beginu skladujte v lednici do 4 °C a spotřebujte do 14 dnů." },
       { title: "Bez minimální objednávky", text: "Objednáte i jednu beginu, na firmu s IČO. Chlazená doprava po celé ČR." },
     ],
@@ -207,7 +207,7 @@ export const LANDING_PAGES: LandingPage[] = [
     description: "Hotové čaje a ovocné nápoje v begině 3 l s kohoutkem pro kavárny, bistra a bary. Natočit, podávat ledové nebo ohřáté. Doprava po celé ČR.",
     intro: [
       "Čaje Begina jsou hotové nápoje uvařené z bylin a čajových lístků, oslazené třtinovým cukrem a dochucené citronem. Ovocné nápoje mícháme z ovocných šťáv a čisté filtrované vody, bez přidaného cukru – obsahují jen přirozeně přítomné cukry z ovoce.",
-      "Oboje přijede v begině, třílitrovém sáčku s kohoutkem. Z bylinkových sirupů si navíc připravíte limonády.",
+      "Oboje přijede v begině, 3l balení s kohoutkem. Z bylinkových sirupů si navíc připravíte limonády.",
     ],
     // vzorky čajů a ovocných nápojů v objednávce nejsou → dotaz přes formulář (dokument ChatGPT, Lucie 22. 11. 2026)
     ctas: [{ label: "Zeptat se na vzorky čajů a ovocných nápojů", href: `${CAFE_PATH}#napiste-nam` }],
