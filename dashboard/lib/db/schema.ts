@@ -3092,3 +3092,45 @@ export const mediaUploads = pgTable(
     uniqueIndex("media_uploads_group_sha_key").on(table.groupKey, table.sha256),
   ]
 );
+
+// EET 2.0 (Lucie 11. 12. 2026, migrace 0102) — pokladní certifikát a odeslané
+// tržby. Soukromý klíč jen šifrovaně (lib/eet/cert.ts), heslo k .p12 se
+// neukládá. Nic se nemaže: starý certifikát se jen archivuje.
+export const eetCertificates = pgTable("eet_certificates", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  eic: text("eic").notNull(),
+  idJednotky: text("id_jednotky").notNull(),
+  certPem: text("cert_pem").notNull(),
+  keyEnc: text("key_enc").notNull(),
+  subject: text("subject"),
+  notBefore: timestamp("not_before", { withTimezone: true }),
+  notAfter: timestamp("not_after", { withTimezone: true }).notNull(),
+  active: boolean("active").notNull().default(true),
+  uploadedByName: text("uploaded_by_name"),
+  uploadedAt: timestamp("uploaded_at", { withTimezone: true }).notNull().defaultNow(),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+}, (table) => [index("eet_certificates_active_idx").on(table.active)]);
+
+export const eetTrzby = pgTable("eet_trzby", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  source: text("source").notNull(),
+  sourceId: text("source_id").notNull(),
+  eic: text("eic").notNull(),
+  idJednotky: text("id_jednotky").notNull(),
+  idPokl: text("id_pokl").notNull(),
+  poradCis: text("porad_cis").notNull(),
+  datTrzby: timestamp("dat_trzby", { withTimezone: true }).notNull(),
+  celkTrzbaHal: integer("celk_trzba_hal").notNull(),
+  status: text("status").notNull().default("pending"),
+  pok: text("pok"),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  response: jsonb("response"),
+  firstSentAt: timestamp("first_sent_at", { withTimezone: true }),
+  confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  unique("eet_trzby_source_unique").on(table.source, table.sourceId),
+  index("eet_trzby_status_idx").on(table.status, table.createdAt),
+  check("eet_trzby_status_check", sql`${table.status} IN ('pending','confirmed','error')`),
+]);
