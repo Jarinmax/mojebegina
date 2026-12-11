@@ -28,6 +28,18 @@ export function applyGreeting(body: string, greeting: string | null): string {
   return lines.join("\n");
 }
 
+/** „Dobrý den paní X,“ → „Dobrý den, paní X,“ (Lucie 11. 12. 2026: čárka po „Dobrý den“ a na konci). */
+export function normalizeGreeting(body: string): string {
+  const lines = body.replace(/\r\n/g, "\n").split("\n");
+  const i = lines.findIndex((l) => l.trim() !== "");
+  if (i < 0) return body;
+  const m = /^\s*dobrý den\s*,?\s+(pane|paní|pani)\s+(.+?)\s*[,!.]?\s*$/i.exec(lines[i]);
+  if (!m) return lines.join("\n");
+  const title = m[1].toLowerCase() === "pane" ? "pane" : "paní";
+  lines[i] = `Dobrý den, ${title} ${m[2]},`;
+  return lines.join("\n");
+}
+
 /** Sjednotí „S pozdravem“ na „S přátelským pozdravem“ (jako ostatní e-maily z info@). */
 export function normalizeSignoff(body: string): string {
   return body

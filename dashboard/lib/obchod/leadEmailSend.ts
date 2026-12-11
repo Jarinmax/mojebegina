@@ -11,7 +11,7 @@ import { requireCrmContext } from "@/lib/data/leads";
 import { emailConfig, invoiceCopyRecipients, invoiceEmailSender, resolveRecipients } from "@/lib/eshop/email/config";
 import { resendTransport } from "@/lib/eshop/email/resend";
 import { validateLeadEmail } from "./leadEmailValidation";
-import { leadEmailHtml, leadEmailText, normalizeSignoff } from "./leadEmailFormat";
+import { leadEmailHtml, leadEmailText, normalizeGreeting, normalizeSignoff } from "./leadEmailFormat";
 
 export type LeadEmailResult = { ok: true; to: string } | { ok: false; error: string };
 
@@ -23,7 +23,7 @@ export async function sendLeadEmail(
   const v0 = validateLeadEmail(input);
   if (!v0.ok) return v0;
   // Lucie 10.–11. 12. 2026: podpis se vzduchem, „S přátelským pozdravem“.
-  const v = { ...v0, body: normalizeSignoff(v0.body) };
+  const v = { ...v0, body: normalizeSignoff(normalizeGreeting(v0.body)) };
 
   const [lead] = await db.select({ id: leads.id, email: leads.contactEmail }).from(leads).where(eq(leads.id, leadId)).limit(1);
   if (!lead) return { ok: false, error: "Lead nebyl nalezen." };
