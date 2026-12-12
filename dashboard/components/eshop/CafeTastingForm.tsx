@@ -22,6 +22,7 @@ import {
   CAFE_TASTING_SOUPS_HEADING,
   CAFE_TASTING_SYRUPS_HEADING,
   CAFE_TASTING_MULLED_HEADING,
+  CAFE_TASTING_DRINKS_HEADING,
   CAFE_TASTING_OTHER_SAMPLES,
   CAFE_TASTING_FREE,
   CAFE_TASTING_PRICE_KC,
@@ -158,6 +159,12 @@ export default function CafeTastingForm({
         <fieldset>
           <legend className="font-semibold text-base text-[#2A2622] mb-2">{CAFE_TASTING_MULLED_HEADING}</legend>
           <ItemList items={items.filter((item) => item.kind === "svarak" || item.kind === "koktejl")} chosen={chosen} free={free} toggle={toggle} />
+        </fieldset>
+      )}
+      {items.some((item) => item.kind === "napoj") && (
+        <fieldset>
+          <legend className="font-semibold text-base text-[#2A2622] mb-2">{CAFE_TASTING_DRINKS_HEADING}</legend>
+          <ItemList items={items.filter((item) => item.kind === "napoj")} chosen={chosen} free={free} toggle={toggle} />
         </fieldset>
       )}
       <p className="text-sm text-neutral-600">{CAFE_TASTING_OTHER_SAMPLES}</p>

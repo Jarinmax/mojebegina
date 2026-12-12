@@ -32,7 +32,7 @@ export const CAFE_TASTING_SKU_PREFIX = "ochutnavka-";
 export const CAFE_TASTING_PRICE_KC = 49;
 export const CAFE_TASTING_LEAD_SOURCE = "web_ochutnavka";
 
-export type CafeTastingKind = "polevka" | "sirup" | "svarak" | "koktejl";
+export type CafeTastingKind = "polevka" | "sirup" | "svarak" | "koktejl" | "napoj";
 export type CafeTastingItem = { sku: string; productSlug: string; name: string; kind: CafeTastingKind; volumeMl: number; weightGrams: number };
 
 const soup = (productSlug: string, name: string): CafeTastingItem => ({ sku: `${CAFE_TASTING_SKU_PREFIX}polevka-${productSlug}`, productSlug, name, kind: "polevka", volumeMl: 200, weightGrams: 250 });
@@ -40,6 +40,8 @@ const soup = (productSlug: string, name: string): CafeTastingItem => ({ sku: `${
 const mulled = (productSlug: string, name: string): CafeTastingItem => ({ sku: `${CAFE_TASTING_SKU_PREFIX}svarak-${productSlug}`, productSlug, name, kind: "svarak", volumeMl: 200, weightGrams: 250 });
 // Lady Carneval 200 ml za 49 Kč (vlákno Ceny malých balení, 22. 11. 2026), 18+.
 const cocktail = (productSlug: string, name: string): CafeTastingItem => ({ sku: `${CAFE_TASTING_SKU_PREFIX}koktejl-${productSlug}`, productSlug, name, kind: "koktejl", volumeMl: 200, weightGrams: 250 });
+// Ovocné nápoje 200 ml za 49 Kč (Lucie 12. 12. 2026), nealko.
+const drink = (productSlug: string, name: string): CafeTastingItem => ({ sku: `${CAFE_TASTING_SKU_PREFIX}napoj-${productSlug}`, productSlug, name, kind: "napoj", volumeMl: 200, weightGrams: 250 });
 const syrup = (productSlug: string, name: string): CafeTastingItem => ({ sku: `${CAFE_TASTING_SKU_PREFIX}sirup-${productSlug}`, productSlug, name, kind: "sirup", volumeMl: 100, weightGrams: 140 });
 
 /** Názvy přesně podle e-shopu; hmotnosti zadala Lucie (polévka 0,25 kg, sirup 0,14 kg). */
@@ -59,6 +61,12 @@ export const CAFE_TASTING_ITEMS: readonly CafeTastingItem[] = [
   syrup("medunkovy-sirup-s-levanduli", "Meduňkový sirup s levandulí"),
   mulled("svarak-deluxe", "Svařák Deluxe"),
   cocktail("lady-carneval", "Lady Carneval"),
+  // Lucie 12. 12. 2026: vzorky všech koktejlů a ovocných nápojů, po 49 Kč (čaje ne)
+  cocktail("kosmopolitan", "Kosmopolitan"),
+  cocktail("granatovy-bond", "Granátový Bond"),
+  drink("cervankove-nebe", "Červánkové nebe"),
+  drink("dum-u-jezera", "Dům u jezera"),
+  drink("malinovy-svarak-nealko", "Malinový svařák – nealko"),
 ];
 
 /** Alkoholické položky ochutnávky — v pokladně vyžadují potvrzení věku 18+. */
@@ -130,7 +138,7 @@ export function freeTastingSkus(skus: readonly string[], giftEligible = true): S
   const used = { polevka: 0, sirup: 0 };
   for (const sku of skus) {
     const item = CAFE_TASTING_ITEMS.find((candidate) => candidate.sku === sku);
-    if (!item || item.kind === "svarak" || item.kind === "koktejl") continue;
+    if (!item || (item.kind !== "polevka" && item.kind !== "sirup")) continue;
     if (used[item.kind] < CAFE_TASTING_FREE[item.kind]) {
       used[item.kind] += 1;
       free.add(sku);
@@ -169,8 +177,9 @@ export const CAFE_TASTING_NEED_BEGINA_PICK = "Vyberte prosím beginu, ke které 
 export const CAFE_TASTING_SOUPS_HEADING = "2. Vzorky polévek 200 ml – 2 zdarma";
 export const CAFE_TASTING_SYRUPS_HEADING = "3. Vzorky sirupů 100 ml – 2 zdarma";
 export const CAFE_TASTING_MULLED_HEADING = "4. Vzorky koktejlů 200 ml – po 49 Kč (jen pro osoby starší 18 let)";
+export const CAFE_TASTING_DRINKS_HEADING = "5. Vzorky ovocných nápojů 200 ml – po 49 Kč";
 /** Lucie 22. 11. 2026: vzorky ostatních nápojů jen po domluvě. */
-export const CAFE_TASTING_OTHER_SAMPLES = "Vzorky čajů, ovocných nápojů a dalších koktejlů po domluvě – napište nám na info@begina.cz nebo nám níže nechte telefon.";
+export const CAFE_TASTING_OTHER_SAMPLES = "Vzorky čajů po domluvě – napište nám na info@begina.cz nebo nám níže nechte telefon.";
 export const CAFE_TASTING_DELIVERY = "Doprava chlazenou přepravou podle ceníku dopravy, nebo osobní odběr ve Viticích u Kolína.";
 export const CAFE_TASTING_NEED_ITEM = "Vyberte prosím aspoň 1 vzorek.";
 export const CAFE_TASTING_ONE_EACH = "Z každé položky ochutnávky lze objednat nejvýš 1 kus.";
