@@ -157,7 +157,7 @@ const packagingPage: InfoPage = {
   title: "O balení",
   lead: "Begina – 3l balení s kohoutkem",
   brand: true,
-  description: "Třílitrové balení Begina s kohoutkem a menší balení 650 ml a 500 ml.",
+  description: "Třílitrové balení Begina s kohoutkem a menší balení 500 ml.",
   hideOperatorLine: true,
   blocks: [
     {
@@ -180,7 +180,7 @@ const packagingPage: InfoPage = {
     {
       heading: "Menší balení",
       paragraphs: [
-        "Sirupy nabízíme také v menším balení 500 ml ve stříbrném sáčku se šroubovacím uzávěrem. Některé sirupy ještě doprodáváme v balení 650 ml.",
+        "Sirupy nabízíme také v menším balení 500 ml ve stříbrném sáčku se šroubovacím uzávěrem.",
         "Dostupné velikosti najdete vždy u konkrétního produktu.",
       ],
     },
