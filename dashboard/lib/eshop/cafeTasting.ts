@@ -94,11 +94,11 @@ export const CAFE_TASTING_MAX_PER_ITEM = 1;
 // Samostatná placená ochutnávka bez beginy už není.
 export const CAFE_TASTING_FREE = { polevka: 2, sirup: 2 } as const;
 export const CAFE_TASTING_NEEDS_BEGINA =
-  "Vzorky sirupů a koktejlů přidáváme jen k objednávce beginy 3 l. Bez beginy si můžete vzorky polévek po 49 Kč vyzvednout osobně ve Viticích u Kolína. Přidejte si prosím beginu, nebo vzorky sirupů a koktejlů odeberte.";
+  "Vzorky přidáváme jen k objednávce beginy 3 l (kromě čajů). Přidejte si prosím beginu, nebo vzorky odeberte.";
 export const CAFE_TASTING_PICKUP_ONLY = "Samostatné vzorky polévek si můžete jen vyzvednout osobně ve Viticích u Kolína. Zvolte prosím osobní odběr, nebo si přidejte beginu 3 l.";
 /** Upozornění v košíku, když v něm jsou vzorky, ale už žádná begina zařazená do akce. */
 export const CAFE_TASTING_BEGINA_REMOVED =
-  "V košíku už není begina 3 l, ke které vzorky patří. Vzorky zdarma proto nejsou zdarma (49 Kč za kus). Bez beginy si můžete jen vzorky polévek vyzvednout osobně ve Viticích u Kolína – vzorky sirupů a koktejlů odeberte, nebo si beginu přidejte zpět.";
+  "V košíku už není begina 3 l, ke které vzorky patří. Bez beginy vzorky poslat ani vydat nemůžeme – přidejte si beginu zpět, nebo vzorky odeberte.";
 /** Ke kterým beginám 3 l jdou vzorky: ke každé KROMĚ čajů (Lucie 12. 12. 2026; dřív jen polévky,
  *  sirupy, Svařák Deluxe, Lady Carneval a Malinový svařák nealko). */
 export const CAFE_TASTING_EXCLUDED_CATEGORIES: readonly string[] = ["caje"];
@@ -157,7 +157,7 @@ export function cafeTastingTotalKc(skus: readonly string[], giftEligible = true)
 // Texty (vykání, bez zdravotních tvrzení). Zadání Lucie / ChatGPT 24. 11. 2026.
 export const CAFE_TASTING_GIFT_TEXT = "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma.";
 export const CAFE_TASTING_EXTRA_TEXT = "K objednávce třílitrové beginy si můžete přidat další vzorky za 49 Kč za kus.";
-export const CAFE_TASTING_ELIGIBLE_TEXT = "Nabídka platí k begině 3 l polévky, sirupu, Svařáku Deluxe nebo Lady Carneval.";
+export const CAFE_TASTING_ELIGIBLE_TEXT = "Nabídka platí ke každé begině 3 l kromě čajů.";
 export const CAFE_TASTING_ONCE_TEXT = "Dárek získáte jednou, i když v první objednávce koupíte víc begin. Nárok ověříme v pokladně podle e-mailu, telefonu a IČO.";
 // Lucie 12. 12. 2026 (audit Muse) – co se stane, když už vzorky jednou dostali.
 export const CAFE_TASTING_REPEAT_TEXT = `Vzorky zdarma dostanete jen k první objednávce. Pokud jste je už jednou dostali, naúčtujeme je po ${CAFE_TASTING_PRICE_KC} Kč za kus. Před odesláním vás na to upozorníme.`;
@@ -166,7 +166,7 @@ export const CAFE_TASTING_SYRUPS_ONLY_HEADING = "Chcete ochutnat jen sirupy?";
 export const CAFE_TASTING_SYRUPS_ONLY_TEXT = "Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml za 189 Kč. Set můžete objednat i samostatně a poslat Zásilkovnou.";
 export const CAFE_TASTING_SYRUPS_ONLY_LINK = "Vybrat 5 sirupů na ochutnání";
 export const CAFE_TASTING_SOUPS_ONLY_TEXT =
-  "Chcete nejdřív ochutnat polévky? Samostatné vzorky po 200 ml si můžete po domluvě vyzvednout v Zahradním bistru Begina ve Viticích u Kolína. Jeden vzorek stojí 49 Kč.";
+  "Chcete nejdřív ochutnat jen polévky? Vyberte si Ochutnávku polévek 3 × 450 ml.";
 
 // Ochutnávka polévek 3 × 450 ml: lib/eshop/soupPack.ts (spuštěno 24. 11. 2026).
 export const CAFE_TASTING_CHOOSE_HEADING = "Jak chcete ochutnat?";

@@ -108,7 +108,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     group: "Ochutnávka",
     question: "Jak ochutnat polévky a sirupy?",
     answer:
-      "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí k begině 3 l polévky, sirupu, Svařáku Deluxe nebo Lady Carneval, pro kavárny, bistra i domácnosti. Dárek získáte jednou, i když v první objednávce koupíte víc begin. Další vzorky si k begině můžete přidat za 49 Kč za kus.\n\nChcete ochutnat jen sirupy? Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml.\n\nVzorky polévek po 200 ml za 49 Kč si můžete po domluvě vyzvednout v Zahradním bistru Begina ve Viticích u Kolína.",
+      "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí ke každé begině 3 l kromě čajů, pro kavárny, bistra i domácnosti. Dárek získáte jednou, i když v první objednávce koupíte víc begin. K begině si můžete přidat i další vzorky za 49 Kč za kus: polévky, sirupy, koktejly (jen pro osoby starší 18 let) a ovocné nápoje.\n\nChcete ochutnat jen sirupy? Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml.",
   },
   {
     group: "Ochutnávka",
