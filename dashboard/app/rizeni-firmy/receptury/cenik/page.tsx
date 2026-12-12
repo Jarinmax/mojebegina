@@ -8,6 +8,7 @@ import { INGREDIENT_GROUPS, PACKAGING_SECTIONS, ingredientGroupKey, packagingSec
 import OfferForm from "./OfferForm";
 import OfferRow, { type OfferView } from "./OfferRow";
 import PriceRow from "./PriceRow";
+import { ingredientUsage, packagingUsage } from "@/lib/receptury/ingredientUsage";
 
 // RECEPTURY A NÁKLADY 1.0 — ceník surovin a obalů. Jedna cena pro všechny
 // receptury; po uložení se náklady a marže přepočítají všude.
@@ -51,6 +52,10 @@ export default async function CenikSurovinPage({ searchParams }: { searchParams:
   const usage = new Map<string, number>();
   for (const recipe of recipes) for (const id of new Set(recipe.items.map((item) => item.ingredient.id))) usage.set(id, (usage.get(id) ?? 0) + 1);
 
+  // Lucie 12. 12. 2026: kde všude se surovina používá a kolik jí jde do jedné beginy 3 l
+  const usesById = ingredientUsage(recipes);
+  const packsByCode = packagingUsage(recipes);
+
   const card = (row: RecipeIngredient, withUsage: boolean) => {
     const own = offers.filter((offer) => offer.ingredientId === row.id);
     const lowest = lowestRegularUnitPriceKc(own);
@@ -59,6 +64,24 @@ export default async function CenikSurovinPage({ searchParams }: { searchParams:
     return (
       <div key={row.id} className="border-b border-neutral-100 last:border-0 px-3 py-3">
         <PriceRow id={row.id} name={row.name} unitLabel={unitLabel} price={formatUnitPrice(row.priceKc)} usedIn={withUsage ? (usage.get(row.id) ?? 0) : null} />
+        {row.kind !== "obal" && (usesById.get(row.id)?.length ?? 0) > 0 && (
+          <div className="mt-1.5 rounded-md bg-neutral-50 px-2.5 py-1.5 text-xs text-neutral-700">
+            <span className="font-medium text-neutral-900">Na jednu beginu 3 l:</span>
+            <ul className="mt-0.5">
+              {usesById.get(row.id)!.map((use) => (
+                <li key={use.recipe} className="flex justify-between gap-3">
+                  <span>{use.recipe}</span>
+                  <span className="tabular-nums shrink-0">{use.amount}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {row.kind === "obal" && (packsByCode.get(row.code)?.length ?? 0) > 0 && (
+          <p className="mt-1.5 rounded-md bg-neutral-50 px-2.5 py-1.5 text-xs text-neutral-700">
+            <span className="font-medium text-neutral-900">1 ks na balení:</span> {packsByCode.get(row.code)!.join(", ")}
+          </p>
+        )}
         {notLowest && <p className="mt-1 text-xs text-amber-700">Pozor: nejnižší běžná nabídka je {formatUnitPrice(lowest)} {unitLabel}.</p>}
         {hasOffers && (
           <>
