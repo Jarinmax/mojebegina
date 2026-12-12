@@ -74,8 +74,8 @@ export const LANDING_PAGES: LandingPage[] = [
     },
     benefits: [
       { title: "Bez práce", text: "Polévku stačí ohřát a podávat." },
-      { title: "Žádné zbytky", text: "Natočíte vždy jen objednanou porci, zbytek počká v lednici. Po otevření vydrží v lednici 14 dní." },
-      { title: "Spočítané porce", text: "Begina 3 l za 379 Kč vystačí až na 12 porcí po 250 ml – porce za 31,58 Kč." },
+      { title: "Žádné zbytky", text: "Natočíte vždy jen tolik, kolik právě potřebujete, zbytek počká v lednici. Po otevření vydrží v lednici 14 dní." },
+      { title: "Spočítané porce", text: "Begina 3 l za 379 Kč vystačí až na 12 porcí po 250 ml – porce od 36 Kč včetně chlazené dopravy (při 5 beginách bez krabice)." },
       { title: "Doprava po celé ČR", text: "Chlazená přeprava až k vám, nebo osobní odběr ve Viticích u Kolína." },
     ],
     faq: [
@@ -116,7 +116,7 @@ export const LANDING_PAGES: LandingPage[] = [
     faq: [
       { question: "Jsou vaše polévky veganské?", answer: "Ano. Všechny polévky Begina jsou z rostlinných surovin, bez masa a mléčných výrobků, vhodné pro vegany i vegetariány." },
       { question: "Jaké veganské polévky nabízíte?", answer: "Dýňovou polévku, Kulajdu, Tomatovou polévku, Rajčatovou polévku s červenou řepou, Gulášovou polévku z hlívy ústřičné a Špenátovou polévku." },
-      { question: "Kolik stojí porce polévky?", answer: "Polévka v begině 3 l stojí 379 Kč a vystačí až na 12 porcí po 250 ml – porce tak vychází na 31,58 Kč." },
+      { question: "Kolik stojí porce polévky?", answer: "Polévka v begině 3 l stojí 379 Kč a vystačí až na 12 porcí po 250 ml – porce od 36 Kč včetně chlazené dopravy (při 5 beginách bez krabice)." },
       { question: "Dovezete polévky po celé ČR?", answer: DELIVERY_ANSWER },
       { question: "Jak ochutnat polévky a sirupy do provozu?", answer: TASTING_ANSWER },
     ],
@@ -132,7 +132,7 @@ export const LANDING_PAGES: LandingPage[] = [
     // Nová stránka pro dotaz „polévky bag-in-box / v třílitrovém balení“ (Lucie 4. 12. 2026, GEO).
     path: "/polevky-bag-in-box",
     title: "Polévky v bag-in-boxu 3 l pro gastro",
-    description: "Hotové polévky v bag-in-boxu 3 l s kohoutkem od českého výrobce. 12 porcí po 250 ml, porce 31,58 Kč, po otevření 14 dní v lednici. Chlazená doprava po celé ČR, bez minimální objednávky.",
+    description: "Hotové polévky v bag-in-boxu 3 l s kohoutkem od českého výrobce. 12 porcí po 250 ml, porce od 36 Kč včetně dopravy, po otevření 14 dní v lednici. Chlazená doprava po celé ČR, bez minimální objednávky.",
     intro: [
       "Begina je český výrobce hotových polévek pro kavárny, bistra a gastroprovozy. Polévky vyrábíme sami a plníme je do beginy – 3l balení s kohoutkem (bag-in-box).",
       "Beginu uložíte do lednice, při objednávce natočíte jednu porci, ohřejete ji a podáváte. Zbytek zůstává uzavřený v balení. Objednat můžete i jednu beginu, minimální objednávka není.",
@@ -147,7 +147,7 @@ export const LANDING_PAGES: LandingPage[] = [
       note: "",
     },
     benefits: [
-      { title: "3 l = 12 porcí", text: "Begina 3 l za 379 Kč vystačí až na 12 porcí po 250 ml – porce za 31,58 Kč." },
+      { title: "3 l = 12 porcí", text: "Begina 3 l za 379 Kč vystačí až na 12 porcí po 250 ml – porce od 36 Kč včetně chlazené dopravy (při 5 beginách bez krabice)." },
       { title: "Natočíte jen porci", text: "Kohoutek pustí jen tolik, kolik potřebujete. Zbytek zůstává uzavřený v balení." },
       { title: "14 dní po otevření", text: "Otevřenou beginu skladujte v lednici do 4 °C a spotřebujte do 14 dnů." },
       { title: "Bez minimální objednávky", text: "Objednáte i jednu beginu, na firmu s IČO. Chlazená doprava po celé ČR." },
@@ -224,7 +224,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { question: "Jak dlouho vydrží po otevření?", answer: "Čaje vydrží v lednici po otevření 14 dní. Ovocné nápoje vyrábíme čerstvé až na objednávku a po otevření je spotřebujte do 5 dnů." },
       { question: "Jak připravíte limonádu?", answer: "Z bylinkového sirupu: na sklenici stačí 20 ml sirupu doplnit studenou vodou na 200 ml." },
       { question: "Dovezete nápoje po celé ČR?", answer: DELIVERY_ANSWER },
-      { question: "Můžeme čaje a ovocné nápoje nejdřív ochutnat?", answer: "Vzorky čajů a ovocných nápojů zatím nejdou objednat na e-shopu. Napište nám přes formulář na stránce Pro kavárny a bistra nebo zavolejte a domluvíme se." },
+      { question: "Můžeme čaje a ovocné nápoje nejdřív ochutnat?", answer: "Vzorky ovocných nápojů 200 ml si můžete přidat k objednávce beginy 3 l, každý za 49 Kč. Vzorky čajů zatím nejdou objednat na e-shopu – napište nám přes formulář na stránce Pro kavárny a bistra nebo zavolejte a domluvíme se." },
     ],
     links: [
       { label: "Čaje – celá nabídka", href: "/kategorie/caje" },

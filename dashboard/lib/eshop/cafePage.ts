@@ -31,7 +31,7 @@ export type CafeIcon = "recycle" | "timer" | "calculator" | "leaf" | "droplets" 
 export const CAFE_BENEFITS: { icon: CafeIcon; title: string; text: string }[] = [
   { icon: "recycle", title: "Žádné zbytky", text: "Natočíte vždy jen objednanou porci, zbytek počká v lednici. Polévky a čaje po otevření vydrží v lednici 14 dní, sirupy 3 měsíce." },
   { icon: "timer", title: "Bez práce", text: "Polévku stačí ohřát, sirup naředit vodou a čaj nebo ovocný nápoj rovnou podávat." },
-  { icon: "calculator", title: "Spočítané porce", get text() { return `Polévka 250 ml za 31,58 Kč při ceně z e-shopu. Nápoj ze sirupu: ${syrupModelLine(true)}`; } },
+  { icon: "calculator", title: "Spočítané porce", get text() { return `Porce polévky 250 ml od 36 Kč včetně chlazené dopravy (při 5 beginách bez krabice). Nápoj ze sirupu: ${syrupModelLine(true)}`; } },
   { icon: "leaf", title: "100% rostlinné", text: "Polévky a nealkoholické nápoje jsou vhodné pro vegany i vegetariány." },
   { icon: "droplets", title: "Z čisté filtrované vody", text: "Vše vaříme z čisté filtrované vody. Sirupy, čaje i ovocné nápoje jsou bez konzervantů." },
   { icon: "truck", title: "Doprava po celé ČR", text: "Chlazená přeprava až k vám, nebo osobní odběr ve Viticích u Kolína." },
@@ -63,7 +63,7 @@ export const CAFE_HOW_TO_ORDER = {
     { title: "Bez registrace a bez minimální objednávky", text: "Objednáte přímo na e-shopu, stačí jedna begina." },
     { title: "Faktura na firmu", text: "V pokladně zaškrtněte „Nakupuji na firmu“ a napište IČO – název a sídlo doplníme z ARES. Fakturu Vám pošleme e-mailem, jakmile objednávku odešleme. Nejsme plátci DPH, ceny jsou konečné." },
     { title: "Platba", text: "Převodem předem (QR kód, splatnost 5 dní) nebo kartou, Apple Pay či Google Pay. Stálým kavárnám po domluvě i platba na fakturu." },
-    { title: "Doprava", text: "Chlazeně po celé ČR od 267 Kč – do 15 kg (5 begin polévky bez krabice) za stejnou cenu. Osobní odběr ve Viticích u Kolína zdarma po domluvě. Objednávky obvykle odesíláme během pár pracovních dnů. Nejpozději je odešleme do 5 pracovních dnů od připsání platby." },
+    { title: "Doprava", text: "Chlazeně po celé ČR od 267 Kč – pod 15 kg (5 begin polévky bez krabice) za stejnou cenu. Osobní odběr ve Viticích u Kolína zdarma po domluvě. Objednávky obvykle odesíláme během pár pracovních dnů. Nejpozději je odešleme do 5 pracovních dnů od připsání platby." },
     { title: "Další objednávky na pár kliků", text: "E-shop si zapamatuje Vaše údaje a u každé objednávky najdete tlačítko „Objednat znovu stejné“. Za pravidelné nákupy sleva 3 až 7 % v partnerském programu." },
   ],
   contact: "Raději po telefonu? Zavolejte",
@@ -169,7 +169,7 @@ export const CAFE_FAQ_TITLE = "Časté otázky";
 export const CAFE_FAQ: { question: string; answer: string }[] = [
   {
     question: "Co dostaneme k první begině zdarma?",
-    answer: "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí pro kavárny, bistra i domácnosti, jednou na zákazníka. K objednávce třílitrové beginy si můžete přidat další vzorky za 49 Kč za kus.",
+    answer: "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí k jakékoli begině 3 l kromě čajů, pro kavárny, bistra i domácnosti, jednou na zákazníka. K objednávce třílitrové beginy si můžete přidat další vzorky za 49 Kč za kus.",
   },
   {
     question: "Kdy nám objednávka dorazí?",

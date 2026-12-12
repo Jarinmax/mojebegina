@@ -55,7 +55,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     group: "Doprava",
     question: "Jak posíláte objednávky po České republice?",
     answer:
-      `Chlazené objednávky posíláme po celé ČR chlazenou přepravou. Před doručením se Vám ozve přímo dopravce. Cena přepravy závisí na hmotnosti zásilky.${SLOVAKIA_DELIVERY_ALLOWED ? " Doručujeme i na Slovensko (kromě alkoholických nápojů)." : ""} Vybrané sirupy v kapsičkách, ochutnávkový set sirupů i jednu beginu sirupu 3 l za 89 Kč posíláme také Zásilkovnou. Objednávku si můžete po domluvě zdarma vyzvednout i v našem bistru ve Viticích u Kolína.`,
+      `Chlazené objednávky posíláme po celé ČR chlazenou přepravou. Objednávky obvykle odesíláme během pár pracovních dnů. Nejpozději je odešleme do 5 pracovních dnů od připsání platby. Před doručením se Vám ozve přímo dopravce. Cena přepravy závisí na hmotnosti zásilky.${SLOVAKIA_DELIVERY_ALLOWED ? " Doručujeme i na Slovensko (kromě alkoholických nápojů)." : ""} Vybrané sirupy v kapsičkách, ochutnávkový set sirupů i jednu beginu sirupu 3 l za 89 Kč posíláme také Zásilkovnou. Objednávku si můžete po domluvě zdarma vyzvednout i v našem bistru ve Viticích u Kolína.`,
   },
   ...(!SLOVAKIA_DELIVERY_ALLOWED && SLOVAKIA_SELF_TRANSPORT
     ? [

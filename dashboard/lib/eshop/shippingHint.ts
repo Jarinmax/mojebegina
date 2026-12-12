@@ -26,7 +26,9 @@ export function productShippingNote(beginaGrams: number | null = null): string {
   const first = COLD_SHIPPING_RULES[0];
   const nextFromKg = COLD_SHIPPING_RULES[1].fromKg;
   const fits = Math.floor(((nextFromKg * 1000) - 1) / (beginaGrams && beginaGrams > 0 ? beginaGrams : BEGINA_GRAMS));
-  return `Chlazená doprava po celé ČR od ${formatKc(first.priceKc)} (pod ${nextFromKg} kg, to jsou až ${beginyText(fits)}). Osobní odběr ve Viticích u Kolína zdarma.`;
+  // „bez krabice“ jen u lehčích begin (polévky, čaje…); sirup 3 826 g je už i s krabicí (ChatGPT re-audit, Lucie 12. 12. 2026)
+  const noBox = beginaGrams !== null && beginaGrams > 0 && beginaGrams < 3500 ? " bez krabice" : "";
+  return `Chlazená doprava po celé ČR od ${formatKc(first.priceKc)} (pod ${nextFromKg} kg, to jsou až ${beginyText(fits)}${noBox}). Osobní odběr ve Viticích u Kolína zdarma.`;
 }
 
 type HintLine = {
