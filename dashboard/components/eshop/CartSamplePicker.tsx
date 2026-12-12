@@ -19,7 +19,11 @@ export default function CartSamplePicker({
 }) {
   const chosen = new Set(skus.filter(isCafeTastingSku));
   const free = freeTastingSkus([...chosen]);
-  const items = CAFE_TASTING_ITEMS.filter((item) => (item.kind === "polevka" || item.kind === "sirup") && isAvailable(item.sku));
+  const allItems = CAFE_TASTING_ITEMS.filter((item) => isAvailable(item.sku));
+  const items = allItems.filter((item) => item.kind === "polevka" || item.kind === "sirup");
+  // Lucie 12. 12. 2026: i vzorky koktejlů a ovocných nápojů, po 49 Kč
+  const cocktails = allItems.filter((item) => item.kind === "svarak" || item.kind === "koktejl");
+  const drinks = allItems.filter((item) => item.kind === "napoj");
   const done = free.size >= 4;
   const toggle = (sku: string) => (chosen.has(sku) ? remove(sku) : add(sku));
   // 5. 12. 2026 (Lucie): v košíku nejdřív zboží, výběr vzorků sbalený do jednoho řádku
@@ -82,6 +86,18 @@ export default function CartSamplePicker({
         <legend className="font-semibold text-base text-[#2A2622] mb-2">Vzorky sirupů 100 ml – 2 zdarma</legend>
         <ItemList items={items.filter((item) => item.kind === "sirup")} chosen={chosen} free={free} toggle={toggle} />
       </fieldset>
+      {cocktails.length > 0 && (
+        <fieldset>
+          <legend className="font-semibold text-base text-[#2A2622] mb-2">Vzorky koktejlů 200 ml – po 49 Kč (18+)</legend>
+          <ItemList items={cocktails} chosen={chosen} free={free} toggle={toggle} />
+        </fieldset>
+      )}
+      {drinks.length > 0 && (
+        <fieldset>
+          <legend className="font-semibold text-base text-[#2A2622] mb-2">Vzorky ovocných nápojů 200 ml – po 49 Kč</legend>
+          <ItemList items={drinks} chosen={chosen} free={free} toggle={toggle} />
+        </fieldset>
+      )}
       <button type="button" onClick={() => setOpen(false)} className="self-stretch h-11 rounded-lg border border-[#A51C1C] text-[#A51C1C] text-sm font-semibold bg-white">
         {done ? "Hotovo – sbalit" : "Sbalit"}
       </button>
