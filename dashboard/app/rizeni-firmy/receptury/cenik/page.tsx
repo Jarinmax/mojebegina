@@ -8,7 +8,7 @@ import { INGREDIENT_GROUPS, PACKAGING_SECTIONS, ingredientGroupKey, packagingSec
 import OfferForm from "./OfferForm";
 import OfferRow, { type OfferView } from "./OfferRow";
 import PriceRow from "./PriceRow";
-import { ingredientUsage, packagingUsage } from "@/lib/receptury/ingredientUsage";
+import { ingredientUsage, packagingUsage, usageTotal, beginasPerKg } from "@/lib/receptury/ingredientUsage";
 
 // RECEPTURY A NÁKLADY 1.0 — ceník surovin a obalů. Jedna cena pro všechny
 // receptury; po uložení se náklady a marže přepočítají všude.
@@ -64,19 +64,35 @@ export default async function CenikSurovinPage({ searchParams }: { searchParams:
     return (
       <div key={row.id} className="border-b border-neutral-100 last:border-0 px-3 py-3">
         <PriceRow id={row.id} name={row.name} unitLabel={unitLabel} price={formatUnitPrice(row.priceKc)} usedIn={withUsage ? (usage.get(row.id) ?? 0) : null} />
-        {row.kind !== "obal" && (usesById.get(row.id)?.length ?? 0) > 0 && (
-          <div className="mt-1.5 rounded-md bg-neutral-50 px-2.5 py-1.5 text-xs text-neutral-700">
-            <span className="font-medium text-neutral-900">Na jednu beginu 3 l:</span>
-            <ul className="mt-0.5">
-              {usesById.get(row.id)!.map((use) => (
-                <li key={use.recipe} className="flex justify-between gap-3">
-                  <span>{use.recipe}</span>
-                  <span className="tabular-nums shrink-0">{use.amount}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {row.kind !== "obal" && (usesById.get(row.id)?.length ?? 0) > 0 && (() => {
+          const uses = usesById.get(row.id)!;
+          const total = usageTotal(uses);
+          const perKg = beginasPerKg(uses);
+          return (
+            <table className="mt-2 w-full max-w-md text-xs text-neutral-700 rounded-md bg-neutral-50">
+              <caption className="text-left font-medium text-neutral-900 px-2.5 pt-1.5 pb-0.5">Na jednu beginu 3 l</caption>
+              <tbody>
+                {uses.map((use) => (
+                  <tr key={use.recipe} className="border-t border-neutral-200/70">
+                    <td className="px-2.5 py-0.5">{use.recipe}</td>
+                    <td className="px-2.5 py-0.5 text-right tabular-nums whitespace-nowrap w-20">{use.amount}</td>
+                  </tr>
+                ))}
+                {perKg && (
+                  <tr className="border-t border-neutral-200/70 text-neutral-600">
+                    <td colSpan={2} className="px-2.5 py-1">{perKg}{uses.length > 1 ? " (průměr těchto výrobků)" : ""}</td>
+                  </tr>
+                )}
+                {total && (
+                  <tr className="border-t border-neutral-300 font-semibold text-neutral-900">
+                    <td className="px-2.5 py-1">Celkem (po jedné begině od každého)</td>
+                    <td className="px-2.5 py-1 text-right tabular-nums whitespace-nowrap w-20">{total}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          );
+        })()}
         {row.kind === "obal" && (packsByCode.get(row.code)?.length ?? 0) > 0 && (
           <p className="mt-1.5 rounded-md bg-neutral-50 px-2.5 py-1.5 text-xs text-neutral-700">
             <span className="font-medium text-neutral-900">1 ks na balení:</span> {packsByCode.get(row.code)!.join(", ")}
