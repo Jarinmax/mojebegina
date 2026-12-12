@@ -171,6 +171,8 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
       </div>
 
       <aside className="bg-begina-primary-50 border border-neutral-200 rounded-2xl p-5">
+        {/* Re-audit Muse 12. 12. 2026: jen vzorky bez beginy → žádná částka, kterou nejde zaplatit */}
+        {!tastingWithoutBegina && (<>
         {boxesCount > 0 && (
           <>
             <div className="flex justify-between text-sm mb-1.5">
@@ -238,6 +240,7 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
           );
         })()}
         <CouponBox coupons={coupons} codeEntry="link" appliedInSummary className="mt-3" />
+        </>)}
         {/* Lucie 12. 12. 2026: samotné vzorky bez beginy nejdou objednat – tlačítko schovat */}
         {blocked || tastingWithoutBegina ? (
           <p className="mt-5 text-sm text-begina-accent-900 bg-begina-accent-100 rounded-lg px-3 py-2">

@@ -157,7 +157,7 @@ export function cafeTastingTotalKc(skus: readonly string[], giftEligible = true)
 // Texty (vykání, bez zdravotních tvrzení). Zadání Lucie / ChatGPT 24. 11. 2026.
 export const CAFE_TASTING_GIFT_TEXT = "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma.";
 export const CAFE_TASTING_EXTRA_TEXT = "K objednávce třílitrové beginy si můžete přidat další vzorky za 49 Kč za kus.";
-export const CAFE_TASTING_ELIGIBLE_TEXT = "Nabídka platí ke každé begině 3 l kromě čajů.";
+export const CAFE_TASTING_ELIGIBLE_TEXT = "Nabídka platí jednou, k první objednávce s beginou 3 l (kromě čajů).";
 export const CAFE_TASTING_ONCE_TEXT = "Dárek získáte jednou, i když v první objednávce koupíte víc begin. Nárok ověříme v pokladně podle e-mailu, telefonu a IČO.";
 // Lucie 12. 12. 2026 (audit Muse) – co se stane, když už vzorky jednou dostali.
 export const CAFE_TASTING_REPEAT_TEXT = `Vzorky zdarma dostanete jen k první objednávce. Pokud jste je už jednou dostali, naúčtujeme je po ${CAFE_TASTING_PRICE_KC} Kč za kus. Před odesláním vás na to upozorníme.`;
