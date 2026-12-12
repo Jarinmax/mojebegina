@@ -39,7 +39,7 @@ export function linkify(text: string): ReactNode[] {
 export function InfoBrandCta() {
   return (
     <div className="mt-10 rounded-2xl bg-[#FAF6EF] border border-[#EDE5D8] px-5 py-6 sm:px-8 sm:py-7 text-center">
-      <p className="text-xl sm:text-2xl font-semibold tracking-tight text-[#2A2622]">Ochutnejte Beginu</p>
+      <p className="font-serif text-xl sm:text-2xl text-[#2A2622]">Ochutnejte Beginu</p>
       <div className="mt-4 flex flex-col sm:flex-row gap-3 justify-center">
         <ShopLink href="/kategorie/polevky" className="inline-flex items-center justify-center rounded-full bg-[#A51C1C] hover:bg-[#8A1616] px-6 py-3 text-base font-semibold text-white">
           Objednat polévky
@@ -67,7 +67,7 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
             >
               {block.heading &&
                 (brand ? (
-                  <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-[#2A2622] mb-2">{block.heading}</h2>
+                  <h2 className="font-serif text-xl sm:text-2xl text-[#2A2622] mb-2">{block.heading}</h2>
                 ) : (
                   <h2 className="font-medium text-lg text-begina-primary-900 mb-2">{block.heading}</h2>
                 ))}
@@ -194,7 +194,7 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
                 </ol>
               )}
               {block.afterParagraphs?.map((text, j, all) => (
-                <p key={text} className={block.story && j === all.length - 1 && all.length > 1 ? "mt-6 text-center italic text-neutral-500" : "mt-2"}>
+                <p key={text} className={block.story && j === all.length - 1 && all.length > 1 ? "mt-6 text-center font-serif italic text-neutral-500" : "mt-2"}>
                   {linkify(text)}
                 </p>
               ))}
@@ -204,10 +204,10 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
   return (
     <>
     {brand && (
-      // bez béžového pruhu a ozdobného písma, nadpis jako u kategorií (Lucie 12. 12. 2026)
-      <header>
-        <div className="max-w-3xl mx-auto px-4 pt-8 sm:pt-10 text-center">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-balance">{page.title}</h1>
+      // béžový pruh značky, ale nižší; nadpis písmem z loga (Lucie 12. 12. 2026)
+      <header className="bg-[#FAF6EF] border-b border-[#EDE5D8]">
+        <div className="max-w-3xl mx-auto px-4 py-5 sm:py-7 text-center">
+          <h1 className="font-serif text-3xl sm:text-4xl leading-tight text-[#2A2622] text-balance">{page.title}</h1>
           {page.lead && <p className="mt-2 text-base sm:text-lg text-neutral-600 text-balance">{page.lead}</p>}
         </div>
       </header>
