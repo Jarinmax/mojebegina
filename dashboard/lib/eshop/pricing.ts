@@ -9,13 +9,13 @@
 
 import type { CatalogIndex } from "./catalogIndex";
 import { isOrderable, lineName } from "./productRules";
-import { PICKUP_METHOD_ID, getShippingMethod, quoteShipping, quoteZasilkovnaShipping, type ShippingMethod, type ShippingMode } from "./shipping";
+import { getShippingMethod, quoteShipping, quoteZasilkovnaShipping, type ShippingMethod, type ShippingMode } from "./shipping";
 import type { ShippingDestination } from "./shipping";
 import { SK_FOOD_INFO } from "./skFoodInfo";
 import { OPERATOR } from "./infoPages";
 import { MAX_CART_LINES, MAX_QUANTITY_PER_LINE } from "./cart";
 import type { AppliedCoupon } from "./coupons";
-import { isCafeTastingAlcohol, CAFE_TASTING_MAX_PER_ITEM, CAFE_TASTING_NEEDS_BEGINA, CAFE_TASTING_NO_ZASILKOVNA, CAFE_TASTING_ONE_EACH, CAFE_TASTING_PICKUP_ONLY, cartHasTastingBegina, freeTastingSkus, isCafeTastingSku, isSoupSampleSku } from "./cafeTasting";
+import { isCafeTastingAlcohol, CAFE_TASTING_MAX_PER_ITEM, CAFE_TASTING_NEEDS_BEGINA, CAFE_TASTING_NO_ZASILKOVNA, CAFE_TASTING_ONE_EACH, cartHasTastingBegina, freeTastingSkus, isCafeTastingSku } from "./cafeTasting";
 import { SOUP_PACK_NEEDS_CHOICE, SOUP_PACK_NO_ZASILKOVNA, isSoupPack, soupChoiceFromSku } from "./soupPack";
 import { SET_NEEDS_CHOICE, SET_ONLY_NOT_COLD, choiceFromSku, isTastingSet, remainingLabel, withChoice } from "./tastingSet";
 import { BOX_NAME, BOX_PRICE_KC, BOX_SKU, boxWeightLines, clampBoxes, isBoxEligible } from "./boxOption";
@@ -158,17 +158,15 @@ export function priceCart(
   }
 
   // Vzorky (24. 11. 2026): dárek 2 polévky + 2 sirupy zdarma jen k begině 3 l v akci
-  // a jen jednou na zákazníka; bez beginy jen vzorky polévek po 49 Kč s osobním odběrem.
+  // a jen jednou na zákazníka; bez beginy vzorky vůbec (Lucie 12. 12. 2026).
   const tastingSkus = lines.filter((line) => isCafeTastingSku(line.sku)).map((line) => line.sku);
   // Vzorky zdarma (dárek) se do hmotnosti dopravy nepočítají – když by kvůli nim
   // doprava stoupla do dražšího pásma, rozdíl nese Begina (Lucie 12. 12. 2026).
   let freeSamples = new Set<string>();
   if (tastingSkus.length > 0) {
     const hasBegina = cartHasTastingBegina(input.map((item) => item.sku), (sku) => index.getVariant(sku));
-    if (!hasBegina) {
-      if (!tastingSkus.every(isSoupSampleSku)) return { ok: false, error: CAFE_TASTING_NEEDS_BEGINA };
-      if (shipping.id !== PICKUP_METHOD_ID) return { ok: false, error: CAFE_TASTING_PICKUP_ONLY };
-    }
+    // Lucie 12. 12. 2026: vzorky NIKDY samostatně (ani osobní odběr) – jen k begině 3 l.
+    if (!hasBegina) return { ok: false, error: CAFE_TASTING_NEEDS_BEGINA };
     const free = freeTastingSkus(tastingSkus, hasBegina && options.tastingGiftEligible !== false);
     freeSamples = free;
     for (const line of lines) {
