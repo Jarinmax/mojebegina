@@ -7,7 +7,7 @@ export type SkFoodInfo = { nameSk: string; sourceCz: string; ingredientsSk: stri
 
 // Ředění sirupů podle e-shopu (kategorie Bylinkové sirupy: „Stačí zalít vodou
 // v poměru přibližně 1 : 10 – studenou na limonádu, horkou na čaj.“).
-export const SIRUP_USAGE_SK = "Rieďte vodou v pomere približne 1 : 10 – studenou na limonádu, horúcou na čaj. Balenie 3 l: až 150 nápojov.";
+export const SIRUP_USAGE_SK = "Na nápoj 20 ml sirupu doplňte vodou na 200 ml – studenou na limonádu, horúcou na čaj. Balenie 3 l: až 150 nápojov.";
 
 const sirup = (nameSk: string, percent: number, herbsCz: string, herbsSk: string, lemon: number): SkFoodInfo => ({
   nameSk,

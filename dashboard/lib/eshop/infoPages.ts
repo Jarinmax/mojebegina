@@ -49,6 +49,8 @@ export type InfoBlock = {
   points?: InfoPoint[];
   /** odstavce za odrážkami / adresou */
   afterParagraphs?: string[];
+  /** příběh (O nás): vše v jednom úzkém sloupci uprostřed, úvodní věta velká nad fotkou (Lucie 12. 12. 2026) */
+  story?: boolean;
 };
 
 export type InfoPage = {
@@ -107,8 +109,9 @@ const aboutPage: InfoPage = {
     {
       // skutečná fotka majitelů (Český Krumlov), novou dodala Lucie 18. 11. 2026, oříznutá na čtverec
       image: { src: "/eshop/o-nas/jarin-a-lucie-v2.jpg", alt: "Jarin a Lucie" },
+      story: true,
       paragraphs: [
-        "Jsme Jarin a Lucie a Beginu děláme spolu.",
+        "Jsme Jarin a Lucie. Beginu děláme spolu.",
         "Všechno začalo polévkami, které Jarin vařil podle vlastních receptur. Později jsme se potkali a v roce 2023 spolu otevřeli v Českém Krumlově Simon Gallery s Jarinovými obrazy, kde si hosté dávali naše ledové čaje.",
         "Receptury dodnes vznikají v Jarinově kuchyni a vaříme je sami ve Viticích u Kolína, kde máme i Zahradní Bistro Begina.",
         "Na čem si zakládáme:",
