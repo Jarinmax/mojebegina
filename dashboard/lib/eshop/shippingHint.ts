@@ -5,6 +5,7 @@ import { formatPrice as formatKc } from "@/lib/format";
 import { BOX_WEIGHT_GRAMS, boxWeightLines } from "./boxOption";
 import { COLD_SHIPPING_RULES, cartWeight, coldShippingPrice } from "./shippingRates";
 import { isTastingSet } from "./tastingSet";
+import { isCafeTastingSku } from "./cafeTasting";
 import { ZASILKOVNA_BOX_KC, ZASILKOVNA_MAX_POUCHES, ZASILKOVNA_STANDARD_KC, quoteZasilkovna } from "./zasilkovna";
 
 /** Begina 3 l: polévky, čaje a nápoje 3 kg; sirupy jsou těžší (3 826 g
@@ -65,7 +66,7 @@ export function cartShippingHint(
   if (lines.some((line) => isTastingSet({ slug: line.product.slug }))) return null;
   const boxes = options.boxes && options.boxes > 0 ? Math.floor(options.boxes) : 0;
   const weight = cartWeight([
-    ...lines.filter((line) => !line.free).map((line) => ({ sku: line.sku, quantity: line.quantity, weightGrams: line.variant.weightGrams })),
+    ...lines.filter((line) => !line.free && !isCafeTastingSku(line.sku)).map((line) => ({ sku: line.sku, quantity: line.quantity, weightGrams: line.variant.weightGrams })),
     ...boxWeightLines(boxes),
   ]);
   if (!weight.ok) return null;
@@ -118,7 +119,7 @@ export function syrupZasilkovnaNote(): string {
 /** Upozornění, když až krabice zvednou chlazenou dopravu do dražšího pásma; jinak null. */
 function boxBandWarning(lines: readonly HintLine[], boxes: number, priceWithBoxesKc: number): string | null {
   if (boxes <= 0) return null;
-  const bare = cartWeight(lines.filter((line) => !line.free).map((line) => ({ sku: line.sku, quantity: line.quantity, weightGrams: line.variant.weightGrams })));
+  const bare = cartWeight(lines.filter((line) => !line.free && !isCafeTastingSku(line.sku)).map((line) => ({ sku: line.sku, quantity: line.quantity, weightGrams: line.variant.weightGrams })));
   if (!bare.ok) return null;
   const without = coldShippingPrice(bare.grams);
   if (!without.ok || without.priceKc >= priceWithBoxesKc) return null;

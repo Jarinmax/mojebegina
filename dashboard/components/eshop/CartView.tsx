@@ -238,9 +238,10 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
           );
         })()}
         <CouponBox coupons={coupons} codeEntry="link" appliedInSummary className="mt-3" />
-        {blocked ? (
+        {/* Lucie 12. 12. 2026: samotné vzorky bez beginy nejdou objednat – tlačítko schovat */}
+        {blocked || tastingWithoutBegina ? (
           <p className="mt-5 text-sm text-begina-accent-900 bg-begina-accent-100 rounded-lg px-3 py-2">
-            Košík obsahuje produkt, který zatím nelze objednat. Odeberte ho prosím.
+            {blocked ? "Košík obsahuje produkt, který zatím nelze objednat. Odeberte ho prosím." : "Vzorky objednáte jen spolu s beginou 3 l (kromě čajů). Přidejte si prosím beginu."}
           </p>
         ) : (
           <ShopLink
