@@ -52,8 +52,9 @@ export const TERMS_VERSIONS: readonly TermsVersion[] = [
   // 17. 11. 2026; nasazeno 17. 11., účinnost od 18. 11. 2026
   version("2026-11-18", "18. listopadu 2026", 6),
   // 7. znění — čl. VI: Zásilkovna u sirupů, odeslání nejpozději do 5 pracovních
-  // dnů, Slovensko s dopravou CoolBalík na objednávku kupujícího (Lucie 12. 12. 2026)
-  version("2026-12-13", "13. prosince 2026", 7),
+  // dnů, Slovensko s dopravou CoolBalík na objednávku kupujícího (Lucie 12. 12. 2026);
+  // nasazeno a účinné 12. 12. 2026
+  version("2026-12-12", "12. prosince 2026", 7),
 ];
 
 /** Znění platné pro nové objednávky. */

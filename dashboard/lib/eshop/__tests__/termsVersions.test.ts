@@ -49,9 +49,9 @@ const FROZEN: Record<string, { text: string; pdf: string }> = {
     text: "f6f005d9ddcad0a3aadf23ea73c9cd4eec9e23947e1321fa002224ca0b77d3c2",
     pdf: "2820558875df035ab9ca37d0c7d3ff72dcf4617171fd29e10b542b06b331f651",
   },
-  "2026-12-13": {
-    text: "96b4d17501df716e66100e60b8a6d57c0255650c1eaff98e3257588e4f154442",
-    pdf: "234c8c0e029f3cd32d9254cb7811e56c2195ee7d1333d2ff7fa6cb780f3e3f43",
+  "2026-12-12": {
+    text: "e6c0b66debd23ddb2d667aefe467888538949fcef25c5b6379d9e4a21695d2ec",
+    pdf: "2f59c8e95f9ef8d71a16ff07455aca1ef860fd49f8d20959de68213dd6e5c2df",
   },
 };
 
