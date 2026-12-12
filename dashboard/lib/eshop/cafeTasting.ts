@@ -91,17 +91,12 @@ export const CAFE_TASTING_PICKUP_ONLY = "Samostatné vzorky polévek si můžete
 /** Upozornění v košíku, když v něm jsou vzorky, ale už žádná begina zařazená do akce. */
 export const CAFE_TASTING_BEGINA_REMOVED =
   "V košíku už není begina 3 l, ke které vzorky patří. Vzorky zdarma proto nejsou zdarma (49 Kč za kus). Bez beginy si můžete jen vzorky polévek vyzvednout osobně ve Viticích u Kolína – vzorky sirupů a koktejlů odeberte, nebo si beginu přidejte zpět.";
-/** Ke kterým beginám 3 l jdou vzorky: polévky, sirupy, koktejly (čaje a ovocné nápoje ne — nízká marže, Lucie 22. 11. 2026). */
-export const CAFE_TASTING_BEGINA_CATEGORIES: readonly string[] = ["polevky", "sirupy", "koktejly"];
-/** Z koktejlů jen Svařák Deluxe a Lady Carneval (Lucie 22. 11. 2026: Granátový Bond a Kosmopolitan ne). */
-export const CAFE_TASTING_COCKTAIL_BEGINAS: readonly string[] = ["svarak-deluxe", "lady-carneval"];
-/** Z ovocných nápojů jen Malinový svařák nealko (Lucie 12. 12. 2026); čaje dál ne. */
-export const CAFE_TASTING_EXTRA_BEGINAS: readonly string[] = ["malinovy-svarak-nealko"];
+/** Ke kterým beginám 3 l jdou vzorky: ke každé KROMĚ čajů (Lucie 12. 12. 2026; dřív jen polévky,
+ *  sirupy, Svařák Deluxe, Lady Carneval a Malinový svařák nealko). */
+export const CAFE_TASTING_EXCLUDED_CATEGORIES: readonly string[] = ["caje"];
 export function isTastingBegina(product: { category: string; slug?: string }, variant: { volumeMl: number | null }): boolean {
   if (variant.volumeMl !== 3000) return false;
-  if (product.slug !== undefined && CAFE_TASTING_EXTRA_BEGINAS.includes(product.slug)) return true;
-  if (!CAFE_TASTING_BEGINA_CATEGORIES.includes(product.category)) return false;
-  return product.category !== "koktejly" || (product.slug !== undefined && CAFE_TASTING_COCKTAIL_BEGINAS.includes(product.slug));
+  return !CAFE_TASTING_EXCLUDED_CATEGORIES.includes(product.category);
 }
 
 /** Samostatné vzorky (bez beginy) jdou jen u polévek. */
