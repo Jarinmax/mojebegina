@@ -62,7 +62,8 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
                 block.anchor ? "scroll-mt-28" : "",
                 brand && block.heading ? "rounded-2xl border border-[#EDE5D8] bg-white p-5 sm:p-6" : "",
                 brand && !block.heading ? "text-base sm:text-lg" : "",
-                block.story ? "w-full max-w-xl mx-auto" : "",
+                // text a fotka v jednom sloupci uprostřed na všech značkových stránkách (Lucie 12. 12. 2026)
+                brand && !block.heading ? "w-full max-w-xl mx-auto" : "",
               ].join(" ").trim() || undefined}
             >
               {block.heading &&
@@ -76,7 +77,7 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
                 <Fragment key={text}>
                   {j === 0 && block.story ? (
                     // každá věta úvodu na vlastním řádku (Lucie 12. 12. 2026)
-                    <p className="mb-2 text-center text-lg sm:text-xl font-semibold leading-snug text-[#2A2622]">
+                    <p className="mb-2 text-center text-lg sm:text-xl leading-snug text-[#2A2622]">
                       {text.split(/(?<=\.)\s+/).map((sentence) => (
                         <span key={sentence} className="block">{sentence}</span>
                       ))}
@@ -98,7 +99,7 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
                       width={block.image.width ?? 1200}
                       height={block.image.height ?? 1200}
                       sizes="(min-width: 640px) 24rem, 90vw"
-                      className={block.story ? "my-6 w-full rounded-2xl" : brand ? "my-6 w-full max-w-md mx-auto rounded-2xl" : "my-5 w-full max-w-sm mx-auto rounded-2xl"}
+                      className={brand && !block.heading ? "my-6 w-full rounded-2xl" : brand ? "my-6 w-full max-w-md mx-auto rounded-2xl" : "my-5 w-full max-w-sm mx-auto rounded-2xl"}
                     />
                   )}
                 </Fragment>
@@ -204,9 +205,9 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
   return (
     <>
     {brand && (
-      // béžový pruh značky, ale nižší; nadpis písmem z loga (Lucie 12. 12. 2026)
-      <header className="bg-[#FAF6EF] border-b border-[#EDE5D8]">
-        <div className="max-w-3xl mx-auto px-4 py-5 sm:py-7 text-center">
+      // béžový rámeček značky jen v šířce obsahu, ne přes celou obrazovku (Lucie 12. 12. 2026)
+      <header className={`${page.blocks?.every((b) => !b.heading) ? "max-w-[38rem]" : "max-w-3xl"} mx-auto px-4 pt-6 sm:pt-8`}>
+        <div className="rounded-2xl bg-[#FAF6EF] border border-[#EDE5D8] px-4 py-5 sm:py-6 text-center">
           <h1 className="font-serif text-3xl sm:text-4xl leading-tight text-[#2A2622] text-balance">{page.title}</h1>
           {page.lead && <p className="mt-2 text-base sm:text-lg text-neutral-600 text-balance">{page.lead}</p>}
         </div>
