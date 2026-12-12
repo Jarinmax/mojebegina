@@ -162,13 +162,12 @@ export function priceCart(
   const tastingSkus = lines.filter((line) => isCafeTastingSku(line.sku)).map((line) => line.sku);
   // Vzorky zdarma (dárek) se do hmotnosti dopravy nepočítají – když by kvůli nim
   // doprava stoupla do dražšího pásma, rozdíl nese Begina (Lucie 12. 12. 2026).
-  let freeSamples = new Set<string>();
+  // Od 12. 12. 2026 odpoledne se do váhy nepočítají ani placené vzorky po 49 Kč (Lucie).
   if (tastingSkus.length > 0) {
     const hasBegina = cartHasTastingBegina(input.map((item) => item.sku), (sku) => index.getVariant(sku));
     // Lucie 12. 12. 2026: vzorky NIKDY samostatně (ani osobní odběr) – jen k begině 3 l.
     if (!hasBegina) return { ok: false, error: CAFE_TASTING_NEEDS_BEGINA };
     const free = freeTastingSkus(tastingSkus, hasBegina && options.tastingGiftEligible !== false);
-    freeSamples = free;
     for (const line of lines) {
       if (free.has(line.sku)) {
         line.unitPriceKc = 0;
@@ -205,7 +204,7 @@ export function priceCart(
         shipping,
         [
           // set se do chlazeného balíku přibaluje a jeho hmotnost dopravu nezdražuje
-          ...lines.flatMap((line, i) => (setFlags[i] || freeSamples.has(line.sku) ? [] : [{ sku: line.sku, name: line.name, quantity: line.quantity, weightGrams: weights[i] }])),
+          ...lines.flatMap((line, i) => (setFlags[i] || isCafeTastingSku(line.sku) ? [] : [{ sku: line.sku, name: line.name, quantity: line.quantity, weightGrams: weights[i] }])),
           ...boxWeightLines(boxes),
         ],
         shippingMode,

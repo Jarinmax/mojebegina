@@ -39,7 +39,7 @@ import {
   type ZasilkovnaPoint,
 } from "@/lib/eshop/zasilkovna";
 import { choiceLine, isTastingSet } from "@/lib/eshop/tastingSet";
-import { isCafeTasting, isCafeTastingAlcohol, CAFE_TASTING_BEGINA_REMOVED, CAFE_TASTING_CHECKOUT_NOTE, CAFE_TASTING_GIFT_USED_NOTE, cartHasCafeTasting, cartHasTastingBegina } from "@/lib/eshop/cafeTasting";
+import { isCafeTasting, isCafeTastingAlcohol, CAFE_TASTING_BEGINA_REMOVED, CAFE_TASTING_CHECKOUT_NOTE, CAFE_TASTING_GIFT_USED_NOTE, cartHasCafeTasting, cartHasTastingBegina, isCafeTastingSku } from "@/lib/eshop/cafeTasting";
 import { checkTastingGiftAction } from "@/app/eshop/pro-kavarny/tastingActions";
 import { VAT_NOTE, VAT_NOTE_SHORT } from "@/lib/eshop/cafePage";
 import { SYRUP_BOX_INCLUDED_NOTE, isSyrup3l, zasilkovnaCartNote } from "@/lib/eshop/zasilkovna";
@@ -594,7 +594,7 @@ export default function CheckoutForm({
   // Ochutnávkový set sirupů se do chlazeného balíku přibaluje (hmotnost dopravu
   // nezdražuje); samotný set chlazenou přepravou nejde (tastingSet.ts).
   const onlyTastingSets = lines.length > 0 && lines.every((line) => isTastingSet(line.product));
-  const quoteLines = lines.filter((line) => !isTastingSet(line.product) && !line.free).map((line) => ({
+  const quoteLines = lines.filter((line) => !isTastingSet(line.product) && !line.free && !isCafeTastingSku(line.sku)).map((line) => ({
     sku: line.sku,
     name: line.name,
     quantity: line.quantity,
@@ -1335,7 +1335,7 @@ export default function CheckoutForm({
 
         <button
           type="submit"
-          disabled={pending || blockedLines.length > 0 || !quote.available}
+          disabled={pending || blockedLines.length > 0 || !quote.available || tastingWithoutBegina}
           className="mt-4 w-full bg-[#A51C1C] hover:bg-[#8A1616] disabled:opacity-60 text-white text-base font-semibold rounded-lg h-12 shadow-md shadow-[#A51C1C]/20"
         >
           {pending ? "Odesílám…" : "Objednat s povinností platby"}

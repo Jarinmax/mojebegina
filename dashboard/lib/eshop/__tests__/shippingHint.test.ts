@@ -82,6 +82,12 @@ describe("doprava vidět dřív", () => {
     expect(four.boxWarning).toBeNull();
   });
 
+  it("vzorky (i placené po 49 Kč) se do váhy dopravy nepočítají (Lucie 12. 12. 2026)", () => {
+    const real = (quantity: number) => ({ ...soup(quantity), variant: { ...soup(quantity).variant, weightGrams: 2950 } });
+    const paidSample = { sku: "ochutnavka-koktejl-kosmopolitan", quantity: 1, product: { category: "ochutnavka-provoz", slug: "ochutnavka" }, variant: { volumeMl: 200, weightGrams: 250 } };
+    expect(cartShippingHint([real(5), paidSample], { weightMode: true, zasilkovna: false })!.shippingKc).toBe(267);
+  });
+
   it("cena porce polévky v košíku – jen placené beginy polévky", () => {
     const real = (quantity: number) => ({ ...soup(quantity), variant: { ...soup(quantity).variant, weightGrams: 2950 } });
     // 5 × 379 + 267 = 2 162 Kč / 60 porcí
