@@ -88,6 +88,8 @@ export type ResolvedCartLine = CartLine & {
   variant: Variant;
   name: string;
   lineTotalKc: number;
+  /** vzorek zdarma (dárek) – do hmotnosti dopravy se nepočítá (Lucie 12. 12. 2026) */
+  free?: boolean;
 };
 
 /** Dohledá balení v katalogu pro zobrazení v prohlížeči; neznámá balení
@@ -108,6 +110,7 @@ export function resolveCartLines(cart: CartLine[], index: CatalogIndex, options:
         ...found,
         name: withChoice(lineName(found.product, found.variant), line.sku) + (free.has(line.sku) ? " – zdarma" : ""),
         lineTotalKc: free.has(line.sku) ? 0 : found.variant.priceKc * line.quantity,
+        free: free.has(line.sku),
       },
     ];
   });

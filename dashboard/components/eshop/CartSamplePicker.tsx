@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CAFE_TASTING_ITEMS, CAFE_TASTING_ONCE_TEXT, freeTastingSkus, isCafeTastingSku } from "@/lib/eshop/cafeTasting";
+import { CAFE_TASTING_ITEMS, CAFE_TASTING_ONCE_TEXT, CAFE_TASTING_REPEAT_TEXT, freeTastingSkus, isCafeTastingSku } from "@/lib/eshop/cafeTasting";
 import { ItemList } from "./CafeTastingForm";
 
 // 2. 12. 2026 (Lucie): obchodníci nenašli, jak k první begině přidat vzorky zdarma.
@@ -25,6 +25,27 @@ export default function CartSamplePicker({
   // 5. 12. 2026 (Lucie): v košíku nejdřív zboží, výběr vzorků sbalený do jednoho řádku
   // (rozbalený seznam 13 vzorků dělal z košíku na mobilu 4 obrazovky).
   const [open, setOpen] = useState(() => typeof window !== "undefined" && window.location.hash === "#vzorky-zdarma");
+  // 12. 12. 2026 (Lucie, audit Muse): možnost „Vzorky nechci“ – odebere vybrané vzorky a lištu zmenší.
+  const [declined, setDeclined] = useState(() => readDeclined());
+  const decline = () => {
+    chosen.forEach((sku) => remove(sku));
+    setDeclined(true);
+    setOpen(false);
+    writeDeclined(true);
+  };
+  const undecline = () => {
+    setDeclined(false);
+    setOpen(true);
+    writeDeclined(false);
+  };
+  if (declined && chosen.size === 0) {
+    return (
+      <p id="vzorky-zdarma" className="mt-4 text-sm text-neutral-600 scroll-mt-24">
+        Vzorky zdarma nechcete.{" "}
+        <button type="button" onClick={undecline} className="underline underline-offset-2 text-[#A51C1C] font-semibold">Přesto vybrat</button>
+      </p>
+    );
+  }
   if (!open) {
     return (
       <section id="vzorky-zdarma" className="mt-4 rounded-2xl border-2 border-[#A51C1C] bg-[#FBF3E6] p-4 flex items-center gap-3 scroll-mt-24">
@@ -32,9 +53,12 @@ export default function CartSamplePicker({
           <p className="font-semibold text-[15px] text-[#2A2622]">{done ? "✓ 4 vzorky zdarma jsou v košíku" : "🎁 K první begině 4 vzorky zdarma"}</p>
           <p className="text-xs text-neutral-600 mt-0.5">{done ? "Vzorky můžete ještě změnit." : `2 polévky a 2 sirupy · vybráno ${free.size} ze 4`}</p>
         </div>
-        <button type="button" onClick={() => setOpen(true)} className="shrink-0 rounded-lg bg-[#A51C1C] text-white text-sm font-semibold px-3.5 h-10">
-          {done ? "Změnit" : "Vybrat"}
-        </button>
+        <div className="shrink-0 flex flex-col items-end gap-1">
+          <button type="button" onClick={() => setOpen(true)} className="rounded-lg bg-[#A51C1C] text-white text-sm font-semibold px-3.5 h-10">
+            {done ? "Změnit" : "Vybrat"}
+          </button>
+          <button type="button" onClick={decline} className="text-xs text-neutral-600 underline underline-offset-2 py-1">Vzorky nechci</button>
+        </div>
       </section>
     );
   }
@@ -48,6 +72,7 @@ export default function CartSamplePicker({
           {done ? "Vzorky můžete ještě změnit." : "Zaškrtněte 2 polévky a 2 sirupy, přibalíme je k objednávce."}
         </p>
         <p className="mt-1 text-sm text-neutral-600">{CAFE_TASTING_ONCE_TEXT}</p>
+        <p className="mt-1 text-sm text-neutral-600">{CAFE_TASTING_REPEAT_TEXT}</p>
       </div>
       <fieldset>
         <legend className="font-semibold text-base text-[#2A2622] mb-2">Vzorky polévek 200 ml – 2 zdarma</legend>
@@ -60,6 +85,24 @@ export default function CartSamplePicker({
       <button type="button" onClick={() => setOpen(false)} className="self-stretch h-11 rounded-lg border border-[#A51C1C] text-[#A51C1C] text-sm font-semibold bg-white">
         {done ? "Hotovo – sbalit" : "Sbalit"}
       </button>
+      <button type="button" onClick={decline} className="self-center text-sm text-neutral-600 underline underline-offset-2 py-1">Vzorky nechci</button>
     </section>
   );
+}
+
+const DECLINED_KEY = "begina-vzorky-nechci";
+function readDeclined(): boolean {
+  try {
+    return typeof window !== "undefined" && window.localStorage.getItem(DECLINED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function writeDeclined(value: boolean) {
+  try {
+    if (value) window.localStorage.setItem(DECLINED_KEY, "1");
+    else window.localStorage.removeItem(DECLINED_KEY);
+  } catch {
+    // úložiště nedostupné – volba platí jen do obnovení stránky
+  }
 }

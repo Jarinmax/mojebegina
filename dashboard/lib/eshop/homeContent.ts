@@ -66,6 +66,8 @@ export const HOME_HERO_BUTTONS = [
   { label: "Pro kavárny a bistra", href: "/pro-kavarny" },
   { label: "Nakoupit domů", href: "/nakupuji-domu" },
 ] as const;
+/** 12. 12. 2026 (Lucie, audit Muse): třetí cesta z úvodu – stánky a trhy. */
+export const HOME_STAND_LINK = { lead: "Prodáváte na stánku nebo na trzích?", label: "Polévka s sebou", href: "/polevka-s-sebou" } as const;
 /** 29. 11. 2026 (nápad Lucie): stálé kavárny nepotřebují vzorky – rovnou k nákupu. */
 export const REGULAR_ORDER_LINKS = {
   lead: "Už od nás objednáváte?",

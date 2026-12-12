@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cartShippingHint, productShippingNote } from "../shippingHint";
+import { cartShippingHint, cartSoupPortion, productShippingNote } from "../shippingHint";
 
 const soup = (quantity: number) => ({ sku: "dynova-3l", quantity, product: { category: "polevky", slug: "dynova-polevka" }, variant: { sku: "dynova-3l", volumeMl: 3000, weightGrams: 3000 } });
 const opts = { weightMode: true, zasilkovna: true };
@@ -65,5 +65,31 @@ describe("doprava vidět dřív", () => {
       const more = cartShippingHint([...cart, { ...syrup(fits), variant: { ...syrup(fits).variant, weightGrams: heavy } }], opts)!;
       if (fits > 0) expect(/: (\d+)\s*Kč/.exec(nbsp(more.main))![1]).toBe(price);
     }
+  });
+
+  it("krabice se počítají do hmotnosti jako v pokladně (Lucie 12. 12. 2026)", () => {
+    const real = (quantity: number) => ({ ...soup(quantity), variant: { ...soup(quantity).variant, weightGrams: 2950 } });
+    const noBox = cartShippingHint([real(5)], opts)!;
+    expect(noBox.shippingKc).toBe(267);
+    const boxed = cartShippingHint([real(5)], { ...opts, boxes: 5 })!;
+    expect(boxed.shippingKc).toBe(379);
+    const four = cartShippingHint([real(4)], { ...opts, boxes: 1 })!;
+    expect(four.shippingKc).toBe(267);
+    expect(four.fitsMore?.replace(/\u00a0/g, " ")).toContain("ještě 1 begina 3 l bez krabice (s krabicí už ne)");
+    // upozornění, že dražší dopravu způsobily krabice (Lucie 12. 12. 2026)
+    expect(boxed.boxWarning?.replace(/\u00a0/g, " ")).toBe("Krabice zvedly chlazenou dopravu na 379 Kč. Bez krabic by stála 267 Kč.");
+    expect(noBox.boxWarning).toBeNull();
+    expect(four.boxWarning).toBeNull();
+  });
+
+  it("cena porce polévky v košíku – jen placené beginy polévky", () => {
+    const real = (quantity: number) => ({ ...soup(quantity), variant: { ...soup(quantity).variant, weightGrams: 2950 } });
+    // 5 × 379 + 267 = 2 162 Kč / 60 porcí
+    expect(cartSoupPortion([real(5)], 2162)).toEqual({ portions: 60, perPortionKc: 36.03 });
+    expect(cartSoupPortion([real(1)], 379 + 267)).toEqual({ portions: 12, perPortionKc: 53.83 });
+    const sample = { sku: "vzorek-dyne", quantity: 2, free: true, product: { category: "vzorky", slug: "vzorek" }, variant: { volumeMl: 200, weightGrams: 250 } };
+    expect(cartSoupPortion([real(3), sample], 3 * 379 + 267)).toEqual({ portions: 36, perPortionKc: 39 });
+    const syrup = { sku: "lipovy-3l", quantity: 1, product: { category: "sirupy", slug: "lipovy" }, variant: { volumeMl: 3000, weightGrams: 3826 } };
+    expect(cartSoupPortion([real(3), syrup], 2000)).toBeNull();
   });
 });

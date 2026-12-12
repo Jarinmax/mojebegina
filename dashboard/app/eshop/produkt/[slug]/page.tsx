@@ -45,6 +45,7 @@ import { TERMS_PATH } from "@/lib/eshop/soupFoodInfo";
 import { asSentence, keepTogether } from "@/lib/eshop/typography";
 import { PACKAGING_MORE_LABEL, PACKAGING_PAGE_PATH, packagingCopy } from "@/lib/eshop/packaging";
 import { productDeliveryNote } from "@/lib/eshop/zasilkovna";
+import { syrupZasilkovnaNote } from "@/lib/eshop/shippingHint";
 import { shippingModeFromEnv, zasilkovnaEnabledFromEnv } from "@/lib/eshop/shipping";
 import { productShippingNote } from "@/lib/eshop/shippingHint";
 import { afterOpeningLine, highlightAllergens, NO_PRESERVATIVES, servingPhotoNote, servingPrices, showsNoPreservatives } from "@/lib/eshop/productFacts";
@@ -306,6 +307,9 @@ export default async function ProductPage({ params }: PageProps<"/eshop/produkt/
               {campaign && <p className="text-[13px] text-neutral-500">{lowestPriceNote(campaign.regularPriceKc)}</p>}
               <p>{SET_UNDER_PRICE}</p>
             </div>
+          )}
+          {!isSet && !isPack && product.category === "sirupy" && zasilkovnaEnabledFromEnv() && (
+            <p className="mt-2 text-sm font-medium text-[#2A2622]">📦 {syrupZasilkovnaNote()}</p>
           )}
           {!isSet && !isPack && shippingModeFromEnv() === "weight" && (
             <p className="mt-2 text-sm text-neutral-700">

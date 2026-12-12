@@ -91,13 +91,12 @@ export const CAFE_TASTING_PICKUP_ONLY = "Samostatné vzorky polévek si můžete
 /** Upozornění v košíku, když v něm jsou vzorky, ale už žádná begina zařazená do akce. */
 export const CAFE_TASTING_BEGINA_REMOVED =
   "V košíku už není begina 3 l, ke které vzorky patří. Vzorky zdarma proto nejsou zdarma (49 Kč za kus). Bez beginy si můžete jen vzorky polévek vyzvednout osobně ve Viticích u Kolína – vzorky sirupů a koktejlů odeberte, nebo si beginu přidejte zpět.";
-/** Ke kterým beginám 3 l jdou vzorky: polévky, sirupy, koktejly (čaje a ovocné nápoje ne — nízká marže, Lucie 22. 11. 2026). */
-export const CAFE_TASTING_BEGINA_CATEGORIES: readonly string[] = ["polevky", "sirupy", "koktejly"];
-/** Z koktejlů jen Svařák Deluxe a Lady Carneval (Lucie 22. 11. 2026: Granátový Bond a Kosmopolitan ne). */
-export const CAFE_TASTING_COCKTAIL_BEGINAS: readonly string[] = ["svarak-deluxe", "lady-carneval"];
+/** Ke kterým beginám 3 l jdou vzorky: ke každé KROMĚ čajů (Lucie 12. 12. 2026; dřív jen polévky,
+ *  sirupy, Svařák Deluxe, Lady Carneval a Malinový svařák nealko). */
+export const CAFE_TASTING_EXCLUDED_CATEGORIES: readonly string[] = ["caje"];
 export function isTastingBegina(product: { category: string; slug?: string }, variant: { volumeMl: number | null }): boolean {
-  if (variant.volumeMl !== 3000 || !CAFE_TASTING_BEGINA_CATEGORIES.includes(product.category)) return false;
-  return product.category !== "koktejly" || (product.slug !== undefined && CAFE_TASTING_COCKTAIL_BEGINAS.includes(product.slug));
+  if (variant.volumeMl !== 3000) return false;
+  return !CAFE_TASTING_EXCLUDED_CATEGORIES.includes(product.category);
 }
 
 /** Samostatné vzorky (bez beginy) jdou jen u polévek. */
@@ -152,6 +151,8 @@ export const CAFE_TASTING_GIFT_TEXT = "K první třílitrové begině Vám přib
 export const CAFE_TASTING_EXTRA_TEXT = "K objednávce třílitrové beginy si můžete přidat další vzorky za 49 Kč za kus.";
 export const CAFE_TASTING_ELIGIBLE_TEXT = "Nabídka platí k begině 3 l polévky, sirupu, Svařáku Deluxe nebo Lady Carneval.";
 export const CAFE_TASTING_ONCE_TEXT = "Dárek získáte jednou, i když v první objednávce koupíte víc begin. Nárok ověříme v pokladně podle e-mailu, telefonu a IČO.";
+// Lucie 12. 12. 2026 (audit Muse) – co se stane, když už vzorky jednou dostali.
+export const CAFE_TASTING_REPEAT_TEXT = `Vzorky zdarma dostanete jen k první objednávce. Pokud jste je už jednou dostali, naúčtujeme je po ${CAFE_TASTING_PRICE_KC} Kč za kus. Před odesláním vás na to upozorníme.`;
 export const CAFE_TASTING_FOR_ALL_TEXT = "Pro kavárny, bistra i domácnosti.";
 export const CAFE_TASTING_SYRUPS_ONLY_HEADING = "Chcete ochutnat jen sirupy?";
 export const CAFE_TASTING_SYRUPS_ONLY_TEXT = "Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml za 189 Kč. Set můžete objednat i samostatně a poslat Zásilkovnou.";

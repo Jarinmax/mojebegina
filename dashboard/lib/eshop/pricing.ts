@@ -160,6 +160,9 @@ export function priceCart(
   // Vzorky (24. 11. 2026): dárek 2 polévky + 2 sirupy zdarma jen k begině 3 l v akci
   // a jen jednou na zákazníka; bez beginy jen vzorky polévek po 49 Kč s osobním odběrem.
   const tastingSkus = lines.filter((line) => isCafeTastingSku(line.sku)).map((line) => line.sku);
+  // Vzorky zdarma (dárek) se do hmotnosti dopravy nepočítají – když by kvůli nim
+  // doprava stoupla do dražšího pásma, rozdíl nese Begina (Lucie 12. 12. 2026).
+  let freeSamples = new Set<string>();
   if (tastingSkus.length > 0) {
     const hasBegina = cartHasTastingBegina(input.map((item) => item.sku), (sku) => index.getVariant(sku));
     if (!hasBegina) {
@@ -167,6 +170,7 @@ export function priceCart(
       if (shipping.id !== PICKUP_METHOD_ID) return { ok: false, error: CAFE_TASTING_PICKUP_ONLY };
     }
     const free = freeTastingSkus(tastingSkus, hasBegina && options.tastingGiftEligible !== false);
+    freeSamples = free;
     for (const line of lines) {
       if (free.has(line.sku)) {
         line.unitPriceKc = 0;
@@ -203,7 +207,7 @@ export function priceCart(
         shipping,
         [
           // set se do chlazeného balíku přibaluje a jeho hmotnost dopravu nezdražuje
-          ...lines.flatMap((line, i) => (setFlags[i] ? [] : [{ sku: line.sku, name: line.name, quantity: line.quantity, weightGrams: weights[i] }])),
+          ...lines.flatMap((line, i) => (setFlags[i] || freeSamples.has(line.sku) ? [] : [{ sku: line.sku, name: line.name, quantity: line.quantity, weightGrams: weights[i] }])),
           ...boxWeightLines(boxes),
         ],
         shippingMode,

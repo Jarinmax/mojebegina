@@ -78,7 +78,8 @@ const ESHOP_PAGES = new Set([
   "/polevky-pro-kavarny",
   "/veganske-polevky",
   "/polevky-bag-in-box",
-  "/bylinne-sirupy-pro-kavarny",
+  // přejmenováno z /bylinne-… (Lucie 12. 12. 2026); stará adresa → 301 v LEGACY_PAGES
+  "/bylinkove-sirupy-pro-kavarny",
   "/caje-a-limonady-pro-gastro",
   "/obchodni-podminky",
   "/odstoupeni-od-smlouvy",
@@ -125,6 +126,8 @@ const LEGACY_PAGES: Readonly<Record<string, string>> = {
   "/pro-podniky-gastro": "/",
   "/begina-english": "/",
   "/begina-deutsch": "/",
+  // „bylinné“ → „bylinkové“ (Lucie 12. 12. 2026)
+  "/bylinne-sirupy-pro-kavarny": "/bylinkove-sirupy-pro-kavarny",
 };
 /** Archivy vlastnosti „balení“ WooCommerce (/baleni/3-l-rodinna-zasoba/) → úvod. */
 const LEGACY_PREFIXES: ReadonlyArray<readonly [string, string]> = [

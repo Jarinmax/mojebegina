@@ -27,8 +27,10 @@ export const SOUP_TO_GO_STEPS: readonly SoupToGoStep[] = [
 // 2. 12. 2026 (Lucie): cílíme i na stánkaře na trzích — stánek většinou nemá kávovar s párou
 export const SOUP_TO_GO_STAND_TITLE = "Na stánku a na trhu";
 export const SOUP_TO_GO_STAND_POINTS = [
-  "Kávovar nepotřebujete: polévku nalijete do polévkového ohřívače nebo hrnce a celý den naléváte do kelímků.",
-  "Beginu do otevření držte v chladu – v zimě stačí chladicí box. Po otevření vydrží v lednici 14 dní, takže pokryje i víkendy trhů po sobě.",
+  // 12. 12. 2026 (Lucie, audit ChatGPT): bez „celý den z ohřívače“ – teplý pokrm nejméně 60 °C (§ 3 vyhl. 121/2023 Sb.)
+  "Kávovar nepotřebujete: polévku ohřejete v polévkovém ohřívači nebo hrnci a naléváte do kelímků.",
+  "Beginu s polévkou uchovávejte do 4 °C. Na stánku můžete použít chladicí box, který tuto teplotu udrží. Po otevření spotřebujte třílitrovou beginu do 14 dnů, nejpozději však do data „Spotřebujte do“ na obalu.",
+  "Ohřátou polévku podávejte při teplotě nejméně 60 °C a dodržte dobu výdeje stanovenou pro váš provoz.",
   "Bez kuchyně a bez vaření na místě. Hladká polévka se dá pít rovnou z kelímku za chůze.",
 ] as const;
 export const SOUP_TO_GO_CUP_TIP =
@@ -40,3 +42,13 @@ export const SOUP_TO_GO_POINTS = [
   // 2. 12. 2026 (Lucie): leták do výlohy zatím není – bod vrátit, až bude hotový
   "K první třílitrové begině 2 vzorky polévek a 2 vzorky sirupů zdarma",
 ] as const;
+
+/** Za kolik prodávat na stánku (Lucie 12. 12. 2026, podle auditu Muse). Náklad se počítá vždy
+ *  z ceníku (portionPrices), takže čísla na webu sedí s košíkem. */
+export const SOUP_TO_GO_PRICE_TITLE = "Polévka v kelímku na stánek: za kolik ji prodávat?";
+export const SOUP_TO_GO_PRICE_TIERS: readonly { priceKc: readonly number[]; label: string }[] = [
+  { priceKc: [69], label: "rychlý prodej a menší trhy" },
+  { priceKc: [79, 89], label: "standardní vánoční trh" },
+  { priceKc: [99], label: "centrum města nebo velký trh" },
+];
+export const SOUP_TO_GO_PRICE_NOTE = "Porce 250 ml. Částky jsou rozdíl mezi prodejní cenou a nákladem na polévku včetně chlazené dopravy, bez kelímku s víčkem, nájmu stánku a práce.";

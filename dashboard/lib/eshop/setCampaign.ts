@@ -16,7 +16,9 @@ import { SET_CAMPAIGN_LIMIT, SET_COUPON_CODE } from "./tastingSet";
 import { signatureRow } from "@/lib/eshop/email/signature";
 
 /** E-mail s kódem odchází (bez tabulky set_coupon_emails ze skriptu 129 se neposílá nic). */
-export const SET_COUPON_EMAILS_ENABLED = true; // text schválila Lucie 17. 11. 2026 16:01
+/** Sobotní přehled a měsíční provize na info@ – kampaň skončila, přehledy vypnuté (Lucie 12. 12. 2026). */
+export const SET_CAMPAIGN_REPORTS_ENABLED = false;
+export const SET_COUPON_EMAILS_ENABLED = false; // vypnuto – kampaň skončila, kód už nikomu neposílat (Lucie 12. 12. 2026)
 export const COUPON_EMAIL_AFTER_DAYS = 5;
 export const COUPON_EMAIL_MAX_AGE_DAYS = 30;
 export const COUPON_AMOUNT_KC = 50;

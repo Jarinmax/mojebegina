@@ -19,7 +19,7 @@ import { withdrawalFormBlock, withdrawalFormBlockV3, WITHDRAWAL_PAGE_URL_TEXT } 
  * tlačítkem „Odstoupit od smlouvy“ (§ 1830a OZ). Starší vydání se
  * generují beze změny (otisky v termsVersions.test.ts).
  */
-export type TermsEdition = 1 | 2 | 3 | 4 | 5 | 6;
+export type TermsEdition = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 /** Věta doplněná do čl. VII od znění s přílohou (schváleno vedením 26. 10. 2026). */
 export const WITHDRAWAL_FORM_SENTENCE =
@@ -524,11 +524,36 @@ export const REVIEWS_POINT = {
   text: `Na stránkách zboží prodávající zveřejňuje hodnocení zákazníků. ${REVIEW_VERIFICATION_NOTICE}`,
 };
 
+/**
+ * 7. vydání (Lucie 12. 12. 2026, po auditu e-shopu): čl. VI – Zásilkovna u sirupů,
+ * jednotná lhůta „odesíláme nejpozději do 5 pracovních dnů“ a Slovensko podle
+ * skutečnosti (přepravu CoolBalík si kupující objedná a zaplatí sám).
+ */
+const SHIPPING_ALL_COLD = "Všechny výrobky Begina, včetně polévek, čajů, ovocných nápojů, sirupů a alkoholických koktejlů, jsou doručovány chlazenou přepravou.";
+const SHIPPING_LEAD_TIME = "Obvyklá dodací lhůta činí do pěti pracovních dnů od přijetí platby, není-li u výrobku, v objednávkovém formuláři nebo po dohodě s kupujícím uvedeno jinak.";
+const SHIPPING_CARRIER = "Zboží může být doručeno:";
+export const SHIPPING_V7 = {
+  cold: "Polévky, čaje, ovocné nápoje a alkoholické koktejly Begina jsou doručovány chlazenou přepravou. Sirupy (kapsičky, jednu beginu sirupu 3 l nebo ochutnávkový set sirupů) lze v rozsahu uvedeném na stránce Doprava zaslat také přes Zásilkovnu na výdejní místo v České republice.",
+  zasilkovnaItem: "prostřednictvím Zásilkovny na výdejní místo v České republice (jen sirupy, viz bod 1),",
+  leadTime: "Prodávající zboží obvykle odesílá během několika pracovních dnů, nejpozději však do pěti pracovních dnů od připsání platby, není-li u výrobku, v objednávkovém formuláři nebo po dohodě s kupujícím uvedeno jinak.",
+  slovakia: "Prodávající prodává zboží i kupujícím ze Slovenské republiky, s výjimkou alkoholických nápojů. Doprava na Slovensko není součástí ceny: chlazenou přepravu CoolBalík si kupující objedná a zaplatí sám přímo dopravci. Jakmile je objednávka připravená, prodávající kupujícímu e-mailem sdělí hmotnost zásilky, s objednáním přepravy mu poradí a předání zásilky dopravci zajistí. Kupující je o tom informován v pokladně před odesláním objednávky.",
+};
+function articleVIv7(block: InfoBlock): InfoBlock {
+  const points = (block.points ?? []).map((point) => {
+    if (point.text === SHIPPING_ALL_COLD) return { ...point, text: SHIPPING_V7.cold };
+    if (point.text === SHIPPING_LEAD_TIME) return { ...point, text: SHIPPING_V7.leadTime };
+    if (point.text === SHIPPING_CARRIER && point.items) return { ...point, items: [point.items[0], SHIPPING_V7.zasilkovnaItem, ...point.items.slice(1)] };
+    return point;
+  });
+  return { ...block, points: [...points, { text: SHIPPING_V7.slovakia }, SLOVAKIA_POINTS[1]] };
+}
+
 function termsBlocksV3(effectiveLabel: string, edition: TermsEdition): InfoBlock[] {
   return baseBlocks(effectiveLabel, false).map((block) => {
     if (block.heading?.startsWith("I. ")) return articleI;
     if (block.heading?.startsWith("VII. ")) return edition >= 4 ? articleVIIv4 : articleVII;
     if (block.heading?.startsWith("VIII. ")) return articleVIII(block);
+    if (edition >= 7 && block.heading?.startsWith("VI. ")) return articleVIv7(block);
     if (edition >= 5 && block.heading?.startsWith("VI. ")) return { ...block, points: [...(block.points ?? []), ...SLOVAKIA_POINTS] };
     if (edition >= 6 && block.heading?.startsWith("II. ")) return { ...block, points: [...(block.points ?? []), REVIEWS_POINT] };
     return block;

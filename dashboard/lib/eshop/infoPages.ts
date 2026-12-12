@@ -186,7 +186,7 @@ const kgText = (kg: number) => kg.toLocaleString("cs-CZ");
 
 /** Lhůta doručení podle platných obchodních podmínek (text Lucie / ChatGPT 22. 11. 2026). */
 export const DELIVERY_TIME_NOTE =
-  "Obvykle doručíme do pěti pracovních dnů od přijetí platby. Jiný termín může být uveden u výrobku nebo při objednávce, případně se na něm domluvíme.";
+  "Objednávky obvykle odesíláme během pár pracovních dnů. Nejpozději je odešleme do 5 pracovních dnů od připsání platby. Jiný termín může být uveden u výrobku nebo při objednávce, případně se na něm domluvíme.";
 /** Kdo vozí chlazené zásilky (Lucie 22. 11. 2026). */
 export const CHILLED_CARRIER_NOTE = "Před doručením chlazené zásilky se Vám ozve přímo dopravce.";
 

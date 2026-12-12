@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import ShopLink from "./ShopLink";
-import { HOME_HERO_BUTTONS, HOME_HERO_SUBTITLE, HOME_HERO_TITLE } from "@/lib/eshop/homeContent";
+import { HOME_HERO_BUTTONS, HOME_STAND_LINK, HOME_HERO_SUBTITLE, HOME_HERO_TITLE } from "@/lib/eshop/homeContent";
 import RegularOrderLinks from "./RegularOrderLinks";
 
 // Úvod e-shopu podle návrhu z 8. 11. 2026: krémový podklad, olivové
@@ -103,6 +103,11 @@ export default function HomeHero() {
                 </ShopLink>
               ))}
             </div>
+            {/* 12. 12. 2026 (Lucie): třetí cesta – stánky a trhy */}
+            <p className="mt-3 text-base text-[#2A2622] lg:text-white">
+              {HOME_STAND_LINK.lead}{" "}
+              <ShopLink href={HOME_STAND_LINK.href} className="font-semibold underline underline-offset-2 whitespace-nowrap">{HOME_STAND_LINK.label} →</ShopLink>
+            </p>
             {/* 29. 11. 2026 (nápad Lucie): stálí zákazníci rovnou k nákupu, bez vzorků */}
             <RegularOrderLinks className="mt-3 lg:text-white" linkClassName="lg:text-white" />
           </div>

@@ -49,7 +49,7 @@ export const SALES_MANUAL_SECTIONS: ManualSection[] = [
       },
       { text: "Kde hledat: vánoční a farmářské trhy, festivaly, food trucky. Kontakty přes organizátory trhů a přímo obcházením stánků." },
       { text: "Zeptej se: na jakých trzích a kdy stojí, jestli mají ohřívač nebo hrnec a chladicí box, za kolik by porci prodávali a jestli mají povolený prodej potravin (jejich věc, ale zeptej se)." },
-      { text: "Námitka „nemám chlazení“: „Do otevření stačí v zimě chladicí box, po otevření vydrží v lednici 14 dní – pokryje i dva víkendy trhů po sobě.“" },
+      { text: "Námitka „nemám chlazení“: „Polévku je potřeba držet do 4 °C – na stánku stačí chladicí box s ledovými vložkami. Po otevření vydrží v chladu 14 dní, takže pokryje i dva víkendy trhů.“" },
       { text: "Odkaz po hovoru: begina.cz/polevka-s-sebou" },
     ],
   },

@@ -63,7 +63,7 @@ export const CAFE_HOW_TO_ORDER = {
     { title: "Bez registrace a bez minimální objednávky", text: "Objednáte přímo na e-shopu, stačí jedna begina." },
     { title: "Faktura na firmu", text: "V pokladně zaškrtněte „Nakupuji na firmu“ a napište IČO – název a sídlo doplníme z ARES. Fakturu Vám pošleme e-mailem, jakmile objednávku odešleme. Nejsme plátci DPH, ceny jsou konečné." },
     { title: "Platba", text: "Převodem předem (QR kód, splatnost 5 dní) nebo kartou, Apple Pay či Google Pay. Stálým kavárnám po domluvě i platba na fakturu." },
-    { title: "Doprava", text: "Chlazeně po celé ČR od 267 Kč – do 15 kg (5 begin polévky) za stejnou cenu. Osobní odběr ve Viticích u Kolína zdarma po domluvě. Odesíláme obvykle do 5 pracovních dnů od platby." },
+    { title: "Doprava", text: "Chlazeně po celé ČR od 267 Kč – do 15 kg (5 begin polévky bez krabice) za stejnou cenu. Osobní odběr ve Viticích u Kolína zdarma po domluvě. Objednávky obvykle odesíláme během pár pracovních dnů. Nejpozději je odešleme do 5 pracovních dnů od připsání platby." },
     { title: "Další objednávky na pár kliků", text: "E-shop si zapamatuje Vaše údaje a u každé objednávky najdete tlačítko „Objednat znovu stejné“. Za pravidelné nákupy sleva 3 až 7 % v partnerském programu." },
   ],
   contact: "Raději po telefonu? Zavolejte",
@@ -173,7 +173,7 @@ export const CAFE_FAQ: { question: string; answer: string }[] = [
   },
   {
     question: "Kdy nám objednávka dorazí?",
-    answer: "Objednávky posíláme po celé ČR chlazenou přepravou. Obvykle je doručíme do pěti pracovních dnů od přijetí platby. Jiný termín může být uveden u výrobku nebo při objednávce, případně se na něm domluvíme.",
+    answer: "Objednávky posíláme po celé ČR chlazenou přepravou. Objednávky obvykle odesíláme během pár pracovních dnů. Nejpozději je odešleme do 5 pracovních dnů od připsání platby. Jiný termín může být uveden u výrobku nebo při objednávce, případně se na něm domluvíme.",
   },
   {
     question: "Jak dlouho vydrží polévka po otevření?",

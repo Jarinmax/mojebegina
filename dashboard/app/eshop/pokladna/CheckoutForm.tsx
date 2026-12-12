@@ -594,7 +594,7 @@ export default function CheckoutForm({
   // Ochutnávkový set sirupů se do chlazeného balíku přibaluje (hmotnost dopravu
   // nezdražuje); samotný set chlazenou přepravou nejde (tastingSet.ts).
   const onlyTastingSets = lines.length > 0 && lines.every((line) => isTastingSet(line.product));
-  const quoteLines = lines.filter((line) => !isTastingSet(line.product)).map((line) => ({
+  const quoteLines = lines.filter((line) => !isTastingSet(line.product) && !line.free).map((line) => ({
     sku: line.sku,
     name: line.name,
     quantity: line.quantity,
