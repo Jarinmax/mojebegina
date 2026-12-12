@@ -37,7 +37,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     group: "Objednávka a platba",
     question: "Kde si můžeme objednat hotové polévky a nápoje do kavárny?",
     answer:
-      "Přímo na e-shopu Begina. Polévky dodáváme v třílitrových sáčcích s kohoutkem. Natočíte si porci a ohřejete ji. Z nápojů se vodou ředí pouze sirupy. Čaje, ovocné nápoje i alkoholické koktejly můžete rovnou podávat – svařáky jen ohřejete.",
+      "Přímo na e-shopu Begina. Polévky dodáváme ve 3l balení s kohoutkem. Natočíte si porci a ohřejete ji. Z nápojů se vodou ředí pouze sirupy. Čaje, ovocné nápoje i alkoholické koktejly můžete rovnou podávat – svařáky jen ohřejete.",
   },
   {
     group: "Objednávka a platba",
