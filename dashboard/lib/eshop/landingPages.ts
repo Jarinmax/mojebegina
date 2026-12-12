@@ -152,7 +152,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { title: "Bez minimální objednávky", text: "Objednáte i jednu beginu, na firmu s IČO. Chlazená doprava po celé ČR." },
     ],
     faq: [
-      { question: "Co je bag-in-box Begina?", answer: "Begina je měkký třílitrový sáček s kohoutkem. Polévku z něj natočíte po porcích přímo z lednice, bez otevírání a přelévání celého balení." },
+      { question: "Co je bag-in-box Begina?", answer: "Begina je měkké 3l balení s kohoutkem. Polévku z něj natočíte po porcích přímo z lednice, bez otevírání a přelévání celého balení." },
       { question: PORTION_QUESTION, answer: "" },
       { question: "Jak dlouho vydrží polévka po otevření?", answer: "Polévku skladujte v lednici do 4 °C před otevřením i po něm. Beginu 3 l s kohoutkem spotřebujte po otevření do 14 dnů. Vždy rozhoduje datum „Spotřebujte do“ na obalu." },
       { question: "Je nějaká minimální objednávka?", answer: "Ne. Objednat můžete i jednu beginu přímo na e-shopu begina.cz, na firmu i s IČO." },
