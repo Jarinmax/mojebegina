@@ -93,25 +93,36 @@ export const filteredWater = [
   "pomáhá zachovat čistý a vyvážený chuťový profil",
 ];
 
-// Text stránky O nás (dodaný 9. 11. 2026, nahrazuje text ze starého webu).
+// Text stránky O nás – osobní příběh (Lucie 12. 12. 2026). Bez roku 2020 a bez
+// tvrzení o původu slova begina (ochranná známka). Slogan bez tečky.
 const aboutPage: InfoPage = {
   path: "/o-nas",
   footerLabel: "O nás",
   title: "O nás",
-  lead: "Kdo stojí za Beginou a odkud se vzala",
+  lead: "Kdo za Beginou stojí",
   brand: true,
-  description: "Za Beginou stojí Jarin a Lucie — chlazené hotové polévky, bylinkové sirupy, čaje, ovocné nápoje a alkoholické koktejly.",
+  description: "Za Beginou stojí Jarin a Lucie. Polévky a nápoje vaříme sami ve Viticích u Kolína podle Jarinových receptur.",
   hideOperatorLine: true,
   blocks: [
     {
       // skutečná fotka majitelů (Český Krumlov), novou dodala Lucie 18. 11. 2026, oříznutá na čtverec
       image: { src: "/eshop/o-nas/jarin-a-lucie-v2.jpg", alt: "Jarin a Lucie" },
       paragraphs: [
-        "Za Beginou stojíme my dva – Jarin a Lucie. Spojuje nás chuť vytvářet něco vlastního a nabídnout vám dobré jídlo a nápoje pro každý den. Receptury a kombinace chutí vznikají v Jarinově kuchyni, o Beginu a její rozvoj se staráme společně.",
-        "V roce 2023 jsme začali tvořit společně. V Českém Krumlově jsme otevřeli Simon Gallery, kde vznikaly naše první čaje a ovocné nápoje z čisté filtrované vody. Na tuto zkušenost jsme později navázali značkou Begina.",
-        "Dnes v naší nabídce najdete chlazené hotové polévky, bylinkové sirupy, čaje, ovocné nápoje a alkoholické koktejly.",
-        "Chceme vám usnadnit každodenní přípravu i chvíle, kdy se u stolu sejde více lidí. Polévku stačí ohřát, sirup naředit a nápoj podávat.",
-        "Begina. Když rozhoduje chuť.",
+        "Jsme Jarin a Lucie a Beginu děláme spolu.",
+        "Všechno začalo polévkami, které Jarin vařil podle vlastních receptur. Později jsme se potkali a v roce 2023 spolu otevřeli v Českém Krumlově Simon Gallery s Jarinovými obrazy, kde si hosté dávali naše ledové čaje.",
+        "Receptury dodnes vznikají v Jarinově kuchyni a vaříme je sami ve Viticích u Kolína, kde máme i Zahradní Bistro Begina.",
+        "Na čem si zakládáme:",
+      ],
+      items: [
+        "vodu si sami filtrujeme",
+        "sladíme jen třtinovým cukrem",
+        "konzervanty nepřidáváme",
+        "polévky jsou krémové, bez kousků",
+        "do polévek dáváme jen olivový a dýňový olej",
+      ],
+      afterParagraphs: [
+        "Kavárnám a bistrům vozíme polévky a nápoje chlazeně po celé České republice ve 3l balení s kohoutkem. Natočíte, kolik potřebujete, zbytek počká v lednici. Minimální objednávku nemáme.",
+        "Begina. Když rozhoduje chuť",
       ],
     },
   ],
@@ -144,7 +155,7 @@ const packagingPage: InfoPage = {
   path: PACKAGING_PAGE_PATH,
   footerLabel: "O balení",
   title: "O balení",
-  lead: "Begina – třílitrový sáček s kohoutkem",
+  lead: "Begina – 3l balení s kohoutkem",
   brand: true,
   description: "Třílitrové balení Begina s kohoutkem a menší balení 650 ml a 500 ml.",
   hideOperatorLine: true,
@@ -157,7 +168,7 @@ const packagingPage: InfoPage = {
     {
       heading: "Snadné dávkování",
       paragraphs: [
-        "Kohoutek umožňuje pohodlné dávkování po porcích. Sáček se při čepování postupně stahuje a omezuje kontakt obsahu se vzduchem. Tím pomáhá chránit chuť i kvalitu výrobku během jeho postupné spotřeby.",
+        "Kohoutek umožňuje pohodlné dávkování po porcích. Balení se při čepování postupně stahuje a omezuje kontakt obsahu se vzduchem. Tím pomáhá chránit chuť i kvalitu výrobku během jeho postupné spotřeby.",
       ],
     },
     {
