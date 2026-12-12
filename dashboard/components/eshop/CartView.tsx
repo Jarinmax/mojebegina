@@ -97,7 +97,8 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
                 </div>
                 {line.lineTotalKc === 0 && line.variant.priceKc > 0 ? (
                   <p className="shrink-0 self-start rounded-full bg-[#A51C1C] px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Zdarma</p>
-                ) : (
+                ) : tastingWithoutBegina && isCafeTasting(line.product) ? null : (
+                  /* Muse + Lucie 12. 12. 2026: bez beginy u vzorků žádná cena */
                   <p className="font-medium tabular-nums shrink-0">{formatKc(line.lineTotalKc)}</p>
                 )}
               </div>
