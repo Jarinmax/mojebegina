@@ -62,6 +62,7 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
                 block.anchor ? "scroll-mt-28" : "",
                 brand && block.heading ? "rounded-2xl border border-[#EDE5D8] bg-white p-5 sm:p-6" : "",
                 brand && !block.heading ? "text-base sm:text-lg" : "",
+                block.story ? "w-full max-w-xl mx-auto" : "",
               ].join(" ").trim() || undefined}
             >
               {block.heading &&
@@ -73,7 +74,11 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
               {block.subheading && <h3 className="font-medium text-begina-primary-900 mb-1.5">{block.subheading}</h3>}
               {block.paragraphs?.map((text, j) => (
                 <Fragment key={text}>
-                  <p className="mb-2">{linkify(text)}</p>
+                  {j === 0 && block.story ? (
+                    <p className="mb-2 text-center font-serif text-xl sm:text-2xl leading-snug text-[#2A2622] text-balance">{linkify(text)}</p>
+                  ) : (
+                    <p className="mb-2">{linkify(text)}</p>
+                  )}
                   {j === 0 && block.linkAfterFirst && (
                     <p className="mb-3">
                       <ShopLink href={block.linkAfterFirst.href} className="font-semibold text-[#2A2622] underline underline-offset-4">
@@ -88,7 +93,7 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
                       width={block.image.width ?? 1200}
                       height={block.image.height ?? 1200}
                       sizes="(min-width: 640px) 24rem, 90vw"
-                      className={brand ? "my-6 w-full max-w-md mx-auto rounded-2xl" : "my-5 w-full max-w-sm mx-auto rounded-2xl"}
+                      className={block.story ? "my-6 w-full rounded-2xl" : brand ? "my-6 w-full max-w-md mx-auto rounded-2xl" : "my-5 w-full max-w-sm mx-auto rounded-2xl"}
                     />
                   )}
                 </Fragment>
@@ -183,8 +188,8 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
                   ))}
                 </ol>
               )}
-              {block.afterParagraphs?.map((text) => (
-                <p key={text} className="mt-2">
+              {block.afterParagraphs?.map((text, j, all) => (
+                <p key={text} className={block.story && j === all.length - 1 && all.length > 1 ? "mt-6 text-center font-serif italic text-neutral-500" : "mt-2"}>
                   {linkify(text)}
                 </p>
               ))}
