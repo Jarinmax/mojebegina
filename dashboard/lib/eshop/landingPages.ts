@@ -25,10 +25,11 @@ export type LandingPage = {
 };
 
 export * from "./portionPrices";
+import { ZASILKOVNA_STANDARD_KC } from "./zasilkovna";
 import { SOUP_PORTIONS, SOUP_PRICE_KC, SYRUP_PRICE_KC, kc, soupPortionRows, soupShippingFromKc, syrupDrinkRows, syrupExampleLine, syrupModelLine, type PortionPriceRow } from "./portionPrices";
 
 function syrupPriceNote(): string {
-  return `Počítáno s nejlevnější beginou sirupu 3 l za ${kc(SYRUP_PRICE_KC)} (zázvorový, ibiškový, šípkový), bez slevy. Nápoj = 20 ml sirupu doplněných vodou na 200 ml. Doprava podle hmotnosti zásilky. Osobní odběr ve Viticích u Kolína je po domluvě zdarma.`;
+  return `Počítáno s nejlevnější beginou sirupu 3 l za ${kc(SYRUP_PRICE_KC)} (zázvorový, ibiškový, šípkový), bez slevy. Nápoj = 20 ml sirupu doplněných vodou na 200 ml. Doprava podle hmotnosti zásilky. Jednu beginu sirupu 3 l pošleme i Zásilkovnou za ${kc(ZASILKOVNA_STANDARD_KC)}. Osobní odběr ve Viticích u Kolína je po domluvě zdarma.`;
 }
 
 /** Texty s cenou dopravy se skládají až při zobrazení (aktuální palivový příplatek). */
@@ -48,7 +49,7 @@ const DELIVERY_ANSWER =
 const ORDER_ANSWER =
   "Objednáte přímo na e-shopu begina.cz, na firmu i s IČO. Ceny jsou stejné jako na e-shopu a při pravidelném odběru získáte slevu 3 až 7 % v partnerském programu.";
 const TASTING_ANSWER =
-  "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí ke každé begině 3 l kromě čajů, pro kavárny, bistra i domácnosti. Dárek získáte jednou, i když v první objednávce koupíte víc begin. K begině si můžete přidat i další vzorky za 49 Kč za kus: polévky, sirupy, koktejly (jen pro osoby starší 18 let) a ovocné nápoje. Pošleme chlazenou přepravou, nebo si objednávku vyzvednete ve Viticích u Kolína. Chcete ochutnat jen sirupy? Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml.";
+  "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí k jakékoli begině 3 l kromě čajů, pro kavárny, bistra i domácnosti. Dárek získáte jednou, i když v první objednávce koupíte víc begin. K begině si můžete přidat i další vzorky za 49 Kč za kus: polévky, sirupy, koktejly (jen pro osoby starší 18 let) a ovocné nápoje. Pošleme chlazenou přepravou, nebo si objednávku vyzvednete ve Viticích u Kolína. Chcete ochutnat jen sirupy? Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml.";
 
 const product = (label: string, slug: string): LandingLink => ({ label, href: `/produkt/${slug}` });
 

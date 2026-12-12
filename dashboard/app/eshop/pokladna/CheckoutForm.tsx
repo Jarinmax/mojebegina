@@ -59,7 +59,7 @@ import { storeHandoff, useCustomerHandoff } from "@/components/eshop/useCustomer
 import { handoffPrefillAction } from "@/app/eshop/kosik/handoffActions";
 import type { HandoffPrefill } from "@/lib/eshop/customerHandoff";
 import SellerSharePanel from "./SellerSharePanel";
-import type { CheckoutValue } from "@/lib/eshop/checkout";
+import { normalizeIco, type CheckoutValue } from "@/lib/eshop/checkout";
 import GoogleReviewsOptIn from "@/components/eshop/GoogleReviewsOptIn";
 import { googleReviewsPayload } from "@/lib/eshop/googleReviews";
 import {
@@ -68,6 +68,7 @@ import {
   orderPartyBlocks,
   shippingMethodText,
   type PartyBlock,
+  type BillingCountry,
 } from "@/lib/eshop/orderParties";
 
 const initialState: CheckoutState = null;
@@ -194,7 +195,7 @@ export default function CheckoutForm({
   // upravit — faktura se vystaví podle toho, co v pokladně potvrdí.
   const handoff = useCustomerHandoff();
   // Zapamatované údaje (29. 11. 2026, Lucie): stálý zákazník nic znovu nevyplňuje.
-  const [rememberMe, setRememberMe] = useState(true);
+  const [rememberMe, setRememberMe] = useState(false); // Lucie 12. 12. 2026: aktivní volba zákazníka
   const [loadedFromMemory, setLoadedFromMemory] = useState(false);
   // Pokladna krok za krokem (5. 12. 2026, Lucie): 1 údaje → 2 doprava, platba a Objednat (co nejmíň kroků).
   const [step, setStep] = useState<1 | 2>(1);
@@ -249,6 +250,7 @@ export default function CheckoutForm({
   const aresAsked = useRef<string>("");
   function onIcoChange(raw: string) {
     setValues((prev) => ({ ...prev, billingIco: raw }));
+    (document.getElementById("billingIco") as HTMLInputElement | null)?.setCustomValidity("");
     const ico = raw.replace(/\s+/g, "");
     // ARES jen pro české firmy – slovenské IČO by v ARES našlo cizí českou firmu (5. 12. 2026, Kreativ gang)
     if (values.billingCountry !== "Česká republika") return;
@@ -710,6 +712,12 @@ export default function CheckoutForm({
   // Další krok až po kontrole viditelných povinných polí kroku 1.
   function goNext() {
     const fields = step1Ref.current ? Array.from(step1Ref.current.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea")) : [];
+    // Re-audit Muse 12. 12. 2026: neplatné IČO (kontrolní číslice) nepustit do 2. kroku
+    const icoField = document.getElementById("billingIco") as HTMLInputElement | null;
+    if (icoField) {
+      const bad = values.companyPurchase && values.billingIco.trim() !== "" && normalizeIco(values.billingIco, values.billingCountry as BillingCountry) === null;
+      icoField.setCustomValidity(bad ? "Zkontrolujte IČO, toto číslo neexistuje." : "");
+    }
     for (const field of fields) {
       if (field.type === "hidden" || field.closest("[hidden]")) continue;
       if (!field.checkValidity()) {

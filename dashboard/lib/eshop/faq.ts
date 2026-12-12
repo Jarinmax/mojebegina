@@ -55,7 +55,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     group: "Doprava",
     question: "Jak posíláte objednávky po České republice?",
     answer:
-      `Chlazené objednávky posíláme po celé ČR chlazenou přepravou. Před doručením se Vám ozve přímo dopravce. Cena přepravy závisí na hmotnosti zásilky.${SLOVAKIA_DELIVERY_ALLOWED ? " Doručujeme i na Slovensko (kromě alkoholických nápojů)." : ""} Vybrané sirupy v kapsičkách a ochutnávkový set sirupů posíláme také Zásilkovnou. Objednávku si můžete po domluvě zdarma vyzvednout i v našem bistru ve Viticích u Kolína.`,
+      `Chlazené objednávky posíláme po celé ČR chlazenou přepravou. Před doručením se Vám ozve přímo dopravce. Cena přepravy závisí na hmotnosti zásilky.${SLOVAKIA_DELIVERY_ALLOWED ? " Doručujeme i na Slovensko (kromě alkoholických nápojů)." : ""} Vybrané sirupy v kapsičkách, ochutnávkový set sirupů i jednu beginu sirupu 3 l za 89 Kč posíláme také Zásilkovnou. Objednávku si můžete po domluvě zdarma vyzvednout i v našem bistru ve Viticích u Kolína.`,
   },
   ...(!SLOVAKIA_DELIVERY_ALLOWED && SLOVAKIA_SELF_TRANSPORT
     ? [
@@ -94,7 +94,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     group: "Polévky a nápoje",
     question: "Jak se polévka z beginy připravuje?",
-    answer: "Beginu vezmete do ruky a natočíte kohoutkem jen objednanou porci. Polévku ohřejete, sirup zalijete vodou. Zbytek počká v lednici.",
+    answer: "Beginu máte v lednici a natočíte z ní kohoutkem jen tolik, kolik právě potřebujete. Polévku ohřejete, sirup naředíte vodou. Zbytek počká v lednici.",
   },
   {
     group: "Polévky a nápoje",
@@ -108,7 +108,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     group: "Ochutnávka",
     question: "Jak ochutnat polévky a sirupy?",
     answer:
-      "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí ke každé begině 3 l kromě čajů, pro kavárny, bistra i domácnosti. Dárek získáte jednou, i když v první objednávce koupíte víc begin. K begině si můžete přidat i další vzorky za 49 Kč za kus: polévky, sirupy, koktejly (jen pro osoby starší 18 let) a ovocné nápoje.\n\nChcete ochutnat jen sirupy? Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml.",
+      "K první třílitrové begině Vám přibalíme 2 vzorky polévek a 2 vzorky sirupů zdarma. Platí k jakékoli begině 3 l kromě čajů, pro kavárny, bistra i domácnosti. Dárek získáte jednou, i když v první objednávce koupíte víc begin. K begině si můžete přidat i další vzorky za 49 Kč za kus: polévky, sirupy, koktejly (jen pro osoby starší 18 let) a ovocné nápoje.\n\nChcete ochutnat jen sirupy? Vyberte si 5 příchutí v Ochutnávkovém setu sirupů 5 × 100 ml.",
   },
   {
     group: "Ochutnávka",

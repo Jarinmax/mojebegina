@@ -132,7 +132,7 @@ export default async function Page() {
               <li key={tier.label} className="flex gap-2">
                 <span className="text-[#A51C1C] font-semibold" aria-hidden="true">✓</span>
                 <span>
-                  <strong>{tier.priceKc.map((p) => p.toLocaleString("cs-CZ")).join("–")}&nbsp;Kč</strong> – {tier.label}. Zbude vám{" "}
+                  <strong>{tier.priceKc.map((p) => p.toLocaleString("cs-CZ")).join("–")}&nbsp;Kč</strong> – {tier.label}. Zbude vám zhruba{" "}
                   {tier.priceKc.map((p) => kcText(p - cost5)).join(" až ")} na porci.
                 </span>
               </li>
