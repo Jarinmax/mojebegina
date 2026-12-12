@@ -142,7 +142,7 @@ export default async function Page() {
             Příklad na víkend: 5 begin je {five.portions} porcí. Při ceně {kcText(weekendPrice)} je tržba {kcText(weekendTotal)} a náklad na polévku včetně chlazené dopravy {kcText(five.totalKc)}. Rozdíl je {kcText(weekendTotal - five.totalKc)}.
           </p>
           <p className="mt-2 text-[#2A2622]">
-            Na stánek se vyplatí vzít 5 begin a příchutě namíchat. Při jedné begině vychází porce na {kcText(Math.round(one.perPortionKc))}, proto se cena 69&nbsp;Kč vyplatí až při větší objednávce.
+            Na stánek se vyplatí vzít 5 begin. Druhy polévek můžete libovolně kombinovat, třeba Dýňovou polévku, Kulajdu a Rajčatovou polévku. Při jedné begině vychází porce na {kcText(Math.round(one.perPortionKc))}, proto se cena 69&nbsp;Kč vyplatí až při větší objednávce.
           </p>
           <p className="mt-3 text-sm text-neutral-600">{SOUP_TO_GO_PRICE_NOTE}</p>
         </section>

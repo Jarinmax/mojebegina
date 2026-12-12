@@ -49,6 +49,6 @@ export const SOUP_TO_GO_PRICE_TITLE = "Polévka v kelímku na stánek: za kolik 
 export const SOUP_TO_GO_PRICE_TIERS: readonly { priceKc: readonly number[]; label: string }[] = [
   { priceKc: [69], label: "rychlý prodej a menší trhy" },
   { priceKc: [79, 89], label: "standardní vánoční trh" },
-  { priceKc: [99], label: "centrum, velký trh nebo polévka s toppingem" },
+  { priceKc: [99], label: "centrum města nebo velký trh" },
 ];
 export const SOUP_TO_GO_PRICE_NOTE = "Porce 250 ml. Částky jsou rozdíl mezi prodejní cenou a nákladem na polévku včetně chlazené dopravy, bez kelímku s víčkem, nájmu stánku a práce.";
