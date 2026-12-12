@@ -15,9 +15,10 @@
 import { ChevronDown, Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { SET_SLUG } from "@/lib/eshop/tastingSet";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { mobileMenuOrder, type MenuEntry, type MenuGroup, type MenuLink } from "@/lib/eshop/homeNav";
 import ShopLink from "./ShopLink";
+import { useCatalog } from "./CatalogProvider";
 
 /** Rozbalovací položka na počítači — každá skupina (Nápoje, O nás) má vlastní stav. */
 function useDropdown() {
@@ -51,7 +52,27 @@ function useDropdown() {
   return { open, setOpen, rootRef };
 }
 
-function EntryLink({ link, className, onClick, children }: { link: MenuLink; className: string; onClick?: () => void; children?: ReactNode }) {
+// Lucie 12. 12. 2026: v menu musí být vidět, kde zákazník je (podtržení + tučně).
+const ActiveHrefContext = createContext<string | null>(null);
+const ACTIVE_CLASS = " font-semibold underline decoration-[#A51C1C] decoration-2 underline-offset-8";
+
+/** Aktivní položka menu: přesná stránka, nebo kategorie produktu, na kterém zákazník je. */
+function useActiveHref(): string | null {
+  const raw = usePathname() ?? "";
+  const catalog = useCatalog();
+  const path = raw.replace(/^\/eshop(?=\/|$)/, "") || "/";
+  const product = /^\/produkt\/([^/]+)/.exec(path);
+  if (product) {
+    const category = catalog.getProduct(product[1])?.category;
+    return category ? `/kategorie/${category}` : null;
+  }
+  // stránka sirupů pro kavárny patří k sirupům
+  if (path === "/bylinkove-sirupy-pro-kavarny") return "/kategorie/sirupy";
+  return path;
+}
+const isActive = (href: string, active: string | null) => active !== null && (active === href || active.startsWith(`${href}/`));
+
+function EntryLink({ link, className, onClick, children, current }: { link: MenuLink; className: string; onClick?: () => void; children?: ReactNode; current?: boolean }) {
   if (link.external) {
     return (
       <a href={link.href} className={className} onClick={onClick}>
@@ -60,7 +81,7 @@ function EntryLink({ link, className, onClick, children }: { link: MenuLink; cla
     );
   }
   return (
-    <ShopLink href={link.href} className={className} onClick={onClick}>
+    <ShopLink href={link.href} className={className} onClick={onClick} aria-current={current ? "page" : undefined}>
       {children ?? link.label}
     </ShopLink>
   );
@@ -88,6 +109,8 @@ function GroupButton({
 }
 
 function DesktopGroup({ group }: { group: MenuGroup }) {
+  const active = useContext(ActiveHrefContext);
+  const groupActive = group.items.some((item) => isActive(item.href, active));
   const { open, setOpen, rootRef } = useDropdown();
   const panelId = useId();
   const close = () => setOpen(false);
@@ -113,14 +136,14 @@ function DesktopGroup({ group }: { group: MenuGroup }) {
         open={open}
         controls={panelId}
         onToggle={() => setOpen((v) => (hoveredByMouse.current ? true : !v))}
-        className="flex items-center gap-1 hover:underline underline-offset-4 whitespace-nowrap"
+        className={`flex items-center gap-1 hover:underline underline-offset-4 whitespace-nowrap${groupActive ? ACTIVE_CLASS : ""}`}
       />
       {/* pt-3 = most mezi tlačítkem a panelem, aby se při přejezdu myší nezavřel */}
       <div id={panelId} hidden={!open} className="absolute left-1/2 -translate-x-1/2 top-full pt-3 z-30">
         <ul className="min-w-[13rem] rounded-xl border border-neutral-200 bg-white shadow-lg py-2">
           {group.items.map((item) => (
             <li key={item.href}>
-              <EntryLink link={item} onClick={close} className="block px-4 py-2.5 hover:bg-begina-primary-50 focus-visible:bg-begina-primary-50 whitespace-nowrap" />
+              <EntryLink link={item} onClick={close} current={isActive(item.href, active)} className={`block px-4 py-2.5 hover:bg-begina-primary-50 focus-visible:bg-begina-primary-50 whitespace-nowrap${isActive(item.href, active) ? " font-semibold text-[#A51C1C]" : ""}`} />
             </li>
           ))}
         </ul>
@@ -130,6 +153,7 @@ function DesktopGroup({ group }: { group: MenuGroup }) {
 }
 
 function DesktopNav({ entries }: { entries: MenuEntry[] }) {
+  const active = useContext(ActiveHrefContext);
   return (
     <div className="hidden lg:block min-w-0">
       <nav aria-label="Hlavní menu">
@@ -142,8 +166,9 @@ function DesktopNav({ entries }: { entries: MenuEntry[] }) {
                   className={
                     entry.highlight
                       ? "whitespace-nowrap rounded-full bg-[#A51C1C] px-3.5 py-1.5 font-medium text-white hover:bg-[#8A1616]"
-                      : "hover:underline underline-offset-4 whitespace-nowrap"
+                      : `hover:underline underline-offset-4 whitespace-nowrap${isActive(entry.href, active) ? ACTIVE_CLASS : ""}`
                   }
+                  current={isActive(entry.href, active)}
                 />
               </li>
             ) : (
@@ -205,6 +230,9 @@ function MobileNav({ entries }: { entries: MenuEntry[] }) {
   }, [open]);
 
   const row = "flex w-full items-center justify-between min-h-12 px-5 py-3 text-base text-begina-primary-900 active:bg-begina-primary-50";
+  const active = useContext(ActiveHrefContext);
+  // aktivní řádek v mobilním menu: tučně, červeně a červený proužek vlevo (Lucie 12. 12. 2026)
+  const MOBILE_ACTIVE = " font-semibold !text-[#A51C1C] border-l-4 border-[#A51C1C]";
 
   return (
     <div className="lg:hidden">
@@ -233,7 +261,7 @@ function MobileNav({ entries }: { entries: MenuEntry[] }) {
               {entries.map((entry, i) =>
                 entry.kind === "link" ? (
                   <li key={entry.href}>
-                    <EntryLink link={entry} onClick={close} className={entry.highlight ? `${row} font-semibold text-[#2A2622] bg-[#FAF6EF]` : row} />
+                    <EntryLink link={entry} onClick={close} current={isActive(entry.href, active)} className={entry.highlight ? `${row} font-semibold text-[#2A2622] bg-[#FAF6EF]` : `${row}${isActive(entry.href, active) ? MOBILE_ACTIVE : ""}`} />
                   </li>
                 ) : (
                   <li key={entry.label}>
@@ -253,7 +281,8 @@ function MobileNav({ entries }: { entries: MenuEntry[] }) {
                           <EntryLink
                             link={item}
                             onClick={close}
-                            className="flex w-full items-center min-h-12 pl-9 pr-5 py-3 text-base text-begina-primary-900 active:bg-begina-primary-50"
+                            current={isActive(item.href, active)}
+                            className={`flex w-full items-center min-h-12 pl-9 pr-5 py-3 text-base text-begina-primary-900 active:bg-begina-primary-50${isActive(item.href, active) ? MOBILE_ACTIVE : ""}`}
                           />
                         </li>
                       ))}
@@ -274,5 +303,10 @@ export default function MainNav({ entries: allEntries, variant }: { entries: Men
   // stránka setu sirupů (sem vede kampaň pro domácnosti): bez tlačítka „Pro kavárny a bistra“,
   // ať to nevypadá, že nakoupit můžou jen podniky (Josef/Lucie 26. 11. 2026)
   const entries = pathname.endsWith(`/produkt/${SET_SLUG}`) ? allEntries.filter((entry) => !(entry.kind === "link" && entry.highlight)) : allEntries;
-  return variant === "desktop" ? <DesktopNav entries={entries} /> : <MobileNav entries={mobileMenuOrder(entries)} />;
+  const active = useActiveHref();
+  return (
+    <ActiveHrefContext.Provider value={active}>
+      {variant === "desktop" ? <DesktopNav entries={entries} /> : <MobileNav entries={mobileMenuOrder(entries)} />}
+    </ActiveHrefContext.Provider>
+  );
 }
