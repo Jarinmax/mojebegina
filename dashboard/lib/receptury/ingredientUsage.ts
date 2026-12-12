@@ -3,7 +3,7 @@
 // Čistá funkce – ceník vidí jen Jarin a Lucie (isInvoiceIssuer), receptury zůstávají tajné.
 import { formatQuantity, type Recipe } from "./recipes";
 
-export type IngredientUse = { recipe: string; amount: string | null };
+export type IngredientUse = { recipe: string; amount: string | null; quantity: number; unit: Recipe["items"][number]["unit"] };
 
 const BEGINA_ML = 3000;
 
@@ -23,7 +23,8 @@ export function ingredientUsage(recipes: readonly Recipe[]): Map<string, Ingredi
     }
     for (const [id, { quantity, unit }] of sums) {
       const per3l = recipe.batchMl > 0 ? (quantity * BEGINA_ML) / recipe.batchMl : quantity;
-      push(id, { recipe: recipe.name, amount: formatQuantity(Math.round(per3l * 100) / 100, unit) });
+      const rounded = Math.round(per3l * 100) / 100;
+      push(id, { recipe: recipe.name, amount: formatQuantity(rounded, unit), quantity: rounded, unit });
     }
   }
   for (const list of out.values()) list.sort((a, b) => a.recipe.localeCompare(b.recipe, "cs"));
@@ -46,4 +47,20 @@ export function packagingUsage(recipes: readonly Recipe[]): Map<string, string[]
   }
   for (const list of out.values()) list.sort((a, b) => a.localeCompare(b, "cs"));
   return out;
+}
+
+/** Součet „po jedné begině od každého výrobku“ – jen když mají všechny řádky stejnou jednotku (Lucie 12. 12. 2026). */
+export function usageTotal(uses: readonly IngredientUse[]): string | null {
+  if (uses.length < 2 || uses.some((use) => use.unit !== uses[0].unit)) return null;
+  return formatQuantity(Math.round(uses.reduce((sum, use) => sum + use.quantity, 0) * 100) / 100, uses[0].unit);
+}
+
+/** „1 kg vystačí zhruba na N begin“ – průměr výrobků, jen pro g/ml (Lucie 12. 12. 2026). */
+export function beginasPerKg(uses: readonly IngredientUse[]): string | null {
+  if (uses.length === 0 || uses.some((use) => use.unit !== uses[0].unit) || (uses[0].unit !== "g" && uses[0].unit !== "ml")) return null;
+  const avg = uses.reduce((sum, use) => sum + use.quantity, 0) / uses.length;
+  if (avg <= 0) return null;
+  const count = 1000 / avg;
+  const rounded = count >= 100 ? Math.round(count / 10) * 10 : Math.round(count);
+  return `1 ${uses[0].unit === "g" ? "kg" : "l"} vystačí zhruba na ${rounded.toLocaleString("cs-CZ")} begin`;
 }
