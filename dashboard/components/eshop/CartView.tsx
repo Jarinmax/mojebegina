@@ -16,7 +16,7 @@ import { useCart, useHydrated } from "./useCart";
 import PendingOrderNotice from "./PendingOrderNotice";
 import CouponBox from "./CouponBox";
 import { useCoupons } from "./useCoupons";
-import { cartShippingHint } from "@/lib/eshop/shippingHint";
+import { cartShippingHint, cartSoupPortion } from "@/lib/eshop/shippingHint";
 import { useState } from "react";
 import { BOX_PRICE_KC, boxesFromSelection, isBoxEligible } from "@/lib/eshop/boxOption";
 import { SYRUP_BOX_INCLUDED_NOTE, isSyrup3l } from "@/lib/eshop/zasilkovna";
@@ -63,7 +63,7 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
   const subtotalKc = goodsKc + boxesKc;
   // Produkt mohl do košíku přijít dřív, než se zablokoval (neověřené alergeny).
   const blocked = lines.some((line) => !isOrderable(line.product));
-  const shippingHint = coupons.preview.freeShipping ? null : cartShippingHint(lines, { weightMode: weightShipping, zasilkovna });
+  const shippingHint = coupons.preview.freeShipping ? null : cartShippingHint(lines, { weightMode: weightShipping, zasilkovna, boxes: boxesCount });
 
   return (
     <>
@@ -217,6 +217,17 @@ export default function CartView({ weightShipping = false, zasilkovna = false }:
                 <span className="font-semibold">{ship !== null ? "Celkem s dopravou" : "Celkem za zboží"}</span>
                 <span className="text-lg font-semibold tabular-nums">{formatKc(goodsAfter + (ship ?? 0))}</span>
               </div>
+              {(() => {
+                const portion = ship !== null ? cartSoupPortion(lines, goodsAfter + ship) : null;
+                return portion ? (
+                  <p className="mt-1 text-sm text-[#2A2622]">
+                    {portion.portions} porcí po 250 ml – porce vychází na <strong className="tabular-nums">{portion.perPortionKc.toLocaleString("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}&nbsp;Kč</strong> včetně dopravy.
+                  </p>
+                ) : null;
+              })()}
+              {shippingHint?.boxWarning && (
+                <p className="mt-1 rounded-md bg-amber-50 border border-amber-300 px-2 py-1 text-xs text-amber-900">{shippingHint.boxWarning}</p>
+              )}
               <p className="mt-1 text-xs text-neutral-500">
                 {shippingHint?.fitsMore ? `${shippingHint.fitsMore} ` : ""}Osobní odběr ve Viticích zdarma.{" "}
                 <ShopLink href="/doprava" className="underline underline-offset-2">Ceník dopravy</ShopLink>

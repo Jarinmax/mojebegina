@@ -16,6 +16,9 @@ import {
   SOUP_TO_GO_PHOTO,
   SOUP_TO_GO_POINTS,
   SOUP_TO_GO_SLUGS,
+  SOUP_TO_GO_PRICE_NOTE,
+  SOUP_TO_GO_PRICE_TIERS,
+  SOUP_TO_GO_PRICE_TITLE,
   SOUP_TO_GO_STAND_POINTS,
   SOUP_TO_GO_STAND_TITLE,
   SOUP_TO_GO_STEPS,
@@ -46,7 +49,13 @@ export default async function Page() {
   };
   const soups = [...allSoups].sort((a, b) => rank(a.slug) - rank(b.slug));
   const priceRows = soupPortionRows([1, 3, 5]);
+  // Stánek (Lucie 12. 12. 2026): náklad z ceníku – 5 begin, porce 250 ml, celé Kč
   const five = priceRows[2];
+  const one = soupPortionRows([1])[0];
+  const cost5 = Math.round(five.perPortionKc);
+  const kcText = (n: number) => `${n.toLocaleString("cs-CZ")}\u00a0Kč`;
+  const weekendPrice = 79;
+  const weekendTotal = five.portions * weekendPrice;
   return (
     <>
       <header className="bg-[#FAF6EF] border-b border-[#EDE5D8]">
@@ -113,6 +122,29 @@ export default async function Page() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="rounded-2xl border border-[#EDE5D8] bg-white p-5 sm:p-7">
+          <h2 className="font-serif text-2xl text-[#2A2622]">{SOUP_TO_GO_PRICE_TITLE}</h2>
+          <p className="mt-2 text-[#2A2622]">Natočíte z beginy, ohřejete a prodáte za minutu. Při objednávce 5 begin vás porce 250 ml stojí {kcText(cost5)} včetně chlazené dopravy.</p>
+          <ul className="mt-3 flex flex-col gap-2 text-[#2A2622]">
+            {SOUP_TO_GO_PRICE_TIERS.map((tier) => (
+              <li key={tier.label} className="flex gap-2">
+                <span className="text-[#A51C1C] font-semibold" aria-hidden="true">✓</span>
+                <span>
+                  <strong>{tier.priceKc.map((p) => p.toLocaleString("cs-CZ")).join("–")}&nbsp;Kč</strong> – {tier.label}. Zbude vám{" "}
+                  {tier.priceKc.map((p) => kcText(p - cost5)).join(" až ")} na porci.
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-[#2A2622]">
+            Příklad na víkend: 5 begin je {five.portions} porcí. Při ceně {kcText(weekendPrice)} je tržba {kcText(weekendTotal)} a náklad na polévku včetně chlazené dopravy {kcText(five.totalKc)}. Rozdíl je {kcText(weekendTotal - five.totalKc)}.
+          </p>
+          <p className="mt-2 text-[#2A2622]">
+            Na stánek se vyplatí vzít 5 begin a příchutě namíchat. Při jedné begině vychází porce na {kcText(Math.round(one.perPortionKc))}, proto se cena 69&nbsp;Kč vyplatí až při větší objednávce.
+          </p>
+          <p className="mt-3 text-sm text-neutral-600">{SOUP_TO_GO_PRICE_NOTE}</p>
         </section>
 
         <section>

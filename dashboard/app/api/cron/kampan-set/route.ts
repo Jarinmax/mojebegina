@@ -11,7 +11,7 @@ import { emailConfig, invoiceCopyRecipients, resolveRecipients } from "@/lib/esh
 import { resendTransport } from "@/lib/eshop/email/resend";
 import { pragueDate, pragueHour } from "@/lib/eshop/overdueOrders";
 import { optoutToken, reviewSecret } from "@/lib/eshop/reviews";
-import { SET_COUPON_EMAILS_ENABLED, commissionEmail, couponEmail, previousMonth, saturdayEmail } from "@/lib/eshop/setCampaign";
+import { SET_CAMPAIGN_REPORTS_ENABLED, SET_COUPON_EMAILS_ENABLED, commissionEmail, couponEmail, previousMonth, saturdayEmail } from "@/lib/eshop/setCampaign";
 import { claimCouponEmail, dueCouponEmails, loadCampaignStats, loadCommission, releaseCouponEmail } from "@/lib/eshop/setCampaignServer";
 import { PUBLIC_ORIGIN } from "@/lib/site/hosts";
 
@@ -75,6 +75,7 @@ export async function GET(request: Request) {
   }
 
   if (beh === "provize" || beh === "sobota") {
+    if (!SET_CAMPAIGN_REPORTS_ENABLED && !force) return Response.json({ sent: false, reason: "kampaň skončila – přehledy vypnuté" });
     const wantedHour = beh === "provize" ? 11 : 10;
     if (!force && pragueHour(now) !== wantedHour) return Response.json({ sent: false, reason: `v Praze není ${wantedHour} h` });
     if (!force && beh === "provize" && !today.endsWith("-01")) return Response.json({ sent: false, reason: "není 1. den v měsíci" });

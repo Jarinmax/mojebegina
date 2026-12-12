@@ -84,7 +84,7 @@ export const LANDING_PAGES: LandingPage[] = [
         question: PORTION_QUESTION,
         answer: "",
       },
-      { question: "Kdy polévky dorazí?", answer: "Obvykle doručíme do pěti pracovních dnů od přijetí platby. Jiný termín může být uveden u výrobku nebo při objednávce, případně se na něm domluvíme." },
+      { question: "Kdy polévky dorazí?", answer: "Objednávky obvykle odesíláme během pár pracovních dnů. Nejpozději je odešleme do 5 pracovních dnů od připsání platby. Jiný termín může být uveden u výrobku nebo při objednávce, případně se na něm domluvíme." },
       { question: "Jak dlouho vydrží polévka po otevření?", answer: "Polévku skladujte v lednici do 4 °C před otevřením i po něm. Beginu 3 l s kohoutkem spotřebujte po otevření do 14 dnů. Malý sáček (ochutnávka 450 ml, vzorek 200 ml) spotřebujte po otevření do 5 dnů. Vždy rozhoduje datum „Spotřebujte do“ na obalu – otevřením nezačíná nová lhůta, která by ho přesáhla." },
       { question: "Jak ochutnat polévky a sirupy do provozu?", answer: TASTING_ANSWER },
     ],
@@ -168,7 +168,7 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
   },
   {
-    path: "/bylinne-sirupy-pro-kavarny",
+    path: "/bylinkove-sirupy-pro-kavarny",
     title: "Bylinkové sirupy pro kavárny a bary",
     get description() { return `Bylinkové sirupy Begina z bylinek, koření, třtinového cukru a čisté filtrované vody. Begina 3 l s kohoutkem až na 150 nápojů. ${syrupModelLine()}`; },
     intro: [
@@ -179,12 +179,12 @@ export const LANDING_PAGES: LandingPage[] = [
     priceTable: { title: "Kolik vyjde nápoj včetně dopravy?", rows: [], note: "", kind: "syrup" },
     benefits: [
       { title: "Až 150 nápojů z beginy", get text() { return `Begina 3 l vystačí až na 150 nápojů. ${syrupModelLine()}`; } },
-      { title: "Jednoduché ředění", text: "Na sklenici stačí 20 ml sirupu doplnit vodou na 200 ml (zhruba 1 : 10) – studenou na limonádu, horkou na čaj." },
+      { title: "Jednoduché ředění", text: "Na sklenici stačí 20 ml sirupu doplnit vodou na 200 ml – studenou na limonádu, horkou na čaj." },
       { title: "Žádné zbytky", text: "Natočíte vždy jen objednanou porci. Po otevření vydrží v lednici 3 měsíce." },
       { title: "Doprava po celé ČR", text: "Chlazená přeprava až k vám, nebo osobní odběr ve Viticích u Kolína." },
     ],
     faq: [
-      { question: "Jak se sirup ředí?", answer: "Na sklenici stačí 20 ml sirupu doplnit vodou na 200 ml (zhruba 1 : 10) – studenou na limonádu, horkou na čaj. Hodí se i do koktejlů a do kuchyně." },
+      { question: "Jak se sirup ředí?", answer: "Na sklenici stačí 20 ml sirupu doplnit vodou na 200 ml – studenou na limonádu, horkou na čaj. Hodí se i do koktejlů a do kuchyně." },
       { question: "Kolik nápojů je z jedné beginy?", get answer() { return `Z třílitrové beginy s kohoutkem připravíte až 150 nápojů. ${syrupModelLine()}`; } },
       { question: "Jak dlouho vydrží sirup po otevření?", answer: "Sirupy po otevření vydrží v lednici 3 měsíce." },
       { question: "Jak objednat sirupy do provozu?", answer: ORDER_ANSWER },
@@ -221,7 +221,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { question: "Jak se čaj z beginy podává?", answer: "Stačí natočit z beginy a podávat ledový, nebo ohřát na horký čaj." },
       { question: "Kolik porcí je v jedné begině?", answer: "Begina 3 l čaje nebo ovocného nápoje vystačí až na 12 porcí po 250 ml." },
       { question: "Jak dlouho vydrží po otevření?", answer: "Čaje vydrží v lednici po otevření 14 dní. Ovocné nápoje vyrábíme čerstvé až na objednávku a po otevření je spotřebujte do 5 dnů." },
-      { question: "Jak připravíte limonádu?", answer: "Z bylinkového sirupu: na sklenici stačí 20 ml sirupu doplnit studenou vodou na 200 ml (zhruba 1 : 10)." },
+      { question: "Jak připravíte limonádu?", answer: "Z bylinkového sirupu: na sklenici stačí 20 ml sirupu doplnit studenou vodou na 200 ml." },
       { question: "Dovezete nápoje po celé ČR?", answer: DELIVERY_ANSWER },
       { question: "Můžeme čaje a ovocné nápoje nejdřív ochutnat?", answer: "Vzorky čajů a ovocných nápojů zatím nejdou objednat na e-shopu. Napište nám přes formulář na stránce Pro kavárny a bistra nebo zavolejte a domluvíme se." },
     ],

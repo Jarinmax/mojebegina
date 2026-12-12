@@ -49,6 +49,10 @@ const FROZEN: Record<string, { text: string; pdf: string }> = {
     text: "f6f005d9ddcad0a3aadf23ea73c9cd4eec9e23947e1321fa002224ca0b77d3c2",
     pdf: "2820558875df035ab9ca37d0c7d3ff72dcf4617171fd29e10b542b06b331f651",
   },
+  "2026-12-13": {
+    text: "96b4d17501df716e66100e60b8a6d57c0255650c1eaff98e3257588e4f154442",
+    pdf: "234c8c0e029f3cd32d9254cb7811e56c2195ee7d1333d2ff7fa6cb780f3e3f43",
+  },
 };
 
 describe("znění obchodních podmínek", () => {
@@ -85,8 +89,18 @@ describe("znění obchodních podmínek", () => {
     expect(text).toContain("Adresát: Jaroslav Viner, Mostecká 273/21, 118 00 Praha 1, IČO: 74337297, e-mail: info@begina.cz");
   });
 
-  it("platné znění (6. vydání): hodnocení zákazníků v čl. II, jinak jako 5. vydání", () => {
-    expect(CURRENT_TERMS.edition).toBe(6);
+  it("7. vydání (Lucie 12. 12. 2026): Zásilkovna u sirupů, odeslání do 5 pracovních dnů, Slovensko s vlastní dopravou", () => {
+    expect(CURRENT_TERMS.edition).toBe(7);
+    const text = termsPlainText(CURRENT_TERMS);
+    expect(text).toContain("přes Zásilkovnu na výdejní místo v České republice");
+    expect(text).toContain("nejpozději však do pěti pracovních dnů od připsání platby");
+    expect(text).toContain("chlazenou přepravu CoolBalík si kupující objedná a zaplatí sám přímo dopravci");
+    expect(text).not.toContain("kupující ji vidí před odesláním objednávky");
+    expect(termsPlainText(findTermsVersion("2026-11-18")!)).toContain("kupující ji vidí před odesláním objednávky");
+  });
+
+  it("6. vydání a novější: hodnocení zákazníků v čl. II", () => {
+    expect(CURRENT_TERMS.edition).toBeGreaterThanOrEqual(6);
     expect(termsPlainText(CURRENT_TERMS)).toContain("Hodnocení mohou psát jen zákazníci, kteří produkt zakoupili na begina.cz. Ověřujeme to podle čísla objednávky.");
     expect(termsPlainText(findTermsVersion("2026-11-17")!)).not.toContain("Hodnocení mohou psát");
   });
@@ -94,7 +108,8 @@ describe("znění obchodních podmínek", () => {
   it("5. vydání a novější: doručení na Slovensko v čl. VI", () => {
     expect(CURRENT_TERMS.edition).toBeGreaterThanOrEqual(5);
     const current = termsPlainText(CURRENT_TERMS);
-    expect(current).toContain("také na území Slovenské republiky. Na Slovensko prodávající nedoručuje alkoholické nápoje.");
+    expect(termsPlainText(findTermsVersion("2026-11-17")!)).toContain("také na území Slovenské republiky. Na Slovensko prodávající nedoručuje alkoholické nápoje.");
+    expect(current).toContain("Slovenské republiky, s výjimkou alkoholických nápojů");
     expect(current).toContain("není tím dotčena ochrana, kterou mu poskytují předpisy státu jeho bydliště");
     expect(termsPlainText(findTermsVersion("2026-11-08")!)).not.toContain("Slovenské republiky");
   });

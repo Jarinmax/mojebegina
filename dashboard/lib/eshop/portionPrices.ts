@@ -51,10 +51,14 @@ export function syrupExampleLine(): string {
   return `Tři balení po ${kc(SYRUP_PRICE_KC)} a chlazená doprava za ${kc(shipping)} vyjdou celkem na ${kc(row.totalKc)}. Při přípravě ${row.portions} nápojů je to ${fmt(row.perPortionKc)} Kč za porci.`;
 }
 
+/** Hmotnost polévky 3 l v katalogu (Lucie 11. 12. 2026, zvážil Jirka). */
+export const SOUP_WEIGHT_G = 2950;
 export function soupPortionRows(counts: readonly number[] = [1, 3, 5]): PortionPriceRow[] {
   return counts.map((count) => {
     const portions = count * SOUP_PORTIONS;
-    const totalKc = count * SOUP_PRICE_KC + soupShippingFromKc();
+    // doprava podle skutečné hmotnosti (12. 12. 2026) – stejně jako košík, bez krabic a bez vzorků zdarma
+    const quote = coldShippingPrice(count * SOUP_WEIGHT_G);
+    const totalKc = count * SOUP_PRICE_KC + (quote.ok ? quote.priceKc : soupShippingFromKc());
     return { order: `${count} × 3 l`, portions, totalKc, perPortionKc: Math.round((totalKc / portions) * 100) / 100 };
   });
 }

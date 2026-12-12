@@ -14,7 +14,7 @@ describe("stránky pro gastro", () => {
       ["/polevky-pro-kavarny", "Dodavatel polévek pro kavárny a bistra – velkoobchod po celé ČR"],
       ["/veganske-polevky", "Veganské polévky pro gastro – český výrobce"],
       ["/polevky-bag-in-box", "Polévky v bag-in-boxu 3 l pro gastro"],
-      ["/bylinne-sirupy-pro-kavarny", "Bylinkové sirupy pro kavárny a bary"],
+      ["/bylinkove-sirupy-pro-kavarny", "Bylinkové sirupy pro kavárny a bary"],
       ["/caje-a-limonady-pro-gastro", "Čaje a nápoje z kohoutku pro gastro"],
     ]);
   });

@@ -45,7 +45,7 @@ export function callCheatsheetSections(): CheatsheetSection[] {
       paragraphs: [
         "Hlavní věta: „Bez kuchyně a bez vaření na místě – polévku nalijete do ohřívače nebo hrnce a celý den naléváte do kelímků.“",
         "Zeptej se: Na jakých trzích stojíte a kdy? Máte ohřívač nebo hrnec a chladicí box? Za kolik byste porci prodávali? Mají povolený prodej potravin (jejich věc, ale zeptej se).",
-        "Námitka „nemám chlazení“ → „Do otevření stačí v zimě chladicí box, po otevření vydrží v lednici 14 dní – pokryje i dva víkendy trhů.“ Odkaz: begina.cz/polevka-s-sebou.",
+        "Námitka „nemám chlazení“ → „Polévku je potřeba držet do 4 °C – na stánku stačí chladicí box s ledovými vložkami. Po otevření vydrží v chladu 14 dní, takže pokryje i dva víkendy trhů.“ Odkaz: begina.cz/polevka-s-sebou.",
         // 3. 12. 2026 (Lucie): stánek sami NECHCEME – pořadatele trhů žádáme, ať nabídku pošlou stánkařům
         "Pořadatel trhu (ne stánkař): „Stánek nechceme – chceme vašim prodejcům občerstvení nabídnout nový produkt, polévku s sebou v kelímku. Přepošlete jim náš e-mail, nebo mi dáte kontakt na ty, kdo prodávají jídlo a pití?“ Zapiš jméno, e-mail a kolik je tam stánků s jídlem.",
         "Cena pro stánkaře: porce 250 ml od 36 Kč vč. chlazené dopravy (při 5 × 3 l). Nejprodávanější: Dýňová polévka, Kulajda, Tomatová polévka. K první begině 2 vzorky polévek + 2 vzorky sirupů zdarma.",
