@@ -83,7 +83,8 @@ export default function InfoPageView({ page, children }: { page: InfoPage; child
                       ))}
                     </p>
                   ) : (
-                    <p className="mb-2">{linkify(text)}</p>
+                    // uvozovací věta před seznamem tučně, ať se seznam oddělí (Lucie 12. 12. 2026)
+                    <p className={brand && !block.heading && text.endsWith(":") ? "mb-2 font-semibold text-[#2A2622]" : "mb-2"}>{linkify(text)}</p>
                   )}
                   {j === 0 && block.linkAfterFirst && (
                     <p className="mb-3">
