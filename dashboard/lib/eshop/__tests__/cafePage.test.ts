@@ -13,7 +13,7 @@ describe("Pro kavárny: texty", () => {
     const all = [CAFE_SUBTITLE, ...CAFE_BENEFITS.flatMap((b) => [b.title, b.text])].join(" ");
     expect(all).not.toMatch(/zdrav|imunit|léč|detox|vitam|koktejl|svařák|alkohol(?!ick)/i);
     expect(all).toContain("Polévky a čaje po otevření vydrží v lednici 14 dní, sirupy 3 měsíce");
-    expect(all).toContain("při ceně z e-shopu");
+    expect(all).toContain("od 36 Kč včetně chlazené dopravy");
     expect(all).not.toMatch(/nevyhod|bez odpadu|kolik prodáte/i); // obal se vyhazuje; natáčí se objednaná porce
     expect(CAFE_SUBTITLE).toContain("jen objednanou porci");
     expect(CAFE_STEPS.map((s) => s.title)).toEqual(["1 begina + 4 vzorky zdarma", "Objednávka na e-shopu", "Sleva za pravidelné objednávky"]);
